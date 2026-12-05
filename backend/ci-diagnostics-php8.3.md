@@ -2,10 +2,10 @@
 
 ### php -v
 ```
-PHP 8.3.36 (cli) (built: Oct 24 2026 12:11:20) (NTS)
+PHP 8.3.37 (cli) (built: Nov 21 2026 08:36:53) (NTS)
 Copyright (c) The PHP Group
-Zend Engine v4.3.36, Copyright (c) Zend Technologies
-    with Zend OPcache v8.3.36, Copyright (c), by Zend Technologies
+Zend Engine v4.3.37, Copyright (c) Zend Technologies
+    with Zend OPcache v8.3.37, Copyright (c), by Zend Technologies
 ```
 ### captured step output
 ### middleware stack for cart/sync
@@ -47,71 +47,13 @@ Zend Engine v4.3.36, Copyright (c) Zend Technologies
 ```
 #### phpunit.log
 ```
-  ✓ custom osrm base url overrides config                                0.01s  
-
-   PASS  Tests\Unit\Services\AnalyticsServiceTest
-  ✓ sales data returns revenue over time                                 0.01s  
-  ✓ sales data respects period                                           0.01s  
-  ✓ products data returns top products                                   0.01s  
-  ✓ riders data returns utilization                                      0.01s  
-  ✓ empty store returns zeros                                            0.01s  
-
-   PASS  Tests\Unit\Services\BehavioralTrackingServiceTest
-  ✓ signal taxonomy has explicit intent tier                             0.01s  
-  ✓ capture does not throw                                               0.01s  
-  ✓ negative signals have negative weights                               0.01s  
-
-   PASS  Tests\Unit\Services\DispatchSuggestionServiceTest
-  ✓ returns nearest rider by distance                                    0.02s  
-  ✓ excludes unavailable riders                                          0.01s  
-  ✓ excludes riders with insufficient radius                             0.01s  
-  ✓ returns alternative riders                                           0.01s  
-  ✓ returns order details                                                0.01s  
-  ✓ returns null for nonexistent order                                   0.01s  
-  ✓ distance is calculated correctly                                     0.01s  
-
-   PASS  Tests\Unit\Services\EventFeedServiceTest
-  ✓ returns order state change events                                    0.01s  
-  ✓ returns rider availability events                                    0.01s  
-  ✓ returns dispatch events from audit logs                              0.01s  
-  ✓ respects cursor pagination                                           0.01s  
-  ✓ severity is mapped from order status                                 0.01s  
-  ✓ events are ordered by created at desc                                0.01s  
-  ✓ limit is respected                                                   0.02s  
-  ✓ empty result when no data                                            0.01s  
-
-   PASS  Tests\Unit\StockManagementTest
-  ✓ mark items bought decrements stock quantity                          0.02s  
-  ✓ mark items bought decrements stock for multiple items                0.02s  
-  ✓ mark items bought releases reservation and decrements stock          0.02s  
-  ✓ partial batch can be continued in a later call                       0.01s  
-  ✓ mark items bought ignores unknown item ids                           0.01s  
-  ✓ mark items bought throws when insufficient stock                     0.01s  
-  ✓ mark items bought does not decrement stock on failure                0.01s  
-  ✓ mark items bought throws when product not available                  0.01s  
-  ✓ mark items bought is idempotent                                      0.01s  
-  ✓ mark items bought creates activity log                               0.01s  
-  ✓ mark items bought throws when order is cancelled                     0.01s  
-  ✓ mark items bought rejects order that is no longer preparing          0.01s  
-  ✓ mark items bought rejects delivered order                            0.01s  
-  ✓ order cancellation releases reserved quantity                        0.01s  
-  ✓ order cancellation does not affect stock quantity                    0.01s  
-  ✓ lost cancel race does not release reservations                       0.01s  
-  ✓ order cancellation clamps reserved quantity at zero                  0.01s  
-  ✓ order cancellation does not release reservations for bought items    0.01s  
-  ✓ delivery releases reservations for unbought items                    0.01s  
-  ✓ reservation counts against availability during placement             0.02s  
-  ✓ reservation prevents fulfillment when stock is reserved              0.01s  
-  ✓ store product not available prevents order placement                 0.01s  
-  ✓ insufficient stock prevents order placement                          0.01s  
-  ✓ order placement rejects when stock insufficient                      0.01s  
   ✓ multiple orders decrement stock independently                        0.01s  
   ✓ second order fails when stock depleted by first                      0.01s  
-  ✓ mark items bought uses lock for update                               0.02s  
+  ✓ mark items bought uses lock for update                               0.01s  
   ✓ concurrent mark items bought results are consistent                  0.01s  
 
    PASS  Tests\Unit\StoreContextTest
-  ✓ developer requires explicit store id                                 0.03s  
+  ✓ developer requires explicit store id                                 0.02s  
   ✓ developer with store id resolves store                               0.01s  
   ✓ store owner resolves their store                                     0.01s  
   ✓ store manager resolves through staff                                 0.01s  
@@ -124,10 +66,10 @@ Zend Engine v4.3.36, Copyright (c) Zend Technologies
   ✓ customer can save list update and delete addresses                   0.03s  
   ✓ exactly one default is kept and reassignment demotes the previous h… 0.01s  
   ✓ addresses require coordinates because checkout resolves stores from… 0.01s  
-  ✓ addresses are scoped to their owner                                  0.01s  
+  ✓ addresses are scoped to their owner                                  0.02s  
 
    PASS  Tests\Feature\AdminMessageReplyTest
-  ✓ developer can reply to contact message                               0.02s  
+  ✓ developer can reply to contact message                               0.01s  
   ✓ developer can mark message read                                      0.01s  
   ✓ mark read can mark unread again                                      0.01s  
   ✓ mark read toggles when flag omitted                                  0.01s  
@@ -143,14 +85,14 @@ Zend Engine v4.3.36, Copyright (c) Zend Technologies
   ✓ no api route is registered twice for the same method                 0.01s  
 
    PASS  Tests\Feature\AuditLogScopingTest
-  ✓ store manager sees only their stores audit logs                      0.01s  
+  ✓ store manager sees only their stores audit logs                      0.02s  
   ✓ entity audit endpoint hides cross store entities                     0.01s  
   ✓ rider audits are scoped by store                                     0.01s  
 
    PASS  Tests\Feature\AuthSecurityTest
   ✓ suspended user is rejected with a live token                         0.01s  
   ✓ suspended rider cannot claim orders                                  0.01s  
-  ✓ forgot password response does not reveal account existence           0.42s  
+  ✓ forgot password response does not reveal account existence           0.41s  
   ✓ password reset revokes all existing tokens                           0.01s  
   ✓ refresh rotates the token                                            0.01s  
 
@@ -162,19 +104,19 @@ Zend Engine v4.3.36, Copyright (c) Zend Technologies
   ✓ unauthenticated user cannot access protected route                   0.01s  
 
    PASS  Tests\Feature\BannerTenantGuardTest
-  ✓ owner can create banner scoped to their store                        0.02s  
+  ✓ owner can create banner scoped to their store                        0.01s  
   ✓ owner cannot reassign banner to another store on update              0.01s  
   ✓ owner cannot touch another stores banner                             0.01s  
 
    PASS  Tests\Feature\CartSyncTest
   ✓ sync sums quantities for matching products                           0.01s  
   ✓ sync caps quantity at eight                                          0.01s  
-  ✓ sync drops inactive products with feedback                           0.01s  
+  ✓ sync drops inactive products with feedback                           0.10s  
   ✓ sync returns merged cart so device can replace draft                 0.01s  
 
-   FAIL  Tests\Feature\DatabaseSeedingTest
-  ⨯ seed creates demo logins for every console                           0.51s  
-  ⨯ seeding twice is idempotent                                          0.63s  
+   PASS  Tests\Feature\DatabaseSeedingTest
+  ✓ seed creates demo logins for every console                           0.05s  
+  ✓ seeding twice is idempotent                                          0.07s  
 
    PASS  Tests\Feature\EmailVerificationFlowTest
   ✓ registration sends the verification email with an spa link           0.01s  
@@ -185,7 +127,7 @@ Zend Engine v4.3.36, Copyright (c) Zend Technologies
   ✓ the application returns a successful response                        0.01s  
 
    PASS  Tests\Feature\FavoritesApiTest
-  ✓ customer can favorite and list                                       0.01s  
+  ✓ customer can favorite and list                                       0.02s  
   ✓ duplicate favorite is 409 not 500                                    0.01s  
   ✓ unfavorite is idempotent                                             0.01s  
   ✓ check endpoint reports favorited state                               0.01s  
@@ -207,12 +149,12 @@ Zend Engine v4.3.36, Copyright (c) Zend Technologies
 
    PASS  Tests\Feature\ManualDispatchTest
   ✓ manager can list pending dispatch orders for their store             0.01s  
-  ✓ manager can manually dispatch order to specific rider                0.02s  
+  ✓ manager can manually dispatch order to specific rider                0.01s  
   ✓ operations assign rejects order from another store                   0.01s  
   ✓ operations suggestion hides other stores orders                      0.01s  
   ✓ dispatch allows rider from another store                             0.01s  
   ✓ manager can reassign already claimed order                           0.02s  
-  ✓ dispatch rejects rider with deactivated account                      0.01s  
+  ✓ dispatch rejects rider with deactivated account                      0.02s  
   ✓ reassign rejects rider already at concurrent cap                     0.02s  
   ✓ pending list applies exact radius within the search box              0.01s  
   ✓ reassign rejects order from different store                          0.02s  
@@ -221,7 +163,7 @@ Zend Engine v4.3.36, Copyright (c) Zend Technologies
    PASS  Tests\Feature\MembershipTest
   ✓ registration requires a date of birth                                0.01s  
   ✓ under 18 registration is rejected                                    0.01s  
-  ✓ adult registration creates an active membership                      0.03s  
+  ✓ adult registration creates an active membership                      0.02s  
   ✓ membership numbers are unique per member                             0.03s  
   ✓ member is exactly 18 can register                                    0.02s  
   ✓ non member users are not treated as members                          0.01s  
@@ -242,8 +184,8 @@ Zend Engine v4.3.36, Copyright (c) Zend Technologies
   ✓ failed placement leaves server cart intact                           0.01s  
   ✓ order requires delivery coordinates                                  0.01s  
   ✓ customer can view own order                                          0.01s  
-  ✓ customer cannot view others order                                    0.01s  
-  ✓ customer can cancel own order                                        0.02s  
+  ✓ customer cannot view others order                                    0.02s  
+  ✓ customer can cancel own order                                        0.01s  
   ✓ customer cannot cancel others order                                  0.01s  
   ✓ customer cannot cancel out for delivery order                        0.01s  
   ✓ customer can confirm own delivery                                    0.01s  
@@ -257,7 +199,7 @@ Zend Engine v4.3.36, Copyright (c) Zend Technologies
 
    PASS  Tests\Feature\PickupOrderTest
   ✓ customer can place a pickup order without delivery details           0.02s  
-  ✓ pickup order does not notify riders and keeps the cart clearing      0.02s  
+  ✓ pickup order does not notify riders and keeps the cart clearing      0.01s  
   ✓ pickup requires a store                                              0.01s  
   ✓ pickup from a store that cannot fulfil the cart is rejected          0.01s  
   ✓ store moves a pickup order through ready and the customer confirms…  0.02s  
@@ -268,7 +210,7 @@ Zend Engine v4.3.36, Copyright (c) Zend Technologies
   ✓ pickup order money cents mirrors are exact                           0.01s  
   ✓ pickup orders never appear in rider available orders                 0.01s  
   ✓ rider cannot claim a pickup order                                    0.01s  
-  ✓ customer can cancel a ready pickup order before collecting           0.01s  
+  ✓ customer can cancel a ready pickup order before collecting           0.02s  
 
    PASS  Tests\Feature\ProductCarouselTest
   ✓ trending endpoint is not shadowed by slug route                      0.02s  
@@ -280,11 +222,11 @@ Zend Engine v4.3.36, Copyright (c) Zend Technologies
   ✓ index respects per page param                                        0.02s  
   ✓ index filters by multiple category slugs                             0.01s  
   ✓ index defaults to twenty per page                                    0.02s  
-  ✓ index caps per page at one hundred                                   0.04s  
+  ✓ index caps per page at one hundred                                   0.05s  
   ✓ index ignores non numeric per page                                   0.02s  
 
    PASS  Tests\Feature\ProfileApiTest
-  ✓ customer can update name and phone                                   0.02s  
+  ✓ customer can update name and phone                                   0.01s  
   ✓ changing email resets verification                                   0.01s  
   ✓ keeping the same email keeps verification                            0.01s  
   ✓ email conflicts are 422                                              0.01s  
@@ -311,7 +253,7 @@ Zend Engine v4.3.36, Copyright (c) Zend Technologies
   ✓ contact validation rejects garbage                                   0.01s  
 
    PASS  Tests\Feature\PushNotificationTest
-  ✓ cancelled transition pushes notification                             0.02s  
+  ✓ cancelled transition pushes notification                             0.01s  
   ✓ retrying transition pushes notification                              0.01s  
   ✓ delivered transition pushes notification                             0.01s  
   ✓ notification listener is queued not synchronous                      0.01s  
@@ -339,27 +281,40 @@ Zend Engine v4.3.36, Copyright (c) Zend Technologies
   ✓ returns null when order has no rider                                 0.01s  
   ✓ returns null when rider has no location                              0.01s  
   ✓ cannot view other customers order rider location                     0.01s  
-  ✓ returns most recent location when multiple exist                     0.01s  
+  ✓ returns most recent location when multiple exist                     0.02s  
   ✓ rider can update location                                            0.01s  
-  ✓ rider location update sets recorded at                               0.02s  
-  ✓ rider location update overwrites previous                            0.01s  
+  ✓ rider location update sets recorded at                               0.01s  
+  ✓ rider location update keeps previous points for the delivery trail   0.01s  
   ✓ non rider cannot update location                                     0.01s  
   ✓ location update requires valid coordinates                           0.01s  
+  ✓ rider location update attaches to active orders only                 0.01s  
+  ✓ customer can view order scoped rider trail                           0.01s  
+  ✓ trail returns null when order has no rider                           0.01s  
+  ✓ cannot view other customers order trail                              0.01s  
+  ✓ customer can download order scoped rider trail as gpx                0.01s  
+  ✓ gpx download is empty but valid when order has no rider              0.01s  
+  ✓ cannot download other customers order trail gpx                      0.01s  
+  ✓ gpx download omits route when valhalla fails                         0.02s  
+  ✓ gpx download includes road matched route from valhalla               0.01s  
 
    PASS  Tests\Feature\RiderOrderGuardApiTest
   ✓ mark items bought returns 422 and keeps stock when order cancelled   0.02s  
   ✓ out for delivery returns 422 and order stays cancelled               0.01s  
-  ✓ rider cannot advance out for delivery with unbought items            0.10s  
+  ✓ rider cannot advance out for delivery with unbought items            0.01s  
 
    PASS  Tests\Feature\RoutingEndpointTest
   ✓ geometry returns metrics even when osrm is unavailable               0.01s  
   ✓ geometry returns osrm geometry and metrics                           0.01s  
   ✓ route endpoint shape is unchanged                                    0.01s  
+  ✓ geometry returns valhalla geometry and precision                     0.01s  
   ✓ geometry rejects out of range coordinates                            0.01s  
+  ✓ navigation passthrough forwards body verbatim to valhalla            0.01s  
+  ✓ navigation passthrough rejects malformed body                        0.01s  
+  ✓ navigation passthrough returns 502 when valhalla unavailable         0.01s  
 
    PASS  Tests\Feature\SalesAndBannersTest
   ✓ logistics officer is locked out of sales                             0.01s  
-  ✓ store operator sees only own store sales                             0.02s  
+  ✓ store operator sees only own store sales                             0.01s  
   ✓ owner cannot touch another store sale                                0.01s  
   ✓ owner create forces own store                                        0.01s  
   ✓ developer can create chain wide sale                                 0.01s  
@@ -373,11 +328,11 @@ Zend Engine v4.3.36, Copyright (c) Zend Technologies
   ✓ public banners expose special summary for sale banners               0.01s  
   ✓ owner cannot link another stores sale                                0.01s  
 
-   PASS  Tests\Feature\SeededCatalogueMediaTest
-  ✓ every seeded product image resolves to a real file                   0.04s  
-  ✓ every seeded product images array resolves to real files             0.03s  
-  ✓ no catalogue endpoint emits a dead or svg media url                  0.09s  
-  ✓ store inventory emits only resolvable media urls                     0.04s  
+   FAIL  Tests\Feature\SeededCatalogueMediaTest
+  ⨯ every seeded product image resolves to a real file
+  ⨯ every seeded product images array resolves to real files
+  ⨯ no catalogue endpoint emits a dead or svg media url
+  ⨯ store inventory emits only resolvable media urls
 
    PASS  Tests\Feature\SpecialsEndpointTest
   ✓ index lists only active specials within their window                 0.01s  
@@ -404,56 +359,101 @@ Zend Engine v4.3.36, Copyright (c) Zend Technologies
   ✓ valid transition succeeds                                            0.01s  
 
    PASS  Tests\Feature\TrackingEndpointTest
-  ✓ view endpoint captures behavioral signal                             0.02s  
+  ✓ view endpoint captures behavioral signal                             0.01s  
   ✓ search endpoint captures explicit intent                             0.01s  
   ✓ contact endpoint captures strong purchase intent                     0.01s  
   ✓ all tracking endpoints use rate limiting                             0.01s  
   ────────────────────────────────────────────────────────────────────────────  
-   FAILED  Tests\Feature\DatabaseSeedingTest > seed creates demo logins for…    
-  Demo owner must own the flagship store
-Failed asserting that 1 is identical to null.
+   FAILED  Tests\Feature\SeededCatalogueMediaTest >…   ModelNotFoundException   
+  No query results for model [App\Models\Category].
 
-  at tests/Feature/DatabaseSeedingTest.php:55
-     51▕         $owner = User::where('email', 'owner@cannacollective.club')->first();
-     52▕         $this->assertNotNull($owner);
-     53▕         $this->assertSame(UserRole::StoreOwner, $owner->role);
-     54▕         $this->assertTrue(Hash::check('password', $owner->password));
-  ➜  55▕         $this->assertSame(
-     56▕             Store::where('slug', 'durban-central')->first()?->id,
-     57▕             $owner->store?->id,
-     58▕             'Demo owner must own the flagship store'
-     59▕         );
+  at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:689
+    685▕         if (! is_null($model = $this->first($columns))) {
+    686▕             return $model;
+    687▕         }
+    688▕ 
+  ➜ 689▕         throw (new ModelNotFoundException)->setModel(get_class($this->model));
+    690▕     }
+    691▕ 
+    692▕     /**
+    693▕      * Execute the query and get the first result or call a callback.
 
-  1   tests/Feature/DatabaseSeedingTest.php:55
+      [2m+1 vendor frames [22m
+  2   database/seeders/ProductSeeder.php:152
+      [2m+23 vendor frames [22m
+  26  tests/Feature/SeededCatalogueMediaTest.php:38
 
   ────────────────────────────────────────────────────────────────────────────  
-   FAILED  Tests\Feature\DatabaseSeedingTest > seeding twice is idempotent      
-  Failed asserting that null is not null.
+   FAILED  Tests\Feature\SeededCatalogueMediaTest >…   ModelNotFoundException   
+  No query results for model [App\Models\Category].
 
-  at tests/Feature/DatabaseSeedingTest.php:97
-     93▕ 
-     94▕         $owner = User::where('email', 'owner@cannacollective.club')->first();
-     95▕         $flagship = Store::where('slug', 'durban-central')->first();
-     96▕         $this->assertNotNull($owner);
-  ➜  97▕         $this->assertNotNull($flagship);
-     98▕         $this->assertSame(
-     99▕             (int) $owner->id,
-    100▕             (int) $flagship->owner_id,
-    101▕             'Re-seeding must keep the demo owner on the flagship store'
+  at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:689
+    685▕         if (! is_null($model = $this->first($columns))) {
+    686▕             return $model;
+    687▕         }
+    688▕ 
+  ➜ 689▕         throw (new ModelNotFoundException)->setModel(get_class($this->model));
+    690▕     }
+    691▕ 
+    692▕     /**
+    693▕      * Execute the query and get the first result or call a callback.
 
-  1   tests/Feature/DatabaseSeedingTest.php:97
+      [2m+1 vendor frames [22m
+  2   database/seeders/ProductSeeder.php:152
+      [2m+23 vendor frames [22m
+  26  tests/Feature/SeededCatalogueMediaTest.php:38
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SeededCatalogueMediaTest >…   ModelNotFoundException   
+  No query results for model [App\Models\Category].
+
+  at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:689
+    685▕         if (! is_null($model = $this->first($columns))) {
+    686▕             return $model;
+    687▕         }
+    688▕ 
+  ➜ 689▕         throw (new ModelNotFoundException)->setModel(get_class($this->model));
+    690▕     }
+    691▕ 
+    692▕     /**
+    693▕      * Execute the query and get the first result or call a callback.
+
+      [2m+1 vendor frames [22m
+  2   database/seeders/ProductSeeder.php:152
+      [2m+23 vendor frames [22m
+  26  tests/Feature/SeededCatalogueMediaTest.php:38
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SeededCatalogueMediaTest >…   ModelNotFoundException   
+  No query results for model [App\Models\Category].
+
+  at vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:689
+    685▕         if (! is_null($model = $this->first($columns))) {
+    686▕             return $model;
+    687▕         }
+    688▕ 
+  ➜ 689▕         throw (new ModelNotFoundException)->setModel(get_class($this->model));
+    690▕     }
+    691▕ 
+    692▕     /**
+    693▕      * Execute the query and get the first result or call a callback.
+
+      [2m+1 vendor frames [22m
+  2   database/seeders/ProductSeeder.php:152
+      [2m+23 vendor frames [22m
+  26  tests/Feature/SeededCatalogueMediaTest.php:38
 
 
-  Tests:    2 failed, 481 passed (1592 assertions)
-  Duration: 7.71s
+  Tests:    4 failed, 503 passed (1422 assertions)
+  Duration: 6.18s
 
 ```
 ### bootstrap/cache
 ```
 total 40
-drwxr-xr-x 2 runner runner  4096 Nov 16 11:16 .
-drwxr-xr-x 3 runner runner  4096 Nov 16 11:16 ..
--rw-r--r-- 1 runner runner    14 Nov 16 11:16 .gitignore
--rwxr-xr-x 1 runner runner   960 Nov 16 11:16 packages.php
--rwxr-xr-x 1 runner runner 21492 Nov 16 11:16 services.php
+drwxr-xr-x 2 runner runner  4096 Dec  5 06:35 .
+drwxr-xr-x 3 runner runner  4096 Dec  5 06:34 ..
+-rw-r--r-- 1 runner runner    14 Dec  5 06:34 .gitignore
+-rwxr-xr-x 1 runner runner   960 Dec  5 06:35 packages.php
+-rwxr-xr-x 1 runner runner 21492 Dec  5 06:35 services.php
 ```
