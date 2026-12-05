@@ -80,7 +80,10 @@ describe('ProductsClient (products page does not crash)', () => {
 
     renderWithClient(<ProductsClient />)
 
-    expect(await screen.findByText('Nothing matches your search')).toBeTruthy()
+    expect(await screen.findByText('Online products are being added')).toBeTruthy()
+    expect(
+      screen.getByText('Browse an aisle while the Spargs online catalogue is prepared.'),
+    ).toBeTruthy()
   })
 
   it('renders the error state when the API fails', async () => {
