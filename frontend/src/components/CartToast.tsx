@@ -54,7 +54,7 @@ export default function CartToast() {
             <Link
               href="/cart"
               className="font-semibold underline underline-offset-2 hover:opacity-80 shrink-0 px-1 py-1"
-              style={{ color: '#254B3B' }}
+              style={{ color: '#00468B' }}
             >
               View
             </Link>

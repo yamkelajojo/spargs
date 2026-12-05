@@ -7,6 +7,7 @@ import MapContainer from '@/components/MapContainer'
 import type { MapMarker } from '@/components/MapContainer'
 import { useStores } from '@/lib/query'
 import { escapeHtml } from '@/lib/escapeHtml'
+import Link from 'next/link'
 
 export default function StoresClient() {
   const { data: stores = [], isLoading: loading, error } = useStores()
@@ -31,27 +32,28 @@ export default function StoresClient() {
       <div className="max-w-7xl mx-auto px-4 py-8 min-h-[70vh]">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="font-display text-2xl sm:text-4xl font-bold mb-2">Our Stores</h1>
-          <p className="text-gray-500 mb-8">Find a Canna Collective store near you in Durban.</p>
+          <p className="text-gray-500 mb-8">Find your local Spargs in Kokstad and the Eastern Cape.</p>
         </motion.div>
 
-        <motion.div
+        {stores.length > 0 && <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
           className="h-[400px] rounded-xl overflow-hidden border border-white/5 mb-12"
         >
           <MapContainer
-            center={[-29.825, 31.00]}
+            center={[stores[0]?.latitude ?? -29.825, stores[0]?.longitude ?? 31.00]}
             zoom={11}
             markers={markers}
             fitBounds={bounds.length > 0 ? bounds : undefined}
           />
-        </motion.div>
+        </motion.div>}
 
         {fetchError ? (
           <div className="text-center py-16 text-red-500">
             <p className="text-lg font-medium">{fetchError}</p>
-            <p className="text-sm mt-1">Give it another try in a moment.</p>
+            <p className="text-sm mt-1">Please contact us for store details in the meantime.</p>
+            <Link href="/contact" className="mt-4 inline-flex text-sm font-semibold text-primary hover:text-primary-dark">Contact Spargs →</Link>
           </div>
         ) : loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

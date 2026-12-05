@@ -160,11 +160,11 @@ export default function OrderTrackingMap({
       }
       if (routePoints.length > 1) {
         const latlngs = routePoints.map(p => [p.lat, p.lng] as [number, number])
-        polylineRef.current = L.polyline(latlngs, { color: '#254B3B', weight: 4, opacity: 0.85 }).addTo(mapInstance)
+        polylineRef.current = L.polyline(latlngs, { color: '#00468B', weight: 4, opacity: 0.85 }).addTo(mapInstance)
       } else if (storeLat != null && storeLng != null && deliveryLat != null && deliveryLng != null) {
         polylineRef.current = L.polyline(
           [[storeLat, storeLng], [deliveryLat, deliveryLng]],
-          { color: '#254B3B', weight: 3, opacity: 0.65, dashArray: '8 6' },
+          { color: '#00468B', weight: 3, opacity: 0.65, dashArray: '8 6' },
         ).addTo(mapInstance)
       }
     }

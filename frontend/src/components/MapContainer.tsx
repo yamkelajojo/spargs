@@ -41,7 +41,7 @@ function cannacollectivePinIcon(L: any) {
     html: `
       <svg width="30" height="40" viewBox="0 0 36 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Canna Collective store location">
         <path d="M18 1C8.6 1 1 8.6 1 18c0 5.5 3.2 11.6 6.4 16.4 3.3 5 6.9 9 8.9 11 .9.9 2.5.9 3.4 0 2-2 5.6-6 8.9-11C31.8 29.6 35 23.5 35 18 35 8.6 27.4 1 18 1z"
-          fill="#254B3B" stroke="#ffffff" stroke-width="2"/>
+          fill="#00468B" stroke="#ffffff" stroke-width="2"/>
         <circle cx="18" cy="17" r="9.5" fill="${PIN_BADGE_NAVY}"/>
         <g transform="translate(12.85, 11.55) scale(0.43)">
           <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"

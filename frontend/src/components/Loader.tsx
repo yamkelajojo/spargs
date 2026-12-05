@@ -1,12 +1,12 @@
-import { CannaSpinner } from './CannaSpinner';
+import { SpargsLoadingIndicator } from './brand/SpargsLoadingIndicator';
 
 /**
- * Canna Collective loading indicator — the emblem as a spinner.
+ * Shared loading status for Spargs screens.
  *
  * The paint flows through the emblem's own tones rather than a hard-coded
  * surface colour, so the same component reads on paper and on forest:
- *   - tone="brand" (default) → forest emblem and bronze orbit on light surfaces
- *   - tone="light"           → paper emblem and pale bronze orbit on dark surfaces
+ *   - tone="brand" (default) → Spargs orange bars on light surfaces
+ *   - tone="light"           → same mark on dark surfaces
  *
  * The wrapper owns the accessible status message. The spinner itself is
  * decorative so assistive tech announces "Loading" once, not twice.
@@ -28,9 +28,8 @@ export function Loader({
       role="status"
       aria-live="polite"
     >
-      <CannaSpinner
+      <SpargsLoadingIndicator
         size={size}
-        tone={tone === 'light' ? 'light' : 'dark'}
         decorative
       />
       <span className="sr-only">{label}</span>

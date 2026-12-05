@@ -110,16 +110,16 @@ describe('ProductsClient (products page does not crash)', () => {
     const nav = screen.getByRole('navigation', { name: /browse categories/i })
     expect(within(nav).getByRole('button', { name: 'All Products' }).getAttribute('aria-current')).toBe('true')
 
-    fireEvent.click(within(nav).getByRole('button', { name: 'Edibles' }))
+    fireEvent.click(within(nav).getByRole('button', { name: 'Fruits & Vegetables' }))
 
     await vi.waitFor(() => {
       expect(mockGetAllProducts).toHaveBeenLastCalledWith(
-        expect.objectContaining({ categories: 'edibles' })
+        expect.objectContaining({ categories: 'fruits-vegetables' })
       )
     })
     // The active marker moved to Edibles and the section heading updated.
-    expect(within(nav).getByRole('button', { name: 'Edibles' }).getAttribute('aria-current')).toBe('true')
+    expect(within(nav).getByRole('button', { name: 'Fruits & Vegetables' }).getAttribute('aria-current')).toBe('true')
     expect(within(nav).getByRole('button', { name: 'All Products' }).getAttribute('aria-current')).toBeNull()
-    expect(screen.getByRole('heading', { level: 2, name: /edibles/i })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: /fruits & vegetables/i })).toBeTruthy()
   })
 })

@@ -46,7 +46,7 @@ const EMPTY_SLIDE: BannerSlide = {
   ctaLabel: "",
   url: "",
   bgType: "gradient",
-  colors: ["#254B3B", "#1B3A2D"],
+  colors: ["#00468B", "#002B5C"],
   pattern: "",
 };
 

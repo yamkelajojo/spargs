@@ -32,7 +32,7 @@ export function AirtimeTicker() {
           </div>
 
           <p className="text-sm text-text-muted max-w-xl text-center leading-relaxed">
-            Pick up airtime, data, and bill payments at any Canna Collective store &mdash; MTN, Vodacom, Cell C, Telkom, and rain.
+            Ask in store about airtime, data and bill payment services from leading South African networks.
           </p>
         </div>
       </div>

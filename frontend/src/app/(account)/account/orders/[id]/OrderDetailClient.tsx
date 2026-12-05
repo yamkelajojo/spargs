@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import ErrorNotice from '@/components/ErrorNotice'
-import { CannaSpinner } from '@/components/CannaSpinner'
+import { SpargsLoadingIndicator } from '@/components/brand/SpargsLoadingIndicator'
 import { motion } from 'motion/react'
 import { ArrowLeft, Loader2, MapPin, CreditCard, Star, AlertCircle, XCircle, CheckCircle, User, Package, Bike, Clock, Navigation } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
@@ -131,7 +131,7 @@ export default function OrderDetailClient({ id }: { id: string }) {
     return (
       <>
         <main className="flex min-h-[40vh] items-center justify-center px-4 py-20">
-          <CannaSpinner size={40} />
+          <SpargsLoadingIndicator size={40} />
         </main>
       </>
     )

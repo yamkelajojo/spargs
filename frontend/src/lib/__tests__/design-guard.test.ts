@@ -43,15 +43,15 @@ function findLines(pattern: RegExp, allow?: (line: string) => boolean): string[]
  * Guard: accent (danger) and primary-dark must be visually distinct.
  * Previously they were essentially the same dark red — a manager could not
  * tell a hovered primary from a resting destructive. This test pins the fix:
- * forest stays forest, red stays red.
+ * Spargs navy and orange stay distinct.
  */
 describe("design tokens — accent vs primary-dark", () => {
   it("defines distinct intent colors", () => {
     const cfg = readTailwind();
-    // primary is forest, accent is red
-    expect(cfg).toContain("#254B3B"); // forest
-    expect(cfg).toContain("#1B3A2D"); // forest-strong, distinct from red
-    expect(cfg).toContain("#DC2626"); // red-600
+    expect(cfg).toContain("#00468B"); // primary navy
+    expect(cfg).toContain("#002B5C"); // midnight navy
+    expect(cfg).toContain("#F37021"); // orange
+    expect(cfg).toContain("#FF8538"); // highlight orange
     // Old conflated values must be gone as assignments (comments may mention them)
     expect(cfg).not.toMatch(/accent:\s*'#CC0000'/);
     // Old accent string form must be gone — now an object with dark/light

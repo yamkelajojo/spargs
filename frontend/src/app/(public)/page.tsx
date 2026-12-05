@@ -6,14 +6,13 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, ShoppingBag, Bike, Store, Shield, Star, Search, MapPin } from 'lucide-react'
-import { ProductCarousel } from '@/components/ProductCarousel'
 import { AirtimeTicker } from '@/components/AirtimeTicker'
 import { DownloadTheApp } from '@/components/DownloadTheApp'
 import { CommunityBanner } from '@/components/CommunityBanner'
 import { BannerCarousel } from '@/components/BannerCarousel'
-import { ErrorFallback } from '@/components/ErrorFallback'
 import CategoryGrid from '@/components/CategoryGrid'
-import { useTrendingProducts, usePopularProducts, useNewArrivals, useBanners, useCategories } from '@/lib/query'
+import { categoryImages, spargsAisles } from '@/lib/category-images'
+import { useBanners, useCategories } from '@/lib/query'
 import { spring, ease } from '@/lib/motion/tokens'
 
 export default function HomePage() {
@@ -21,11 +20,10 @@ export default function HomePage() {
   const [searchValue, setSearchValue] = useState('')
   const shouldReduce = useReducedMotion()
 
-  const trendingQuery = useTrendingProducts()
-  const popularQuery = usePopularProducts()
-  const newArrivalsQuery = useNewArrivals()
-  const { data: banners = [], isLoading: bannersLoading, isError: bannersError, refetch: refetchBanners } = useBanners()
+  const { data: banners = [], isLoading: bannersLoading } = useBanners()
   const { data: categories = [], isLoading: categoriesLoading } = useCategories()
+  const liveAisles = categories.filter(category => Boolean(categoryImages[category.slug]))
+  const aisles = liveAisles.length ? liveAisles : spargsAisles
 
   return (
     <>
@@ -50,7 +48,7 @@ export default function HomePage() {
                 className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 backdrop-blur-md border border-gray-200/50 shadow-sm mb-6"
               >
                 <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse shadow-[0_0_6px_rgba(34,197,94,0.5)]" />
-                <span className="text-[11px] font-semibold tracking-wide text-gray-700">3 stores live in Durban</span>
+                <span className="text-[11px] font-semibold tracking-wide text-gray-700">Your local supermarket in Kokstad</span>
               </motion.div>
 
               <motion.h1
@@ -60,9 +58,9 @@ export default function HomePage() {
                 }}
                 className="font-display text-[32px] sm:text-[44px] md:text-[52px] lg:text-[60px] font-bold text-gray-900 leading-[0.95] tracking-[-0.03em]"
               >
-                Your members&apos; range,
+                Your local Spargs,
                 <br />
-                <span className="text-primary">delivered to your door</span>
+                <span className="text-primary">for every day.</span>
               </motion.h1>
 
               <motion.p
@@ -72,7 +70,7 @@ export default function HomePage() {
                 }}
                 className="mt-5 text-[16px] sm:text-[18px] text-gray-600 leading-relaxed max-w-[48ch]"
               >
-                Shop the Canna Collective members&apos; range across our stores. Our Riders bring your order to your doorstep — fast, friendly, and for members only.
+                From fresh produce and bakery favourites to household essentials, shop your everyday list with Spargs.
               </motion.p>
 
               <motion.div
@@ -126,20 +124,20 @@ export default function HomePage() {
                   <span className="w-5 h-5 rounded-full bg-green-50 border border-green-100 flex items-center justify-center">
                     <Shield size={12} className="text-green-600" strokeWidth={2.5} />
                   </span>
-                  <span className="font-medium">Satisfaction guaranteed</span>
+                  <span className="font-medium">Picked with care</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-5 h-5 rounded-full bg-amber-50 border border-amber-100 flex items-center justify-center">
                     <Star size={12} className="text-amber-600" strokeWidth={2.5} fill="currentColor" />
                   </span>
-                  <span className="font-medium">Trusted across Durban</span>
+                  <span className="font-medium">Proudly serving Kokstad</span>
                 </span>
               </motion.div>
             </motion.div>
           </div>
         </section>
 
-        <motion.div
+        {(bannersLoading || banners.length > 0) && <motion.div
           initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 12, filter: 'blur(4px)' }}
           whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           viewport={{ once: true, margin: '-80px' }}
@@ -148,12 +146,10 @@ export default function HomePage() {
         >
           {bannersLoading ? (
             <div className="w-full h-48 md:h-64 rounded-xl shimmer border border-gray-100" />
-          ) : bannersError ? (
-            <ErrorFallback message="Couldn't load banners" onRetry={() => refetchBanners()} />
           ) : (
             <BannerCarousel banners={banners} />
           )}
-        </motion.div>
+        </motion.div>}
 
         <motion.section
           initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
@@ -179,40 +175,29 @@ export default function HomePage() {
               type="text"
               value={searchValue}
               onChange={e => setSearchValue(e.target.value)}
-              placeholder="Search edibles, drinks, oils…"
+              placeholder="Search groceries, fresh produce, household…"
               className="w-full text-[14px] bg-transparent outline-none placeholder:text-gray-400 text-gray-900"
             />
           </motion.form>
 
           <div className="mt-8">
+            <div className="mb-4 flex items-end justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">Shop by aisle</h2>
+                <p className="mt-1 text-sm text-slate-600">Find the everyday essentials and favourites you need.</p>
+              </div>
+              <Link href="/products" className="hidden shrink-0 text-sm font-semibold text-primary hover:text-primary-dark sm:inline-flex">Browse all products <span aria-hidden="true" className="ml-1">→</span></Link>
+            </div>
             {categoriesLoading ? (
-              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
-                {Array.from({ length: 6 }).map((_, i) => (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+                {Array.from({ length: 10 }).map((_, i) => (
                   <div key={i} className="h-20 rounded-card shimmer border border-gray-100" />
                 ))}
               </div>
             ) : (
-              <CategoryGrid categories={categories} />
+              <CategoryGrid categories={aisles} />
             )}
           </div>
-        </motion.section>
-
-        <motion.section initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-60px' }} variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1 } } }} className="max-w-7xl mx-auto px-4">
-          <motion.div variants={{ hidden: shouldReduce ? { opacity: 0 } : { opacity: 0, y: 12, filter: 'blur(4px)' }, visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { ease: ease.apple } } }}>
-            <ProductCarousel title="Trending Now" products={trendingQuery.data ?? []} queryResult={trendingQuery} />
-          </motion.div>
-        </motion.section>
-
-        <motion.section initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-60px' }} variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1 } } }} className="max-w-7xl mx-auto px-4">
-          <motion.div variants={{ hidden: shouldReduce ? { opacity: 0 } : { opacity: 0, y: 12, filter: 'blur(4px)' }, visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { ease: ease.apple } } }}>
-            <ProductCarousel title="Most Bought" products={popularQuery.data ?? []} queryResult={popularQuery} />
-          </motion.div>
-        </motion.section>
-
-        <motion.section initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-60px' }} variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1 } } }} className="max-w-7xl mx-auto px-4">
-          <motion.div variants={{ hidden: shouldReduce ? { opacity: 0 } : { opacity: 0, y: 12, filter: 'blur(4px)' }, visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { ease: ease.apple } } }}>
-            <ProductCarousel title="New Arrivals" products={newArrivalsQuery.data ?? []} queryResult={newArrivalsQuery} />
-          </motion.div>
         </motion.section>
 
         <section className="max-w-7xl mx-auto px-4 py-16 sm:py-20">
@@ -232,9 +217,9 @@ export default function HomePage() {
               className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-6 relative"
             >
               {[
-                { icon: ShoppingBag, title: 'Browse & Add', desc: 'Explore the members’ range — edibles, drinks, oils — and add to your allocation.', accent: 'bg-gray-900', light: 'bg-gray-50' },
-                { icon: Store, title: 'We Pick & Pack', desc: 'Your nearest Canna Collective store hand-picks your order with care, checking freshness and packing with love.', accent: 'bg-primary', light: 'bg-primary-light' },
-                { icon: Bike, title: 'Rider Delivers', desc: 'A dedicated motorbike Rider brings it straight to your door. Track live, get notified, enjoy.', accent: 'bg-success', light: 'bg-green-50' },
+                { icon: ShoppingBag, title: 'Build your basket', desc: 'Browse the aisles and add your household favourites to one easy order.', accent: 'bg-gray-900', light: 'bg-gray-50' },
+                { icon: Store, title: 'We pick your order', desc: 'Your Spargs team selects your groceries and packs them with care.', accent: 'bg-primary', light: 'bg-primary-light' },
+                { icon: Bike, title: 'Choose delivery', desc: 'Arrange delivery or collection with your local store.', accent: 'bg-success', light: 'bg-green-50' },
               ].map((item, i) => (
                 <motion.div
                   key={i}
@@ -295,7 +280,7 @@ function HeroBackground() {
           className="absolute inset-0"
         >
           <Image
-            src="/images/web-background/SpargsSupermaeketFrontEntrance.webp"
+            src="/images/web-background/SpargsSupermaeketFrontEntrance.JPEG"
             alt=""
             fill
             priority
@@ -307,8 +292,8 @@ function HeroBackground() {
         </motion.div>
       )}
 
-      <div className="absolute inset-0 bg-gradient-to-r from-white/92 via-white/60 to-[#FFF3E8]/20" />
-      <div className="absolute inset-0 bg-gradient-to-t from-white/75 via-transparent to-[#FFF5ED]/20" />
+      <div className="absolute inset-0 bg-gradient-to-r from-white/88 via-white/34 to-[#FFF3E8]/5" />
+      <div className="absolute inset-0 bg-gradient-to-t from-white/38 via-transparent to-[#FFF5ED]/10" />
 
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.3 }} className="absolute -top-32 right-0 w-[34rem] h-[34rem] rounded-full bg-primary/10 blur-3xl" />
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.5 }} className="absolute bottom-0 left-1/4 w-96 h-64 rounded-full bg-[#FFB27A]/10 blur-3xl" />

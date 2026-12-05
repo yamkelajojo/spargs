@@ -113,8 +113,8 @@ function SaleEditor({
   });
   const [withBanner, setWithBanner] = useState(false);
   const [bannerColors, setBannerColors] = useState<string[]>([
-    "#254B3B",
-    "#1B3A2D",
+    "#00468B",
+    "#002B5C",
   ]);
   const [productSearch, setProductSearch] = useState("");
   const [formError, setFormError] = useState<string | null>(null);

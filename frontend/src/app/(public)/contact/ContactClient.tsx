@@ -2,14 +2,8 @@
 
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { Send, MapPin, Phone, Mail, Clock, Loader2, CheckCircle } from 'lucide-react'
+import { Send, MapPin, Phone, Mail, Loader2, CheckCircle } from 'lucide-react'
 import { api, ApiError } from '@/lib/api'
-
-const stores = [
-  { name: 'Canna Collective Berea', address: '123 Berea Road, Berea, Durban', phone: '(031) 201-1234', hours: 'Mon–Sat 7am–8pm, Sun 8am–6pm' },
-  { name: 'Canna Collective Umbilo', address: '45 Umbilo Road, Durban Central', phone: '(031) 202-5678', hours: 'Mon–Sat 7am–8pm, Sun 8am–6pm' },
-  { name: 'Canna Collective Phoenix', address: '78 Phoenix Highway, Phoenix, Durban', phone: '(031) 203-9012', hours: 'Mon–Sat 7am–8pm, Sun 8am–6pm' },
-]
 
 export default function ContactClient() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' })
@@ -92,7 +86,7 @@ export default function ContactClient() {
                     value={form.phone}
                     onChange={e => setForm(p => ({ ...p, phone: e.target.value }))}
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none"
-                    placeholder="(031) 000-0000"
+                    placeholder="+27 00 000 0000"
                   />
                 </div>
                 <div>
@@ -142,42 +136,19 @@ export default function ContactClient() {
               <div className="space-y-3 text-sm">
                 <div className="flex items-start gap-3">
                   <MapPin size={16} className="text-primary mt-0.5" />
-                  <span className="text-gray-600">Durban, South Africa</span>
+                  <span className="text-gray-600">Kokstad, South Africa</span>
                 </div>
                 <div className="flex items-start gap-3">
                   <Phone size={16} className="text-primary mt-0.5" />
-                  <span className="text-gray-600">(031) 000-0000</span>
+                  <a href="tel:0437117500" className="text-gray-600 hover:text-primary">043 711 7500</a>
                 </div>
                 <div className="flex items-start gap-3">
                   <Mail size={16} className="text-primary mt-0.5" />
-                  <span className="text-gray-600">info@cannacollective.club</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Clock size={16} className="text-primary mt-0.5" />
-                  <span className="text-gray-600">Mon–Sat 7am–8pm<br />Sun 8am–6pm</span>
+                  <a href="mailto:info@spargsgroup.co.za" className="text-gray-600 hover:text-primary">info@spargsgroup.co.za</a>
                 </div>
               </div>
             </div>
-
-            {stores.map(store => (
-              <div key={store.name} className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
-                <h3 className="font-display font-semibold mb-2">{store.name}</h3>
-                <div className="space-y-1.5 text-sm text-gray-500">
-                  <div className="flex items-start gap-2">
-                    <MapPin size={14} className="mt-0.5 flex-shrink-0" />
-                    <span>{store.address}</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <Phone size={14} className="mt-0.5 flex-shrink-0" />
-                    <span>{store.phone}</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <Clock size={14} className="mt-0.5 flex-shrink-0" />
-                    <span>{store.hours}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
+            <p className="text-sm leading-relaxed text-gray-600">For store-specific availability and trading hours, please call our team.</p>
           </motion.div>
         </div>
       </div>

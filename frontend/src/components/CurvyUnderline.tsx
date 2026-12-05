@@ -11,7 +11,7 @@ interface CurvyUnderlineProps {
 }
 
 export default function CurvyUnderline({
-  color = '#254B3B',
+  color = '#00468B',
   width = 140,
   thickness = 3,
   className = '',

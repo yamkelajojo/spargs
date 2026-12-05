@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CartToast from '@/components/CartToast';
-import { AgeGate } from '@/components/AgeGate';
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -27,7 +26,6 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       </AnimatePresence>
       <Footer />
       <CartToast />
-      <AgeGate />
     </>
   );
 }

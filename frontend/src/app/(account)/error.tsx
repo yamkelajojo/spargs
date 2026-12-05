@@ -12,8 +12,8 @@ export default function AccountError({
       <div className="rounded-2xl border border-primary/20 bg-surface p-10 shadow-sm">
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" stroke="#254B3B" strokeWidth="2" />
-            <path d="M12 8v4m0 4h.01" stroke="#254B3B" strokeWidth="2" strokeLinecap="round" />
+            <circle cx="12" cy="12" r="10" stroke="#00468B" strokeWidth="2" />
+            <path d="M12 8v4m0 4h.01" stroke="#00468B" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </div>
 

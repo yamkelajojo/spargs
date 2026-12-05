@@ -15,7 +15,7 @@ export interface ColorPickerProps {
 }
 
 export const BRAND_COLOR_SWATCHES = [
-  '#254B3B', // Canna Collective Orange
+  '#00468B', // Canna Collective Orange
   '#C2410C', // Burnt Orange
   '#F59E0B', // Warm Amber
   '#DC2626', // Deal Crimson
@@ -44,7 +44,7 @@ export function normalizeHex(input: string): string | null {
 }
 
 export function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  const norm = normalizeHex(hex) ?? '#254B3B'
+  const norm = normalizeHex(hex) ?? '#00468B'
   const n = parseInt(norm.slice(1), 16)
   return {
     r: (n >> 16) & 255,
@@ -182,7 +182,7 @@ export default function ColorPicker({
   const popoverRef = useRef<HTMLDivElement>(null)
   const spectrumRef = useRef<HTMLDivElement>(null)
 
-  const safeHex = normalizeHex(value) ?? '#254B3B'
+  const safeHex = normalizeHex(value) ?? '#00468B'
   const initialHsv = hexToHsv(safeHex)
 
   const [open, setOpen] = useState(false)
@@ -494,7 +494,7 @@ export default function ColorPicker({
                         onChange(norm)
                       }
                     }}
-                    placeholder="#254B3B"
+                    placeholder="#00468B"
                     className="flex-1 min-w-0 px-2.5 py-1.5 border border-gray-200 rounded-lg font-mono text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                   />
                   <button

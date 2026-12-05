@@ -7,14 +7,12 @@
  * one they are on.
  */
 export const BRAND = {
-  name: 'Canna Collective',
-  shortName: 'Canna',
-  tagline: "members' collective",
-  legalName: 'Canna Collective',
-  domain: 'cannacollective.club',
-  supportEmail: 'hello@cannacollective.club',
+  name: 'Spargs',
+  shortName: 'Spargs',
+  tagline: 'your local store',
+  legalName: 'Spargs',
+  domain: 'spargs.co.za',
+  supportEmail: 'hello@spargs.co.za',
   /** Minimum age for membership, in whole years. */
   minimumAge: 18,
-  /** localStorage key holding the browser-side age confirmation. */
-  ageStorageKey: 'cc_age_verified',
 } as const

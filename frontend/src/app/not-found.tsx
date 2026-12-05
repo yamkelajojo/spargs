@@ -1,14 +1,13 @@
 import Link from 'next/link';
-import { Logo } from '@/components/Logo';
+import { SpargsLogo } from '@/components/brand/SpargsLogo';
 
 export default function NotFound() {
   return (
     <div className="flex min-h-[80vh] flex-col items-center justify-center px-6 text-center">
-      <Logo variant="stacked" size={36} tone="dark" />
+      <SpargsLogo variant="primary-stacked" size={120} decorative />
 
       <h1
-        className="mt-8 font-bold text-foreground"
-        style={{ fontFamily: 'var(--font-handlee), cursive', fontSize: '6rem', lineHeight: 1 }}
+        className="mt-8 font-display text-[6rem] font-bold leading-none text-foreground"
       >
         404
       </h1>

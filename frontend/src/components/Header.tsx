@@ -9,7 +9,7 @@ import { useAuthStore } from '@/stores/auth-store'
 import { useCartStore } from '@/stores/cart-store'
 import { navLinks } from '@/lib/navigation'
 import NavLink from '@/components/NavLink'
-import { Logo } from '@/components/Logo'
+import { SpargsLogo } from '@/components/brand/SpargsLogo'
 import AnimatedNumber from '@/components/AnimatedNumber'
 
 const cubic: [number, number, number, number] = [0.4, 0.01, 0.165, 0.99]
@@ -118,7 +118,7 @@ export default function Header() {
       <header className="sticky top-0 z-50 bg-surface/90 backdrop-blur-md border-b border-border/60">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-1.5 hover:opacity-90 transition-opacity">
-            <Logo variant="lockup" size={26} tone="dark" />
+            <SpargsLogo variant="horizontal-compact" size={152} decorative />
           </Link>
 
           <nav className="hidden lg:flex items-center gap-6">

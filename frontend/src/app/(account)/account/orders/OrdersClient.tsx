@@ -7,7 +7,7 @@ import { ChevronRight, ShoppingBag, Package } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import { useOrders } from '@/lib/query'
 import EmptyState from '@/components/EmptyState'
-import { CannaSpinner } from '@/components/CannaSpinner'
+import { SpargsLoadingIndicator } from '@/components/brand/SpargsLoadingIndicator'
 import ErrorNotice from '@/components/ErrorNotice'
 import Select from '@/components/ui/select'
 import { statusConfig } from '@/lib/motion/variants'
@@ -28,7 +28,7 @@ export default function OrdersClient() {
     return (
       <>
         <main className="flex min-h-[40vh] items-center justify-center px-4 py-20">
-          <CannaSpinner size={40} />
+          <SpargsLoadingIndicator size={40} />
         </main>
       </>
     )

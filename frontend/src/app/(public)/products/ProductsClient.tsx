@@ -3,16 +3,29 @@
 import { useState, useRef, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
-import { Search, SlidersHorizontal, ShoppingCart } from 'lucide-react'
+import { Search, SlidersHorizontal, ShoppingCart, RefreshCw } from 'lucide-react'
 import ProductCard from '@/components/ProductCard'
+import CategoryGrid from '@/components/CategoryGrid'
 import type { Product } from '@/types'
 import { useAllProducts, useCategories } from '@/lib/query'
+import { spargsAisles } from '@/lib/category-images'
 
 export const FILTER_GROUPS = [
   { label: 'All', slugs: null as string[] | null },
-  { label: 'Edibles', slugs: ['edibles'] as string[] },
+  { label: 'Fruits & Vegetables', slugs: ['fruits-vegetables'] as string[] },
+  { label: 'Meat & Poultry', slugs: ['meat-poultry'] as string[] },
+  { label: 'Bakery', slugs: ['bakery'] as string[] },
+  { label: 'Dairy & Eggs', slugs: ['dairy-eggs'] as string[] },
   { label: 'Beverages', slugs: ['beverages'] as string[] },
-  { label: 'Oils & Tinctures', slugs: ['oils-tinctures'] as string[] },
+  { label: 'Snacks & Treats', slugs: ['snacks-treats'] as string[] },
+  { label: 'Pantry Staples', slugs: ['pantry-staples'] as string[] },
+  { label: 'Frozen Foods', slugs: ['frozen-foods'] as string[] },
+  { label: 'Household', slugs: ['household'] as string[] },
+  { label: 'Baby & Toddler', slugs: ['baby-toddler'] as string[] },
+  { label: 'Health & Beauty', slugs: ['health-beauty'] as string[] },
+  { label: 'Pet Supplies', slugs: ['pet-supplies'] as string[] },
+  { label: 'Ready Meals & Deli', slugs: ['ready-meals-deli'] as string[] },
+  { label: 'Stationery & School', slugs: ['stationery-school'] as string[] },
 ] as const
 
 /**
@@ -65,12 +78,20 @@ export default function ProductsClient() {
   const activeSlugs = FILTER_GROUPS.find(g => g.label === activeGroup)?.slugs
   if (activeCategorySlug) queryParams.categories = activeCategorySlug
   else if (activeSlugs) queryParams.categories = (activeSlugs as readonly string[]).join(',')
-  const { data: products = [], isLoading: productsLoading, error: productsError } = useAllProducts(queryParams)
+  const { data: fetchedProducts = [], isLoading: productsLoading, error: productsError, refetch: refetchProducts } = useAllProducts(queryParams)
+  const aisleSlugs = new Set(spargsAisles.map(category => category.slug))
+  const products = fetchedProducts.filter(product =>
+    (!product.category || aisleSlugs.has(product.category.slug)) &&
+    !product.tags?.includes('members-only') &&
+    !product.cannabinoid_profile,
+  )
 
   // Live validation: if admin creates a category (e.g. pet-supplies → home-garden)
   // the static FILTER_GROUPS would still send the old slug and "Home" would look
   // empty. Warn in dev so the drift is caught before a shopper sees it.
-  const { data: categories = [] } = useCategories()
+  const { data: fetchedCategories = [] } = useCategories()
+  const liveCategories = fetchedCategories.filter(category => aisleSlugs.has(category.slug))
+  const categories = liveCategories.length ? liveCategories : spargsAisles
   useEffect(() => {
     if (!categories.length) return
     const known = (categories as { slug: string }[]).map(c => c.slug)
@@ -135,8 +156,8 @@ export default function ProductsClient() {
               active item goes bold with a brand-orange rule. */}
         <aside className="hidden lg:block">
           <div className="sticky top-24">
-            <h1 className="font-display text-4xl font-extrabold uppercase tracking-tight mb-1">Menu</h1>
-            <p className="text-gray-500 text-sm mb-8 pr-4">Browse the Canna Collective members&apos; range — edibles, drinks and oils for registered members.</p>
+            <h1 className="font-display text-4xl font-extrabold uppercase tracking-tight mb-1">Shop groceries</h1>
+            <p className="text-gray-500 text-sm mb-8 pr-4">Shop everyday groceries, fresh food and household essentials from your local Spargs.</p>
 
             <nav aria-label="Browse categories">
               <ul className="space-y-0.5">
@@ -198,7 +219,7 @@ export default function ProductsClient() {
           {/* ── Mobile / tablet header: title, search and filter pills ── */}
           <div className="lg:hidden">
             <h1 className="font-display text-[1.75rem] leading-tight sm:text-4xl font-bold mb-1.5 sm:mb-2">Products</h1>
-            <p className="text-gray-500 text-sm sm:text-base mb-4 sm:mb-6">Browse the Canna Collective members&apos; range — edibles, drinks and oils for registered members.</p>
+            <p className="text-gray-500 text-sm sm:text-base mb-4 sm:mb-6">Shop everyday groceries, fresh food and household essentials from your local Spargs.</p>
 
             <div className="relative max-w-md mb-4 sm:mb-6">
               <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -284,9 +305,16 @@ export default function ProductsClient() {
           <motion.div layout transition={{ layout: layoutTransition }}>
           <AnimatePresence initial={false} mode="popLayout">
           {fetchError ? (
-            <motion.div key="error" layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-center py-16 text-red-500">
-              <p className="text-lg font-medium">{fetchError}</p>
-              <p className="text-sm mt-1">Give it another try in a moment.</p>
+            <motion.div key="error" layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="py-8">
+              <div role="alert" className="mb-7 flex flex-col items-center rounded-card border border-border bg-white px-5 py-7 text-center shadow-sm">
+                <p className="text-lg font-semibold text-foreground">{fetchError}</p>
+                <p className="mt-1 text-sm text-slate-600">The aisle photos are ready while online stock is reconnecting.</p>
+                <button type="button" onClick={() => void refetchProducts()} className="mt-4 inline-flex items-center gap-2 rounded-button bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-dark">
+                  <RefreshCw size={15} aria-hidden="true" /> Try again
+                </button>
+              </div>
+              <h2 className="mb-4 text-xl font-bold text-foreground">Browse the aisles</h2>
+              <CategoryGrid categories={categories} />
             </motion.div>
           ) : loading ? (
             <motion.div key="loading" layout className={grid} aria-hidden="true">
@@ -304,8 +332,8 @@ export default function ProductsClient() {
               className="text-center py-16 text-gray-400"
             >
               <ShoppingCart size={40} className="mx-auto mb-3 opacity-50" />
-              <p className="text-lg">Nothing matches your search</p>
-              <p className="text-sm mt-1">Try adjusting your search or filter.</p>
+              <p className="text-lg">{debouncedSearch || activeCategorySlug || activeGroup !== 'All' ? 'Nothing matches your search' : 'Online products are being added'}</p>
+              <p className="text-sm mt-1">{debouncedSearch || activeCategorySlug || activeGroup !== 'All' ? 'Try adjusting your search or filter.' : 'Browse an aisle while the Spargs online catalogue is prepared.'}</p>
             </motion.div>
           ) : (
             <motion.div key="products" layout className={grid}>

@@ -11,7 +11,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { formatDateTime } from '@/lib/dates'
 import { orderStatusLabel, riderLabel, riderName } from '@/lib/labels'
 import ErrorState from '@/components/admin/ErrorState'
-import { CannaSpinner } from '@/components/CannaSpinner'
+import { SpargsLoadingIndicator } from '@/components/brand/SpargsLoadingIndicator'
 import Select from '@/components/ui/select'
 
 const allowedRoles = ['store_manager', 'logistics_officer', 'store_owner', 'developer']
@@ -72,7 +72,7 @@ export default function DispatchConsoleClient() {
   if (authLoading) {
     return (
       <main className="flex min-h-[40vh] items-center justify-center px-4 py-20">
-        <CannaSpinner size={40} />
+        <SpargsLoadingIndicator size={40} />
       </main>
     )
   }

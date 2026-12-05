@@ -1,0 +1,11 @@
+@keyframes spargs-shimmer { to { transform: translateX(100%); } }
+.spargs-shimmer-track { overflow: hidden; position: relative; }
+.spargs-shimmer-track::after { content: ""; position: absolute; inset: 0 auto 0 -60%; width: 50%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .45), transparent); animation: spargs-shimmer 1.6s ease-in-out infinite; }
+@keyframes spargs-sunrise-bar { 0%, 100% { opacity: .55; transform: scaleX(.94); } 50% { opacity: 1; transform: scaleX(1); } }
+.spargs-bar-pulse { transform-origin: center; animation: spargs-sunrise-bar 1.4s ease-in-out infinite; }
+@keyframes spargs-shake { 20%, 60% { transform: translateX(-3px); } 40%, 80% { transform: translateX(3px); } }
+.spargs-input-shake { animation: spargs-shake .36s ease-in-out; }
+@keyframes spargs-particle-burst { to { opacity: 0; transform: translate(var(--particle-x), var(--particle-y)) scale(.2); } }
+.spargs-wishlist-particle { animation: spargs-particle-burst .5s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .spargs-shimmer-track::after, .spargs-bar-pulse, .spargs-input-shake, .spargs-wishlist-particle { animation: none !important; transform: none !important; } }
+[data-low-end="true"] .spargs-shimmer-track::after, [data-low-end="true"] .spargs-bar-pulse, [data-low-end="true"] .spargs-input-shake, [data-low-end="true"] .spargs-wishlist-particle { animation: none !important; transform: none !important; }

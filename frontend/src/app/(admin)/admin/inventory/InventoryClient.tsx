@@ -8,7 +8,7 @@ import { useAuthStore } from '@/stores/auth-store'
 import { useStores } from '@/lib/query'
 import Select from '@/components/ui/select'
 import Tooltip from '@/components/ui/tooltip'
-import { CannaSpinner } from '@/components/CannaSpinner'
+import { SpargsLoadingIndicator } from '@/components/brand/SpargsLoadingIndicator'
 import { toast } from 'sonner'
 import {
   Package, Search, AlertTriangle, RefreshCw,
@@ -96,7 +96,7 @@ export default function InventoryClient() {
   if (authLoading) {
     return (
       <main className="flex min-h-[40vh] items-center justify-center px-4 py-20">
-        <CannaSpinner size={40} />
+        <SpargsLoadingIndicator size={40} />
       </main>
     )
   }

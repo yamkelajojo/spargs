@@ -8,7 +8,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useDispatchRiders, useStores } from "@/lib/query";
 import { orderStatusLabel, riderLabel, riderName } from "@/lib/labels";
 import { toast } from "sonner";
-import { CannaSpinner } from "@/components/CannaSpinner";
+import { SpargsLoadingIndicator } from "@/components/brand/SpargsLoadingIndicator";
 import {
   ShoppingCart,
   Search,
@@ -231,7 +231,7 @@ export default function StoreOrdersClient() {
   if (authLoading) {
     return (
       <main className="flex min-h-[40vh] items-center justify-center px-4 py-20">
-        <CannaSpinner size={40} />
+        <SpargsLoadingIndicator size={40} />
       </main>
     );
   }

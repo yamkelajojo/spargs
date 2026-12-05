@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Package, Bike, MapPin, Clock, CheckCircle, AlertCircle } from 'lucide-react'
 import { useOrder } from '@/lib/query'
-import { CannaSpinner } from '@/components/CannaSpinner'
+import { SpargsLoadingIndicator } from '@/components/brand/SpargsLoadingIndicator'
 import OrderTrackingMap from '@/components/OrderTrackingMap'
 import { statusConfig } from '@/lib/motion/variants'
 import { formatDateTime } from '@/lib/dates'
@@ -16,7 +16,7 @@ export default function TrackingClient({ id }: { id: string }) {
   if (isLoading) {
     return (
       <main className="flex min-h-[40vh] flex-col items-center justify-center px-4 py-20">
-        <CannaSpinner size={40} decorative />
+        <SpargsLoadingIndicator size={40} decorative />
         <p className="text-sm text-gray-500 mt-4">Loading order tracking…</p>
       </main>
     )

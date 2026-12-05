@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'motion/react'
 import { Mail } from 'lucide-react'
 import { ease, time } from '@/lib/motion/tokens'
 import { Loader } from '@/components/Loader'
-import { Logo } from '@/components/Logo'
+import { SpargsLogo } from '@/components/brand/SpargsLogo'
 import PasswordField from '@/components/PasswordField'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -75,11 +75,11 @@ export default function LoginClient() {
             {/* The lockup is a way home. Extra room below it: the "cares
                 enough" tagline sits absolutely under the wordmark, so the
                 heading needs breathing space to clear it. */}
-            <Link href="/" aria-label="Canna Collective — back to the homepage" className="block mb-9 transition-opacity hover:opacity-80">
-              <Logo variant="lockup" size={40} tone="dark" />
+            <Link href="/" aria-label="Spargs — back to the homepage" className="block mb-9 transition-opacity hover:opacity-80">
+              <SpargsLogo variant="horizontal-lockup" size={220} decorative />
             </Link>
             <h1 className="font-display text-3xl font-bold mb-2 text-center">Welcome back</h1>
-            <p className="text-gray-500 text-center">Sign in to your Canna Collective account.</p>
+            <p className="text-gray-500 text-center">Sign in to your Spargs account.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">

@@ -198,7 +198,7 @@ export default function CartDrawer({ open, onClose }: Props) {
             className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-3 bg-gray-900/90 backdrop-blur-xl text-white px-4 py-3 rounded-button shadow-[0_8px_24px_rgba(0,0,0,0.2),0_0_0_1px_rgba(255,255,255,0.1)] border border-white/10 text-[13px]"
           >
             <span className="font-medium">Removed</span>
-            <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={undo} className="font-semibold underline underline-offset-2 hover:opacity-80 px-2 py-0.5 rounded-full bg-white/10" style={{ color: '#254B3B' }}>
+            <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={undo} className="font-semibold underline underline-offset-2 hover:opacity-80 px-2 py-0.5 rounded-full bg-white/10" style={{ color: '#00468B' }}>
               Undo
             </motion.button>
           </motion.div>

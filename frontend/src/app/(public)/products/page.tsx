@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import ProductsClient from './ProductsClient'
 
 export const metadata: Metadata = {
-  title: 'Products — Canna Collective',
+  title: 'Groceries',
   description: 'Browse our full range of groceries and household essentials.',
 }
 

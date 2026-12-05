@@ -29,7 +29,7 @@ export function NavigationProgress() {
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           exit={{ opacity: 0, y: -2, filter: 'blur(2px)' }}
           transition={{ duration: shouldReduceMotion ? 0.1 : 0.25, ease: ease.apple }}
-          className="fixed top-0 left-0 right-0 z-[60] h-[2.5px] bg-gradient-to-r from-primary via-[#8A5B22] to-primary shadow-[0_0_12px_rgba(138,91,34,0.4)] origin-left"
+          className="fixed top-0 left-0 right-0 z-[60] h-[2.5px] bg-gradient-to-r from-primary via-[#C4510F] to-primary shadow-[0_0_12px_rgba(138,91,34,0.4)] origin-left"
           style={{
             scaleX: progress,
           }}

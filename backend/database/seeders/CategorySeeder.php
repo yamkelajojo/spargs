@@ -3,25 +3,39 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Database\Seeder;
 
 class CategorySeeder extends Seeder
 {
     public function run(): void
     {
-        // Keep customer browsing focused on the current member range.
+        // Match the actual supermarket aisle folders in assets/images/products.
         $categories = [
-            ['name' => 'Edibles', 'slug' => 'edibles', 'sort_order' => 1],
-            ['name' => 'Beverages', 'slug' => 'beverages', 'sort_order' => 2],
-            ['name' => 'Oils & Tinctures', 'slug' => 'oils-tinctures', 'sort_order' => 3],
+            ['name' => 'Fruits & Vegetables', 'slug' => 'fruits-vegetables', 'sort_order' => 1],
+            ['name' => 'Meat & Poultry', 'slug' => 'meat-poultry', 'sort_order' => 2],
+            ['name' => 'Bakery', 'slug' => 'bakery', 'sort_order' => 3],
+            ['name' => 'Dairy & Eggs', 'slug' => 'dairy-eggs', 'sort_order' => 4],
+            ['name' => 'Beverages', 'slug' => 'beverages', 'sort_order' => 5],
+            ['name' => 'Snacks & Treats', 'slug' => 'snacks-treats', 'sort_order' => 6],
+            ['name' => 'Pantry Staples', 'slug' => 'pantry-staples', 'sort_order' => 7],
+            ['name' => 'Frozen Foods', 'slug' => 'frozen-foods', 'sort_order' => 8],
+            ['name' => 'Household', 'slug' => 'household', 'sort_order' => 9],
+            ['name' => 'Baby & Toddler', 'slug' => 'baby-toddler', 'sort_order' => 10],
+            ['name' => 'Health & Beauty', 'slug' => 'health-beauty', 'sort_order' => 11],
+            ['name' => 'Pet Supplies', 'slug' => 'pet-supplies', 'sort_order' => 12],
+            ['name' => 'Ready Meals & Deli', 'slug' => 'ready-meals-deli', 'sort_order' => 13],
+            ['name' => 'Stationery & School', 'slug' => 'stationery-school', 'sort_order' => 14],
         ];
 
         foreach ($categories as $cat) {
-            // Idempotent: re-seeding must not die on the unique slug.
-            Category::firstOrCreate(['slug' => $cat['slug']], $cat);
+            Category::updateOrCreate(['slug' => $cat['slug']], [...$cat, 'is_active' => true]);
         }
 
-        // Retain old category rows for history, but keep them out of browsing.
-        Category::whereNotIn('slug', ['edibles', 'beverages', 'oils-tinctures'])->update(['is_active' => false]);
+        Category::whereNotIn('slug', array_column($categories, 'slug'))->update(['is_active' => false]);
+
+        // Existing demo SKUs belong to the former cannabis storefront. Keep
+        // their order history intact, but never expose them in Spargs aisles.
+        Product::query()->update(['is_active' => false]);
     }
 }

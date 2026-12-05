@@ -13,8 +13,8 @@ import React from "react";
 
 vi.mock("motion/react", async () => (await import("@/test/motion-mock")).default);
 
-vi.mock("@/components/Logo", () => ({
-  Logo: () => React.createElement("span", { "data-testid": "logo" }, "Canna Collective"),
+vi.mock("@/components/brand/SpargsLogo", () => ({
+  SpargsLogo: () => React.createElement("span", { "data-testid": "spargs-logo" }, "Spargs"),
 }));
 vi.mock("@/components/Loader", () => ({
   Loader: () => React.createElement("span", { "data-testid": "loader" }),

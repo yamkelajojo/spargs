@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { motion } from 'motion/react'
 import { CheckCircle2, XCircle } from 'lucide-react'
 import { api } from '@/lib/api'
-import { CannaSpinner } from '@/components/CannaSpinner'
+import { SpargsLoadingIndicator } from '@/components/brand/SpargsLoadingIndicator'
 
 /**
  * Landing page for the signed verification links in emails. The email links
@@ -53,7 +53,7 @@ export default function VerifyEmailClient() {
         {state === 'verifying' && (
           <>
             <div className="mb-6 flex justify-center">
-              <CannaSpinner size={56} decorative />
+              <SpargsLoadingIndicator size={56} decorative />
             </div>
             <h1 className="font-display text-3xl font-bold mb-2">Verifying your email…</h1>
           </>

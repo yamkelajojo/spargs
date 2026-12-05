@@ -5,7 +5,7 @@ import { motion } from 'motion/react'
 import { User, Mail, Phone, Loader2, Save, CheckCircle, MailCheck } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth-store'
 import ErrorNotice from '@/components/ErrorNotice'
-import { CannaSpinner } from '@/components/CannaSpinner'
+import { SpargsLoadingIndicator } from '@/components/brand/SpargsLoadingIndicator'
 import { api } from '@/lib/api'
 import AddressBookSection from './AddressBookSection'
 import { roleLabel } from '@/lib/labels'
@@ -56,7 +56,7 @@ export default function ProfileClient() {
     return (
       <>
         <main className="flex min-h-[40vh] items-center justify-center px-4 py-20">
-          <CannaSpinner size={40} />
+          <SpargsLoadingIndicator size={40} />
         </main>
       </>
     )
