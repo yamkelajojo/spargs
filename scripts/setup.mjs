@@ -9,12 +9,14 @@
  * prints as a concrete next step instead of failing silently.
  */
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { planJunctions } from './lib/junctions.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const IS_WIN = process.platform === 'win32';
+const SOURCE_ROOT = process.env.SPARGS_MAP_SOURCE ?? path.resolve(ROOT, '..', 'cannacollective');
 
 const green = (s) => `\x1b[32m${s}\x1b[0m`;
 const red = (s) => `\x1b[31m${s}\x1b[0m`;
@@ -34,7 +36,32 @@ function check(command, args) {
   return res.status === 0;
 }
 
-console.log('Canna Collective setup\n---------------');
+console.log('Spargs setup\n---------------');
+
+function applyJunctions() {
+  const plan = planJunctions({
+    platform: process.platform,
+    repoRoot: ROOT,
+    sourceRoot: SOURCE_ROOT,
+    exists: (p) => existsSync(p),
+    sourceExists: (p) => existsSync(p),
+  });
+  for (const j of plan) {
+    if (j.action === 'exists') {
+      console.log(green(`• ${j.name}: shared link already present`));
+    } else if (j.action === 'manual') {
+      console.log(yellow(`• ${j.name}: source missing. Run:`));
+      console.log(yellow(`  ${j.command}`));
+    } else {
+      if (process.platform !== 'win32') mkdirSync(path.dirname(j.link), { recursive: true });
+      const res = spawnSync(j.command, { shell: true, stdio: 'inherit' });
+      if (res.status === 0) console.log(green(`• ${j.name}: shared link created`));
+      else { console.log(yellow(`• ${j.name}: could not create link. Run:`)); console.log(yellow(`  ${j.command}`)); }
+    }
+  }
+}
+
+applyJunctions();
 
 // 1. Node apps -------------------------------------------------------------
 for (const app of ['frontend', 'mobile']) {
