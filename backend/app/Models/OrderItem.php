@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class OrderItem extends Model
 {
+    use SoftDeletes, HasFactory;
+
     protected $guarded = ['id'];
 
     /**
@@ -32,8 +37,16 @@ class OrderItem extends Model
             'total_price' => 'decimal:2',
             'product_snapshot' => 'array',
             'bought_at' => 'datetime',
+            'department' => 'string', // grocery|nxiba|fuel|homeware
+            'sku_snapshot' => 'string',
+            'product_variant_id' => 'integer',
         ];
     }
+
+    protected $fillable = [
+        'order_id', 'product_id', 'quantity', 'unit_price', 'total_price',
+        'product_snapshot', 'bought_at', 'department', 'sku_snapshot', 'product_variant_id',
+    ];
 
     public function order(): BelongsTo
     {
@@ -48,5 +61,40 @@ class OrderItem extends Model
     public function storeProduct(): BelongsTo
     {
         return $this->belongsTo(StoreProduct::class);
+    }
+
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\ProductVariant::class, 'product_variant_id');
+    }
+
+    public function scopeGrocery(Builder $query): Builder
+    {
+        return $query->where('department', 'grocery');
+    }
+
+    public function scopeExpress(Builder $query): Builder
+    {
+        return $query->where('department', 'express');
+    }
+
+    public function scopeNxiba(Builder $query): Builder
+    {
+        return $query->where('department', 'nxiba');
+    }
+
+    public function scopeFuel(Builder $query): Builder
+    {
+        return $query->where('department', 'fuel');
+    }
+
+    public function scopeHomeware(Builder $query): Builder
+    {
+        return $query->where('department', 'homeware');
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('quantity', '>', 0);
     }
 }

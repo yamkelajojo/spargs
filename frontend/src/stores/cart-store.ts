@@ -1,107 +1,78 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { CartItem, Product } from '@/types'
-import { api } from '@/lib/api'
+import type { SpargsCartItem, SERVICE_GROUPS, ServiceGroupKey } from '@/types'
 
-interface CartState {
-  items: CartItem[]
-  addItem: (product: Product, quantity?: number) => void
-  decrementItem: (productId: number) => void
-  removeItem: (productId: number) => void
-  restoreItem: (product: Product, quantity: number) => void
-  updateQuantity: (productId: number, quantity: number) => void
-  clearCart: () => void
-  total: number
+export interface CartState {
+  items: SpargsCartItem[]
+  storeId: number | null
+  serviceGroup: ServiceGroupKey | null
+  addItem: (item: SpargsCartItem, storeId: number) => void
+  removeItem: (productId: number, variantId?: number | null) => void
+  clear: () => void
   itemCount: number
-  distinctCount: number
-  totalQuantity: number
-  syncToServer: () => Promise<{ data: CartItem[]; dropped: { product_id: number; reason: string }[] } | undefined>
-}
-
-function computeDerived(items: CartItem[]) {
-  const itemCount = items.reduce((sum, i) => sum + i.quantity, 0)
-  const totalQuantity = itemCount
-  const distinctCount = items.length
-  const total = items.reduce((sum, i) => sum + Number(i.product.effective_price ?? i.product.sale_price ?? i.product.price) * i.quantity, 0)
-  return { itemCount, totalQuantity, distinctCount, total }
+  total: number
+  group: ServiceGroupKey | null
 }
 
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
-      ...computeDerived([]),
-      addItem: (product, quantity = 1) => {
-        const items = get().items
-        const existing = items.find(i => i.product.id === product.id)
-        if (existing) {
-          const newQty = Math.min(existing.quantity + quantity, 8)
-          const next = items.map(i => i.product.id === product.id ? { ...i, quantity: newQty } : i)
-          set({ ...computeDerived(next), items: next })
-        } else {
-          const next = [...items, { product, quantity: Math.min(quantity, 8) }]
-          set({ ...computeDerived(next), items: next })
-        }
-      },
-      decrementItem: (productId) => {
-        const items = get().items
-        const existing = items.find(i => i.product.id === productId)
-        if (existing) {
-          if (existing.quantity > 1) {
-            const next = items.map(i => i.product.id === productId ? { ...i, quantity: i.quantity - 1 } : i)
-            set({ ...computeDerived(next), items: next })
-          } else {
-            const next = items.filter(i => i.product.id !== productId)
-            set({ ...computeDerived(next), items: next })
+      storeId: null,
+      serviceGroup: null,
+      addItem: (item, storeId) => {
+        set(state => {
+          const newGroup = item.serviceGroup || 'main'
+          // Service group boundary enforcement (spec §8.3)
+          // Main basket = grocery + express. Nxiba basket = separate.
+          if (state.serviceGroup && state.serviceGroup !== newGroup) {
+            // Cross-group add: clear previous basket
+            return { items: [item], storeId, serviceGroup: newGroup }
           }
-        }
+
+          const existingIndex = state.items.findIndex(
+            i => i.product.id === item.product.id && i.productVariantId === item.productVariantId
+          )
+
+          if (existingIndex !== -1) {
+            const newItems = [...state.items]
+            newItems[existingIndex].quantity += item.quantity
+            return { items: newItems, storeId, serviceGroup: newGroup }
+          }
+
+          return { items: [...state.items, item], storeId, serviceGroup: newGroup }
+        })
       },
-      removeItem: (productId) => {
-        const next = get().items.filter(i => i.product.id !== productId)
-        set({ ...computeDerived(next), items: next })
+      removeItem: (productId, variantId = null) => {
+        set(state => ({
+          items: state.items.filter(i => i.product.id !== productId || i.productVariantId !== variantId),
+        }))
       },
-      restoreItem: (product, quantity) => {
-        const items = get().items
-        const existing = items.find(i => i.product.id === product.id)
-        if (existing) {
-          const next = items.map(i => i.product.id === product.id ? { ...i, quantity: Math.min(i.quantity + quantity, 8) } : i)
-          set({ ...computeDerived(next), items: next })
-        } else {
-          const next = [...items, { product, quantity: Math.min(quantity, 8) }]
-          set({ ...computeDerived(next), items: next })
-        }
+      clear: () => set({ items: [], storeId: null, serviceGroup: null }),
+      get itemCount() {
+        return get().items.reduce((sum, i) => sum + i.quantity, 0)
       },
-      updateQuantity: (productId, quantity) => {
-        if (quantity <= 0) {
-          const next = get().items.filter(i => i.product.id !== productId)
-          set({ ...computeDerived(next), items: next })
-          return
-        }
-        const next = get().items.map(i => i.product.id === productId ? { ...i, quantity: Math.min(Math.max(quantity, 1), 8) } : i)
-        set({ ...computeDerived(next), items: next })
+      get total() {
+        return get().items.reduce((sum, i) => sum + (i.product.effective_price || i.product.price) * i.quantity, 0)
       },
-      clearCart: () => set({ items: [], ...computeDerived([]) }),
-      syncToServer: async () => {
-        const items = get().items
-        const res = await api.syncCart(items.map(i => ({ product_id: i.product.id, quantity: i.quantity })))
-        if (res?.data) {
-          const serverItems: typeof items = res.data.map((ci: CartItem) => ({
-            product: ci.product,
-            quantity: ci.quantity,
-          }))
-          set({ ...computeDerived(serverItems), items: serverItems })
-        }
-        return res
+      get group() {
+        return get().serviceGroup
       },
     }),
     {
-      name: 'cart-storage',
-      partialize: (state) => ({ items: state.items }),
+      name: 'spargs-cart',
+      partialize: state => ({ items: state.items, storeId: state.storeId, serviceGroup: state.serviceGroup }),
       merge: (persistedState, currentState) => {
-        const persisted = persistedState as { items: CartItem[] } | undefined
+        const persisted = persistedState as { items: SpargsCartItem[] } | undefined
         const items = persisted?.items ?? currentState.items
-        return { ...currentState, ...computeDerived(items), items }
-      },
+        return { ...currentState, ...{
+          items,
+          storeId: persisted?.storeId ?? currentState.storeId,
+          serviceGroup: persisted?.serviceGroup ?? currentState.serviceGroup,
+          itemCount: items.reduce((sum, i) => sum + i.quantity, 0),
+          total: items.reduce((sum, i) => sum + (i.product.effective_price || i.product.price) * i.quantity, 0),
+          group: persisted?.serviceGroup ?? null
+        } },
     }
   )
 )

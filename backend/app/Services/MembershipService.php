@@ -6,18 +6,26 @@ use App\Models\User;
 use Illuminate\Support\Str;
 
 /**
- * Enrols a verified adult as a Canna Collective member.
+ * Spargs Multi-Service: No membership gating (Spec §4 Non-goals).
+ * Service retained for legacy compatibility but logic neutralised.
  *
- * Membership is free and is created as part of registration. The service owns
- * the membership number format so every entry point (web, mobile, future admin
- * enrolment) produces the same identifier.
+ * Membership is not required for Spargs (family-owned retail).
+ * The service is kept for API contract compatibility but does not enforce age/membership.
  */
 class MembershipService
 {
-    public const MINIMUM_AGE = 18;
+    // Spargs Multi-Service: No minimum age (Spec §4 Non-goals)
+    public const MINIMUM_AGE = 0;
 
     public function enrol(User $user, string $dateOfBirth): User
     {
+        // Spargs Multi-Service: No enrolment logic needed (Spec §4 Non-goals).
+        // User is already created via RegisterRequest (Phase 2).
+        // Membership number and age_verified_at are handled by User model casts.
+        
+        return $user;
+    }
+}
         $user->forceFill([
             'date_of_birth' => $dateOfBirth,
             'age_verified_at' => now(),

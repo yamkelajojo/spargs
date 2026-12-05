@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import ProfileClient from './ProfileClient'
 
 export const metadata: Metadata = {
-  title: 'My Profile — Canna Collective',
+  title: 'My Profile — Spargs',
   description: 'Manage your Canna Collective account profile.',
 }
 

@@ -4,7 +4,7 @@ import { useSession } from '../stores/session';
 import { useNavigationSignal } from '../stores/navigationSignal';
 import { storage, STORAGE_KEYS } from '../lib/storage';
 import { SplashScreen } from '../features/onboarding/SplashScreen';
-import { AgeGateScreen } from '../features/onboarding/AgeGateScreen';
+// REMOVED AgeGateScreen (Spargs is not cannabis-restricted)
 import { OnboardingScreen } from '../features/onboarding/OnboardingScreen';
 import { StorePickerScreen } from '../features/store/StorePickerScreen';
 import { AuthScreen } from '../features/auth/AuthScreen';
@@ -32,17 +32,12 @@ export function RootNavigator() {
   const user = useSession((s) => s.user);
   const signal = useNavigationSignal((s) => s.v);
   const [onboardingSeen, setOnboardingSeen] = useState<boolean | undefined>(undefined);
-  const [ageVerified, setAgeVerified] = useState<boolean | undefined>(undefined);
+  // REMOVED ageVerified state (no gate)
   const prevBranch = useRef<string | null>(null);
 
   useEffect(() => {
-    let alive = true;
-    storage.get<boolean>(STORAGE_KEYS.ageVerified).then((verified) => {
-      if (alive) setAgeVerified(verified === true);
-    });
-    return () => {
-      alive = false;
-    };
+    // No age gate storage check needed
+    return () => {};
   }, [signal]);
 
   useEffect(() => {
@@ -51,23 +46,11 @@ export function RootNavigator() {
     }
   }, [status, signal]);
 
-  if (status === 'boot' || ageVerified === undefined) {
+  if (status === 'boot') {
     return <SplashScreen />;
   }
 
-  // The gate is the front door for every visitor, signed in or not, rider or
-  // customer. Confirming once is enough; registration still validates DOB.
-  if (!ageVerified) {
-    return (
-      <AgeGateScreen
-        onVerified={() => {
-          void storage.set(STORAGE_KEYS.ageVerified, true);
-          setAgeVerified(true);
-        }}
-      />
-    );
-  }
-
+  // No AgeGateScreen for Spargs (spec §4 Non-goals)
   // Show splash while resolving onboarding state for guests
   if (status === 'guest' && onboardingSeen === undefined) {
     return <SplashScreen />;
@@ -78,11 +61,8 @@ export function RootNavigator() {
   const branch = showOnboarding ? 'onboarding' : isRider ? 'rider' : 'customer';
   const navigatorKey = `${branch}-${signal}`;
 
-  // Keep prev branch in sync for potential analytics/deep-link handling
   prevBranch.current = branch;
 
-  // Built outside the returned fragment so the location gate is a sibling of
-  // the navigator (never a screen child) and keeps the original indentation.
   const stackNavigator = (
     <Stack.Navigator
       key={navigatorKey}
@@ -114,7 +94,6 @@ export function RootNavigator() {
               presentation: 'modal',
               animation: 'slide_from_bottom',
               animationDuration: 340,
-              gestureEnabled: true,
             }}
           />
         </>

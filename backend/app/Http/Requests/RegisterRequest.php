@@ -25,6 +25,8 @@ class RegisterRequest extends FormRequest
                 'date',
                 'after:1900-01-01',
                 'before:today',
+                // Spargs Multi-Service: No age gate restriction (spec §4 Non-goals).
+                // Any age is allowed for general account creation (grocery/express/nxiba/fuel/homeware).
                 function (string $attribute, mixed $value, Closure $fail): void {
                     try {
                         $age = Carbon::parse((string) $value)->age;
@@ -32,9 +34,9 @@ class RegisterRequest extends FormRequest
                         return; // the `date` rule already reports invalid input
                     }
 
-                    if ($age < 18) {
-                        $fail('You must be at least 18 years old to join Canna Collective.');
-                    }
+                    // REMOVED: if ($age < 18) { $fail('You must be at least 18 years old to join Canna Collective.'); }
+                    // Spargs allows registration for all ages (family-owned retail).
+                    // Age verification is only relevant for specific restricted items (none in v1 Spargs).
                 },
             ],
         ];
@@ -50,7 +52,7 @@ class RegisterRequest extends FormRequest
             'password.required' => 'Password is required.',
             'password.min' => 'Password must be at least 8 characters.',
             'password.confirmed' => 'Password confirmation does not match.',
-            'date_of_birth.required' => 'Your date of birth is required to verify membership.',
+            'date_of_birth.required' => 'Your date of birth is required.', // Spargs: generic requirement
             'date_of_birth.date' => 'Please provide a valid date of birth.',
             'date_of_birth.before' => 'Your date of birth must be in the past.',
             'date_of_birth.after' => 'Please provide a valid date of birth.',
