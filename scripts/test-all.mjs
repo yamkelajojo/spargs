@@ -37,6 +37,7 @@ if (TYPECHECK) {
   results.push(run('frontend typecheck', 'npx', ['tsc', '--noEmit'], 'frontend'));
   results.push(run('mobile typecheck', 'npx', ['tsc', '--noEmit'], 'mobile'));
 } else {
+  results.push(run('repo scripts (node --test)', 'node', ['--test', 'scripts/__tests__'], '.'));
   if (phpAvailable()) {
     results.push(run('backend (php artisan test)', 'php', ['artisan', 'test'], 'backend'));
   } else {

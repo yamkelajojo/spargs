@@ -1,17 +1,17 @@
 {
   "expo": {
-    "name": "Canna Collective",
-    "slug": "cannacollective-mobile",
+    "name": "Spargs",
+    "slug": "spargs-mobile",
     "version": "1.0.0",
     "sdkVersion": "58.0.0",
     "description": "Pinned to Expo SDK 58. See mobile/README.md#sdk-pin and AGENTS.md.",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "scheme": "cannacollective",
+    "scheme": "spargs",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "club.cannacollective.mobile"
+      "bundleIdentifier": "za.co.spargs.mobile"
     },
     "android": {
       "androidStatusBar": {
@@ -25,7 +25,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "club.cannacollective.mobile"
+      "package": "za.co.spargs.mobile"
     },
     "web": {
       "favicon": "./assets/favicon.png",

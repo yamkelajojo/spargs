@@ -1,11 +1,11 @@
 {
-  "name": "cannacollective",
+  "name": "spargs",
   "private": true,
   "version": "1.0.0",
-  "description": "Durban supermarket chain — Laravel API + Next.js web + Expo mobile. Root scripts only; the three apps keep their own package.json.",
+  "description": "Spargs — multi-service retail platform: Laravel API, Next.js web, Expo mobile.",
   "type": "module",
   "engines": {
-    "node": ">=18"
+    "node": ">=20.19 <23"
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
