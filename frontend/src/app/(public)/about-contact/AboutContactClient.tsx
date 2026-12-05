@@ -117,7 +117,7 @@ export default function AboutContactClient() {
               variants={fadeUp}
               className="mt-4 text-gray-600 max-w-2xl mx-auto leading-relaxed"
             >
-              Canna Collective is a private members' collective for adults 18 and over — cannabis edibles, drinks and oils, delivered to members across Durban.
+              Canna Collective is a private members&apos; collective for adults 18 and over — cannabis edibles, drinks and oils, delivered to members across Durban.
             </motion.p>
           </motion.div>
         </div>
@@ -205,7 +205,7 @@ export default function AboutContactClient() {
             <div className="bg-green-500 text-white rounded-xl p-8 text-center">
               <CheckCircle size={40} className="text-white mx-auto mb-3" />
               <h2 className="font-display text-base sm:text-xl font-bold text-white mb-2">Message Sent!</h2>
-              <p className="text-white text-sm">We'll get back to you as soon as possible.</p>
+              <p className="text-white text-sm">We&apos;ll get back to you as soon as possible.</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">

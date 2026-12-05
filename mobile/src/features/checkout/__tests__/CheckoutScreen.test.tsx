@@ -14,6 +14,7 @@ import type { ApiStore, ApiUser } from '../../../lib/types';
 jest.mock('../../../lib/apiClient', () => ({
   placeOrder: jest.fn(),
   validateFulfillment: jest.fn(),
+  syncCart: jest.fn(() => Promise.resolve({})),
   fetchStores: jest.fn(() => Promise.resolve([])),
   fetchAddresses: jest.fn(() => Promise.resolve([])),
 }));
@@ -213,7 +214,6 @@ describe('placing the order', () => {
     );
     await waitForButtonEnabled();
     await fireEvent.press(placeOrderButton());
-
     await waitFor(() => expect(mockReplace).toHaveBeenCalled());
     expect(placeOrder).toHaveBeenCalledTimes(1);
     const payload = (placeOrder as jest.Mock).mock.calls[0][0];

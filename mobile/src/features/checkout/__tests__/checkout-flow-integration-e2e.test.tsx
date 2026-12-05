@@ -13,6 +13,7 @@ import type { ApiStore, ApiUser } from '../../../lib/types';
 jest.mock('../../../lib/apiClient', () => ({
   placeOrder: jest.fn(),
   validateFulfillment: jest.fn(),
+  syncCart: jest.fn(() => Promise.resolve({})),
   fetchStores: jest.fn(() => Promise.resolve([])),
   fetchAddresses: jest.fn(() => Promise.resolve([])),
 }));

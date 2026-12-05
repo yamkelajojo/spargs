@@ -60,12 +60,12 @@ describe("design tokens — accent vs primary-dark", () => {
 
   it("exposes semantic radii", () => {
     const cfg = readTailwind();
-    expect(cfg).toContain("button: '12px'");
-    expect(cfg).toContain("card: '16px'");
-    expect(cfg).toContain("pill: '9999px'");
+    expect(cfg).toMatch(/button:\s*["']12px["']/);
+    expect(cfg).toMatch(/card:\s*["']16px["']/);
+    expect(cfg).toMatch(/pill:\s*["']9999px["']/);
     // Small and extra-large complete the scale (10px chips, 20px hero)
-    expect(cfg).toContain("sm: '10px'");
-    expect(cfg).toContain("xl: '20px'");
+    expect(cfg).toMatch(/sm:\s*["']10px["']/);
+    expect(cfg).toMatch(/xl:\s*["']20px["']/);
   });
 });
 

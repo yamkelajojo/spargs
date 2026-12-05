@@ -9,12 +9,16 @@
  * as SKIPPED with the exact command to run them, never silently passed.
  */
 import { spawnSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const IS_WIN = process.platform === 'win32';
 const TYPECHECK = process.argv.includes('--typecheck');
+const SCRIPT_TESTS = readdirSync(path.join(ROOT, 'scripts', '__tests__'))
+  .filter((file) => file.endsWith('.test.mjs'))
+  .map((file) => path.join('scripts', '__tests__', file));
 
 function run(label, command, args, cwd) {
   process.stdout.write(`\n\x1b[1m== ${label} ==\x1b[0m\n`);
@@ -37,7 +41,7 @@ if (TYPECHECK) {
   results.push(run('frontend typecheck', 'npx', ['tsc', '--noEmit'], 'frontend'));
   results.push(run('mobile typecheck', 'npx', ['tsc', '--noEmit'], 'mobile'));
 } else {
-  results.push(run('repo scripts (node --test)', 'node', ['--test', 'scripts/__tests__'], '.'));
+  results.push(run('repo scripts (node --test)', 'node', ['--test', ...SCRIPT_TESTS], '.'));
   if (phpAvailable()) {
     results.push(run('backend (php artisan test)', 'php', ['artisan', 'test'], 'backend'));
   } else {
