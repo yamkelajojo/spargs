@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { ApiError } from '@/lib/api'
 import { Toaster } from 'sonner'
+import { SpargsBrandProvider } from '@/components/brand/SpargsBrandProvider'
 
 /**
  * Global safety net for mutations: surfaces every unhandled mutation failure as
@@ -37,8 +38,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Toaster position="top-right" richColors closeButton />
-      {children}
+      <SpargsBrandProvider>
+        <Toaster position="top-right" richColors closeButton />
+        {children}
+      </SpargsBrandProvider>
     </QueryClientProvider>
   )
 }

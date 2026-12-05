@@ -268,10 +268,13 @@ export function getMorphInterpolator(from: BrandState, to: BrandState): (t: numb
 }
 
 const EASE_CURVES: Record<string, [number, number, number, number]> = {
+  "none": [0, 0, 1, 1],
   "power2.inOut": [0.4, 0, 0.2, 1],
   "power2.out": [0, 0, 0.2, 1],
   "power2.in": [0.4, 0, 1, 1],
+  "power3.inOut": [0.65, 0, 0.35, 1],
   "sine.inOut": [0.37, 0, 0.63, 1],
+  "back.out(1.25)": [0.34, 1.56, 0.64, 1],
   "elastic.out(1, 0.55)": [0.16, 1, 0.3, 1],
 };
 
