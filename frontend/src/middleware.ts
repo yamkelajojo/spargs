@@ -10,7 +10,10 @@ export function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
-  const session = request.cookies.get('cannacollective_session')?.value
+  // Laravel derives the cookie name from APP_NAME (`backend/.env` → Spargs),
+  // so the live session cookie is `spargs_session`. The older names are kept
+  // as fallbacks for sessions issued before the rename.
+  const session = request.cookies.get('spargs_session')?.value
     || request.cookies.get('laravel_session')?.value
     || request.cookies.get('sanctum_session')?.value
 
