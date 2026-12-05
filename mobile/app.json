@@ -1,0 +1,62 @@
+{
+  "expo": {
+    "name": "Canna Collective",
+    "slug": "cannacollective-mobile",
+    "version": "1.0.0",
+    "sdkVersion": "58.0.0",
+    "description": "Pinned to Expo SDK 58. See mobile/README.md#sdk-pin and AGENTS.md.",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "scheme": "cannacollective",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "club.cannacollective.mobile"
+    },
+    "android": {
+      "androidStatusBar": {
+        "backgroundColor": "#101712",
+        "barStyle": "light-content"
+      },
+      "adaptiveIcon": {
+        "backgroundColor": "#F6F2E9",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "club.cannacollective.mobile"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-image",
+      "expo-secure-store",
+      "expo-status-bar",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          },
+          "ios": {
+            "infoPlist": {
+              "NSAppTransportSecurity": {
+                "NSAllowsArbitraryLoads": false,
+                "NSExceptionDomains": {
+                  "localhost": {
+                    "NSExceptionAllowsInsecureHTTPLoads": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "@maplibre/maplibre-react-native"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('rider_locations', function (Blueprint $table) {
+            $table->foreignId('order_id')->nullable()->after('rider_id')->constrained()->cascadeOnDelete();
+            $table->index(['order_id', 'recorded_at']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('rider_locations', function (Blueprint $table) {
+            $table->dropIndex(['order_id', 'recorded_at']);
+            $table->dropConstrainedForeignId('order_id');
+        });
+    }
+};

@@ -1,0 +1,18 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "types": ["jest", "node"],
+    "paths": {
+      "@stadiamaps/ferrostar-core-react-native": [
+        "./node_modules/@stadiamaps/ferrostar-core-react-native/lib/index.d.ts"
+      ],
+      "@stadiamaps/ferrostar-maplibre-react-native": [
+        "./node_modules/@stadiamaps/ferrostar-maplibre-react-native/lib/index.d.ts"
+      ],
+      "@stadiamaps/ferrostar-uniffi-react-native": [
+        "./node_modules/@stadiamaps/ferrostar-uniffi-react-native/lib/typescript/module/uniffi/src/index.d.ts"
+      ]
+    }
+  }
+}

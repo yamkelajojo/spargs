@@ -1,0 +1,50 @@
+checkers_images/
+graphify-out/cache/
+graphify-out/.graphify_cached.json
+graphify-out/.graphify_python
+graphify-out/cost.json
+
+# OSRM data (large binary files)
+osrm-durban/
+osrm-durban-server.py
+osrm-server-output.log
+osrm-setup.sh
+
+# OpenStreetMap extracts and generated routing graphs (large binary data)
+assets/maps/*.osm.pbf
+assets/maps/*.gpkg
+assets/maps/*.mbtiles
+assets/maps/*.pmtiles
+assets/maps/valhalla/
+assets/maps/valhalla.json
+
+# Generated files
+__pycache__/
+*.pyc
+database.sqlite
+mobile/coverage/
+mobile/.tamagui/
+homepage-evidence.png
+
+# Process artifacts
+.unlazy/
+.impeccable/
+.scratch/
+
+# Dependencies & build caches (never commit)
+node_modules/
+*.tsbuildinfo
+
+# Playwright artifacts
+test-results/
+playwright-report/
+
+# TS incremental build artifact
+*.tsbuildinfo
+
+# Shared map data (directory junctions, never duplicate or commit)
+assets/maps/
+valhalla-src/
+
+# Local backend database
+backend/database/database.sqlite

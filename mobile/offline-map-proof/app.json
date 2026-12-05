@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Durban Offline Map Proof",
+    "slug": "durban-offline-map-proof",
+    "version": "1.0.0",
+    "android": { "package": "club.cannacollective.offlinemapproof" },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
+            "buildToolsVersion": "37.0.0",
+            "ndkVersion": "27.2.12479018"
+          }
+        }
+      ],
+      "@maplibre/maplibre-react-native"
+    ],
+    "newArchEnabled": true
+  }
+}
