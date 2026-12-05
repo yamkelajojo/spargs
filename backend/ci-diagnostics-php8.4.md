@@ -47,6 +47,7 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
 ```
 #### phpunit.log
 ```
+<<<<<<< HEAD
   ➜ 825▕             throw new QueryException(
     826▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
     827▕             );
@@ -140,6 +141,12 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\SpecialsEndpointTest > products car…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: stores.city (Connection: sqlite, SQL: insert into "stores" ("name", "slug", "address", "latitude", "longitude", "delivery_radius_km", "is_active", "updated_at", "created_at") values (Store, store-1, a, -29.85, 31.02, 10, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+  49  tests/Feature/SeededCatalogueMediaTest.php:36
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SeededCatalogueMediaTest > no catal…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -152,12 +159,80 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/SeededCatalogueMediaTest.php:36
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SeededCatalogueMediaTest > store in…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
+    821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    822▕                 );
+    823▕             }
+    824▕ 
+  ➜ 825▕             throw new QueryException(
+    826▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    827▕             );
+    828▕         }
+    829▕     }
+
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/SeededCatalogueMediaTest.php:36
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SpecialsEndpointTest > index lists…   QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
+    821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    822▕                 );
+    823▕             }
+    824▕ 
+  ➜ 825▕             throw new QueryException(
+    826▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    827▕             );
+    828▕         }
+    829▕     }
+
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SpecialsEndpointTest > products car…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
+    821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    822▕                 );
+    823▕             }
+    824▕ 
+  ➜ 825▕             throw new QueryException(
+    826▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    827▕             );
+    828▕         }
+    829▕     }
+
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/SpecialsEndpointTest.php:41
 
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\SpecialsEndpointTest > inactive pro…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: products.unit (Connection: sqlite, SQL: insert into "products" ("category_id", "name", "slug", "price", "is_active", "updated_at", "created_at") values (1, Live, live, 10, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\SpecialsEndpointTest > inactive pro…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -170,12 +245,21 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/SpecialsEndpointTest.php:73
 
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\StaffManagementTest > owner can hir…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: stores.city (Connection: sqlite, SQL: insert into "stores" ("name", "slug", "address", "latitude", "longitude", "delivery_radius_km", "is_active", "updated_at", "created_at") values (Durban Central, durban-central, 1 Smith Street, -29.8587, 31.0218, 50, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\StaffManagementTest > owner can hir…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -188,12 +272,23 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/StaffManagementTest.php:26
 
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\StaffManagementTest > owner can fir…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: stores.city (Connection: sqlite, SQL: insert into "stores" ("name", "slug", "address", "latitude", "longitude", "delivery_radius_km", "is_active", "updated_at", "created_at") values (Durban Central, durban-central, 1 Smith Street, -29.8587, 31.0218, 50, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/StaffManagementTest.php:24
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\StaffManagementTest > owner can fir…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -206,12 +301,23 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/StaffManagementTest.php:26
 
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\StaffManagementTest > owner can lis…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: stores.city (Connection: sqlite, SQL: insert into "stores" ("name", "slug", "address", "latitude", "longitude", "delivery_radius_km", "is_active", "updated_at", "created_at") values (Durban Central, durban-central, 1 Smith Street, -29.8587, 31.0218, 50, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/StaffManagementTest.php:24
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\StaffManagementTest > owner can lis…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -224,12 +330,23 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/StaffManagementTest.php:26
 
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\StaffManagementTest > developer can…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: stores.city (Connection: sqlite, SQL: insert into "stores" ("name", "slug", "address", "latitude", "longitude", "delivery_radius_km", "is_active", "updated_at", "created_at") values (Durban Central, durban-central, 1 Smith Street, -29.8587, 31.0218, 50, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/StaffManagementTest.php:24
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\StaffManagementTest > developer can…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -242,12 +359,23 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/StaffManagementTest.php:26
 
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\StaffManagementTest > roster is sco…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: stores.city (Connection: sqlite, SQL: insert into "stores" ("name", "slug", "address", "latitude", "longitude", "delivery_radius_km", "is_active", "updated_at", "created_at") values (Durban Central, durban-central, 1 Smith Street, -29.8587, 31.0218, 50, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/StaffManagementTest.php:24
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\StaffManagementTest > roster is sco…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -260,12 +388,23 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/StaffManagementTest.php:26
 
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\StaffManagementTest > store manager…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: stores.city (Connection: sqlite, SQL: insert into "stores" ("name", "slug", "address", "latitude", "longitude", "delivery_radius_km", "is_active", "updated_at", "created_at") values (Durban Central, durban-central, 1 Smith Street, -29.8587, 31.0218, 50, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/StaffManagementTest.php:24
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\StaffManagementTest > store manager…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -278,12 +417,23 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/StaffManagementTest.php:26
 
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\StaffManagementTest > store manager…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: stores.city (Connection: sqlite, SQL: insert into "stores" ("name", "slug", "address", "latitude", "longitude", "delivery_radius_km", "is_active", "updated_at", "created_at") values (Durban Central, durban-central, 1 Smith Street, -29.8587, 31.0218, 50, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/StaffManagementTest.php:24
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\StaffManagementTest > store manager…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -296,12 +446,23 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/StaffManagementTest.php:26
 
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\StoreOrderApiTest > orders are scop…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: stores.city (Connection: sqlite, SQL: insert into "stores" ("name", "slug", "address", "latitude", "longitude", "delivery_radius_km", "is_active", "updated_at", "created_at") values (SO Store A, so-store-a, a, -29.85, 31.02, 10, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/StaffManagementTest.php:24
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\StoreOrderApiTest > orders are scop…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -314,12 +475,23 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/StoreOrderApiTest.php:37
 
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\StoreOrderApiTest > store inventory…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: stores.city (Connection: sqlite, SQL: insert into "stores" ("name", "slug", "address", "latitude", "longitude", "delivery_radius_km", "is_active", "updated_at", "created_at") values (SO Store A, so-store-a, a, -29.85, 31.02, 10, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/StoreOrderApiTest.php:35
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\StoreOrderApiTest > store inventory…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -332,12 +504,23 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/StoreOrderApiTest.php:37
 
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\StoreOrderApiTest > store inventory…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: stores.city (Connection: sqlite, SQL: insert into "stores" ("name", "slug", "address", "latitude", "longitude", "delivery_radius_km", "is_active", "updated_at", "created_at") values (SO Store A, so-store-a, a, -29.85, 31.02, 10, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/StoreOrderApiTest.php:35
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\StoreOrderApiTest > store inventory…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -350,12 +533,23 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/StoreOrderApiTest.php:37
 
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\StoreOrderApiTest > store orders in…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: stores.city (Connection: sqlite, SQL: insert into "stores" ("name", "slug", "address", "latitude", "longitude", "delivery_radius_km", "is_active", "updated_at", "created_at") values (SO Store A, so-store-a, a, -29.85, 31.02, 10, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/StoreOrderApiTest.php:35
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\StoreOrderApiTest > store orders in…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -368,12 +562,23 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/StoreOrderApiTest.php:37
 
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\StoreOrderApiTest > per page is cap…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: stores.city (Connection: sqlite, SQL: insert into "stores" ("name", "slug", "address", "latitude", "longitude", "delivery_radius_km", "is_active", "updated_at", "created_at") values (SO Store A, so-store-a, a, -29.85, 31.02, 10, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/StoreOrderApiTest.php:35
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\StoreOrderApiTest > per page is cap…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -386,12 +591,23 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/StoreOrderApiTest.php:37
 
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\StoreOrderApiTest > status update o…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: stores.city (Connection: sqlite, SQL: insert into "stores" ("name", "slug", "address", "latitude", "longitude", "delivery_radius_km", "is_active", "updated_at", "created_at") values (SO Store A, so-store-a, a, -29.85, 31.02, 10, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/StoreOrderApiTest.php:35
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\StoreOrderApiTest > status update o…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -404,12 +620,23 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/StoreOrderApiTest.php:37
 
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\StoreOrderApiTest > invalid transit…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: stores.city (Connection: sqlite, SQL: insert into "stores" ("name", "slug", "address", "latitude", "longitude", "delivery_radius_km", "is_active", "updated_at", "created_at") values (SO Store A, so-store-a, a, -29.85, 31.02, 10, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/StoreOrderApiTest.php:35
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\StoreOrderApiTest > invalid transit…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -422,12 +649,23 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/StoreOrderApiTest.php:37
 
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Feature\StoreOrderApiTest > valid transitio…  QueryException   
   SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: stores.city (Connection: sqlite, SQL: insert into "stores" ("name", "slug", "address", "latitude", "longitude", "delivery_radius_km", "is_active", "updated_at", "created_at") values (SO Store A, so-store-a, a, -29.85, 31.02, 10, 1, 2026-12-05 07:16:32, 2026-12-05 07:16:32))
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/StoreOrderApiTest.php:35
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\StoreOrderApiTest > valid transitio…  QueryException   
+  SQLSTATE[HY000]: General error: 1 duplicate column name: payment_method (Connection: sqlite, SQL: alter table "orders" add column "payment_method" varchar not null default 'card')
+>>>>>>> origin/arena/49f1b260-spargs
 
   at vendor/laravel/framework/src/Illuminate/Database/Connection.php:825
     821▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
@@ -440,20 +678,39 @@ Zend Engine v4.4.28, Copyright (c) Zend Technologies
     828▕         }
     829▕     }
 
+<<<<<<< HEAD
       [2m+19 vendor frames [22m
   20  tests/Feature/StoreOrderApiTest.php:37
 
 
   Tests:    365 failed, 142 passed (408 assertions)
   Duration: 4.59s
+=======
+      [2m+10 vendor frames [22m
+  11  database/migrations/2026_12_05_000000_add_spargs_multiservice_domain.php:81
+      [2m+37 vendor frames [22m
+  49  tests/Feature/StoreOrderApiTest.php:35
+
+
+  Tests:    489 failed, 18 passed (69 assertions)
+  Duration: 26.29s
+>>>>>>> origin/arena/49f1b260-spargs
 
 ```
 ### bootstrap/cache
 ```
 total 40
+<<<<<<< HEAD
 drwxr-xr-x 2 runner runner  4096 Dec  5 07:16 .
 drwxr-xr-x 3 runner runner  4096 Dec  5 07:16 ..
 -rw-r--r-- 1 runner runner    14 Dec  5 07:16 .gitignore
 -rwxr-xr-x 1 runner runner   960 Dec  5 07:16 packages.php
 -rwxr-xr-x 1 runner runner 21492 Dec  5 07:16 services.php
+=======
+drwxr-xr-x 2 runner runner  4096 Dec  5 07:19 .
+drwxr-xr-x 3 runner runner  4096 Dec  5 07:19 ..
+-rw-r--r-- 1 runner runner    14 Dec  5 07:19 .gitignore
+-rwxr-xr-x 1 runner runner   960 Dec  5 07:19 packages.php
+-rwxr-xr-x 1 runner runner 21492 Dec  5 07:19 services.php
+>>>>>>> origin/arena/49f1b260-spargs
 ```

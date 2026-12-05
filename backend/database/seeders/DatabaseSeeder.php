@@ -41,7 +41,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Spargs Customer',
                 'password' => Hash::make(env('DEMO_CUSTOMER_PASSWORD') ?: 'password'),
-                'role' => 'customer',
+                'role' => UserRole::Customer,
                 'phone' => '+27 72 000 0000',
                 'is_active' => true,
             ]
@@ -54,21 +54,6 @@ class DatabaseSeeder extends Seeder
         // but SpargsPlaceholderSeeder handles Kokstad hub and placeholder catalogue.
         // We skip Canna-specific seeders (ProductSeeder, RiderSeeder, etc.)
         // unless they are adapted for Spargs.
-
-        // firstOrCreate keeps `db:seed` idempotent instead of dying on the
-        // users.email unique index when demo data already exists.
-        User::firstOrCreate(
-            ['email' => env('DEMO_CUSTOMER_EMAIL') ?: 'customer@spargs.co.za'],
-            [
-                'name' => 'Spargs Customer',
-                'password' => Hash::make(env('DEMO_CUSTOMER_PASSWORD') ?: 'password'),
-                'role' => UserRole::Customer,
-                'phone' => '+27 72 000 0000',
-                'is_active' => true,
-            ]
-        );
-
-        $this->call([\n            StoreSeeder::class,\n            CategorySeeder::class,\n            RiderSeeder::class,\n            OrderSeeder::class,\n            RecipeSeeder::class,\n            SouthAfricanRecipeSeeder::class,\n            CommunityPostSeeder::class,\n            CareerSeeder::class,\n            UserTrackingSeeder::class,\n            RiderDeliverySeeder::class,\n            SpecialSeeder::class,\n            BannerSeeder::class,\n        ]);
 
         // Demo store manager: without a staff-linked login the operations
         // console is unreachable from seeded data. Created after StoreSeeder
