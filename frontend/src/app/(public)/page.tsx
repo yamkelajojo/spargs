@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, ShoppingBag, Bike, Store, Shield, Star, Search, MapPin } from 'lucide-react'
@@ -293,18 +294,21 @@ function HeroBackground() {
           transition={{ duration: 1.2, ease: ease.apple }}
           className="absolute inset-0"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/home-page-hero-bg-wallpaper.png"
+          <Image
+            src="/images/web-background/SpargsSupermaeketFrontEntrance.webp"
             alt=""
-            className="absolute inset-0 w-full h-full object-cover"
+            fill
+            priority
+            sizes="100vw"
+            aria-hidden="true"
+            className="object-cover object-[68%_center] md:object-center"
             onError={() => setImageFailed(true)}
           />
         </motion.div>
       )}
 
-      <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-[#FFF3E8]/45" />
-      <div className="absolute inset-0 bg-gradient-to-t from-white/90 via-transparent to-[#FFF5ED]/60" />
+      <div className="absolute inset-0 bg-gradient-to-r from-white/92 via-white/60 to-[#FFF3E8]/20" />
+      <div className="absolute inset-0 bg-gradient-to-t from-white/75 via-transparent to-[#FFF5ED]/20" />
 
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.3 }} className="absolute -top-32 right-0 w-[34rem] h-[34rem] rounded-full bg-primary/10 blur-3xl" />
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.5 }} className="absolute bottom-0 left-1/4 w-96 h-64 rounded-full bg-[#FFB27A]/10 blur-3xl" />
