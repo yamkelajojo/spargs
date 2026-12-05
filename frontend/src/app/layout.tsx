@@ -7,13 +7,13 @@ import Header from '@/components/Header'
 
 export const metadata: Metadata = {
   title: { default: 'Spargs', template: '%s · Spargs' },
-  description: 'Groceries, 24-hour SPAR Express, Nxiba clothing and Spargs Fuel from your local Eastern Cape and KZN stores.',
+  description: 'Groceries, 24-hour SPAR Express, Nxiba clothing and Spargs Fuel (Petrol, Diesel, Paraffin) from your local Eastern Cape and KZN stores.',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`font-sans ${inter.variable} bg-surface text-foreground`}>
+      <body className={`font-sans ${inter.variable} bg-paper text-midnight`}>
         <NavigationProgress />
         <Providers>
           {children}

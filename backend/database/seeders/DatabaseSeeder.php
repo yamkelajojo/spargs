@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    public function run(): void
+        public function run(): void
     {
         // The seeded developer account ships a well-known password by
         // default. Never create it implicitly in production — the operator
@@ -23,16 +23,38 @@ class DatabaseSeeder extends Seeder
 
         if ($seedDemoAccounts) {
             User::firstOrCreate(
-                ['email' => env('DEVELOPER_EMAIL') ?: 'dev@cannacollective.club'],
+                ['email' => env('DEVELOPER_EMAIL') ?: 'dev@spargs.co.za'],
                 [
                     'name' => 'Developer',
                     'password' => Hash::make($developerPassword),
-                    'role' => UserRole::Developer,
+                    'role' => 'developer', // Spargs role
                     'phone' => '+27 82 000 0000',
                     'is_active' => true,
                 ]
             );
         }
+
+        // firstOrCreate keeps `db:seed` idempotent instead of dying on the
+        // users.email unique index when demo data already exists.
+        User::firstOrCreate(
+            ['email' => env('DEMO_CUSTOMER_EMAIL') ?: 'customer@spargs.co.za'],
+            [
+                'name' => 'Spargs Customer',
+                'password' => Hash::make(env('DEMO_CUSTOMER_PASSWORD') ?: 'password'),
+                'role' => 'customer',
+                'phone' => '+27 72 000 0000',
+                'is_active' => true,
+            ]
+        );
+
+        // Call SpargsPlaceholderSeeder (replaces Canna seeders)
+        $this->call(SpargsPlaceholderSeeder::class);
+
+        // Keep existing Category/Store/User seeders if they are compatible,
+        // but SpargsPlaceholderSeeder handles Kokstad hub and placeholder catalogue.
+        // We skip Canna-specific seeders (ProductSeeder, RiderSeeder, etc.)
+        // unless they are adapted for Spargs.
+    }
 
         // firstOrCreate keeps `db:seed` idempotent instead of dying on the
         // users.email unique index when demo data already exists.
