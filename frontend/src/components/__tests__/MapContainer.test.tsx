@@ -183,23 +183,23 @@ describe("MapContainer resilience", () => {
 });
 
 describe("MapContainer markers", () => {
-  it("adds markers with the branded Canna Collective pin, not Leaflet's blue default", async () => {
+  it("adds markers with the branded Spargs pin, not Leaflet's blue default", async () => {
     render(
       <MapContainer
         markers={[
-          { position: [-29.8587, 31.0218], popup: "Canna Collective Durban Central" },
+          { position: [-29.8587, 31.0218], popup: "Spargs Kokstad" },
         ]}
       />,
     );
 
     await waitFor(() => expect(leaflet.state.markers).toHaveLength(1));
     expect(leaflet.state.markers[0].position).toEqual([-29.8587, 31.0218]);
-    // The pin is a divIcon carrying the brand SVG.
+    // The pin is a divIcon carrying the Spargs S and horizon bars.
     expect(leaflet.state.divIcons.length).toBeGreaterThan(0);
-    expect(leaflet.state.divIcons[0].html).toContain("254B3B");
-    expect(leaflet.state.markers[0].bindPopup).toHaveBeenCalledWith(
-      "Canna Collective Durban Central",
-    );
+    expect(leaflet.state.divIcons[0].html).toContain("00468B");
+    expect(leaflet.state.divIcons[0].html).toContain("F37021");
+    expect(leaflet.state.divIcons[0].html).toContain("Spargs store location");
+    expect(leaflet.state.markers[0].bindPopup).toHaveBeenCalledWith("Spargs Kokstad");
   });
 
   it("still places markers that arrive after mount (data races the map init)", async () => {

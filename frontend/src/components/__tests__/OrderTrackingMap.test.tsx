@@ -259,7 +259,7 @@ describe("OrderTrackingMap — what it asks the map to draw", () => {
 
     await waitFor(() => expect(leaflet.polylines.length).toBeGreaterThan(0));
     const solid = leaflet.polylines.find((p) => p.options.weight === 4);
-    expect(solid.options.color).toBe("#254B3B");
+    expect(solid.options.color).toBe("#00468B");
     expect(solid.latlngs.length).toBe(3);
   });
 
@@ -271,7 +271,7 @@ describe("OrderTrackingMap — what it asks the map to draw", () => {
     await waitFor(() => expect(leaflet.polylines.length).toBeGreaterThan(0));
     const dashed = leaflet.polylines.find((p) => p.options.dashArray);
     expect(dashed).toBeTruthy();
-    expect(dashed.options.color).toBe("#254B3B");
+    expect(dashed.options.color).toBe("#00468B");
     expect(dashed.latlngs).toEqual([
       [-29.8587, 31.0218],
       [-29.8811, 30.9911],

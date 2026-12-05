@@ -9,20 +9,20 @@
   background: #090B10 !important;
 }
 
-/* Canna Collective store pin: reset Leaflet's default white box around divIcon
-   content and give the teardrop a soft lift off the tiles. */
-.MapContainer .cannacollective-map-pin {
+/* Spargs store pin: reset Leaflet's default white box around divIcon content
+   and give the teardrop a soft lift off the tiles. */
+.MapContainer .spargs-map-pin {
   background: transparent;
   border: none;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
 
-.MapContainer .cannacollective-map-pin:hover svg {
+.MapContainer .spargs-map-pin:hover svg {
   transform: scale(1.08);
   transform-origin: 50% 100%;
 }
 
-.MapContainer .cannacollective-map-pin svg {
+.MapContainer .spargs-map-pin svg {
   transition: transform 120ms ease;
 }
 
@@ -47,8 +47,8 @@
 }
 
 .MapContainer .leaflet-control-zoom a:hover {
-  background: rgba(245, 130, 32, 0.15) !important;
-  color: #F58220 !important;
+  background: rgba(243, 112, 33, 0.15) !important;
+  color: #F37021 !important;
 }
 
 .MapContainer .leaflet-control-zoom a:last-child {

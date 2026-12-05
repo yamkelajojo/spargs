@@ -24,28 +24,37 @@ const DURBAN_CENTER: [number, number] = [-29.825, 31.0];
 const DEFAULT_ZOOM = 12.5;
 
 /**
- * Locator-badge navy from the Canna Collective store-locator mark (the dark disc
- * behind the star) — shared with the mobile StorePin so both platforms
- * render the identical pin.
+ * The canonical Spargs S and horizon bars (from `brand/geometry.ts`).
+ * Inlined so Leaflet's divIcon HTML carries the real brand mark rather than a
+ * generic pin glyph.
  */
-export const PIN_BADGE_NAVY = "#262D3A";
+const SPARGS_S =
+  "M249 12 C226 4 199 0 168 0 C123 0 82 7 55 22 C34 34 25 49 28 64 C31 79 49 87 84 96 C114 103 128 108 126 117 C124 128 103 134 72 134 C42 134 18 127 2 115 L0 138 C19 146 47 150 80 150 C126 150 168 142 197 126 C222 112 234 96 229 81 C224 66 201 57 167 48 C139 40 126 34 128 26 C130 18 150 14 176 14 C205 14 231 22 249 34 L274 14 Z";
+const SPARGS_BARS = [
+  "M80 7 L200 7 C201.5 7 203 8.5 203 10 C203 11.5 201.5 13 200 13 L80 13 C78.5 13 77 11.5 77 10 C77 8.5 78.5 7 80 7 Z",
+  "M42 30 L238 30 C239.5 30 241 31.5 241 33 C241 34.5 239.5 36 238 36 L42 36 C40.5 36 39 34.5 39 33 C39 31.5 40.5 30 42 30 Z",
+  "M26 53 L254 53 C255.5 53 257 54.5 257 56 C257 57.5 255.5 59 254 59 L26 59 C24.5 59 23 57.5 23 56 C23 54.5 24.5 53 26 53 Z",
+  "M20 76 L260 76 C261.5 76 263 77.5 263 79 C263 80.5 261.5 82 260 82 L20 82 C18.5 82 17 80.5 17 79 C17 77.5 18.5 76 20 76 Z",
+  "M34 99 L246 99 C247.5 99 249 100.5 249 102 C249 103.5 247.5 105 246 105 L34 105 C32.5 105 31 103.5 31 102 C31 100.5 32.5 99 34 99 Z",
+  "M73 122 L207 122 C208.5 122 210 123.5 210 125 C210 126.5 208.5 128 207 128 L73 128 C71.5 128 70 126.5 70 125 C70 123.5 71.5 122 73 122 Z",
+];
 
 /**
- * Canna Collective-branded store pin: the brand-orange teardrop with the navy
- * locator badge and white star mark, replacing Leaflet's default blue
- * marker on every map surface.
+ * Spargs-branded store pin: navy teardrop, white locator disc, and the Spargs
+ * S over sunrise-orange horizon bars. Replaces Leaflet's default blue marker
+ * on every map surface.
  */
-function cannacollectivePinIcon(L: any) {
+function spargsPinIcon(L: any) {
   return L.divIcon({
-    className: "cannacollective-map-pin",
+    className: "spargs-map-pin",
     html: `
-      <svg width="30" height="40" viewBox="0 0 36 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Canna Collective store location">
+      <svg width="30" height="40" viewBox="0 0 36 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spargs store location">
         <path d="M18 1C8.6 1 1 8.6 1 18c0 5.5 3.2 11.6 6.4 16.4 3.3 5 6.9 9 8.9 11 .9.9 2.5.9 3.4 0 2-2 5.6-6 8.9-11C31.8 29.6 35 23.5 35 18 35 8.6 27.4 1 18 1z"
           fill="#00468B" stroke="#ffffff" stroke-width="2"/>
-        <circle cx="18" cy="17" r="9.5" fill="${PIN_BADGE_NAVY}"/>
-        <g transform="translate(12.85, 11.55) scale(0.43)">
-          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
-            fill="#ffffff"/>
+        <circle cx="18" cy="17" r="10.5" fill="#ffffff"/>
+        <g transform="translate(10.5 12.98) scale(0.0536)">
+          ${SPARGS_BARS.map((d) => `<path d="${d}" fill="#F37021" opacity="0.55"/>`).join("")}
+          <path d="${SPARGS_S}" fill="#00468B"/>
         </g>
       </svg>`,
     iconSize: [30, 40],
@@ -204,7 +213,7 @@ export default function MapContainer({
         return;
       }
       try {
-        const marker = L.marker(position, { icon: cannacollectivePinIcon(L) }).addTo(
+        const marker = L.marker(position, { icon: spargsPinIcon(L) }).addTo(
           map,
         );
         if (popup) marker.bindPopup(popup);
