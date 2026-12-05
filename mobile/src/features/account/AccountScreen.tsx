@@ -19,7 +19,7 @@ import { useCart } from '../cart/store';
 import { haptic } from '../../lib/haptics';
 import { EmptyState } from '../../components/shared/EmptyState';
 import { AddressesSection } from './AddressesSection';
-import { Logo } from '../../components/shared/Logo';
+import { SpargsLogo } from '../../components/brand/SpargsLogo';
 import { useTopSafeArea } from '../../components/shared/ScreenHeader';
 import { SectionHeader } from '../../components/shared/SectionHeader';
 import { copy } from '../../lib/strings';
@@ -100,7 +100,7 @@ export function AccountScreen() {
       {/* Profile header */}
       <View style={{ paddingTop: topInset, paddingHorizontal: semanticSpacing.screenPadding, alignItems: 'center', gap: semanticSpacing.sm }}>
         <FadeSlideIn delay={60}>
-          <Logo variant="stacked" size={24} tone={theme.name} />
+          <SpargsLogo variant="horizontal-compact" size={96} />
         </FadeSlideIn>
         <FadeSlideIn delay={100}>
           <View

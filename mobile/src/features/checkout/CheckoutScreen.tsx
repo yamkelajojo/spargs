@@ -23,7 +23,7 @@ import {
 import { LOCAL_STORES, findNearestLocalStore } from '../../lib/localStores';
 import { formatZar } from '../../lib/currency';
 import { TactilePressable } from '../../components/shared/TactilePressable';
-import { CannaSpinner } from '../../components/shared/CannaSpinner';
+import { SpargsLoadingIndicator } from '../../components/brand/SpargsLoadingIndicator';
 import { EmptyState } from '../../components/shared/EmptyState';
 import { FadeSlideIn } from '../../components/shared/FadeSlideIn';
 import { CrashCascadeIn } from '../../components/shared/CrashCascadeIn';
@@ -761,11 +761,7 @@ export function CheckoutScreen() {
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             {submitting && (
-              <CannaSpinner
-                size={16}
-                tone={theme.name === 'dark' ? 'dark' : 'light'}
-                decorative
-              />
+              <SpargsLoadingIndicator size={16} decorative />
             )}
             <Text style={{ color: canSubmitOrder ? theme.colors.text.inverse : theme.colors.text.secondary, fontWeight: '700', fontSize: 12, letterSpacing: 0.3, textTransform: 'uppercase' }}>
               {submitting ? copy.checkout.placingOrder : `${copy.checkout.placeOrder} · ${formatZar(isPickup ? subtotal : total)}`}

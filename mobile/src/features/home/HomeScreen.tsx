@@ -21,7 +21,7 @@ import { FadeEdgeScroll } from '../../components/shared/FadeEdgeScroll';
 import { useDeliveryStore } from '../../stores/deliveryStore';
 import { EmptyState } from '../../components/shared/EmptyState';
 import type { RootStackParamList } from '../../navigation/types';
-import { Logo } from '../../components/shared/Logo';
+import { SpargsLogo } from '../../components/brand/SpargsLogo';
 import { useStoreSelection } from '../catalog/storeSelection';
 import { useTopSafeArea } from '../../components/shared/ScreenHeader';
 import type { ProductVO } from '../../lib/product';
@@ -128,7 +128,7 @@ export function HomeScreen() {
           {/* Top Row: Logo + Store and Search actions */}
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <FadeSlideIn delay={40} distance={6}>
-              <Logo variant="lockup" size={24} tone={theme.name} />
+              <SpargsLogo variant="horizontal-compact" size={96} />
             </FadeSlideIn>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: semanticSpacing.xs }}>
               {storeName ? (

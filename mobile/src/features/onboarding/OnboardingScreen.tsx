@@ -10,7 +10,6 @@ import { brand } from '../../theme/colors';
 import { textStyle, fontWeight, letterSpacing } from '../../theme/typography';
 import { semanticSpacing, semanticRadius } from '../../theme/spacing';
 import { TactilePressable } from '../../components/shared/TactilePressable';
-import { Logo } from '../../components/shared/Logo';
 import { FadeSlideIn, stagger } from '../../components/shared/FadeSlideIn';
 import { copy } from '../../lib/strings';
 import { storage, STORAGE_KEYS } from '../../lib/storage';

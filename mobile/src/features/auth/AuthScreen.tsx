@@ -9,8 +9,8 @@ import { textStyle, fontWeight } from '../../theme/typography';
 import { semanticSpacing, semanticRadius } from '../../theme/spacing';
 import { TactilePressable } from '../../components/shared/TactilePressable';
 import { AnimatedError, useErrorShake } from '../../components/shared/AnimatedError';
-import { Logo } from '../../components/shared/Logo';
-import { CannaSpinner } from '../../components/shared/CannaSpinner';
+import { SpargsLogo } from '../../components/brand/SpargsLogo';
+import { SpargsLoadingIndicator } from '../../components/brand/SpargsLoadingIndicator';
 import { FadeSlideIn } from '../../components/shared/FadeSlideIn';
 import { copy, formatString } from '../../lib/strings';
 import { ageInYears } from '../../lib/age';
@@ -136,7 +136,7 @@ export function AuthScreen() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: theme.colors.background.primary }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ padding: semanticSpacing.screenPadding, paddingTop: 64, gap: 16 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <FadeSlideIn delay={60} distance={12}>
-          <Logo variant="lockup" size={24} tone={theme.name} />
+          <SpargsLogo variant="horizontal-compact" size={96} />
         </FadeSlideIn>
 
         <FadeSlideIn delay={100} distance={10}>
@@ -230,9 +230,8 @@ export function AuthScreen() {
             }}
           >
             {submitting ? (
-              <CannaSpinner
+              <SpargsLoadingIndicator
                 size={18}
-                tone={theme.name === 'dark' ? 'dark' : 'light'}
                 label={
                   isRider
                     ? copy.auth.registeringRider

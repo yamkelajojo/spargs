@@ -16,6 +16,7 @@ import { setUnauthorizedHandler, syncCart } from './src/lib/apiClient';
 import { useCart } from './src/features/cart/store';
 import { performCartSync } from './src/lib/cartSync';
 import { RootNavigator } from './src/navigation/RootNavigator';
+import { SpargsBrandProvider } from './src/components/brand/SpargsBrandProvider';
 import { linking } from './src/navigation/linking';
 import { ErrorBoundary } from './src/components/shared/ErrorBoundary';
 import type { RootStackParamList } from './src/navigation/types';
@@ -137,16 +138,18 @@ export default function App() {
         <GestureHandlerRootView style={{ flex: 1 }}>
           <SafeAreaProvider>
             <ThemeProvider>
-              <ToastProvider>
-                <QueryClientProvider client={queryClient}>
-                    <NavigationContainer ref={navigationRef} linking={linking}>
-                      <ThemeStatusBar />
-                      <ErrorBoundary>
-                        <RootNavigator />
-                      </ErrorBoundary>
-                    </NavigationContainer>
-                </QueryClientProvider>
-              </ToastProvider>
+              <SpargsBrandProvider>
+                <ToastProvider>
+                  <QueryClientProvider client={queryClient}>
+                      <NavigationContainer ref={navigationRef} linking={linking}>
+                        <ThemeStatusBar />
+                        <ErrorBoundary>
+                          <RootNavigator />
+                        </ErrorBoundary>
+                      </NavigationContainer>
+                  </QueryClientProvider>
+                </ToastProvider>
+              </SpargsBrandProvider>
             </ThemeProvider>
           </SafeAreaProvider>
         </GestureHandlerRootView>
