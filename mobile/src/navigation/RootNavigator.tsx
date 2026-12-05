@@ -4,7 +4,6 @@ import { useSession } from '../stores/session';
 import { useNavigationSignal } from '../stores/navigationSignal';
 import { storage, STORAGE_KEYS } from '../lib/storage';
 import { SplashScreen } from '../features/onboarding/SplashScreen';
-import { AgeGateScreen } from '../features/onboarding/AgeGateScreen';
 import { OnboardingScreen } from '../features/onboarding/OnboardingScreen';
 import { StorePickerScreen } from '../features/store/StorePickerScreen';
 import { AuthScreen } from '../features/auth/AuthScreen';
@@ -32,18 +31,7 @@ export function RootNavigator() {
   const user = useSession((s) => s.user);
   const signal = useNavigationSignal((s) => s.v);
   const [onboardingSeen, setOnboardingSeen] = useState<boolean | undefined>(undefined);
-  const [ageVerified, setAgeVerified] = useState<boolean | undefined>(undefined);
   const prevBranch = useRef<string | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    storage.get<boolean>(STORAGE_KEYS.ageVerified).then((verified) => {
-      if (alive) setAgeVerified(verified === true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [signal]);
 
   useEffect(() => {
     if (status === 'guest') {
@@ -51,21 +39,9 @@ export function RootNavigator() {
     }
   }, [status, signal]);
 
-  if (status === 'boot' || ageVerified === undefined) {
+  // Spargs has no entry age gate (spec §4). Registration still validates DOB.
+  if (status === 'boot') {
     return <SplashScreen />;
-  }
-
-  // The gate is the front door for every visitor, signed in or not, rider or
-  // customer. Confirming once is enough; registration still validates DOB.
-  if (!ageVerified) {
-    return (
-      <AgeGateScreen
-        onVerified={() => {
-          void storage.set(STORAGE_KEYS.ageVerified, true);
-          setAgeVerified(true);
-        }}
-      />
-    );
   }
 
   // Show splash while resolving onboarding state for guests

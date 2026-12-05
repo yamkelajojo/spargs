@@ -136,14 +136,6 @@ export const copy = {
     shortPassword: 'Password must be at least 8 characters.',
     mismatchPassword: 'Passwords do not match.',
   },
-  ageGate: {
-    eyebrow: "PRIVATE MEMBERS' COLLECTIVE",
-    title: 'Members only.',
-    body: 'You must be 18 or older to enter. Our collective is for adults, and every member’s age is verified when they join.',
-    confirm: 'I am 18 or older — enter',
-    leave: 'I am under 18 — leave',
-    legal: 'By entering you confirm you are 18 or older and accept our membership terms. We never sell to minors.',
-  },
   rider: {
     available: 'Available',
     offline: 'Offline',

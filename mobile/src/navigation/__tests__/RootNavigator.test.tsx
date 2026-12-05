@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react-native';
+import { render, screen, waitFor } from '@testing-library/react-native';
 import { RootNavigator } from '../RootNavigator';
 import { useSession } from '../../stores/session';
 import { useNavigationSignal } from '../../stores/navigationSignal';
@@ -50,18 +50,6 @@ jest.mock('../../features/onboarding/SplashScreen', () => ({
 jest.mock('../../features/onboarding/OnboardingScreen', () => ({
   OnboardingScreen: () => null,
 }));
-jest.mock('../../features/onboarding/AgeGateScreen', () => {
-  const React = require('react');
-  const { Pressable, Text } = require('react-native');
-  return {
-    AgeGateScreen: ({ onVerified }: { onVerified: () => void }) =>
-      React.createElement(
-        Pressable,
-        { onPress: onVerified, accessibilityRole: 'button', accessibilityLabel: 'CONFIRM_AGE' },
-        React.createElement(Text, null, 'AGE_GATE'),
-      ),
-  };
-});
 jest.mock('../../features/store/StorePickerScreen', () => ({
   StorePickerScreen: () => null,
 }));
@@ -92,12 +80,8 @@ jest.mock('../CustomerTabs', () => ({ CustomerTabs: () => null }));
 const stackModule = () =>
   require('@react-navigation/native-stack') as { __registered: string[] };
 
-function mockStoredState({
-  ageVerified = true,
-  onboardingSeen = null,
-}: { ageVerified?: boolean; onboardingSeen?: boolean | null } = {}) {
+function mockStoredState({ onboardingSeen = null }: { onboardingSeen?: boolean | null } = {}) {
   (storage.get as jest.Mock).mockImplementation((key: string) => {
-    if (key === STORAGE_KEYS.ageVerified) return Promise.resolve(ageVerified);
     if (key === STORAGE_KEYS.onboardingSeen) return Promise.resolve(onboardingSeen);
     return Promise.resolve(null);
   });
@@ -149,7 +133,7 @@ test('renders only the splash while the session is booting', async () => {
 });
 
 test('first-time guests get the onboarding flow with Auth available as a modal', async () => {
-  mockStoredState({ ageVerified: true, onboardingSeen: null });
+  mockStoredState({ onboardingSeen: null });
   useSession.setState({ status: 'guest', token: null, user: null });
 
   await render(<RootNavigator />);
@@ -158,34 +142,21 @@ test('first-time guests get the onboarding flow with Auth available as a modal',
 });
 
 test('returning guests skip onboarding straight to the customer stack', async () => {
-  mockStoredState({ ageVerified: true, onboardingSeen: true });
+  mockStoredState({ onboardingSeen: true });
   useSession.setState({ status: 'guest', token: null, user: null });
 
   await render(<RootNavigator />);
   await waitFor(() => expect(stackModule().__registered).toEqual(CUSTOMER_STACK));
 });
 
-test('unverified visitors see the age gate before onboarding', async () => {
-  mockStoredState({ ageVerified: false });
+test('there is no age gate on entry — a guest goes straight to onboarding', async () => {
+  mockStoredState({ onboardingSeen: null });
   useSession.setState({ status: 'guest', token: null, user: null });
 
   await render(<RootNavigator />);
 
-  await waitFor(() => expect(screen.getByText('AGE_GATE')).toBeTruthy());
-  expect(stackModule().__registered).toEqual([]);
-});
-
-test('confirming the age gate stores the confirmation and continues', async () => {
-  mockStoredState({ ageVerified: false });
-  useSession.setState({ status: 'guest', token: null, user: null });
-
-  await render(<RootNavigator />);
-  await waitFor(() => expect(screen.getByText('AGE_GATE')).toBeTruthy());
-
-  fireEvent.press(screen.getByLabelText('CONFIRM_AGE'));
-
-  await waitFor(() => expect(storage.set).toHaveBeenCalledWith(STORAGE_KEYS.ageVerified, true));
   await waitFor(() => expect(stackModule().__registered).toEqual(['Onboarding', 'Auth']));
+  expect(storage.set).not.toHaveBeenCalled();
 });
 
 test('authenticated customers land on the full customer stack', async () => {

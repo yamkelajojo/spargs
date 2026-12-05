@@ -28,5 +28,4 @@ export const STORAGE_KEYS = {
   session: 'cannacollective.session',
   apiBaseUrl: 'cannacollective.api.baseUrl',
   themePreference: 'cannacollective.themePreference',
-  ageVerified: 'cannacollective.ageVerified',
 } as const;
