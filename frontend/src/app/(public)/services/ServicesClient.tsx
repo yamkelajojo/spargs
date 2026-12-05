@@ -10,7 +10,7 @@ const departments = [
 
 export default function ServicesClient() {
   return (
-    <main>
+    <div>
       <section className="bg-gradient-to-br from-powder via-white to-white">
         <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:py-24">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">Kokstad &amp; Eastern Cape</p>
@@ -30,6 +30,6 @@ export default function ServicesClient() {
         </div>
         <Link href="/stores" className="mx-auto mt-8 inline-flex items-center gap-2 rounded-button bg-primary px-5 py-3 font-semibold text-white transition-colors hover:bg-primary-dark">Find a Spargs store <ArrowRight size={17} /></Link>
       </section>
-    </main>
+    </div>
   )
 }

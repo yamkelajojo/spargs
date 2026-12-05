@@ -10,7 +10,7 @@ const departments = [
 
 export default function AboutClient() {
   return (
-    <main className="min-h-[60vh]">
+    <div className="min-h-[60vh]">
       <section className="bg-gradient-to-br from-powder via-white to-white">
         <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:py-24">
           <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/15"><Store size={22} /></div>
@@ -38,6 +38,6 @@ export default function AboutClient() {
           ))}
         </div>
       </section>
-    </main>
+    </div>
   )
 }
