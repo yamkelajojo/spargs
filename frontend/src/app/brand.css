@@ -1,0 +1,17 @@
+/* GENERATED from brand/tokens.ts. Run `npm run brand:sync`. */
+:root {
+  --color-primary: #00468B;
+  --color-primary-dark: #002B5C;
+  --color-primary-light: #DDEAF6;
+  --color-accent: #F37021;
+  --color-accent-highlight: #FF8538;
+  --color-surface: #F8FAFC;
+  --color-powder: #EDF4FB;
+  --color-pale-blue: #DDEAF6;
+  --color-mist: #A8C5DF;
+  --color-ink: #0A1628;
+  --color-border: #DDEAF6;
+  --color-success: #0D9488;
+  --color-warning: #B45309;
+  --color-error: #DC2626;
+}
