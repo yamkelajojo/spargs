@@ -190,25 +190,25 @@ describe('Dark Theme Contrast (WCAG AA)', () => {
 });
 
 describe('Brand Color Contrast Verification', () => {
-  it('charcoal text on brand.orange (yellow) passes normal text AA', () => {
+  it('charcoal text on brand.orange passes normal text AA', () => {
     const ratio = getContrastRatio(brand.charcoal, brand.orange);
     expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('charcoal text on brand.orangeStrong passes AA', () => {
-    expect(getContrastRatio(brand.charcoal, brand.orangeStrong)).toBeGreaterThanOrEqual(4.5);
+  it('brand.orangeStrong is legible as text on white', () => {
+    expect(getContrastRatio(brand.orangeStrong, neutral.white)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('brand.orangeSoft (dark olive) on the light canvas passes normal text', () => {
-    expect(getContrastRatio(brand.orangeSoft, light.background.primary)).toBeGreaterThanOrEqual(4.5);
+  it('charcoal text on brand.orangeSoft (tinted background) passes normal text', () => {
+    expect(getContrastRatio(brand.charcoal, brand.orangeSoft)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('brand.star (#FBBF24) on white fails normal text', () => {
+  it('brand.star on white fails normal text', () => {
     expect(getContrastRatio(brand.star, neutral.white)).toBeLessThan(4.5);
   });
 
-  it('charcoal text on brand.starDark passes AA', () => {
-    expect(getContrastRatio(brand.charcoal, brand.starDark)).toBeGreaterThanOrEqual(4.5);
+  it('brand.starDark is legible as text on white', () => {
+    expect(getContrastRatio(brand.starDark, neutral.white)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('charcoal text on brand.orangeFocus passes AA', () => {

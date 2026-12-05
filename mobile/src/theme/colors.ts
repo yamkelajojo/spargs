@@ -1,5 +1,5 @@
 /**
- * Canna Collective Mobile Design System — Color Tokens
+ * Spargs Mobile Design System — Color Tokens
  *
  * Hierarchy: Primitive → Semantic → Component → UI
  * Single source of truth: this file.
@@ -12,33 +12,36 @@
 // PRIMITIVE TOKENS
 // ============================================================================
 
-/** Brand palette — charcoal, grey and yellow. */
+/**
+ * Brand palette — Spargs navy, sunrise orange and neutral grey.
+ * Mirrors `brand/tokens.ts` at the repo root.
+ */
 export const brand = {
-  charcoal: '#161614',
-  charcoalDeep: '#10100F',
-  yellow: '#EFE51D',
+  charcoal: '#0A1628',
+  charcoalDeep: '#06101E',
+  yellow: '#F37021',
   silver: '#D6D5CE',
   grey: '#959493',
   link: '#88C9F7',
 
   // Legacy aliases: keep existing components compatible while removing green.
-  forest: '#161614',
-  forestStrong: '#10100F',
-  forestFocus: '#EFE51D',
-  forestSoft: '#2B2B25',
-  forestBright: '#292925',
-  forestDeep: '#10100F',
-  focus: '#EFE51D',
-  bronze: '#EFE51D',
-  bronzeStrong: '#A69F00',
-  bronzeSoft: '#3C3A16',
-  ink: '#161614',
-  canvas: '#D6D5CE',
-  botanical: '#292925',
+  forest: '#0A1628',
+  forestStrong: '#06101E',
+  forestFocus: '#F37021',
+  forestSoft: '#1E3A5F',
+  forestBright: '#16324F',
+  forestDeep: '#06101E',
+  focus: '#F37021',
+  bronze: '#F37021',
+  bronzeStrong: '#C2410C',
+  bronzeSoft: '#FDE8D8',
+  ink: '#0A1628',
+  canvas: '#F8FAFC',
+  botanical: '#0A1628',
   moss: '#959493',
-  star: '#EFE51D',
-  starDark: '#A69F00',
-  starSoft: '#F8F5A6',
+  star: '#F37021',
+  starDark: '#C2410C',
+  starSoft: '#FDE8D8',
 
   success: '#2D6A4F',      // Success primary
   successSoft: '#E5F1EB',  // Success backgrounds
@@ -52,15 +55,15 @@ export const brand = {
   errorSoft: '#FDE8E7',    // Error backgrounds
   errorStrong: '#8E1B12',  // Error text on light
 
-  orange: '#EFE51D',
-  orangeStrong: '#A69F00',
-  orangeFocus: '#EFE51D',
-  orangeSoft: '#3C3A16',
-  orangeBright: '#F8F52F',
-  orangeDeep: '#A69F00',
-  primary: '#EFE51D',
-  primaryDark: '#C9C014',
-  primaryLight: '#3C3A16',
+  orange: '#F37021',
+  orangeStrong: '#C2410C',
+  orangeFocus: '#F37021',
+  orangeSoft: '#FDE8D8',
+  orangeBright: '#FF8538',
+  orangeDeep: '#C2410C',
+  primary: '#00468B',
+  primaryDark: '#002B5C',
+  primaryLight: '#DDEAF6',
   accent: '#CC0000',        // semantic error red — not a brand accent
   warningLegacy: '#E9C46A', // Visual gold — not for small text on white
 };
@@ -140,7 +143,7 @@ export const light = {
     primary: {
       background: brand.yellow,
       foreground: brand.charcoal,
-      pressed: '#C9C014',
+      pressed: '#D95A12',
       disabledBackground: neutral.warm500, // #BDB4A5
       disabledForeground: neutral.warm700, // #7A8472
     },
@@ -251,7 +254,7 @@ export const dark = {
     primary: {
       background: brand.yellow,
       foreground: brand.charcoal,
-      pressed: '#C9C014',
+      pressed: '#D95A12',
       disabledBackground: neutral.dark300, // #566B5C
       disabledForeground: neutral.dark200, // #829287
     },

@@ -18,26 +18,26 @@ import {
 describe('Primitive Tokens', () => {
   describe('brand', () => {
     it('has core brand orange', () => {
-      expect(brand.orange).toBe('#EFE51D');
+      expect(brand.orange).toBe('#F37021');
     });
 
     it('has accessible strong orange for AA contrast on white', () => {
-      expect(brand.orangeStrong).toBe('#A69F00');
+      expect(brand.orangeStrong).toBe('#C2410C');
     });
 
     it('has soft orange for tinted backgrounds', () => {
-      expect(brand.orangeSoft).toBe('#3C3A16');
+      expect(brand.orangeSoft).toBe('#FDE8D8');
     });
 
     it('has interaction states', () => {
-      expect(brand.orangeBright).toBe('#F8F52F');
-      expect(brand.orangeDeep).toBe('#A69F00');
+      expect(brand.orangeBright).toBe('#FF8538');
+      expect(brand.orangeDeep).toBe('#C2410C');
     });
 
     it('has star/yellow tokens with accessible dark variant', () => {
-      expect(brand.star).toBe('#EFE51D');
-      expect(brand.starDark).toBe('#A69F00');
-      expect(brand.starSoft).toBe('#F8F5A6');
+      expect(brand.star).toBe('#F37021');
+      expect(brand.starDark).toBe('#C2410C');
+      expect(brand.starSoft).toBe('#FDE8D8');
     });
 
     it('has semantic status colors with accessible variants', () => {
@@ -55,9 +55,9 @@ describe('Primitive Tokens', () => {
     });
 
     it('maintains legacy aliases for migration', () => {
-      expect(brand.primary).toBe('#EFE51D');
-      expect(brand.primaryDark).toBe('#C9C014');
-      expect(brand.primaryLight).toBe('#3C3A16');
+      expect(brand.primary).toBe('#00468B');
+      expect(brand.primaryDark).toBe('#002B5C');
+      expect(brand.primaryLight).toBe('#DDEAF6');
       expect(brand.accent).toBe('#CC0000');
     });
   });
@@ -135,13 +135,13 @@ describe('Semantic Tokens — Light Theme', () => {
     expect(light.text.tertiary).toBe(neutral.warm800);
     expect(light.text.disabled).toBe(neutral.warm700);
     expect(light.text.inverse).toBe(neutral.dark0);
-    expect(light.text.brand).toBe('#161614');
+    expect(light.text.brand).toBe('#0A1628');
   });
 
   it('action.primary uses the brand yellow with charcoal text', () => {
     expect(light.action.primary.background).toBe(brand.yellow);
     expect(light.action.primary.foreground).toBe(brand.charcoal);
-    expect(light.action.primary.pressed).toBe('#C9C014');
+    expect(light.action.primary.pressed).toBe('#D95A12');
     expect(light.action.primary.disabledBackground).toBe(neutral.warm500);
     expect(light.action.primary.disabledForeground).toBe(neutral.warm700);
   });
@@ -222,20 +222,20 @@ describe('Semantic Tokens — Dark Theme', () => {
     expect(dark.text.tertiary).toBe(neutral.dark100);
     expect(dark.text.disabled).toBe(neutral.dark200);
     expect(dark.text.inverse).toBe(neutral.warm950);
-    expect(dark.text.brand).toBe('#EFE51D');
+    expect(dark.text.brand).toBe('#F37021');
   });
 
   it('action.primary uses brand yellow with charcoal text in dark mode', () => {
     expect(dark.action.primary.background).toBe(brand.yellow);
     expect(dark.action.primary.foreground).toBe(brand.charcoal);
-    expect(dark.action.primary.pressed).toBe('#C9C014');
+    expect(dark.action.primary.pressed).toBe('#D95A12');
     expect(dark.action.primary.disabledBackground).toBe(neutral.dark300);
     expect(dark.action.primary.disabledForeground).toBe(neutral.dark200);
   });
 
   it('action.secondary uses dark-appropriate values', () => {
     expect(dark.action.secondary.background).toBe('#2B2B28');
-    expect(dark.action.secondary.foreground).toBe('#EFE51D');
+    expect(dark.action.secondary.foreground).toBe('#F37021');
     expect(dark.action.secondary.border).toBe('#555552');
     expect(dark.action.secondary.pressedBackground).toBe('#3C3C39');
   });

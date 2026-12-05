@@ -1,17 +1,13 @@
-import { View, StyleSheet } from 'react-native';
-import { Star } from './FeatherIcons';
+import { View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { BAR_PATHS, S_PATH } from '../../brand/geometry';
 import { brand } from '../../theme/colors';
 
 /**
- * Brand store pin — an orange teardrop with the cannacollective star, matching the
- * orange cannacollective pin used on the web store locator. Pure views, no SVG, so
- * it renders identically in jsdom snapshot and on device.
+ * Brand store pin — a navy teardrop with the Spargs S over sunrise-orange
+ * horizon bars, matching the web map pin (MapContainer.tsx).
  */
-/** Locator-badge navy — matches the web map pin (MapContainer.tsx). */
-const PIN_BADGE_NAVY = '#262D3A';
-
 export function StorePin({ size = 30 }: { size?: number }) {
-  const star = Math.round(size * 0.42);
   const tail = Math.round(size * 0.4);
   const badge = Math.round(size * 0.62);
   return (
@@ -24,7 +20,7 @@ export function StorePin({ size = 30 }: { size?: number }) {
       }}
       pointerEvents="none"
     >
-      {/* Tail — plain orange, half hidden behind the circle */}
+      {/* Tail — navy, half hidden behind the head */}
       <View
         style={{
           position: 'absolute',
@@ -36,7 +32,7 @@ export function StorePin({ size = 30 }: { size?: number }) {
           transform: [{ rotate: '45deg' }],
         }}
       />
-      {/* Head — orange circle with white star + white ring */}
+      {/* Head — navy disc with a white ring and the Spargs mark */}
       <View
         style={{
           width: size,
@@ -54,19 +50,23 @@ export function StorePin({ size = 30 }: { size?: number }) {
           elevation: 3,
         }}
       >
-        {/* Navy locator badge behind the star — matches the attached mark.
-            A normal flex child so the orange circle's centering holds. */}
         <View
           style={{
             width: badge,
             height: badge,
             borderRadius: badge / 2,
-            backgroundColor: PIN_BADGE_NAVY,
+            backgroundColor: '#fff',
             alignItems: 'center',
             justifyContent: 'center',
+            overflow: 'hidden',
           }}
         >
-          <Star size={star} color="#fff" fill="#fff" />
+          <Svg width={badge} height={badge} viewBox="0 0 280 150">
+            {BAR_PATHS.map((d, i) => (
+              <Path key={i} d={d} fill={brand.orange} opacity={0.55} />
+            ))}
+            <Path d={S_PATH} fill={brand.primary} />
+          </Svg>
         </View>
       </View>
     </View>

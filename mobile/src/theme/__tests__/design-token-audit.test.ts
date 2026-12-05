@@ -13,7 +13,7 @@ import { brand } from '../colors';
 
 describe('Design Token Audit (STLC P2 Verification)', () => {
   test('brand palette defines all required accent colors', () => {
-    expect(brand.orange).toBe('#EFE51D');
+    expect(brand.orange).toBe('#F37021');
     expect(brand.success).toBe('#2D6A4F');
     expect(brand.error).toBe('#B42318');
   });

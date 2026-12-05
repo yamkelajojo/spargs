@@ -59,6 +59,6 @@ const styles = StyleSheet.create({
   emoji: { fontSize: 48, marginBottom: 12 },
   title: { fontSize: 18, fontWeight: '700', marginBottom: 4 },
   subtitle: { fontSize: 14, marginBottom: 20 },
-  retryButton: { backgroundColor: '#EFE51D', borderRadius: 999, paddingHorizontal: 24, paddingVertical: 12 },
+  retryButton: { backgroundColor: '#F37021', borderRadius: 999, paddingHorizontal: 24, paddingVertical: 12 },
   retryText: { fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
 });

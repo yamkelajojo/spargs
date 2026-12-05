@@ -56,7 +56,7 @@ function FontLoader({ children }: { children: React.ReactNode }) {
   if (!fontsLoaded && !fontError) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#EFE51D" />
+        <ActivityIndicator size="large" color="#F37021" />
       </View>
     );
   }
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#161614',
+    backgroundColor: '#0A1628',
   },
 });
 
