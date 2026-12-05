@@ -1,3 +1,6 @@
+// Spargs Multi-Service: Rename "Rider" to "Runner" in UI copy where owner prefers (Spec §9.8)
+// Domain model remains `Rider` in API/Types.
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 import { Alert, FlatList, Text, View, useWindowDimensions } from 'react-native';

@@ -34,7 +34,7 @@ class BannerSeeder extends Seeder
                 'slides' => [
                     [
                         'title' => "Founder's Drop",
-                        'subtitle' => "Explore the Canna Collective members' range",
+                        'subtitle' => "Explore the Spargs family-owned range",
                         'ctaLabel' => 'Shop the range',
                         'url' => '/products',
                         'bgType' => 'gradient',
@@ -53,7 +53,7 @@ class BannerSeeder extends Seeder
                 ],
             ],
             [
-                'name' => 'Welcome to Canna Collective',
+                'name' => 'Welcome to Spargs',
                 'store_id' => $store?->id,
                 'status' => 'published',
                 'start_date' => Carbon::now()->subDays(7),
@@ -62,7 +62,7 @@ class BannerSeeder extends Seeder
                 'slides' => [
                     [
                         'title' => "The members' range",
-                        'subtitle' => 'Explore edibles, beverages and oils from Canna Collective',
+                        'subtitle' => 'Explore the Spargs family-owned range',
                         'ctaLabel' => 'Shop Now',
                         'url' => '/products',
                         'bgType' => 'gradient',
@@ -70,7 +70,7 @@ class BannerSeeder extends Seeder
                         'pattern' => 'dots',
                     ],
                     [
-                        'title' => 'Find a Canna Collective store',
+                        'title' => 'Find a Spargs store',
                         'subtitle' => 'Browse the Rosebank, Centurion and Bedford Centre locations',
                         'ctaLabel' => 'View stores',
                         'url' => '/stores',

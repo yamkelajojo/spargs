@@ -3,7 +3,7 @@ import { snapMotion } from './helpers'
 
 /**
  * Store locator map — every public map use case:
- *  - /stores: all stores get a branded Canna Collective pin with a working popup
+ *  - /stores: all stores get a branded Spargs pin with a working popup
  *  - /stores/[slug]: the store's own detail map pins just that store
  *
  * Tile imagery may be unavailable in locked-down environments (the map

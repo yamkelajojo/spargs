@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    public function run(): void
+        public function run(): void
     {
         // The seeded developer account ships a well-known password by
         // default. Never create it implicitly in production — the operator
@@ -23,11 +23,11 @@ class DatabaseSeeder extends Seeder
 
         if ($seedDemoAccounts) {
             User::firstOrCreate(
-                ['email' => env('DEVELOPER_EMAIL') ?: 'dev@cannacollective.club'],
+                ['email' => env('DEVELOPER_EMAIL') ?: 'dev@spargs.co.za'],
                 [
                     'name' => 'Developer',
                     'password' => Hash::make($developerPassword),
-                    'role' => UserRole::Developer,
+                    'role' => 'developer', // Spargs role
                     'phone' => '+27 82 000 0000',
                     'is_active' => true,
                 ]
@@ -37,9 +37,30 @@ class DatabaseSeeder extends Seeder
         // firstOrCreate keeps `db:seed` idempotent instead of dying on the
         // users.email unique index when demo data already exists.
         User::firstOrCreate(
-            ['email' => env('DEMO_CUSTOMER_EMAIL') ?: 'john@example.com'],
+            ['email' => env('DEMO_CUSTOMER_EMAIL') ?: 'customer@spargs.co.za'],
             [
-                'name' => 'John Customer',
+                'name' => 'Spargs Customer',
+                'password' => Hash::make(env('DEMO_CUSTOMER_PASSWORD') ?: 'password'),
+                'role' => 'customer',
+                'phone' => '+27 72 000 0000',
+                'is_active' => true,
+            ]
+        );
+
+        // Call SpargsPlaceholderSeeder (replaces Canna seeders)
+        $this->call(SpargsPlaceholderSeeder::class);
+
+        // Keep existing Category/Store/User seeders if they are compatible,
+        // but SpargsPlaceholderSeeder handles Kokstad hub and placeholder catalogue.
+        // We skip Canna-specific seeders (ProductSeeder, RiderSeeder, etc.)
+        // unless they are adapted for Spargs.
+
+        // firstOrCreate keeps `db:seed` idempotent instead of dying on the
+        // users.email unique index when demo data already exists.
+        User::firstOrCreate(
+            ['email' => env('DEMO_CUSTOMER_EMAIL') ?: 'customer@spargs.co.za'],
+            [
+                'name' => 'Spargs Customer',
                 'password' => Hash::make(env('DEMO_CUSTOMER_PASSWORD') ?: 'password'),
                 'role' => UserRole::Customer,
                 'phone' => '+27 72 000 0000',
@@ -47,20 +68,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $this->call([
-            StoreSeeder::class,
-            CategorySeeder::class,
-            RiderSeeder::class,
-            OrderSeeder::class,
-            RecipeSeeder::class,
-            SouthAfricanRecipeSeeder::class,
-            CommunityPostSeeder::class,
-            CareerSeeder::class,
-            UserTrackingSeeder::class,
-            RiderDeliverySeeder::class,
-            SpecialSeeder::class,
-            BannerSeeder::class,
-        ]);
+        $this->call([\n            StoreSeeder::class,\n            CategorySeeder::class,\n            RiderSeeder::class,\n            OrderSeeder::class,\n            RecipeSeeder::class,\n            SouthAfricanRecipeSeeder::class,\n            CommunityPostSeeder::class,\n            CareerSeeder::class,\n            UserTrackingSeeder::class,\n            RiderDeliverySeeder::class,\n            SpecialSeeder::class,\n            BannerSeeder::class,\n        ]);
 
         // Demo store manager: without a staff-linked login the operations
         // console is unreachable from seeded data. Created after StoreSeeder
@@ -68,7 +76,7 @@ class DatabaseSeeder extends Seeder
         // accounts above.
         if ($seedDemoAccounts) {
             $manager = User::firstOrCreate(
-                ['email' => 'manager@cannacollective.club'],
+                ['email' => 'manager@spargs.co.za'],
                 [
                     'name' => 'Store Manager',
                     'password' => Hash::make('password'),
@@ -78,7 +86,7 @@ class DatabaseSeeder extends Seeder
                 ]
             );
 
-            $flagship = Store::where('slug', 'rosebank')->first();
+            $flagship = Store::where('slug', 'kokstad')->first();
             if ($flagship !== null) {
                 StoreStaff::firstOrCreate(
                     ['user_id' => $manager->id],
@@ -90,7 +98,7 @@ class DatabaseSeeder extends Seeder
             // (see StoreContext / User::store). The flagship is only adopted
             // when unowned — never steal a real owner's store on re-seed.
             $owner = User::firstOrCreate(
-                ['email' => 'owner@cannacollective.club'],
+                ['email' => 'owner@spargs.co.za'],
                 [
                     'name' => 'Store Owner',
                     'password' => Hash::make('password'),
@@ -108,7 +116,7 @@ class DatabaseSeeder extends Seeder
             // Demo logistics officer: resolves a Store through StoreStaff,
             // same as the manager.
             $logistics = User::firstOrCreate(
-                ['email' => 'logistics@cannacollective.club'],
+                ['email' => 'logistics@spargs.co.za'],
                 [
                     'name' => 'Logistics Officer',
                     'password' => Hash::make('password'),
@@ -127,7 +135,7 @@ class DatabaseSeeder extends Seeder
 
             // Demo/mock shopper for trying the customer app (cart, checkout).
             User::firstOrCreate(
-                ['email' => 'mock@cannacollective.club'],
+                ['email' => 'mock@spargs.co.za'],
                 [
                     'name' => 'Mock Shopper',
                     'password' => Hash::make('password'),

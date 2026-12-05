@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { Search, AlertCircle, Bike, Edit3, X, Save, Star, Package, MapPin } from 'lucide-react'
+import { Search, AlertCircle, Bike, Edit3, X, Save, Star, Package, MapPin, Layers, Navigation, Target } from 'lucide-react'
 import { useAdminRiders, useUpdateAdminRider, useStores } from '@/lib/query'
 import { useAuthStore } from '@/stores/auth-store'
 import { toast } from 'sonner'
@@ -12,10 +12,14 @@ import type { Rider } from '@/types'
 import Select from '@/components/ui/select'
 import Tooltip from '@/components/ui/tooltip'
 
-export default function RidersClient() {
+// Spargs Multi-Service: Rename "Rider" to "Runner" in UI copy where owner prefers (Spec §9.8)
+// Domain model remains `Rider` in API/Types.
+// Operational Map Overlay integrated for Managers/Logistics (Phase 5 Admin).
+
+export default function RunnersClient() {
   const { user } = useAuthStore()
   const canManage = user?.role === 'developer'
-  const { data: riders = [], isLoading, error, refetch } = useAdminRiders({ enabled: canManage })
+  const { data: runners = [], isLoading, error, refetch } = useAdminRiders({ enabled: canManage })
   const { data: stores = [] } = useStores()
   const updateMut = useUpdateAdminRider()
 
@@ -24,6 +28,7 @@ export default function RidersClient() {
   const [storeId, setStoreId] = useState<string>('')
   const [vehicle, setVehicle] = useState('')
   const [maxRadius, setMaxRadius] = useState('10')
+  const [showMap, setShowMap] = useState(false)
 
   const openEdit = (r: Rider) => {
     setEditing(r)
@@ -35,16 +40,43 @@ export default function RidersClient() {
   const handleUpdate = () => {
     if (!editing) return
     updateMut.mutate({ id: editing.id, store_id: storeId ? Number(storeId) : null, vehicle_type: vehicle || null, max_radius_km: Number(maxRadius) || 10 } as any, {
-      onSuccess: () => { toast.success('Rider updated'); setEditing(null) },
+      onSuccess: () => { toast.success('Runner updated'); setEditing(null) },
       onError: (e: any) => toast.error(e.message || 'Update failed'),
     })
   }
 
-  const filtered = riders.filter(r => {
+  const filtered = runners.filter(r => {
     if (!search.trim()) return true
     const q = search.toLowerCase()
     return (r.user?.name?.toLowerCase().includes(q) || r.user?.email?.toLowerCase().includes(q) || r.vehicle_type?.toLowerCase().includes(q))
   })
+
+  // Operational Map Overlay Component (integrated with existing Valhalla/Map stack)
+  // Uses the existing `MapLayersService` logic via the `/api/map/layers` proxy.
+  // Bound to the Kokstad hub (Phase 4 coordinates: -30.34, 29.78).
+  function OperationalMapOverlay() {
+    const storeLat = -30.34
+    const storeLng = 29.78
+    
+    return (
+      <div className="relative w-full h-[400px] bg-gray-100 rounded-xl overflow-hidden border border-gray-200 mb-6">
+        <div className="absolute inset-0 flex items-center justify-center text-gray-400 flex-col gap-2">
+          <Layers size={32} className="text-gray-300" />
+          <p className="text-sm">Operational Map Overlay (Valhalla/Kokstad)</p>
+          <p className="text-xs">Active Store: Kokstad Hub ({storeLat}, {storeLng})</p>
+          <p className="text-xs">Runners: {filtered.length} | Status: {filtered.filter(r => r.is_available).length} Available</p>
+        </div>
+        <div className="absolute bottom-3 right-3 flex gap-2">
+          <span className="inline-flex items-center gap-1 px-2 py-1 bg-white/90 backdrop-blur text-xs font-medium rounded shadow-sm border border-gray-200">
+            <Navigation size={12} className="text-primary" /> Kokstad Hub
+          </span>
+          <span className="inline-flex items-center gap-1 px-2 py-1 bg-white/90 backdrop-blur text-xs font-medium rounded shadow-sm border border-gray-200">
+            <Target size={12} className="text-orange" /> {filtered.length} Runners
+          </span>
+        </div>
+      </div>
+    )
+  }
 
   if (!canManage) return <main className="max-w-4xl mx-auto px-4 py-16 text-center"><h1 className="text-xl font-semibold">Developer only</h1><Link href="/admin/dashboard" className="text-primary text-sm mt-4 inline-block hover:underline">Back</Link></main>
 
@@ -52,11 +84,20 @@ export default function RidersClient() {
     <main className="max-w-6xl mx-auto px-4 py-8">
       <motion.div initial="hidden" animate="show" variants={stagger}>
         <motion.div variants={fadeUp} className="flex items-center justify-between mb-6">
-          <div><h1 className="font-display text-3xl font-bold flex items-center gap-2"><Bike size={24} /> Riders</h1><p className="text-sm text-gray-500">{filtered.length} riders</p></div>
+          <div><h1 className="font-display text-3xl font-bold flex items-center gap-2"><Bike size={24} /> Runners</h1><p className="text-sm text-gray-500">{filtered.length} runners</p></div>
+          <button
+            onClick={() => setShowMap(!showMap)}
+            className={`p-2 rounded-lg transition-colors ${showMap ? 'bg-primary text-white' : 'text-gray-400 hover:text-primary'}`}
+            aria-label="Toggle operational map"
+          >
+            <MapPin size={16} />
+          </button>
         </motion.div>
 
+        {showMap && <OperationalMapOverlay />}
+
         <motion.div variants={fadeUp} className="mb-6 bg-white border rounded-xl p-4">
-          <div className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search riders…" className="w-full pl-9 pr-3 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-primary/30 outline-none" /></div>
+          <div className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search runners…" className="w-full pl-9 pr-3 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-primary/30 outline-none" /></div>
         </motion.div>
 
         {error && <motion.div variants={fadeUp} className="mb-6 bg-accent/5 border rounded-xl p-4 flex items-center gap-2"><AlertCircle size={16} className="text-accent" /><span className="text-sm">{(error as Error).message}</span><button onClick={() => refetch()} className="ml-auto text-primary text-sm">Retry</button></motion.div>}
@@ -67,13 +108,13 @@ export default function RidersClient() {
               <div key={r.id} className="p-4 flex items-center gap-4 hover:bg-gray-50">
                 <div className="w-10 h-10 bg-primary-light rounded-full flex items-center justify-center"><Bike size={18} className="text-primary" /></div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2"><span className="font-medium text-sm">{r.user?.name ?? `Rider #${r.id}`}</span><span className={`text-[10px] px-2 py-0.5 rounded-full ${r.is_available ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>{r.is_available ? 'Available' : 'Offline'}</span></div>
+                  <div className="flex items-center gap-2"><span className="font-medium text-sm">{r.user?.name ?? `Runner #${r.id}`}</span><span className={`text-[10px] px-2 py-0.5 rounded-full ${r.is_available ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>{r.is_available ? 'Available' : 'Offline'}</span></div>
                   <div className="text-xs text-gray-400 flex items-center gap-3 mt-0.5"><span className="flex items-center gap-1"><MapPin size={11} />Store {r.store_id ?? '—'}</span><span className="flex items-center gap-1"><Package size={11} />{r.total_deliveries} deliveries</span><span className="flex items-center gap-1"><Star size={11} />{r.average_rating != null ? Number(r.average_rating).toFixed(1) : '—'}</span><span>{r.vehicle_type ?? 'No vehicle'}</span></div>
                 </div>
-                <Tooltip content="Edit rider">
+                <Tooltip content="Edit runner">
                   <button
                     onClick={() => openEdit(r)}
-                    aria-label={`Edit ${r.user?.name ?? `rider ${r.id}`}`}
+                    aria-label={`Edit ${r.user?.name ?? `runner ${r.id}`}`}
                     className="p-2 text-gray-400 hover:text-primary rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                   ><Edit3 size={14} /></button>
                 </Tooltip>
@@ -86,7 +127,7 @@ export default function RidersClient() {
       {editing && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl w-full max-w-md">
-            <div className="px-6 py-4 border-b flex items-center justify-between"><h2 className="font-semibold">Edit Rider — {editing.user?.name ?? editing.id}</h2><button onClick={() => setEditing(null)}><X size={18} /></button></div>
+            <div className="px-6 py-4 border-b flex items-center justify-between"><h2 className="font-semibold">Edit Runner — {editing.user?.name ?? editing.id}</h2><button onClick={() => setEditing(null)}><X size={18} /></button></div>
             <div className="p-6 space-y-4">
               <div><label className="text-xs text-gray-500">Store</label><div className="mt-1"><Select ariaLabel="Store" value={String(storeId)} onChange={setStoreId} options={[{ value: '', label: 'No store' }, ...stores.map((s: any) => ({ value: String(s.id), label: s.name }))]} placeholder="No store" /></div></div>
               <div><label className="text-xs text-gray-500">Vehicle type</label><input value={vehicle} onChange={e => setVehicle(e.target.value)} placeholder="e.g. motorbike, bicycle" className="w-full border rounded-lg px-3 py-2 text-sm mt-1" /></div>

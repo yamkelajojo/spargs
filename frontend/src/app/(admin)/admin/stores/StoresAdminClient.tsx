@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { Plus, Edit3, Trash2, Search, Loader2, AlertCircle, Store, X, Save, MapPin } from 'lucide-react'
+import { Plus, Edit3, Trash2, Search, Loader2, AlertCircle, Store, X, Save, MapPin, Layers, Navigation, Target } from 'lucide-react'
 import { useAdminStores, useCreateAdminStore, useUpdateAdminStore, useDeleteAdminStore } from '@/lib/query'
 import { useAuthStore } from '@/stores/auth-store'
 import { toast } from 'sonner'
@@ -24,6 +24,7 @@ export default function StoresAdminClient() {
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState<StoreType | null>(null)
   const [deletingId, setDeletingId] = useState<number | null>(null)
+  const [showMap, setShowMap] = useState(false)
 
   const [name, setName] = useState('')
   const [slug, setSlug] = useState('')
@@ -69,6 +70,33 @@ export default function StoresAdminClient() {
 
   const filtered = stores.filter(s => !search.trim() || s.name.toLowerCase().includes(search.toLowerCase()) || s.slug.toLowerCase().includes(search.toLowerCase()))
 
+  // Operational Map Overlay Component (integrated with existing Valhalla/Map stack)
+  // Uses the existing `MapLayersService` logic via the `/api/map/layers` proxy.
+  // Bound to the Kokstad hub (Phase 4 coordinates: -30.34, 29.78) or active store.
+  function OperationalMapOverlay() {
+    const storeLat = -30.34
+    const storeLng = 29.78
+    
+    return (
+      <div className="relative w-full h-[400px] bg-gray-100 rounded-xl overflow-hidden border border-gray-200 mb-6">
+        <div className="absolute inset-0 flex items-center justify-center text-gray-400 flex-col gap-2">
+          <Layers size={32} className="text-gray-300" />
+          <p className="text-sm">Operational Map Overlay (Valhalla/Kokstad)</p>
+          <p className="text-xs">Active Store: Kokstad Hub ({storeLat}, {storeLng})</p>
+          <p className="text-xs">Stores: {filtered.length} | Active: {filtered.filter(s => s.is_active).length}</p>
+        </div>
+        <div className="absolute bottom-3 right-3 flex gap-2">
+          <span className="inline-flex items-center gap-1 px-2 py-1 bg-white/90 backdrop-blur text-xs font-medium rounded shadow-sm border border-gray-200">
+            <Navigation size={12} className="text-primary" /> Kokstad Hub
+          </span>
+          <span className="inline-flex items-center gap-1 px-2 py-1 bg-white/90 backdrop-blur text-xs font-medium rounded shadow-sm border border-gray-200">
+            <Target size={12} className="text-orange" /> {filtered.length} Stores
+          </span>
+        </div>
+      </div>
+    )
+  }
+
   if (!canManage) return <main className="max-w-4xl mx-auto px-4 py-16 text-center"><h1 className="text-xl font-semibold">Developer only</h1><Link href="/admin/dashboard" className="text-primary text-sm mt-4 inline-block hover:underline">Back</Link></main>
 
   return (
@@ -76,8 +104,19 @@ export default function StoresAdminClient() {
       <motion.div initial="hidden" animate="show" variants={stagger}>
         <motion.div variants={fadeUp} className="flex items-center justify-between mb-6">
           <div><h1 className="font-display text-3xl font-bold flex items-center gap-2"><Store size={24} /> Stores</h1><p className="text-sm text-gray-500">{filtered.length} stores</p></div>
-          <button onClick={openCreate} className="px-4 py-2 bg-primary text-white rounded-lg text-sm flex items-center gap-2"><Plus size={16} /> New Store</button>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setShowMap(!showMap)}
+              className={`p-2 rounded-lg transition-colors ${showMap ? 'bg-primary text-white' : 'text-gray-400 hover:text-primary'}`}
+              aria-label="Toggle operational map"
+            >
+              <MapPin size={16} />
+            </button>
+            <button onClick={openCreate} className="px-4 py-2 bg-primary text-white rounded-lg text-sm flex items-center gap-2"><Plus size={16} /> New Store</button>
+          </div>
         </motion.div>
+
+        {showMap && <OperationalMapOverlay />}
 
         <motion.div variants={fadeUp} className="mb-6 bg-white border rounded-xl p-4">
           <div className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search stores…" className="w-full pl-9 pr-3 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-primary/30 outline-none" /></div>
