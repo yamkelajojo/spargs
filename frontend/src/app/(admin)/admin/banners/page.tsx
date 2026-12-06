@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import BannersClient from './BannersClient'
 
 export const metadata: Metadata = {
-  title: 'Banners | Canna Collective Admin',
+  title: 'Banners | Spargs Admin',
   description: 'Manage promotional banners for your store',
 }
 

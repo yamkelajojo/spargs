@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
 import { CheckoutScreen } from '../CheckoutScreen';
-import { placeOrder, validateFulfillment } from '../../../lib/apiClient';
+import { fetchStores, placeOrder, validateFulfillment } from '../../../lib/apiClient';
 import { ApiError } from '../../../lib/api';
 import { getDeliveryCoords } from '../../../lib/deliveryCoords';
 import type { ProductVO } from '../../../lib/product';
@@ -172,6 +172,26 @@ describe('submit gates', () => {
     expect(placeOrderButton().props.accessibilityState.disabled).toBe(true);
   });
 
+  it('never adopts a bundled fallback store the backend cannot validate', async () => {
+    useDeliveryStore.setState({ fulfillmentStore: null });
+    (fetchStores as jest.Mock).mockResolvedValueOnce([]);
+    (getDeliveryCoords as jest.Mock).mockResolvedValue({
+      latitude: -26.1579,
+      longitude: 28.0565,
+      usedFallback: false,
+    });
+    (validateFulfillment as jest.Mock).mockResolvedValue({
+      success: false,
+      reason: 'Cannot fulfill order from any store',
+    });
+    await renderScreen();
+    // The old Canna-era fallback catalog would have adopted a phantom store here
+    // and hidden the error; only backend-validated stores may fulfil an order.
+    await waitFor(() => {
+      expect(screen.getByText('Cannot fulfill order from any store')).toBeTruthy();
+    }, { timeout: 3000 });
+  });
+
   it('shows the server reason when fulfillment validation returns an HTTP 422', async () => {
     useDeliveryStore.setState({ fulfillmentStore: null });
     (validateFulfillment as jest.Mock).mockRejectedValue(new ApiError(
@@ -319,10 +339,10 @@ describe('placing the order', () => {
 });
 
 describe('location fallback', () => {
-  it('warns when precise location failed and Durban CBD will be used', async () => {
+  it('warns when precise location failed and Kokstad CBD will be used', async () => {
     (getDeliveryCoords as jest.Mock).mockResolvedValue({
-      latitude: -29.8587,
-      longitude: 31.0218,
+      latitude: -30.5472,
+      longitude: 29.4244,
       usedFallback: true,
     });
     useCart.setState({ items: [{ productId: '1', storeProductId: 11, quantity: 2 }] });

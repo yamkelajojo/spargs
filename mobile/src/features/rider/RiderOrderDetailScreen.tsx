@@ -97,7 +97,7 @@ export function RiderOrderDetailScreen() {
     if (!delivery) return;
     navigation.navigate('RiderNavigation', {
       orderId,
-      storeName: order.store?.name ?? 'Canna Collective',
+      storeName: order.store?.name ?? 'Spargs',
       deliveryLat: delivery.lat,
       deliveryLng: delivery.lng,
     });
@@ -125,7 +125,7 @@ export function RiderOrderDetailScreen() {
           </FadeSlideIn>
 
           <FadeSlideIn delay={140} distance={12}>
-            <RouteMap storeName={order.store?.name ?? 'Canna Collective'} storeLat={order.store?.latitude ?? undefined} storeLng={order.store?.longitude ?? undefined} deliveryAddress={order.delivery_address} deliveryLat={order.delivery_latitude ?? undefined} deliveryLng={order.delivery_longitude ?? undefined} distanceKm={routeGeometry?.distance_km} durationMinutes={routeGeometry?.duration_minutes} source={routeGeometry?.source ?? 'haversine_fallback'} geometry={routeGeometry?.geometry ?? null} disableNativeMap={Platform.OS === 'android'} />
+            <RouteMap storeName={order.store?.name ?? 'Spargs'} storeLat={order.store?.latitude ?? undefined} storeLng={order.store?.longitude ?? undefined} deliveryAddress={order.delivery_address} deliveryLat={order.delivery_latitude ?? undefined} deliveryLng={order.delivery_longitude ?? undefined} distanceKm={routeGeometry?.distance_km} durationMinutes={routeGeometry?.duration_minutes} source={routeGeometry?.source ?? 'haversine_fallback'} geometry={routeGeometry?.geometry ?? null} disableNativeMap={Platform.OS === 'android'} />
           </FadeSlideIn>
 
           {hasRouteCoords && Platform.OS !== 'android' ? (
@@ -134,7 +134,7 @@ export function RiderOrderDetailScreen() {
                 onPress={() => {
                   haptic.selection();
                   navigation.navigate('RouteExplorer', {
-                    storeName: order.store?.name ?? 'Canna Collective',
+                    storeName: order.store?.name ?? 'Spargs',
                     storeLat: order.store?.latitude ?? undefined,
                     storeLng: order.store?.longitude ?? undefined,
                     deliveryAddress: order.delivery_address ?? null,

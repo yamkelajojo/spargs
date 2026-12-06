@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import StoreOrdersClient from './StoreOrdersClient'
 
 export const metadata: Metadata = {
-  title: 'Store Orders | Canna Collective Admin',
+  title: 'Store Orders | Spargs Admin',
   description: 'Manage orders for your store',
 }
 

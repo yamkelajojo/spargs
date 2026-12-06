@@ -30,6 +30,7 @@ export function Loader({
     >
       <SpargsLoadingIndicator
         size={size}
+        tone={tone}
         decorative
       />
       <span className="sr-only">{label}</span>

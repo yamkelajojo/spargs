@@ -7,7 +7,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  return { title: `${slug.replace(/-/g, ' ')} — Canna Collective` }
+  return { title: `${slug.replace(/-/g, ' ')} — Spargs` }
 }
 
 export default async function ProductDetailPage({ params }: Props) {

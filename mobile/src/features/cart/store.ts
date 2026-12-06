@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { cartRules, applyServerMerge, type ServerMergeResult } from './model';
 import type { CartItem } from './types';
 import type { ApiCartSyncResponse } from '../../lib/types';
+import { getWithLegacyFallback, LEGACY_STORAGE_KEYS, STORAGE_KEYS } from '../../lib/storage';
 
 interface CartState {
   items: CartItem[];
@@ -19,6 +20,16 @@ function normalizeStoreProductId(id: number | string | null | undefined): string
   if (id == null) return null;
   return String(id);
 }
+
+/**
+ * One cart, one key: the persisted store reads the canonical cart key and
+ * falls back to the pre-consolidation key so existing drafts are not lost.
+ */
+const cartStorage = createJSONStorage(() => ({
+  getItem: (name: string) => getWithLegacyFallback(name, LEGACY_STORAGE_KEYS.cart),
+  setItem: (name: string, value: string) => AsyncStorage.setItem(name, value),
+  removeItem: (name: string) => AsyncStorage.removeItem(name),
+}));
 
 export const useCart = create<CartState>()(
   persist(
@@ -57,8 +68,8 @@ export const useCart = create<CartState>()(
       },
     }),
     {
-      name: 'cannacollective-cart',
-      storage: createJSONStorage(() => AsyncStorage),
+      name: STORAGE_KEYS.cart,
+      storage: cartStorage,
     },
   ),
 );

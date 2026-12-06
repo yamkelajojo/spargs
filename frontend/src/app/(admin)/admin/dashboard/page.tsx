@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import AdminDashboardClient from './AdminDashboardClient'
 
 export const metadata: Metadata = {
-  title: 'Admin Dashboard — Canna Collective',
-  description: 'Canna Collective system administration panel.',
+  title: 'Admin Dashboard — Spargs',
+  description: 'Spargs system administration panel.',
 }
 
 export default function AdminDashboardPage() {

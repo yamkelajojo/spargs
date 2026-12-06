@@ -36,7 +36,7 @@ export default function RecipesClient() {
             <span className="text-[11px] font-semibold tracking-widest uppercase text-primary">South African Heritage</span>
           </div>
           <h1 className="font-display text-[28px] sm:text-[40px] font-bold tracking-tight leading-[1.05] mb-3">Recipes</h1>
-          <p className="text-[15px] text-gray-500 leading-relaxed max-w-[60ch]">Discover authentic South African dishes and everyday favourites — all made with ingredients from your Canna Collective pantry.</p>
+          <p className="text-[15px] text-gray-500 leading-relaxed max-w-[60ch]">Discover authentic South African dishes and everyday favourites — all made with ingredients from your Spargs pantry.</p>
         </motion.div>
 
         {categories.length > 0 && (

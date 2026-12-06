@@ -474,7 +474,7 @@ export default function CartClient() {
                                       <MapPin size={13} className="text-primary mt-0.5 shrink-0" />
                                       <div className="min-w-0 flex-1">
                                         <p className="text-[12px] font-medium text-gray-900 truncate">{s.address}</p>
-                                        <p className="text-[10px] text-gray-400">Canna Collective {s.storeArea} delivery zone</p>
+                                        <p className="text-[10px] text-gray-400">Spargs {s.storeArea} delivery zone</p>
                                       </div>
                                     </button>
                                   ))}

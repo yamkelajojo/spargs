@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import RecipesClient from './RecipesClient'
 
 export const metadata: Metadata = {
-  title: 'Recipes — Canna Collective',
-  description: 'Browse our collection of recipes made with Canna Collective ingredients.',
+  title: 'Recipes — Spargs',
+  description: 'Browse our collection of recipes made with Spargs ingredients.',
 }
 
 export default function RecipesPage() {

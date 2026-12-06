@@ -17,7 +17,7 @@ import { ageInYears } from '../../lib/age';
 import { login, register, registerRider, syncCart } from '../../lib/apiClient';
 import { useSession } from '../../stores/session';
 import { useCart } from '../cart/store';
-import { applyServerMerge } from '../cart/model';
+import { getGlobalSyncRef, performCartSync } from '../../lib/cartSync';
 import { useToast } from '../../components/shared/GlassToast';
 import { queryClient, queryKeys } from '../../lib/queryKeys';
 import type { ApiUser } from '../../lib/types';
@@ -28,19 +28,22 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function syncDraftCartAfterAuth(role: ApiUser['role'], notifyDropped: (count: number) => void): Promise<void> {
   if (role !== 'customer') return;
-  const cart = useCart.getState();
-  // If the local cart is empty (e.g. after placing an order), clear the server
-  // cart too so items don't reappear on next login. The server sums quantities
-  // on sync, so restoring server items would resurrect an already-checked-out cart.
-  if (cart.items.length === 0) {
+  // An empty local cart (e.g. just after placing an order) must clear the
+  // server cart too: the server sums quantities on sync, so stale server lines
+  // would resurrect an already-checked-out cart on the next login.
+  if (useCart.getState().items.length === 0) {
     try { await syncCart([]); } catch {}
     return;
   }
   try {
-    const response = await syncCart(cart.items.map((i) => ({ product_id: Number(i.productId), quantity: i.quantity })));
-    const { items, droppedCount } = applyServerMerge(cart.items, response);
-    cart.mergeLocalOntoServer(items, response);
-    if (droppedCount > 0) notifyDropped(droppedCount);
+    // One guarded sync path (lib/cartSync) so a retry or a second auth event
+    // cannot merge the same draft twice. The server response is authoritative.
+    const result = await performCartSync(getGlobalSyncRef(), {
+      syncCart,
+      getLocalCart: () => useCart.getState().items,
+      setCart: (items, response) => useCart.getState().mergeLocalOntoServer(items, response),
+    });
+    if (result && result.droppedCount > 0) notifyDropped(result.droppedCount);
   } catch {}
 }
 

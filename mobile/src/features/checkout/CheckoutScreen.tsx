@@ -20,7 +20,6 @@ import {
   resolveAddressCoordinates,
   type AddressSuggestion,
 } from '../../lib/addressSuggestions';
-import { LOCAL_STORES, findNearestLocalStore } from '../../lib/localStores';
 import { formatZar } from '../../lib/currency';
 import { TactilePressable } from '../../components/shared/TactilePressable';
 import { SpargsLoadingIndicator } from '../../components/brand/SpargsLoadingIndicator';
@@ -87,18 +86,10 @@ export function CheckoutScreen() {
       .then((all) => {
         if (cancelled) return;
         const active = all.filter((x) => x.is_active);
-        // Merge API stores with local fallback stores so customers outside
-        // Durban can still select a fulfillment location.
-        const merged = [...active, ...LOCAL_STORES];
-        // Deduplicate by slug (local stores may overlap with API stores).
-        const seen = new Set<string>();
-        const unique = merged.filter((s) => {
-          if (seen.has(s.slug)) return false;
-          seen.add(s.slug);
-          return true;
-        });
-        setStores(unique);
-        setSelectedStoreId((current) => current ?? unique[0]?.id ?? null);
+        // The backend is the only source of fulfilment stores: a bundled
+        // fallback catalog would hand out IDs the API cannot resolve.
+        setStores(active);
+        setSelectedStoreId((current) => current ?? active[0]?.id ?? null);
       })
       .catch(() => {
         if (!cancelled) setStores([]);
@@ -211,23 +202,8 @@ export function CheckoutScreen() {
                 delivery_radius_km: result.store.delivery_radius_km,
               });
             } else {
-              // Local fallback: check against bundled store catalog when the
-              // backend doesn't know about stores outside Durban.
-              const local = findNearestLocalStore(coords.latitude, coords.longitude);
-              if (local && local.store.latitude != null && local.store.longitude != null) {
-                setFulfillmentStore({
-                  id: local.store.id,
-                  name: local.store.name,
-                  slug: local.store.slug,
-                  latitude: local.store.latitude,
-                  longitude: local.store.longitude,
-                  delivery_radius_km: local.store.delivery_radius_km,
-                });
-                setFulfillmentError(null);
-              } else {
-                setFulfillmentStore(null);
-                setFulfillmentError(result.reason || 'Cannot fulfill order from any store');
-              }
+              setFulfillmentStore(null);
+              setFulfillmentError(result.reason || 'Cannot fulfill order from any store');
             }
           }
         } catch (error) {

@@ -61,7 +61,7 @@ export function RiderHistoryScreen() {
           </View>
 
           <Text style={{ fontSize: typeScale.caption, color: theme.colors.text.secondary }}>
-            {formatDate(item.created_at)} · {item.store?.name ?? 'Canna Collective'}
+            {formatDate(item.created_at)} · {item.store?.name ?? 'Spargs'}
           </Text>
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

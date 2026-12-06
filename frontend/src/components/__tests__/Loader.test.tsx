@@ -25,4 +25,11 @@ describe('Loader', () => {
     const { container } = render(<Loader />)
     expect(container.querySelector('.spargs-bar-pulse')?.className).toContain('bg-accent')
   })
+
+  it('switches to light bars on dark surfaces', () => {
+    const { container } = render(<Loader tone="light" />)
+    const bar = container.querySelector('.spargs-bar-pulse')
+    expect(bar?.className).toContain('bg-white')
+    expect(bar?.className).not.toContain('bg-accent')
+  })
 })

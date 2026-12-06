@@ -2,7 +2,7 @@
  * Prototype banking details.
  *
  * The rider registration flow no longer collects banking information —
- * for the prototype, Canna Collective fabricates a clearly-labelled dummy record
+ * for the prototype, Spargs fabricates a clearly-labelled dummy record
  * on submit so the existing API contract (`banking_details` payload) keeps
  * working end-to-end without asking users for sensitive data.
  *
@@ -26,7 +26,7 @@ export interface PrototypeBankingDetails {
   [key: string]: string;
 }
 
-const PROTOTYPE_BANK = "Canna Collective Prototype Bank";
+const PROTOTYPE_BANK = "Spargs Prototype Bank";
 const PROTOTYPE_BRANCH_CODE = "PROTOTYPE-000000";
 
 /** djb2-style hash — tiny, dependency-free, stable across browsers. */

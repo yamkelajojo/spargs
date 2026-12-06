@@ -74,7 +74,7 @@ export default function RiderRegisterClient() {
       <main className="max-w-lg mx-auto px-4 py-16">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="font-display text-3xl font-bold mb-2 text-center">Become a Rider</h1>
-          <p className="text-gray-500 text-center mb-8">Register to deliver groceries with Canna Collective.</p>
+          <p className="text-gray-500 text-center mb-8">Register to deliver groceries with Spargs.</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (

@@ -29,3 +29,25 @@ export const STORAGE_KEYS = {
   apiBaseUrl: 'cannacollective.api.baseUrl',
   themePreference: 'cannacollective.themePreference',
 } as const;
+
+/**
+ * Keys written by older app versions. They are read as a fallback so existing
+ * carts survive a change to the canonical key, then rewritten under the new
+ * key on the next persist.
+ */
+export const LEGACY_STORAGE_KEYS = {
+  cart: 'cannacollective-cart',
+} as const;
+
+/**
+ * Read `key`, falling back to `legacyKey` when the canonical key has no value
+ * yet. Keeps a persisted store's data across a key migration.
+ */
+export async function getWithLegacyFallback(
+  key: string,
+  legacyKey: string,
+): Promise<string | null> {
+  const current = await AsyncStorage.getItem(key);
+  if (current != null) return current;
+  return AsyncStorage.getItem(legacyKey);
+}

@@ -96,7 +96,7 @@ describe("AuthRequiredModal", () => {
       "href",
       "/auth/register",
     );
-    expect(screen.getByText(/Canna Collective app/i)).toBeInTheDocument();
+    expect(screen.getByText(/Spargs app/i)).toBeInTheDocument();
   });
 
   it("closes on Escape", () => {

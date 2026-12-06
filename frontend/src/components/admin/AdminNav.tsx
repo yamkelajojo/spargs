@@ -193,7 +193,7 @@ export default function AdminNav() {
       <aside className="hidden lg:block fixed inset-y-0 left-0 w-60 bg-white border-r border-gray-200 z-40 flex flex-col">
         <div className="px-5 py-5 shrink-0">
           <Link href="/admin/dashboard" className="font-display text-xl font-bold text-gray-900">
-            Canna Collective
+            Spargs
             <span className="ml-2 text-xs font-sans font-medium text-gray-400">Admin</span>
           </Link>
         </div>
@@ -225,7 +225,7 @@ export default function AdminNav() {
             <Menu size={20} />
           </button>
           <Link href="/admin/dashboard" className="font-display text-lg font-bold text-gray-900">
-            Canna Collective <span className="text-xs font-sans font-medium text-gray-400">Admin</span>
+            Spargs <span className="text-xs font-sans font-medium text-gray-400">Admin</span>
           </Link>
         </div>
       </div>
@@ -245,7 +245,7 @@ export default function AdminNav() {
             className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-white overflow-y-auto shadow-xl"
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <span className="font-display text-lg font-bold text-gray-900">Canna Collective Admin</span>
+              <span className="font-display text-lg font-bold text-gray-900">Spargs Admin</span>
               <button
                 type="button"
                 onClick={() => setOpen(false)}

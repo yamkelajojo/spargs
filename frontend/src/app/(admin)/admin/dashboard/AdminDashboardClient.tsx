@@ -532,7 +532,7 @@ function AdminDashboardBody({
           </div>
           <p className="text-gray-500 text-sm">
             Welcome back, {user?.name?.split(" ")[0] || "Admin"}. Manage your
-            Canna Collective platform from here.
+            Spargs platform from here.
           </p>
         </motion.div>
 

@@ -65,7 +65,11 @@ export function RiderHomeScreen() {
         const { fetchCurrentUser } = await import('../../lib/apiClient');
         const fresh = await fetchCurrentUser();
         useSession.setState({ user: fresh });
-      } catch {}
+      } catch (error) {
+        // Availability toggled successfully; refreshing the cached profile is
+        // best-effort. Keep the failure diagnosable instead of discarding it.
+        if (__DEV__) console.warn('Rider profile refresh failed after availability toggle', error);
+      }
       toast.show(isAvailable ? copy.rider.goOffline : copy.rider.goOnline, { tone: isAvailable ? 'default' : 'success' });
       invalidate();
     } catch {
@@ -175,7 +179,7 @@ export function RiderHomeScreen() {
                         <Text style={{ fontSize: 10, color: brand.orange, fontWeight: '700', textTransform: 'capitalize' }}>{String(o.status).replace(/_/g, ' ')}</Text>
                       </View>
                     </View>
-                    <Text style={{ fontSize: 11, color: theme.colors.text.secondary, marginTop: 6 }}>{o.store?.name ?? 'Canna Collective'} · {formatZar(getOrderTotal(o))}</Text>
+                    <Text style={{ fontSize: 11, color: theme.colors.text.secondary, marginTop: 6 }}>{o.store?.name ?? 'Spargs'} · {formatZar(getOrderTotal(o))}</Text>
                   </TactilePressable>
                 </CrashCascadeIn>
               ))}
@@ -200,7 +204,7 @@ export function RiderHomeScreen() {
                         <Text style={{ fontSize: 10, color: brand.orange, fontWeight: '700', textTransform: 'capitalize' }}>{String(o.status).replace(/_/g, ' ')}</Text>
                       </View>
                     </View>
-                    <Text style={{ fontSize: 11, color: theme.colors.text.secondary }}>{o.store?.name ?? 'Canna Collective'} · {formatZar(getOrderTotal(o))}</Text>
+                    <Text style={{ fontSize: 11, color: theme.colors.text.secondary }}>{o.store?.name ?? 'Spargs'} · {formatZar(getOrderTotal(o))}</Text>
                     <TactilePressable onPress={() => onClaim(o.id)} haptic="commit" disabled={claimingId != null} style={{ backgroundColor: theme.colors.text.primary, borderRadius: 999, paddingVertical: 12, alignItems: 'center', marginTop: 4, opacity: claimingId === o.id ? 0.6 : 1 }}>
                       <Text style={{ color: '#fff', fontWeight: '700', fontSize: 11, letterSpacing: 0.3, textTransform: 'uppercase' }}>{claimingId === o.id ? copy.rider.claiming : copy.rider.claim}</Text>
                     </TactilePressable>

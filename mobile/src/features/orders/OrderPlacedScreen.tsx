@@ -104,7 +104,7 @@ export function OrderPlacedScreen() {
           <TactilePressable
             onPress={() =>
               navigation.navigate('RouteExplorer', {
-                storeName: (dispatchStoreName || order?.store?.name) ?? 'Canna Collective',
+                storeName: (dispatchStoreName || order?.store?.name) ?? 'Spargs',
                 storeLat: order?.store?.latitude ?? undefined,
                 storeLng: order?.store?.longitude ?? undefined,
                 deliveryAddress: order?.delivery_address ?? null,

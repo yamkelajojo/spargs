@@ -150,7 +150,7 @@ describe('CartClient guest checkout gate', () => {
     expect(await screen.findByText('Sign in to check out')).toBeTruthy()
     expect(screen.getByText(/browsing as a guest/i)).toBeTruthy()
     // App download mention (user request)
-    expect(screen.getByText(/get the canna collective app/i)).toBeTruthy()
+    expect(screen.getByText(/get the spargs app/i)).toBeTruthy()
     expect(screen.getByRole('link', { name: 'App Store' })).toHaveAttribute('href', 'https://apps.apple.com/app/cannacollective')
     expect(screen.getByRole('link', { name: 'Google Play' })).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=com.cannacollective')
     // Sign-in link returns to the cart afterwards

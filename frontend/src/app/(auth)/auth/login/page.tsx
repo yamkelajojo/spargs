@@ -3,8 +3,8 @@ import type { Metadata } from 'next'
 import LoginClient from './LoginClient'
 
 export const metadata: Metadata = {
-  title: 'Login — Canna Collective',
-  description: 'Log in to your Canna Collective account.',
+  title: 'Login — Spargs',
+  description: 'Log in to your Spargs account.',
 }
 
 export default function LoginPage() {

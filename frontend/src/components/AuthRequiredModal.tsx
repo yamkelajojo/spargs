@@ -82,7 +82,7 @@ export default function AuthRequiredModal({ open, onClose, redirectTo = '/cart' 
                 Sign in to check out
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-gray-500">
-                You&apos;re browsing as a guest. Create a free Canna Collective account or sign in to place your
+                You&apos;re browsing as a guest. Create a free Spargs account or sign in to place your
                 order — it only takes a few seconds.
               </p>
 
@@ -105,7 +105,7 @@ export default function AuthRequiredModal({ open, onClose, redirectTo = '/cart' 
               <div className="mt-5 w-full border-t border-gray-100 pt-4">
                 <p className="flex items-center justify-center gap-1.5 text-xs text-gray-500">
                   <Smartphone size={14} className="text-gray-400" />
-                  Prefer your phone? Get the Canna Collective app.
+                  Prefer your phone? Get the Spargs app.
                 </p>
                 <div className="mt-3 flex items-center justify-center gap-2">
                   <a

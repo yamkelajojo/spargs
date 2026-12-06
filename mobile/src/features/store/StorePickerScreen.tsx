@@ -32,7 +32,7 @@ export function StorePickerScreen() {
     <View style={{ flex: 1, backgroundColor: theme.colors.background.primary, paddingTop: topInset }}>
       <FadeSlideIn delay={60} distance={12}>
         <View style={{ paddingHorizontal: semanticSpacing.screenPadding, gap: 6 }}>
-          <Text style={{ ...textStyle.h1, color: theme.colors.text.primary, letterSpacing: -0.4, fontWeight: fontWeight.bold }}>Canna Collective Stores</Text>
+          <Text style={{ ...textStyle.h1, color: theme.colors.text.primary, letterSpacing: -0.4, fontWeight: fontWeight.bold }}>Spargs Stores</Text>
           <Text style={{ color: theme.colors.text.secondary, fontSize: 13, lineHeight: 18 }}>Delivery orders are automatically fulfilled from the nearest store that has all your items in stock.</Text>
         </View>
       </FadeSlideIn>

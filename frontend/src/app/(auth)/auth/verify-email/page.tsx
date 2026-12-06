@@ -3,8 +3,8 @@ import type { Metadata } from 'next'
 import VerifyEmailClient from './VerifyEmailClient'
 
 export const metadata: Metadata = {
-  title: 'Verify email — Canna Collective',
-  description: 'Confirm your Canna Collective account email address.',
+  title: 'Verify email — Spargs',
+  description: 'Confirm your Spargs account email address.',
 }
 
 export default function VerifyEmailPage() {

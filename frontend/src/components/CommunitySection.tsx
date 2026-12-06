@@ -36,7 +36,7 @@ export default function CommunitySection() {
           Our Community
         </h2>
         <p className="text-gray-500 mb-8">
-          See how Canna Collective connects with the community.
+          See how Spargs connects with the community.
         </p>
       </motion.div>
 

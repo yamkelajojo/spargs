@@ -13,12 +13,12 @@ describe("createPrototypeBankingDetails", () => {
     const details = createPrototypeBankingDetails("sipho@cannacollective.club");
 
     expect(details).toEqual({
-      bank: "Canna Collective Prototype Bank",
+      bank: "Spargs Prototype Bank",
       account_number: details.account_number,
       branch_code: "PROTOTYPE-000000",
       account_type: "savings",
     });
-    expect(details.bank).toBe("Canna Collective Prototype Bank");
+    expect(details.bank).toBe("Spargs Prototype Bank");
     expect(details.branch_code).toBe("PROTOTYPE-000000");
     expect(details.account_type).toBe("savings");
   });
