@@ -277,7 +277,7 @@ export default function AddressBookSection() {
                       setForm({ ...form, address: val })
                       setShowSuggestions(true)
                     }}
-                    placeholder="Start typing a street or suburb (e.g. 195 Florida Road, Morningside, Durban)"
+                    placeholder="Start typing a street or suburb"
                     className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none resize-none"
                   />
                   {showSuggestions && addressSuggestions.length > 0 && (
@@ -301,7 +301,7 @@ export default function AddressBookSection() {
                           <MapPin size={13} className="text-primary mt-0.5 shrink-0" />
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-medium text-gray-900 truncate">{s.address}</p>
-                            <p className="text-[10px] text-gray-400">Canna Collective {s.storeArea} ({s.latitude.toFixed(4)}, {s.longitude.toFixed(4)})</p>
+                            <p className="text-[10px] text-gray-400">Spargs {s.storeArea} ({s.latitude.toFixed(4)}, {s.longitude.toFixed(4)})</p>
                           </div>
                         </button>
                       ))}
@@ -318,7 +318,7 @@ export default function AddressBookSection() {
                       inputMode="decimal"
                       value={form.latitude}
                       onChange={e => setForm({ ...form, latitude: e.target.value })}
-                      placeholder="-29.8587"
+                      placeholder="-30.5472"
                       className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm tabular-nums focus:ring-2 focus:ring-primary focus:border-primary outline-none"
                     />
                   </div>
@@ -330,7 +330,7 @@ export default function AddressBookSection() {
                       inputMode="decimal"
                       value={form.longitude}
                       onChange={e => setForm({ ...form, longitude: e.target.value })}
-                      placeholder="31.0218"
+                      placeholder="29.4244"
                       className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm tabular-nums focus:ring-2 focus:ring-primary focus:border-primary outline-none"
                     />
                   </div>

@@ -20,7 +20,7 @@ export interface MapContainerProps {
   fitBounds?: [number, number][];
 }
 
-const DURBAN_CENTER: [number, number] = [-29.825, 31.0];
+export const KOKSTAD_CENTER: [number, number] = [-30.5472, 29.4244];
 const DEFAULT_ZOOM = 12.5;
 
 /**
@@ -65,7 +65,7 @@ function spargsPinIcon(L: any) {
 }
 
 export default function MapContainer({
-  center = DURBAN_CENTER,
+  center = KOKSTAD_CENTER,
   zoom = DEFAULT_ZOOM,
   markers = [],
   className = "",

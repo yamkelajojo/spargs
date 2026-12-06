@@ -68,31 +68,31 @@ describe('address-suggestions & synthetic road geometry (White-Box Coverage: Sta
       })
     })
 
-    it('keeps currentCoords when inside greater Durban bounding box and no text rule matched (Branch 4 True)', () => {
+    it('keeps currentCoords when inside South African bounding box and no text rule matched (Branch 4 True)', () => {
       const customInBounds = { latitude: -29.85, longitude: 31.01 }
       expect(resolveAddressCoordinates('Unknown Place', customInBounds)).toEqual(customInBounds)
     })
 
-    it('falls back to Durban Central flagship delivery zone when currentCoords is missing or out of bounds (Branch 4 False -> Branch 5)', () => {
+    it('falls back to the Kokstad flagship delivery zone when currentCoords is missing or out of bounds (Branch 4 False -> Branch 5)', () => {
       expect(resolveAddressCoordinates('Unknown Place', null)).toEqual({
-        latitude: -29.8389,
-        longitude: 31.0145,
+        latitude: -30.5472,
+        longitude: 29.4244,
       })
-      // Out of latitude bounds (< -30.1)
-      expect(resolveAddressCoordinates('Unknown Place', { latitude: -33.9249, longitude: 18.4241 })).toEqual({
-        latitude: -29.8389,
-        longitude: 31.0145,
+      // Out of latitude bounds (< -35)
+      expect(resolveAddressCoordinates('Unknown Place', { latitude: -40.0, longitude: 18.4241 })).toEqual({
+        latitude: -30.5472,
+        longitude: 29.4244,
       })
-      // Out of longitude bounds (> 31.2)
-      expect(resolveAddressCoordinates('Unknown Place', { latitude: -29.85, longitude: 32.5 })).toEqual({
-        latitude: -29.8389,
-        longitude: 31.0145,
+      // Out of longitude bounds (> 33)
+      expect(resolveAddressCoordinates('Unknown Place', { latitude: -29.85, longitude: 40.0 })).toEqual({
+        latitude: -30.5472,
+        longitude: 29.4244,
       })
     })
   })
 
   describe('reverseResolveAddress', () => {
-    it('finds the closest catalog address and preserves GPS coordinates when inside Durban bounds (inDurbanBounds = true)', () => {
+    it('finds the closest catalog address and preserves GPS coordinates when inside South African bounds (inSouthAfricaBounds = true)', () => {
       const res = reverseResolveAddress(-29.828, 31.014)
       expect(res.address).toContain('Florida Road')
       expect(res.label).toBe('Morningside')
@@ -100,8 +100,8 @@ describe('address-suggestions & synthetic road geometry (White-Box Coverage: Sta
       expect(res.longitude).toBe(31.014)
     })
 
-    it('snaps coordinates to the closest catalog address when GPS fix is outside Durban bounds (inDurbanBounds = false)', () => {
-      const res = reverseResolveAddress(-26.2041, 28.0473) // Johannesburg
+    it('snaps coordinates to the closest catalog address when GPS fix is outside South African bounds (inSouthAfricaBounds = false)', () => {
+      const res = reverseResolveAddress(51.5074, -0.1278) // London
       expect(res.address).toBeTruthy()
       expect(res.label).toBeTruthy()
       expect(res.latitude).toBeGreaterThanOrEqual(-30.1)

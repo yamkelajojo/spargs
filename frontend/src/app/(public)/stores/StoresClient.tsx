@@ -42,7 +42,7 @@ export default function StoresClient() {
           className="h-[400px] rounded-xl overflow-hidden border border-white/5 mb-12"
         >
           <MapContainer
-            center={[stores[0]?.latitude ?? -29.825, stores[0]?.longitude ?? 31.00]}
+            center={[stores[0]?.latitude ?? -30.5472, stores[0]?.longitude ?? 29.4244]}
             zoom={11}
             markers={markers}
             fitBounds={bounds.length > 0 ? bounds : undefined}

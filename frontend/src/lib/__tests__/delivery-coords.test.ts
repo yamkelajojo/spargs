@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { getDeliveryCoords, DURBAN_COORDS } from '@/lib/delivery-coords'
+import { getDeliveryCoords, KOKSTAD_COORDS } from '@/lib/delivery-coords'
 
 describe('getDeliveryCoords', () => {
   afterEach(() => {
@@ -15,19 +15,19 @@ describe('getDeliveryCoords', () => {
     expect(coords).toEqual({ latitude: -30.5, longitude: 30.5, usedFallback: false })
   })
 
-  it('falls back to Durban central when geolocation errors', async () => {
+  it('falls back to Kokstad when geolocation errors', async () => {
     vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: (_: any, errCb: any) => errCb(new Error('denied')) } })
 
     const coords = await getDeliveryCoords()
 
-    expect(coords).toEqual({ ...DURBAN_COORDS, usedFallback: true })
+    expect(coords).toEqual({ ...KOKSTAD_COORDS, usedFallback: true })
   })
 
-  it('falls back to Durban central when geolocation is unavailable', async () => {
+  it('falls back to Kokstad when geolocation is unavailable', async () => {
     vi.stubGlobal('navigator', { ...navigator, geolocation: undefined })
 
     const coords = await getDeliveryCoords()
 
-    expect(coords).toEqual({ ...DURBAN_COORDS, usedFallback: true })
+    expect(coords).toEqual({ ...KOKSTAD_COORDS, usedFallback: true })
   })
 })

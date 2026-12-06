@@ -233,7 +233,7 @@ export default function OperationsPage() {
               style={expanded ? { height: '100vh' } : { minHeight: 'calc(100vh - 140px)' }}
             >
               <div className="absolute inset-0 z-10">
-                <MapContainer center={[-29.825, 31.00]} zoom={12.5} markers={mapMarkers} onMapReady={setMapInstance} />
+                <MapContainer center={[-30.5472, 29.4244]} zoom={12.5} markers={mapMarkers} onMapReady={setMapInstance} />
               </div>
 
               {mapInstance && <MapLayerToggles map={mapInstance} data={mapLayerData} />}

@@ -317,19 +317,19 @@ export function resolveAddressCoordinates(
     return { latitude: -29.8167, longitude: 30.8833 }
   }
 
-  // 4. If currentCoords is within greater Durban bounding box, keep it
+  // 4. If currentCoords is anywhere in South Africa, keep it
   if (
     currentCoords &&
-    currentCoords.latitude >= -30.1 &&
-    currentCoords.latitude <= -29.5 &&
-    currentCoords.longitude >= 30.7 &&
-    currentCoords.longitude <= 31.2
+    currentCoords.latitude >= -35.0 &&
+    currentCoords.latitude <= -22.0 &&
+    currentCoords.longitude >= 16.0 &&
+    currentCoords.longitude <= 33.0
   ) {
     return { latitude: currentCoords.latitude, longitude: currentCoords.longitude }
   }
 
-  // 5. Default to Durban Central flagship delivery zone (Morningside / Berea)
-  return { latitude: -29.8389, longitude: 31.0145 }
+  // 5. Default to the Kokstad flagship delivery zone
+  return { latitude: -30.5472, longitude: 29.4244 }
 }
 
 /**
@@ -341,11 +341,11 @@ export function reverseResolveAddress(
   latitude: number,
   longitude: number,
 ): { address: string; label: string; latitude: number; longitude: number } {
-  const inDurbanBounds =
-    latitude >= -30.1 &&
-    latitude <= -29.5 &&
-    longitude >= 30.7 &&
-    longitude <= 31.2
+  const inSouthAfricaBounds =
+    latitude >= -35.0 &&
+    latitude <= -22.0 &&
+    longitude >= 16.0 &&
+    longitude <= 33.0
 
   let closest = DURBAN_ADDRESS_CATALOG[0]
   let bestDistSq = Number.POSITIVE_INFINITY
@@ -363,8 +363,8 @@ export function reverseResolveAddress(
   return {
     address: closest.address,
     label: closest.suburb || 'Home',
-    latitude: inDurbanBounds ? latitude : closest.latitude,
-    longitude: inDurbanBounds ? longitude : closest.longitude,
+    latitude: inSouthAfricaBounds ? latitude : closest.latitude,
+    longitude: inSouthAfricaBounds ? longitude : closest.longitude,
   }
 }
 

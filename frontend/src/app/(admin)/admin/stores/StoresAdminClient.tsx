@@ -39,7 +39,7 @@ export default function StoresAdminClient() {
   const [formError, setFormError] = useState<string | null>(null)
 
   const openCreate = () => {
-    setEditing(null); setName(''); setSlug(''); setAddress(''); setCity('Durban'); setProvince('KwaZulu-Natal'); setPostalCode(''); setPhone(''); setLat('-29.8587'); setLng('31.0218'); setRadius('8'); setIsActive(true); setFormError(null); setShowForm(true)
+    setEditing(null); setName(''); setSlug(''); setAddress(''); setCity('Kokstad'); setProvince('KwaZulu-Natal'); setPostalCode(''); setPhone(''); setLat('-30.5472'); setLng('29.4244'); setRadius('8'); setIsActive(true); setFormError(null); setShowForm(true)
   }
   const openEdit = (s: StoreType) => {
     setEditing(s); setName(s.name); setSlug(s.slug); setAddress(s.address); setCity(s.city); setProvince((s as any).province ?? 'KwaZulu-Natal'); setPostalCode((s as any).postal_code ?? ''); setPhone(s.phone); setLat(String(s.latitude)); setLng(String(s.longitude)); setRadius(String(s.delivery_radius_km)); setIsActive(s.is_active); setFormError(null); setShowForm(true)

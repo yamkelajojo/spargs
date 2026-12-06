@@ -280,7 +280,7 @@ export default function OrderTrackingMap({
         className="relative overflow-hidden"
       >
         <MapContainer
-          center={storeLat && storeLng ? [storeLat, storeLng] : [-29.8587, 31.0218]}
+          center={storeLat && storeLng ? [storeLat, storeLng] : [-30.5472, 29.4244]}
           zoom={13}
           markers={markers}
           fitBounds={fitBounds}
