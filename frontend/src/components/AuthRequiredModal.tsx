@@ -109,7 +109,7 @@ export default function AuthRequiredModal({ open, onClose, redirectTo = '/cart' 
                 </p>
                 <div className="mt-3 flex items-center justify-center gap-2">
                   <a
-                    href="https://apps.apple.com/app/cannacollective"
+                    href="https://apps.apple.com/app/spargs"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="rounded-full bg-gray-900 px-4 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
@@ -117,7 +117,7 @@ export default function AuthRequiredModal({ open, onClose, redirectTo = '/cart' 
                     App Store
                   </a>
                   <a
-                    href="https://play.google.com/store/apps/details?id=com.cannacollective"
+                    href="https://play.google.com/store/apps/details?id=za.co.spargs.mobile"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="rounded-full bg-gray-900 px-4 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90"

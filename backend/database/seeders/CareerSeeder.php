@@ -55,7 +55,7 @@ class CareerSeeder extends Seeder
                 'department' => 'Technology',
                 'location' => 'Remote (South Africa)',
                 'type' => CareerType::Contract,
-                'description' => 'Help build the Canna Collective commerce platform: a Laravel API, a Next.js storefront and an Expo mobile app used by customers and riders across Kokstad and the Eastern Cape. Six-month contract with a view to permanent.',
+                'description' => 'Help build the Spargs commerce platform: a Laravel API, a Next.js storefront and an Expo mobile app used by customers and riders across Kokstad and the Eastern Cape. Six-month contract with a view to permanent.',
                 'requirements' => "Strong PHP/Laravel and TypeScript/React experience\nExperience shipping and operating production APIs\nFamiliarity with Expo / React Native is a plus",
             ],
             [

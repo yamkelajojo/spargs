@@ -39,8 +39,11 @@ const SpargsBrandContext = createContext<SpargsBrandValue>(DEFAULT_VALUE)
 
 function detectLowEndDevice(): boolean {
   if (typeof navigator === 'undefined') return false
-  const cores = (navigator as Navigator & { hardwareConcurrency?: number }).hardwareConcurrency
-  return typeof cores === 'number' && cores > 0 && cores <= 4
+  const nav = navigator as Navigator & { hardwareConcurrency?: number; deviceMemory?: number }
+  const cores = nav.hardwareConcurrency
+  if (typeof cores === 'number' && cores > 0 && cores <= 4) return true
+  const memory = nav.deviceMemory
+  return typeof memory === 'number' && memory > 0 && memory <= 4
 }
 
 export function SpargsBrandProvider({ children, initialState = 'idle' }: { children: ReactNode; initialState?: BrandState }) {

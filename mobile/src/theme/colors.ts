@@ -2,7 +2,9 @@
  * Spargs Mobile Design System — Color Tokens
  *
  * Hierarchy: Primitive → Semantic → Component → UI
- * Single source of truth: this file.
+ * Source of truth for the mobile theme: this file. The brand palette below is
+ * the one exception — it mirrors the canonical `brand/` module at the repo
+ * root, so edit that module and run `npm run brand:sync`, never this table.
  *
  * Do not hard-code hex values in components.
  * Use semantic/component tokens via useTheme().
@@ -14,7 +16,7 @@
 
 /**
  * Brand palette — Spargs navy, sunrise orange and neutral grey.
- * Mirrors `brand/tokens.ts` at the repo root.
+ * Mirrors `brand/tokens.ts`; regenerate with `npm run brand:sync`.
  */
 export const brand = {
   charcoal: '#0A1628',

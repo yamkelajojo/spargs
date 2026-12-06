@@ -142,9 +142,9 @@ export default function OperationsPage() {
             </Link>
             <ChevronRight size={13} className="text-gray-300 hidden sm:inline" />
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-[#F58220] flex items-center justify-center text-white font-bold text-xs">C</div>
+              <div className="w-7 h-7 rounded-lg bg-[#F37021] flex items-center justify-center text-white font-bold text-xs">S</div>
               <motion.span layout transition={sharedSpring} className="font-display text-base sm:text-lg font-bold tracking-tight text-foreground">
-                CANNA COLLECTIVE OPS
+                SPARGS OPS
               </motion.span>
             </div>
           </div>

@@ -17,6 +17,7 @@ import { useCart } from './src/features/cart/store';
 import { performCartSync } from './src/lib/cartSync';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { SpargsBrandProvider } from './src/components/brand/SpargsBrandProvider';
+import { brandTokens } from './src/brand/tokens';
 import { linking } from './src/navigation/linking';
 import { ErrorBoundary } from './src/components/shared/ErrorBoundary';
 import type { RootStackParamList } from './src/navigation/types';
@@ -56,7 +57,7 @@ function FontLoader({ children }: { children: React.ReactNode }) {
   if (!fontsLoaded && !fontError) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#F37021" />
+        <ActivityIndicator size="large" color={brandTokens.colors.orange} />
       </View>
     );
   }
@@ -73,7 +74,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#0A1628',
+    backgroundColor: brandTokens.colors.darkSurface,
   },
 });
 

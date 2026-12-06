@@ -151,8 +151,8 @@ describe('CartClient guest checkout gate', () => {
     expect(screen.getByText(/browsing as a guest/i)).toBeTruthy()
     // App download mention (user request)
     expect(screen.getByText(/get the spargs app/i)).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'App Store' })).toHaveAttribute('href', 'https://apps.apple.com/app/cannacollective')
-    expect(screen.getByRole('link', { name: 'Google Play' })).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=com.cannacollective')
+    expect(screen.getByRole('link', { name: 'App Store' })).toHaveAttribute('href', 'https://apps.apple.com/app/spargs')
+    expect(screen.getByRole('link', { name: 'Google Play' })).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=za.co.spargs.mobile')
     // Sign-in link returns to the cart afterwards
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/auth/login?redirect=%2Fcart')
   })

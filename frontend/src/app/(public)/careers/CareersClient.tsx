@@ -22,7 +22,7 @@ export default function CareersClient() {
       <div className="max-w-5xl mx-auto px-4 py-8">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="font-display text-2xl sm:text-4xl font-bold mb-2">Careers</h1>
-          <p className="text-gray-500 mb-8">Join the Spargs team — view current job openings in Durban.</p>
+          <p className="text-gray-500 mb-8">Join the Spargs team — view current job openings in Kokstad.</p>
         </motion.div>
 
         {fetchError ? (
@@ -94,7 +94,7 @@ export default function CareersClient() {
                           className="inline-flex items-center gap-1.5 bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors flex-shrink-0"
                           onClick={() => {
                             const body = `Hi, I'm interested in the ${listing.title} position at ${listing.location}.`
-                            window.open(`mailto:careers@cannacollective.club?subject=Application for ${listing.title}&body=${encodeURIComponent(body)}`)
+                            window.open(`mailto:careers@spargs.co.za?subject=Application for ${listing.title}&body=${encodeURIComponent(body)}`)
                           }}
                         >
                           Apply <ArrowRight size={14} />
