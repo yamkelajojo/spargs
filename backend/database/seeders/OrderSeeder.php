@@ -15,18 +15,18 @@ class OrderSeeder extends Seeder
     private const PAYMENT_STATUSES = ['pending', 'paid', 'refunded'];
 
     private const DELIVERY_ADDRESSES = [
-        '12 Mandela Avenue, Durban',
-        '45 Smith Street, Durban',
-        '78 Umbilo Road, Durban',
-        '123 Florida Road, Durban',
-        '456 Windermere Road, Durban',
-        '789 Berea Road, Durban',
-        '321 Joe Slovo Street, Durban',
-        '654 Dr Pixley KaSeme Street, Durban',
-        '988 Umgeni Road, Durban',
-        '147 Argyle Road, Durban',
-        '258 Greenside Drive, Durban',
-        '369 Musgrave Road, Durban',
+        '12 Main Street, Kokstad',
+        '45 Hope Street, Kokstad',
+        '78 St John Street, Kokstad',
+        '123 Mason Street, Kokstad',
+        '456 Buxton Street, Kokstad',
+        '789 Grant Street, Kokstad',
+        '321 Railway Street, Kokstad',
+        '654 Adam Kok Road, Kokstad',
+        '988 Station Road, Kokstad',
+        '147 R61, Kokstad',
+        '258 Bhongweni Road, Kokstad',
+        '369 Mount Currie Road, Kokstad',
     ];
 
     public function run(): void
@@ -102,8 +102,8 @@ class OrderSeeder extends Seeder
                     'status' => $status,
                     'payment_status' => $paymentStatus,
                     'delivery_address' => $address,
-                    'delivery_latitude' => -29.85 + (mt_rand(-50, 50) / 1000),
-                    'delivery_longitude' => 31.02 + (mt_rand(-50, 50) / 1000),
+                    'delivery_latitude' => -30.5472 + (mt_rand(-50, 50) / 1000),
+                    'delivery_longitude' => 29.4244 + (mt_rand(-50, 50) / 1000),
                     'subtotal' => $subtotal,
                     'delivery_fee' => $deliveryFee,
                     'total' => $total,

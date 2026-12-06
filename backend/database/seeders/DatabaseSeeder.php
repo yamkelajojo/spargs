@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
 
         if ($seedDemoAccounts) {
             User::firstOrCreate(
-                ['email' => env('DEVELOPER_EMAIL') ?: 'dev@cannacollective.club'],
+                ['email' => env('DEVELOPER_EMAIL') ?: 'dev@spargs.co.za'],
                 [
                     'name' => 'Developer',
                     'password' => Hash::make($developerPassword),
@@ -37,9 +37,9 @@ class DatabaseSeeder extends Seeder
         // firstOrCreate keeps `db:seed` idempotent instead of dying on the
         // users.email unique index when demo data already exists.
         User::firstOrCreate(
-            ['email' => env('DEMO_CUSTOMER_EMAIL') ?: 'john@example.com'],
+            ['email' => env('DEMO_CUSTOMER_EMAIL') ?: 'customer@spargs.co.za'],
             [
-                'name' => 'John Customer',
+                'name' => 'Spargs Customer',
                 'password' => Hash::make(env('DEMO_CUSTOMER_PASSWORD') ?: 'password'),
                 'role' => UserRole::Customer,
                 'phone' => '+27 72 000 0000',
@@ -68,7 +68,7 @@ class DatabaseSeeder extends Seeder
         // accounts above.
         if ($seedDemoAccounts) {
             $manager = User::firstOrCreate(
-                ['email' => 'manager@cannacollective.club'],
+                ['email' => 'manager@spargs.co.za'],
                 [
                     'name' => 'Store Manager',
                     'password' => Hash::make('password'),
@@ -78,7 +78,7 @@ class DatabaseSeeder extends Seeder
                 ]
             );
 
-            $flagship = Store::where('slug', 'rosebank')->first();
+            $flagship = Store::where('slug', 'kokstad')->first();
             if ($flagship !== null) {
                 StoreStaff::firstOrCreate(
                     ['user_id' => $manager->id],
@@ -90,7 +90,7 @@ class DatabaseSeeder extends Seeder
             // (see StoreContext / User::store). The flagship is only adopted
             // when unowned — never steal a real owner's store on re-seed.
             $owner = User::firstOrCreate(
-                ['email' => 'owner@cannacollective.club'],
+                ['email' => 'owner@spargs.co.za'],
                 [
                     'name' => 'Store Owner',
                     'password' => Hash::make('password'),
@@ -108,7 +108,7 @@ class DatabaseSeeder extends Seeder
             // Demo logistics officer: resolves a Store through StoreStaff,
             // same as the manager.
             $logistics = User::firstOrCreate(
-                ['email' => 'logistics@cannacollective.club'],
+                ['email' => 'logistics@spargs.co.za'],
                 [
                     'name' => 'Logistics Officer',
                     'password' => Hash::make('password'),
@@ -127,7 +127,7 @@ class DatabaseSeeder extends Seeder
 
             // Demo/mock shopper for trying the customer app (cart, checkout).
             User::firstOrCreate(
-                ['email' => 'mock@cannacollective.club'],
+                ['email' => 'mock@spargs.co.za'],
                 [
                     'name' => 'Mock Shopper',
                     'password' => Hash::make('password'),

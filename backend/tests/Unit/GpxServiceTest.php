@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 
 class GpxServiceTest extends TestCase
 {
-    private const ROOT = '<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="CannaCollective" xmlns="http://www.topografix.com/GPX/1/1">';
+    private const ROOT = '<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Spargs" xmlns="http://www.topografix.com/GPX/1/1">';
 
     public function test_builds_well_formed_gpx_with_track_points_and_times(): void
     {

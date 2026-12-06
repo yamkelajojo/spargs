@@ -16,8 +16,8 @@ class RiderSeeder extends Seeder
         $riderData = [
             [
                 'name' => 'Thabo Mokoena',
-                'email' => 'thabo@cannacollective.club',
-                'store_slug' => 'rosebank',
+                'email' => 'thabo@spargs.co.za',
+                'store_slug' => 'kokstad',
                 'vehicle_type' => 'motorbike',
                 'total_deliveries' => 45,
                 'average_rating' => 4.7,
@@ -26,8 +26,8 @@ class RiderSeeder extends Seeder
             ],
             [
                 'name' => 'Lindiwe Nkosi',
-                'email' => 'lindiwe@cannacollective.club',
-                'store_slug' => 'rosebank',
+                'email' => 'lindiwe@spargs.co.za',
+                'store_slug' => 'kokstad',
                 'vehicle_type' => 'scooter',
                 'total_deliveries' => 28,
                 'average_rating' => 4.5,
@@ -36,8 +36,8 @@ class RiderSeeder extends Seeder
             ],
             [
                 'name' => 'Sipho Dlamini',
-                'email' => 'sipho@cannacollective.club',
-                'store_slug' => 'centurion',
+                'email' => 'sipho@spargs.co.za',
+                'store_slug' => 'kokstad-express',
                 'vehicle_type' => 'motorbike',
                 'total_deliveries' => 112,
                 'average_rating' => 4.9,
@@ -46,8 +46,8 @@ class RiderSeeder extends Seeder
             ],
             [
                 'name' => 'Zanele Khumalo',
-                'email' => 'zanele@cannacollective.club',
-                'store_slug' => 'centurion',
+                'email' => 'zanele@spargs.co.za',
+                'store_slug' => 'kokstad-express',
                 'vehicle_type' => 'motorbike',
                 'total_deliveries' => 67,
                 'average_rating' => 4.3,
@@ -56,8 +56,8 @@ class RiderSeeder extends Seeder
             ],
             [
                 'name' => 'Bongani Zulu',
-                'email' => 'bongani@cannacollective.club',
-                'store_slug' => 'bedford-centre',
+                'email' => 'bongani@spargs.co.za',
+                'store_slug' => 'kokstad-fuel',
                 'vehicle_type' => 'scooter',
                 'total_deliveries' => 15,
                 'average_rating' => 4.1,

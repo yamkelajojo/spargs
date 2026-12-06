@@ -33,7 +33,7 @@ class RegisterRequest extends FormRequest
                     }
 
                     if ($age < 18) {
-                        $fail('You must be at least 18 years old to join Canna Collective.');
+                        $fail('You must be at least 18 years old to join Spargs.');
                     }
                 },
             ],

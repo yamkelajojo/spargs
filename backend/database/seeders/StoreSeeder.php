@@ -10,35 +10,35 @@ class StoreSeeder extends Seeder
     public function run(): void
     {
         $stores = [
-            'rosebank' => [
-                'name' => 'Canna Collective Rosebank',
-                'description' => 'Store and member lounge at The Median, Rosebank.',
-                'address' => 'The Median, 23 Cradock Ave, Rosebank',
-                'city' => 'Johannesburg',
-                'province' => 'Gauteng',
-                'postal_code' => '2196',
-                'latitude' => -26.1448,
-                'longitude' => 28.0418,
+            'kokstad' => [
+                'name' => 'Spargs Kokstad',
+                'description' => 'Supermarket, Express, fuel forecourt and Nxiba Clothing in one Kokstad hub.',
+                'address' => 'Main Street, Kokstad',
+                'city' => 'Kokstad',
+                'province' => 'KwaZulu-Natal',
+                'postal_code' => '4700',
+                'latitude' => -30.5472,
+                'longitude' => 29.4244,
             ],
-            'centurion' => [
-                'name' => 'Canna Collective Centurion',
-                'description' => 'Store at Centurion Mall.',
-                'address' => 'Mall, 1269 Gordon Hood Rd, Centurion Central, Centurion',
-                'city' => 'Centurion',
-                'province' => 'Gauteng',
-                'postal_code' => '0157',
-                'latitude' => -25.8575,
-                'longitude' => 28.1869,
+            'kokstad-express' => [
+                'name' => 'Spargs Express Kokstad',
+                'description' => '24-hour convenience for early starts and late finishes.',
+                'address' => 'Hope Street, Kokstad',
+                'city' => 'Kokstad',
+                'province' => 'KwaZulu-Natal',
+                'postal_code' => '4700',
+                'latitude' => -30.5455,
+                'longitude' => 29.4260,
             ],
-            'bedford-centre' => [
-                'name' => 'Canna Collective Bedford Centre',
-                'description' => 'Ground level, opposite Woolworths, Bedford Centre.',
-                'address' => 'Ground Level, Opposite Woolworths, Van Der Linde Rd, Bedford Gardens',
-                'city' => 'Germiston',
-                'province' => 'Gauteng',
-                'postal_code' => '2007',
-                'latitude' => -26.187557,
-                'longitude' => 28.12573,
+            'kokstad-fuel' => [
+                'name' => 'Spargs Fuel Kokstad',
+                'description' => 'Fuel forecourt and roadside convenience.',
+                'address' => 'Harding Road, Kokstad',
+                'city' => 'Kokstad',
+                'province' => 'KwaZulu-Natal',
+                'postal_code' => '4700',
+                'latitude' => -30.5500,
+                'longitude' => 29.4200,
             ],
         ];
 
