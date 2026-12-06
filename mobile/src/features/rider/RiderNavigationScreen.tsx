@@ -55,7 +55,7 @@ import {
   spacing,
 } from '../../theme/spacing';
 import { textStyle } from '../../theme/typography';
-import { getDurbanOfflineMapStyle } from './durbanOfflineMap';
+import { getOfflineMapStyle } from './offlineMap';
 
 type Props = Partial<NativeStackScreenProps<RootStackParamList, 'RiderNavigation'>>;
 
@@ -192,7 +192,7 @@ function RiderNavigationInner({ locationProvider }: InnerProps) {
     const configuredStyle = process.env.EXPO_PUBLIC_NAV_MAP_STYLE;
     const loadStyle = configuredStyle
       ? Promise.resolve(configuredStyle)
-      : getDurbanOfflineMapStyle();
+      : getOfflineMapStyle();
 
     void loadStyle.then(
       (style) => {

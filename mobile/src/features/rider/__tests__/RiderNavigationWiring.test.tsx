@@ -9,8 +9,8 @@ import type { ApiOrder } from '../../../lib/types';
 
 jest.mock('@maplibre/maplibre-react-native');
 
-jest.mock('../durbanOfflineMap', () => ({
-  getDurbanOfflineMapStyle: jest.fn(() => Promise.resolve('test://offline-style')),
+jest.mock('../offlineMap', () => ({
+  getOfflineMapStyle: jest.fn(() => Promise.resolve('test://offline-style')),
 }));
 
 jest.mock('@tanstack/react-query', () => ({

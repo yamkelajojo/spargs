@@ -1,9 +1,12 @@
 import { Asset } from 'expo-asset';
 
-// The bundled vector archive currently covers Durban only; Kokstad tiles are
-// still to be generated. Everything else in the app defaults to Kokstad.
-const roadsArchive = require('../../../../assets/maps/tiles/durban/durban-major-roads.pmtiles');
-const placesArchive = require('../../../../assets/maps/tiles/durban/durban-places.pmtiles');
+// Bundled vector archives covering Kokstad, built from the local OSM extract
+// with the RustGIS clip → vectorToPmtiles pipeline (see
+// docs/superpowers/reports/2026-11-18-mobile-map-pmtiles-proof.md for the
+// original Durban recipe). Tracked under mobile/assets so a fresh clone
+// bundles them without the shared assets/maps junction.
+const roadsArchive = require('../../../assets/maps/tiles/kokstad/kokstad-major-roads.pmtiles');
+const placesArchive = require('../../../assets/maps/tiles/kokstad/kokstad-places.pmtiles');
 
 type PmtilesSource = {
   type: 'vector';
@@ -25,13 +28,13 @@ async function localAssetUri(moduleId: number): Promise<string> {
   await asset.downloadAsync();
   const uri = asset.localUri;
   if (!uri?.startsWith('file://')) {
-    throw new Error('Bundled Durban map archive was not copied to local device storage');
+    throw new Error('Bundled Kokstad map archive was not copied to local device storage');
   }
   return uri;
 }
 
 /** Load a self-contained style whose only tile sources are bundled local files. */
-export async function getDurbanOfflineMapStyle(): Promise<string> {
+export async function getOfflineMapStyle(): Promise<string> {
   const [roadsUri, placesUri] = await Promise.all([
     localAssetUri(roadsArchive),
     localAssetUri(placesArchive),
@@ -39,16 +42,16 @@ export async function getDurbanOfflineMapStyle(): Promise<string> {
 
   const style: MapStyle = {
     version: 8,
-    name: 'Durban offline roads',
+    name: 'Kokstad offline roads',
     sources: {
-      durbanRoads: {
+      kokstadRoads: {
         type: 'vector',
         url: `pmtiles://${roadsUri}`,
         attribution: '© OpenStreetMap contributors',
         minzoom: 10,
         maxzoom: 16,
       },
-      durbanPlaces: {
+      kokstadPlaces: {
         type: 'vector',
         url: `pmtiles://${placesUri}`,
         attribution: '© OpenStreetMap contributors',
@@ -61,7 +64,7 @@ export async function getDurbanOfflineMapStyle(): Promise<string> {
       {
         id: 'major-roads',
         type: 'line',
-        source: 'durbanRoads',
+        source: 'kokstadRoads',
         'source-layer': 'roads',
         paint: {
           'line-color': '#cf7548',
@@ -72,7 +75,7 @@ export async function getDurbanOfflineMapStyle(): Promise<string> {
       {
         id: 'settlements',
         type: 'circle',
-        source: 'durbanPlaces',
+        source: 'kokstadPlaces',
         'source-layer': 'places',
         paint: {
           'circle-color': '#586b58',

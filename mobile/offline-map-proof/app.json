@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "Durban Offline Map Proof",
-    "slug": "durban-offline-map-proof",
+    "name": "Kokstad Offline Map Proof",
+    "slug": "kokstad-offline-map-proof",
     "version": "1.0.0",
-    "android": { "package": "club.cannacollective.offlinemapproof" },
+    "android": { "package": "za.co.spargs.offlinemapproof" },
     "plugins": [
       [
         "expo-build-properties",

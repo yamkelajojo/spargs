@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Camera, Map, NetworkManager } from '@maplibre/maplibre-react-native';
 import { StatusBar } from 'expo-status-bar';
-import { getDurbanOfflineMapStyle } from '../src/features/rider/durbanOfflineMap';
+import { getOfflineMapStyle } from '../src/features/rider/offlineMap';
 
 export default function OfflineMapProof() {
   const [style, setStyle] = useState<string | null>(null);
@@ -11,7 +11,7 @@ export default function OfflineMapProof() {
 
   useEffect(() => {
     NetworkManager.setConnected(false);
-    getDurbanOfflineMapStyle().then(setStyle, (reason) => setError(String(reason)));
+    getOfflineMapStyle().then(setStyle, (reason) => setError(String(reason)));
   }, []);
 
   return (
@@ -23,12 +23,12 @@ export default function OfflineMapProof() {
           mapStyle={style}
           onDidFinishLoadingMap={() => setMapLoaded(true)}
         >
-          <Camera initialViewState={{ center: [31.02, -29.86], zoom: 12 }} />
+          <Camera initialViewState={{ center: [29.4244, -30.5472], zoom: 12 }} />
         </Map>
       ) : null}
       <View style={styles.status}>
         <Text testID="offline-map-status">
-          {error ?? (mapLoaded ? 'Offline Durban map loaded' : 'Loading offline tiles…')}
+          {error ?? (mapLoaded ? 'Offline Kokstad map loaded' : 'Loading offline tiles…')}
         </Text>
       </View>
     </View>

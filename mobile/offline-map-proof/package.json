@@ -1,5 +1,5 @@
 {
-  "name": "cannacollective-offline-map-proof",
+  "name": "spargs-offline-map-proof",
   "private": true,
   "main": "index.tsx",
   "scripts": {
