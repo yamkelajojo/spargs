@@ -15,11 +15,11 @@
     },
     "android": {
       "androidStatusBar": {
-        "backgroundColor": "#101712",
+        "backgroundColor": "#002B5C",
         "barStyle": "light-content"
       },
       "adaptiveIcon": {
-        "backgroundColor": "#F6F2E9",
+        "backgroundColor": "#002B5C",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
