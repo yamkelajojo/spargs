@@ -33,7 +33,7 @@ interface RouteMapProps {
   disableNativeMap?: boolean;
 }
 
-const DURBAN_CBD: LatLng = { lat: -29.8587, lng: 31.0218 };
+const KOKSTAD_CBD: LatLng = { lat: -30.5472, lng: 29.4244 };
 
 export function RouteMap({
   storeName,
@@ -95,7 +95,7 @@ export function RouteMap({
     if (allPoints.length === 1) {
       return { latitude: allPoints[0].lat, longitude: allPoints[0].lng, latitudeDelta: 0.02, longitudeDelta: 0.02 };
     }
-    return { latitude: DURBAN_CBD.lat, longitude: DURBAN_CBD.lng, latitudeDelta: 0.1, longitudeDelta: 0.1 };
+    return { latitude: KOKSTAD_CBD.lat, longitude: KOKSTAD_CBD.lng, latitudeDelta: 0.1, longitudeDelta: 0.1 };
   }, [allPoints]);
 
   // If no coordinates available, show a fallback info card

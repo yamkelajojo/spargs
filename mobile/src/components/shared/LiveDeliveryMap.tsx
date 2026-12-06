@@ -26,7 +26,7 @@ import { toLatLng, formatNumeric, type Numeric } from '../../lib/numbers';
 import { formatTime } from '../../lib/formatters';
 import { useReducedMotion } from './useReducedMotion';
 
-const DURBAN_CBD: LatLng = { lat: -29.8587, lng: 31.0218 };
+const KOKSTAD_CBD: LatLng = { lat: -30.5472, lng: 29.4244 };
 
 const LOCATION_POLL_MS = 5_000;
 const STALE_THRESHOLD_MS = 90_000;
@@ -216,7 +216,7 @@ export function LiveDeliveryMap({
     if (allPoints.length === 1) {
       return { latitude: allPoints[0].lat, longitude: allPoints[0].lng, latitudeDelta: 0.02, longitudeDelta: 0.02 };
     }
-    return { latitude: DURBAN_CBD.lat, longitude: DURBAN_CBD.lng, latitudeDelta: 0.1, longitudeDelta: 0.1 };
+    return { latitude: KOKSTAD_CBD.lat, longitude: KOKSTAD_CBD.lng, latitudeDelta: 0.1, longitudeDelta: 0.1 };
   }, [allPoints]);
 
   // Fit map to show all markers after first rider location arrives

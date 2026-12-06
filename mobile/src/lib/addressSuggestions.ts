@@ -459,18 +459,18 @@ export function resolveAddressCoordinates(
     return { latitude: -33.8759, longitude: 18.5983 };
   }
 
-  // Greater Durban bounds: preserve GPS coords when inside the metro area
+  // South African bounds: preserve GPS coords when inside the country
   if (
     currentCoords &&
-    currentCoords.latitude >= -30.1 &&
-    currentCoords.latitude <= -29.5 &&
-    currentCoords.longitude >= 30.7 &&
-    currentCoords.longitude <= 31.2
+    currentCoords.latitude >= -35.0 &&
+    currentCoords.latitude <= -22.0 &&
+    currentCoords.longitude >= 16.0 &&
+    currentCoords.longitude <= 33.0
   ) {
     return { latitude: currentCoords.latitude, longitude: currentCoords.longitude };
   }
 
-  return { latitude: -29.8389, longitude: 31.0145 };
+  return { latitude: -30.5472, longitude: 29.4244 };
 }
 
 /**

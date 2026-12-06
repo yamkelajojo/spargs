@@ -341,13 +341,15 @@ function RiderNavigationInner({ locationProvider }: InnerProps) {
       watcherRef.current = watcher;
     };
 
-    start().catch(() => {
+    start().catch((error) => {
       if (cancelled) return;
-      show(
-        startupStage === 'get-initial-location'
-          ? 'Unable to get your location. Check location services and try again.'
-          : 'Unable to start navigation',
-      );
+      const byStage: Record<string, string> = {
+        'get-initial-location': 'Unable to get your location. Check location services and try again.',
+        'request-route': 'Unable to request a route. Check your connection and try again.',
+      };
+      show(byStage[startupStage] ?? 'Unable to start navigation');
+      // Surface the stage and cause in dev; the rider still gets a plain message.
+      if (__DEV__) console.warn(`Rider navigation failed during ${startupStage}`, error);
       goBack();
     });
 
@@ -384,7 +386,7 @@ function RiderNavigationInner({ locationProvider }: InnerProps) {
         style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.background.primary }}
       >
         <Text style={{ ...textStyle.body, color: theme.colors.text.secondary }}>
-          {mapStyleError ? 'Offline map could not be loaded' : 'Loading Durban offline map…'}
+          {mapStyleError ? 'Offline map could not be loaded' : 'Loading offline map…'}
         </Text>
       </View>
     );

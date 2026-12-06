@@ -43,7 +43,7 @@ export function RouteExplorerScreen() {
   const route = useRoute();
   const params = (route.params ?? {}) as RouteExplorerParams;
   const {
-    storeName = 'Canna Collective',
+    storeName = 'Spargs',
     storeLat,
     storeLng,
     deliveryAddress,
@@ -131,7 +131,7 @@ export function RouteExplorerScreen() {
     if (allPoints.length === 1) {
       return { latitude: allPoints[0].lat, longitude: allPoints[0].lng, latitudeDelta: 0.02, longitudeDelta: 0.02 };
     }
-    return { latitude: -29.8587, longitude: 31.0218, latitudeDelta: 0.1, longitudeDelta: 0.1 };
+    return { latitude: -30.5472, longitude: 29.4244, latitudeDelta: 0.1, longitudeDelta: 0.1 };
   }, [allPoints]);
 
   // Progress animation — 2.5s from 0 to 1

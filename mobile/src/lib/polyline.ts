@@ -79,7 +79,7 @@ export function computeBoundingRegion(
     .filter((p): p is { lat: number; lng: number } => p.lat != null && p.lng != null);
 
   if (numeric.length === 0) {
-    return { latitude: -29.8587, longitude: 31.0218, latitudeDelta: 0.1, longitudeDelta: 0.1 };
+    return { latitude: -30.5472, longitude: 29.4244, latitudeDelta: 0.1, longitudeDelta: 0.1 };
   }
 
   let minLat = Infinity;

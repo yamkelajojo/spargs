@@ -29,7 +29,7 @@ describe('decodePolyline', () => {
   });
 
   test('handles negative coordinates', () => {
-    // Durban CBD: lat=-29.8587, lng=31.0218
+    // Kokstad CBD: lat=-30.5472, lng=29.4244
     // We can encode it manually or use a known encoded string
     // For now, test that the decoder handles negative results
     const points = decodePolyline('`~oKffqUI');
@@ -56,10 +56,10 @@ describe('decodePolyline', () => {
 });
 
 describe('computeBoundingRegion', () => {
-  test('returns default Durban region for empty points', () => {
+  test('returns default Kokstad region for empty points', () => {
     const region = computeBoundingRegion([]);
-    expect(region.latitude).toBeCloseTo(-29.8587, 3);
-    expect(region.longitude).toBeCloseTo(31.0218, 3);
+    expect(region.latitude).toBeCloseTo(-30.5472, 3);
+    expect(region.longitude).toBeCloseTo(29.4244, 3);
     expect(region.latitudeDelta).toBeGreaterThan(0);
     expect(region.longitudeDelta).toBeGreaterThan(0);
   });
@@ -129,9 +129,9 @@ describe('computeBoundingRegion with real API values', () => {
       { lat: undefined, lng: undefined },
     ] as unknown as LatLng[]);
 
-    // Falls back to the Durban CBD default rather than the Gulf of Guinea.
-    expect(region.latitude).toBeCloseTo(-29.8587, 4);
-    expect(region.longitude).toBeCloseTo(31.0218, 4);
+    // Falls back to the Kokstad CBD default rather than the Gulf of Guinea.
+    expect(region.latitude).toBeCloseTo(-30.5472, 4);
+    expect(region.longitude).toBeCloseTo(29.4244, 4);
   });
 
   test('bounds only the usable points when some are missing', () => {
@@ -144,11 +144,11 @@ describe('computeBoundingRegion with real API values', () => {
     expect(region.longitude).toBeCloseTo(30.972, 5);
   });
 
-  test('an empty point list still yields a usable Durban region', () => {
+  test('an empty point list still yields a usable Kokstad region', () => {
     const region = computeBoundingRegion([]);
 
-    expect(region.latitude).toBeCloseTo(-29.8587, 4);
-    expect(region.longitude).toBeCloseTo(31.0218, 4);
+    expect(region.latitude).toBeCloseTo(-30.5472, 4);
+    expect(region.longitude).toBeCloseTo(29.4244, 4);
     expect(region.latitudeDelta).toBeGreaterThan(0);
   });
 });

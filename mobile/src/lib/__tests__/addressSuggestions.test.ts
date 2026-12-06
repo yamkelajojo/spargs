@@ -89,23 +89,23 @@ describe('addressSuggestions & synthetic road geometry (White-Box Coverage: Stat
       });
     });
 
-    it('keeps currentCoords when inside greater Durban bounding box and no text rule matched (Branch 4 True)', () => {
+    it('keeps currentCoords when inside South African bounding box and no text rule matched (Branch 4 True)', () => {
       const customInBounds = { latitude: -29.85, longitude: 31.01 };
       expect(resolveAddressCoordinates('Unknown Place', customInBounds)).toEqual(customInBounds);
     });
 
-    it('falls back to Durban Central flagship delivery zone when currentCoords is missing or out of bounds (Branch 4 False -> Branch 5)', () => {
+    it('falls back to the Kokstad flagship delivery zone when currentCoords is missing or out of bounds (Branch 4 False -> Branch 5)', () => {
       expect(resolveAddressCoordinates('Unknown Place', null)).toEqual({
-        latitude: -29.8389,
-        longitude: 31.0145,
+        latitude: -30.5472,
+        longitude: 29.4244,
       });
-      expect(resolveAddressCoordinates('Unknown Place', { latitude: -33.9249, longitude: 18.4241 })).toEqual({
-        latitude: -29.8389,
-        longitude: 31.0145,
+      expect(resolveAddressCoordinates('Unknown Place', { latitude: -40.0, longitude: 18.4241 })).toEqual({
+        latitude: -30.5472,
+        longitude: 29.4244,
       });
-      expect(resolveAddressCoordinates('Unknown Place', { latitude: -29.85, longitude: 32.5 })).toEqual({
-        latitude: -29.8389,
-        longitude: 31.0145,
+      expect(resolveAddressCoordinates('Unknown Place', { latitude: -29.85, longitude: 40.0 })).toEqual({
+        latitude: -30.5472,
+        longitude: 29.4244,
       });
     });
   });

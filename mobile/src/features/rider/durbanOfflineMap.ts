@@ -1,5 +1,7 @@
 import { Asset } from 'expo-asset';
 
+// The bundled vector archive currently covers Durban only; Kokstad tiles are
+// still to be generated. Everything else in the app defaults to Kokstad.
 const roadsArchive = require('../../../../assets/maps/tiles/durban/durban-major-roads.pmtiles');
 const placesArchive = require('../../../../assets/maps/tiles/durban/durban-places.pmtiles');
 
