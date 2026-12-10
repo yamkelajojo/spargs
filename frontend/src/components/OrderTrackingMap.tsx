@@ -65,10 +65,22 @@ export default function OrderTrackingMap({
   const [mapInstance, setMapInstance] = useState<any>(null)
   const hasRider = riderLocation != null
 
+  // The poll keeps the same object identity when the rider has not moved, so
+  // staleness needs its own clock or the LIVE badge would never turn STALE.
+  const [clock, setClock] = useState(() => Date.now())
+  useEffect(() => {
+    if (!riderLocation?.recorded_at) return
+    const timer = setInterval(() => setClock(Date.now()), 30_000)
+    return () => clearInterval(timer)
+  }, [riderLocation?.recorded_at])
+
   const isStale = useMemo(() => {
     if (!riderLocation?.recorded_at) return false
-    return Date.now() - new Date(riderLocation.recorded_at).getTime() > STALE_THRESHOLD_MS
-  }, [riderLocation])
+    return clock - new Date(riderLocation.recorded_at).getTime() > STALE_THRESHOLD_MS
+  }, [riderLocation, clock])
+
+  const hasRouteCoords =
+    storeLat != null && storeLng != null && deliveryLat != null && deliveryLng != null
 
   // Fetch route geometry store -> delivery
   const { data: geometry } = useRouteGeometry(
@@ -76,7 +88,7 @@ export default function OrderTrackingMap({
     storeLng,
     deliveryLat,
     deliveryLng,
-    !!(storeLat && storeLng && deliveryLat && deliveryLng),
+    hasRouteCoords,
   )
 
   const routeMetrics = useMemo(() => {
@@ -104,12 +116,16 @@ export default function OrderTrackingMap({
   const trailPoints = useMemo<LatLng[]>(() => {
     if (riderTrail?.geometry) {
       try {
-        return decodePolyline(riderTrail.geometry, riderTrail.geometry_precision)
+        // precision is nullable on old rows; passing null would be treated as
+        // 10^null = 1 and put the trail 100 000x off the map.
+        return decodePolyline(riderTrail.geometry, riderTrail.geometry_precision ?? 5)
       } catch {
         // Use the sampled GPS points if matching returned an invalid shape.
       }
     }
-    return (riderTrail?.points ?? []).map(point => ({ lat: point.latitude, lng: point.longitude }))
+    return (riderTrail?.points ?? [])
+      .filter(point => point != null && Number.isFinite(Number(point.latitude)) && Number.isFinite(Number(point.longitude)))
+      .map(point => ({ lat: Number(point.latitude), lng: Number(point.longitude) }))
   }, [riderTrail])
 
   const allPoints = useMemo<LatLng[]>(() => {

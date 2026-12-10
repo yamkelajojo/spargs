@@ -31,45 +31,51 @@ interface MapLayerTogglesProps {
 export default function MapLayerToggles({ map, data, onToggle }: MapLayerTogglesProps) {
   const [active, setActive] = useState<Set<string>>(new Set())
   const layersRef = useRef<Map<string, any>>(new Map())
-
-  const toggle = useCallback((layerId: string) => {
-    setActive(prev => {
-      const next = new Set(prev)
-      const wasActive = next.has(layerId)
-
-      if (wasActive) {
-        next.delete(layerId)
-      } else {
-        next.add(layerId)
-      }
-
-      if (map) {
-        if (wasActive && layersRef.current.has(layerId)) {
-          map.removeLayer(layersRef.current.get(layerId))
-          layersRef.current.delete(layerId)
-        } else if (!wasActive && data) {
-          const layer = buildLayer(layerId, data, map)
-          if (layer) {
-            layer.addTo(map)
-            layersRef.current.set(layerId, layer)
-          }
-        }
-      }
-
-      onToggle?.(layerId, !wasActive)
-      return next
-    })
-  }, [map, data, onToggle])
+  // Lets an in-flight Leaflet import bail out after unmount.
+  const disposedRef = useRef(false)
 
   useEffect(() => {
-    const layers = layersRef.current
+    disposedRef.current = false
     return () => {
-      layers.forEach(layer => {
+      disposedRef.current = true
+      layersRef.current.forEach(layer => {
         try { map?.removeLayer(layer) } catch {}
       })
-      layers.clear()
+      layersRef.current.clear()
     }
   }, [map])
+
+  const toggle = useCallback(async (layerId: string) => {
+    const wasActive = active.has(layerId)
+
+    // Keep the updater pure: map mutations happen below, never inside it.
+    setActive(prev => {
+      const next = new Set(prev)
+      if (next.has(layerId)) next.delete(layerId)
+      else next.add(layerId)
+      return next
+    })
+    onToggle?.(layerId, !wasActive)
+
+    if (!map) return
+
+    if (wasActive) {
+      const layer = layersRef.current.get(layerId)
+      if (layer) {
+        try { map.removeLayer(layer) } catch {}
+        layersRef.current.delete(layerId)
+      }
+      return
+    }
+
+    if (!data) return
+    const layer = await buildLayer(layerId, data)
+    if (!layer || disposedRef.current || layersRef.current.has(layerId)) return
+    try {
+      layer.addTo(map)
+      layersRef.current.set(layerId, layer)
+    } catch {}
+  }, [active, data, map, onToggle])
 
   // Late-data sync: layers toggled ON before map data arrives (or map ready)
   // render nothing — once data lands, (re)build every active layer. Toggling
@@ -77,18 +83,27 @@ export default function MapLayerToggles({ map, data, onToggle }: MapLayerToggles
   // async case and refreshes layers when data updates underneath them.
   useEffect(() => {
     if (!map || !data) return
-    active.forEach(layerId => {
-      const existing = layersRef.current.get(layerId)
-      if (existing) {
-        try { map.removeLayer(existing) } catch {}
-        layersRef.current.delete(layerId)
+    let cancelled = false
+
+    void (async () => {
+      for (const layerId of Array.from(active)) {
+        const existing = layersRef.current.get(layerId)
+        if (existing) {
+          try { map.removeLayer(existing) } catch {}
+          layersRef.current.delete(layerId)
+        }
+        const layer = await buildLayer(layerId, data)
+        if (cancelled) return
+        if (layer) {
+          try {
+            layer.addTo(map)
+            layersRef.current.set(layerId, layer)
+          } catch {}
+        }
       }
-      const layer = buildLayer(layerId, data, map)
-      if (layer) {
-        layer.addTo(map)
-        layersRef.current.set(layerId, layer)
-      }
-    })
+    })()
+
+    return () => { cancelled = true }
     // `active` intentionally excluded: the toggle callback owns that path.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, data])
@@ -101,7 +116,7 @@ export default function MapLayerToggles({ map, data, onToggle }: MapLayerToggles
         return (
           <button
             key={layer.id}
-            onClick={() => toggle(layer.id)}
+            onClick={() => void toggle(layer.id)}
             className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium shadow-sm transition-colors ${
               isActive
                 ? 'bg-white/95 backdrop-blur border text-gray-900'
@@ -118,23 +133,29 @@ export default function MapLayerToggles({ map, data, onToggle }: MapLayerToggles
   )
 }
 
-function buildLayer(layerId: string, data: MapLayerData, map: any): any {
-  const L = (window as any).L
-  if (!L) return null
+async function buildLayer(layerId: string, data: MapLayerData): Promise<any> {
+  // The app never publishes a global L (MapContainer imports Leaflet inside
+  // its effect), so read it from the module instead of `window.L`.
+  const mod = await import('leaflet')
+  const L: any = (mod as any).default ?? mod
 
   const layer = L.layerGroup()
+
+  const valid = (lat: number, lng: number) => Number.isFinite(lat) && Number.isFinite(lng)
+  const ratio = (value: number, max: number) => Math.max(0, Math.min(1, max > 0 ? value / max : 0))
 
   switch (layerId) {
     case 'traffic': {
       if (data.traffic.length === 0) return null
-      const maxCount = Math.max(...data.traffic.map(p => p.count))
+      const maxCount = Math.max(1, ...data.traffic.map(p => p.count))
       data.traffic.forEach(({ lat, lng, count }) => {
-        const radius = 300 + (count / maxCount) * 1700
+        if (!valid(lat, lng)) return
+        const share = ratio(count, maxCount)
         L.circle([lat, lng], {
-          radius,
+          radius: 300 + share * 1700,
           color: '#F59E0B',
           fillColor: '#F59E0B',
-          fillOpacity: 0.08 + (count / maxCount) * 0.12,
+          fillOpacity: 0.08 + share * 0.12,
           weight: 1,
         }).addTo(layer)
       })
@@ -143,6 +164,7 @@ function buildLayer(layerId: string, data: MapLayerData, map: any): any {
     case 'routes': {
       if (data.routes.length === 0) return null
       data.routes.forEach(({ lat, lng }) => {
+        if (!valid(lat, lng)) return
         L.circleMarker([lat, lng], {
           radius: 6,
           color: '#3B82F6',
@@ -155,13 +177,15 @@ function buildLayer(layerId: string, data: MapLayerData, map: any): any {
     }
     case 'demand': {
       if (data.demand.length === 0) return null
-      const maxDemand = Math.max(...data.demand.map(p => p.count))
+      const maxDemand = Math.max(1, ...data.demand.map(p => p.count))
       data.demand.forEach(({ lat, lng, count }) => {
+        if (!valid(lat, lng)) return
+        const share = ratio(count, maxDemand)
         L.circleMarker([lat, lng], {
-          radius: 15 + (count / maxDemand) * 35,
+          radius: 15 + share * 35,
           color: '#10B981',
           fillColor: '#10B981',
-          fillOpacity: (count / maxDemand) * 0.35,
+          fillOpacity: share * 0.35,
           weight: 0,
         }).addTo(layer)
       })

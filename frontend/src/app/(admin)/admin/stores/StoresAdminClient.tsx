@@ -47,6 +47,14 @@ export default function StoresAdminClient() {
 
   const handleSave = () => {
     if (!name.trim() || !address.trim() || !city.trim() || !phone.trim()) { setFormError('Name, address, city, phone required'); return }
+    // Number('') is 0: a blank coordinate must never be saved as an actual
+    // (0, 0) location that puts the storefront in the Gulf of Guinea.
+    const latitude = Number(lat)
+    const longitude = Number(lng)
+    if (!lat.trim() || !lng.trim() || !Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+      setFormError('Valid latitude and longitude required')
+      return
+    }
     const payload: Record<string, unknown> = {
       name: name.trim(),
       slug: slug.trim() || slugify(name),
@@ -55,8 +63,8 @@ export default function StoresAdminClient() {
       province: province.trim() || 'KwaZulu-Natal',
       postal_code: postalCode.trim() || '4001',
       phone: phone.trim(),
-      latitude: Number(lat),
-      longitude: Number(lng),
+      latitude,
+      longitude,
       delivery_radius_km: Number(radius) || 8,
       is_active: isActive,
     }

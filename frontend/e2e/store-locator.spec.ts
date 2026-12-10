@@ -34,11 +34,13 @@ test.describe('Store locator map', () => {
     // One branded pin per active store — never a default blue marker
     await expect(page.locator('.spargs-map-pin')).toHaveCount(stores.length, { timeout: 20_000 })
 
-    // Pin anatomy: brand-orange teardrop, navy locator badge, white star
+    // Pin anatomy: Spargs-navy teardrop, white locator badge, orange horizon
+    // bars under the navy S.
     const svg = page.locator('.spargs-map-pin svg').first()
-    await expect(svg.locator('path').first()).toHaveAttribute('fill', '#254B3B')
-    await expect(svg.locator('circle')).toHaveAttribute('fill', '#262D3A')
-    await expect(svg.locator('g path')).toHaveAttribute('fill', '#ffffff')
+    await expect(svg.locator('path').first()).toHaveAttribute('fill', '#00468B')
+    await expect(svg.locator('circle')).toHaveAttribute('fill', '#FFFFFF')
+    await expect(svg.locator('g path').first()).toHaveAttribute('fill', '#F37021')
+    await expect(svg.locator('g path').last()).toHaveAttribute('fill', '#00468B')
 
     // Popup interaction: clicking a pin names that store
     await page.locator('.spargs-map-pin').first().click()

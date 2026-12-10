@@ -9,6 +9,7 @@ import { brand } from '../../theme/colors';
 import { textStyle, fontWeight } from '../../theme/typography';
 import { spacing, semanticSpacing, semanticRadius } from '../../theme/spacing';
 import { useSession } from '../../stores/session';
+import { useThemePreference, type ThemePreference } from '../../stores/themePreference';
 import { useQuery } from '@tanstack/react-query';
 import { fetchOrders } from '../../lib/apiClient';
 import { queryKeys } from '../../lib/queryKeys';
@@ -56,8 +57,12 @@ function getLocalIp(): string {
  * Developer Settings row at the bottom) is always reachable, no matter how
  * many orders you have.
  */
+const THEME_OPTIONS: ThemePreference[] = ['system', 'light', 'dark'];
+
 export function AccountScreen() {
   const theme = useTheme();
+  const themePreference = useThemePreference((s) => s.preference);
+  const setThemePreference = useThemePreference((s) => s.setPreference);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const user = useSession((s) => s.user);
   const status = useSession((s) => s.status);
@@ -225,6 +230,64 @@ export function AccountScreen() {
               ))}
             </View>
           )}
+        </View>
+      </FadeSlideIn>
+
+      {/* Appearance */}
+      <FadeSlideIn delay={300}>
+        <View style={{ marginTop: semanticSpacing.xl }}>
+          <SectionHeader
+            title="Appearance"
+            icon={<Settings size={14} color={theme.colors.text.secondary} />}
+          />
+          <View style={{ paddingHorizontal: semanticSpacing.screenPadding }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                backgroundColor: theme.colors.surface.elevated,
+                borderRadius: 999,
+                padding: 3,
+                gap: 3,
+                borderWidth: 1,
+                borderColor: theme.colors.border.subtle,
+              }}
+            >
+              {THEME_OPTIONS.map((option) => {
+                const active = themePreference === option;
+                return (
+                  <TactilePressable
+                    key={option}
+                    onPress={() => {
+                      void setThemePreference(option);
+                    }}
+                    haptic="selection"
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    accessibilityLabel={`${option} theme`}
+                    style={{
+                      flex: 1,
+                      alignItems: 'center',
+                      paddingVertical: 9,
+                      borderRadius: 999,
+                      backgroundColor: active ? brand.orange : 'transparent',
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 10,
+                        fontWeight: fontWeight.semibold,
+                        letterSpacing: 0.6,
+                        textTransform: 'uppercase',
+                        color: active ? brand.charcoal : theme.colors.text.secondary,
+                      }}
+                    >
+                      {option}
+                    </Text>
+                  </TactilePressable>
+                );
+              })}
+            </View>
+          </View>
         </View>
       </FadeSlideIn>
 

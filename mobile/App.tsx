@@ -25,7 +25,7 @@ import type { RootStackParamList } from './src/navigation/types';
 import { TamaguiProvider } from 'tamagui';
 import config from './tamagui.config';
 import type { ServerMergeResult } from './src/features/cart/model';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, ActivityIndicator, StyleSheet, Appearance } from 'react-native';
 
 export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
@@ -81,6 +81,7 @@ const styles = StyleSheet.create({
 
 export default function App() {
   const sessionStatus = useSession((s) => s.status);
+  const resolvedTheme = useThemePreference((s) => s.resolved);
   // Shared with AuthScreen's post-login sync. A local ref here let both
   // entry points sync the same draft, and the server's summing merge doubled
   // every quantity.
@@ -89,6 +90,12 @@ export default function App() {
   useEffect(() => {
     void useThemePreference.getState().init();
   }, []);
+
+  useEffect(() => {
+    // Native chrome (keyboard, alerts, pickers) must follow the in-app theme,
+    // not only the OS appearance.
+    Appearance.setColorScheme(resolvedTheme);
+  }, [resolvedTheme]);
 
   useEffect(() => {
     if (sessionStatus === 'guest') {
@@ -148,7 +155,7 @@ export default function App() {
       <TamaguiProvider config={config} defaultTheme="dark">
         <GestureHandlerRootView style={{ flex: 1 }}>
           <SafeAreaProvider>
-            <ThemeProvider>
+            <ThemeProvider forcedTheme={resolvedTheme}>
               <SpargsBrandProvider>
                 <ToastProvider>
                   <QueryClientProvider client={queryClient}>

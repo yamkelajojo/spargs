@@ -151,12 +151,12 @@ export default function FuelClient() {
                 ) : null}
               </dl>
 
-              <div className="mt-4 overflow-hidden rounded-xl border border-border">
+              <div className="mt-4 h-48 overflow-hidden rounded-xl border border-border">
                 <MapContainer
                   center={store ? [Number(store.latitude) || -30.55, Number(store.longitude) || 29.42] : undefined}
                   zoom={14}
                   markers={store ? [{ position: [Number(store.latitude) || -30.55, Number(store.longitude) || 29.42], tooltip: store.name }] : []}
-                  className="h-48 w-full"
+                  className="h-full w-full"
                 />
               </div>
 

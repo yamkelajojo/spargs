@@ -18,6 +18,7 @@ import { getDispatchChime } from '@/lib/audio/dispatch-chime'
 import { useHotkeys } from '@/lib/hooks/useHotkeys'
 import { api } from '@/lib/api'
 import { orderStatusLabel } from '@/lib/labels'
+import { escapeHtml } from '@/lib/escapeHtml'
 import { useOperationsMetrics, useStores, useStoreOrders } from '@/lib/query'
 import { useAuthStore } from '@/stores/auth-store'
 import Select from '@/components/ui/select'
@@ -71,8 +72,10 @@ export default function OperationsPage() {
       if (Number.isFinite(lat) && Number.isFinite(lng)) {
         markers.push({
           position: [lat, lng],
-          popup: `${s.name}${s.address ? ` — ${s.address}` : ''}`,
-          tooltip: s.name,
+          // Leaflet inserts popups/tooltips as HTML: admin-editable names and
+          // addresses must be escaped first.
+          popup: `${escapeHtml(s.name)}${s.address ? ` — ${escapeHtml(s.address)}` : ''}`,
+          tooltip: escapeHtml(s.name),
         })
       }
     }
@@ -83,8 +86,8 @@ export default function OperationsPage() {
       if (Number.isFinite(lat) && Number.isFinite(lng)) {
         markers.push({
           position: [lat, lng],
-          popup: `Order #${o.order_number} (${orderStatusLabel(o.status)})`,
-          tooltip: `Order #${o.order_number}`,
+          popup: escapeHtml(`Order #${o.order_number} (${orderStatusLabel(o.status)})`),
+          tooltip: escapeHtml(`Order #${o.order_number}`),
         })
       }
     }

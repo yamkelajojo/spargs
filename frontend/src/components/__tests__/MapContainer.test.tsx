@@ -37,6 +37,8 @@ vi.mock("leaflet", () => {
       },
       remove: vi.fn(),
       setView: vi.fn(),
+      getZoom: vi.fn(() => 12.5),
+      getBounds: vi.fn(() => ({ contains: () => false })),
       addLayer: vi.fn(),
       removeLayer: vi.fn(),
       fitBounds: vi.fn(),
@@ -212,10 +214,9 @@ describe("MapContainer markers", () => {
 
     await waitFor(() => expect(leaflet.state.markers).toHaveLength(1));
     expect(leaflet.state.markers[0].position).toEqual([-30.5472, 29.4244]);
-    expect(leaflet.state.maps[0].fitBounds).toHaveBeenCalledWith(
-      [[-30.5472, 29.4244]],
-      { padding: [50, 50] },
-    );
+    // One point is not a bounds: fitBounds would clamp to max zoom, so the
+    // map centres on it at a readable zoom instead.
+    expect(leaflet.state.maps[0].setView).toHaveBeenCalledWith([-30.5472, 29.4244], 15);
   });
 
   it("still places markers that arrive after mount (data races the map init)", async () => {
