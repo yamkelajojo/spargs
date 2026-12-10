@@ -3,9 +3,9 @@
  *
  * The previous version only asserted that the module exports a function and
  * that a props object literal has the right typeofs; it never touched the
- * component. react-native-maps is swapped for the passthrough mock in
- * __mocks__/react-native-maps.js, which keeps every prop we hand the native
- * module inspectable via testID.
+ * component. MapLibre is swapped for the passthrough mock in
+ * __mocks__/@maplibre/maplibre-react-native.js, which keeps every prop we hand
+ * the native module inspectable via testID.
  *
  * NOTE: RNTL v14 + React 19 renders asynchronously — `screen` is only usable
  * after the promise returned by render() settles, hence the awaits.
@@ -30,10 +30,11 @@ describe('RouteMap', () => {
       />,
     );
 
-    const markers = screen.getAllByTestId('map-marker');
+    const markers = screen.getAllByTestId('marker');
     expect(markers).toHaveLength(2);
-    expect(markers[0].props.coordinate).toEqual({ latitude: -29.8167, longitude: 30.8833 });
-    expect(markers[1].props.coordinate).toEqual({ latitude: -29.835, longitude: 30.972 });
+    // MapLibre takes [longitude, latitude].
+    expect(markers[0].props.lngLat).toEqual([30.8833, -29.8167]);
+    expect(markers[1].props.lngLat).toEqual([30.972, -29.835]);
   });
 
   test('draws the decoded OSRM geometry as a polyline', async () => {
@@ -50,11 +51,11 @@ describe('RouteMap', () => {
       />,
     );
 
-    const coordinates = screen.getByTestId('map-polyline').props.coordinates;
+    const coordinates = JSON.parse(screen.getByTestId('geojson-source').props.data).geometry.coordinates;
     expect(coordinates).toHaveLength(3);
-    for (const point of coordinates) {
-      expect(Number.isFinite(point.latitude)).toBe(true);
-      expect(Number.isFinite(point.longitude)).toBe(true);
+    for (const [lng, lat] of coordinates) {
+      expect(Number.isFinite(lng)).toBe(true);
+      expect(Number.isFinite(lat)).toBe(true);
     }
     expect(screen.getByText(/Live OSRM routing/)).toBeTruthy();
   });
@@ -72,7 +73,7 @@ describe('RouteMap', () => {
       />,
     );
 
-    const coordinates = screen.getByTestId('map-polyline').props.coordinates;
+    const coordinates = JSON.parse(screen.getByTestId('geojson-source').props.data).geometry.coordinates;
     expect(coordinates).toHaveLength(2);
     expect(screen.getByText(/Straight-line estimate/)).toBeTruthy();
   });
@@ -82,29 +83,11 @@ describe('RouteMap', () => {
       <RouteMap storeName="Canna Collective Umgeni" deliveryAddress={null} distanceKm={2.3} />,
     );
 
-    expect(screen.queryByTestId('map-view')).toBeNull();
+    expect(screen.queryByTestId('route-map')).toBeNull();
     expect(screen.getByText('Canna Collective Umgeni')).toBeTruthy();
     expect(screen.getByText('Delivery address not set')).toBeTruthy();
     // Metrics still render without a map.
     expect(screen.getByText('2.3 km')).toBeTruthy();
-  });
-
-  test('shows an offline-navigation hint when the native map preview is unavailable', async () => {
-    await render(
-      <RouteMap
-        storeName="Canna Collective Umgeni"
-        storeLat={-29.85}
-        storeLng={31.02}
-        deliveryAddress="12 Berea Road"
-        deliveryLat={-29.86}
-        deliveryLng={31.03}
-        disableNativeMap
-      />,
-    );
-
-    expect(screen.getByTestId('route-map-preview-unavailable')).toBeTruthy();
-    expect(screen.queryByTestId('map-view')).toBeNull();
-    expect(screen.getByText(/Start Navigation to open the offline map/)).toBeTruthy();
   });
 
   test('never hands the map NaN, even for malformed geometry', async () => {
@@ -120,18 +103,21 @@ describe('RouteMap', () => {
       />,
     );
 
-    // Whatever the decoder makes of garbage, the region, markers and polyline
-    // must all stay finite — a NaN region renders a blank map on device.
-    const region = screen.getByTestId('map-view').props.initialRegion;
-    expect(Number.isFinite(region.latitude)).toBe(true);
-    expect(Number.isFinite(region.longitude)).toBe(true);
-    for (const marker of screen.getAllByTestId('map-marker')) {
-      expect(Number.isFinite(marker.props.coordinate.latitude)).toBe(true);
-      expect(Number.isFinite(marker.props.coordinate.longitude)).toBe(true);
+    // Whatever the decoder makes of garbage, the camera bounds, markers and
+    // polyline must all stay finite — NaN coordinates render a blank map on device.
+    const bounds = screen.getByTestId('camera').props.initialViewState.bounds;
+    expect(bounds).toHaveLength(4);
+    for (const value of bounds) {
+      expect(Number.isFinite(value)).toBe(true);
     }
-    for (const point of screen.getByTestId('map-polyline').props.coordinates) {
-      expect(Number.isFinite(point.latitude)).toBe(true);
-      expect(Number.isFinite(point.longitude)).toBe(true);
+    for (const marker of screen.getAllByTestId('marker')) {
+      expect(Number.isFinite(marker.props.lngLat[0])).toBe(true);
+      expect(Number.isFinite(marker.props.lngLat[1])).toBe(true);
+    }
+    const coordinates = JSON.parse(screen.getByTestId('geojson-source').props.data).geometry.coordinates;
+    for (const [lng, lat] of coordinates) {
+      expect(Number.isFinite(lng)).toBe(true);
+      expect(Number.isFinite(lat)).toBe(true);
     }
   });
 });

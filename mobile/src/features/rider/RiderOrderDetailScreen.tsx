@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { Check, AlertTriangle } from '../../components/shared/FeatherIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useTheme } from '../../theme';
@@ -24,12 +24,15 @@ import { ORDER_STATUS_LABEL as STATUS_LABEL } from '../../lib/status';
 import { getOrderTotal } from '../../lib/orderTotal';
 import { toLatLng } from '../../lib/numbers';
 import { useTopSafeArea } from '../../components/shared/ScreenHeader';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptic } from '../../lib/haptics';
 import { brand } from '../../theme/colors';
+import { SpargsLogo } from '../../components/brand/SpargsLogo';
 
 export function RiderOrderDetailScreen() {
   const theme = useTheme();
   const topInset = useTopSafeArea();
+  const insets = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute();
   const { orderId: rawOrderId } = route.params as { orderId: number | string };
@@ -68,6 +71,9 @@ export function RiderOrderDetailScreen() {
   if (error || !order) {
     return (
       <View style={{ flex: 1, backgroundColor: theme.colors.background.primary, padding: 16, paddingTop: 72 }}>
+        <View style={{ alignItems: 'center', marginBottom: 8 }}>
+          <SpargsLogo variant="monogram-mark" size={40} state="error" decorative />
+        </View>
         <EmptyState icon={AlertTriangle} title="Could not load order" caption={error instanceof Error ? error.message : 'Order may have been removed'} />
         <TactilePressable onPress={() => navigation.goBack()} haptic="selection" style={{ marginTop: 16 }}><Text style={{ textAlign: 'center', color: theme.colors.text.secondary, fontWeight: '600' }}>{copy.orders.done}</Text></TactilePressable>
       </View>
@@ -125,10 +131,10 @@ export function RiderOrderDetailScreen() {
           </FadeSlideIn>
 
           <FadeSlideIn delay={140} distance={12}>
-            <RouteMap storeName={order.store?.name ?? 'Spargs'} storeLat={order.store?.latitude ?? undefined} storeLng={order.store?.longitude ?? undefined} deliveryAddress={order.delivery_address} deliveryLat={order.delivery_latitude ?? undefined} deliveryLng={order.delivery_longitude ?? undefined} distanceKm={routeGeometry?.distance_km} durationMinutes={routeGeometry?.duration_minutes} source={routeGeometry?.source ?? 'haversine_fallback'} geometry={routeGeometry?.geometry ?? null} disableNativeMap={Platform.OS === 'android'} />
+            <RouteMap storeName={order.store?.name ?? 'Spargs'} storeLat={order.store?.latitude ?? undefined} storeLng={order.store?.longitude ?? undefined} deliveryAddress={order.delivery_address} deliveryLat={order.delivery_latitude ?? undefined} deliveryLng={order.delivery_longitude ?? undefined} distanceKm={routeGeometry?.distance_km} durationMinutes={routeGeometry?.duration_minutes} source={routeGeometry?.source ?? 'haversine_fallback'} geometry={routeGeometry?.geometry ?? null} />
           </FadeSlideIn>
 
-          {hasRouteCoords && Platform.OS !== 'android' ? (
+          {hasRouteCoords ? (
             <FadeSlideIn delay={180} distance={8}>
               <TouchableOpacity
                 onPress={() => {
@@ -182,7 +188,7 @@ export function RiderOrderDetailScreen() {
         </View>
       </ScrollView>
 
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: semanticSpacing.screenPadding, borderTopWidth: 1, borderTopColor: theme.colors.border.subtle, backgroundColor: theme.colors.background.primary, gap: 8, shadowColor: '#000', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 8 }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: semanticSpacing.screenPadding, paddingBottom: Math.max(insets.bottom, semanticSpacing.screenPadding), borderTopWidth: 1, borderTopColor: theme.colors.border.subtle, backgroundColor: theme.colors.background.primary, gap: 8, shadowColor: '#000', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 8 }}>
         {isConfirmed ? <Text style={{ textAlign: 'center', color: theme.colors.text.tertiary, fontSize: 11, marginBottom: 4 }}>Waiting for store to start preparing...</Text> : null}
         {(isPreparing || isConfirmed) ? (
           <>
@@ -206,7 +212,12 @@ export function RiderOrderDetailScreen() {
             <Text style={{ color: '#fff', fontWeight: '700', fontSize: 11, letterSpacing: 0.3, textTransform: 'uppercase' }}>{copy.rider.markDelivered}</Text>
           </TactilePressable>
         ) : null}
-        {isDelivered ? <Text style={{ textAlign: 'center', color: '#22C55E', fontWeight: '700', fontSize: 11, letterSpacing: 0.3, textTransform: 'uppercase' }}>{copy.rider.delivered} ✓</Text> : null}
+        {isDelivered ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <SpargsLogo variant="monogram-mark" size={20} state="success" decorative />
+            <Text style={{ color: '#22C55E', fontWeight: '700', fontSize: 11, letterSpacing: 0.3, textTransform: 'uppercase' }}>{copy.rider.delivered}</Text>
+          </View>
+        ) : null}
         <TactilePressable onPress={() => navigation.goBack()} haptic="selection" style={{ alignItems: 'center', paddingVertical: 8 }}><Text style={{ color: theme.colors.text.secondary, fontWeight: '600', fontSize: 12 }}>{copy.orders.done}</Text></TactilePressable>
       </View>
     </View>

@@ -8,6 +8,18 @@ export interface ApiCategory {
   sort_order: number;
 }
 
+export interface ApiProductVariant {
+  id: number;
+  name: string;
+  slug: string;
+  variant_label: string | null;
+  unit: string;
+  price: string | number;
+  effective_price: string | number | null;
+  image: string | null;
+  in_stock: boolean;
+}
+
 export interface ApiProduct {
   id: number;
   slug: string;
@@ -19,6 +31,10 @@ export interface ApiProduct {
   effective_price?: string | number | null;
   unit: string;
   category_id: number;
+  /** Retail vertical: grocery (default), nxiba, express or fuel. */
+  department?: string | null;
+  /** Sibling SKUs of the same style, appended by the product detail endpoint. */
+  variants?: ApiProductVariant[] | null;
   tags: string[] | null;
   cannabinoid_profile?: 'thc' | 'cbd' | 'mixed' | 'unknown' | null;
   mg_per_serving?: string | number | null;

@@ -122,6 +122,9 @@ export function createApiClient(config: ApiClientConfig) {
 
     let controller: AbortController | null = null;
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    // Only idempotent reads are safe to replay: a retried POST /orders can
+    // create a duplicate order, and POST /cart/sync sums quantities twice.
+    const canAutoRetry = method === 'GET';
 
     try {
       controller = new AbortController();
@@ -153,7 +156,7 @@ export function createApiClient(config: ApiClientConfig) {
         const isRetryable = retryOptions.retryableStatuses.includes(response.status);
         const error = new ApiError(message, response.status, payload, isRetryable);
 
-        if (isRetryable && attempt < retryOptions.maxRetries) {
+        if (isRetryable && canAutoRetry && attempt < retryOptions.maxRetries) {
           await sleep(calculateBackoff(attempt, retryOptions));
           return request(method, path, body, auth, params, attempt + 1, text);
         }
@@ -165,7 +168,7 @@ export function createApiClient(config: ApiClientConfig) {
 
       if (error instanceof DOMException && error.name === 'AbortError') {
         const timeoutError = new ApiError('Request timeout', 408, null, true);
-        if (attempt < retryOptions.maxRetries) {
+        if (canAutoRetry && attempt < retryOptions.maxRetries) {
           await sleep(calculateBackoff(attempt, retryOptions));
           return request(method, path, body, auth, params, attempt + 1, text);
         }
@@ -184,7 +187,7 @@ export function createApiClient(config: ApiClientConfig) {
         isOffline,
       );
 
-      if (isRetryable && attempt < retryOptions.maxRetries) {
+      if (isRetryable && canAutoRetry && attempt < retryOptions.maxRetries) {
         await sleep(calculateBackoff(attempt, retryOptions));
         return request(method, path, body, auth, params, attempt + 1, text);
       }

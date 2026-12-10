@@ -1,11 +1,12 @@
 'use client'
 
 import { QueryClient, QueryClientProvider, MutationCache } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { ApiError } from '@/lib/api'
 import { Toaster } from 'sonner'
 import { SpargsBrandProvider } from '@/components/brand/SpargsBrandProvider'
+import { useAuthStore } from '@/stores/auth-store'
 
 /**
  * Global safety net for mutations: surfaces every unhandled mutation failure as
@@ -35,6 +36,18 @@ export function Providers({ children }: { children: React.ReactNode }) {
       },
     }),
   }))
+
+  // Cached data is per-account: wipe it whenever the signed-in identity
+  // changes (logout or switching users in the same tab), otherwise the next
+  // account briefly sees the previous one's orders, addresses and messages.
+  const userId = useAuthStore(s => s.user?.id ?? null)
+  const previousUserId = useRef<number | null>(null)
+  useEffect(() => {
+    if (previousUserId.current !== null && previousUserId.current !== userId) {
+      queryClient.clear()
+    }
+    previousUserId.current = userId
+  }, [userId, queryClient])
 
   return (
     <QueryClientProvider client={queryClient}>

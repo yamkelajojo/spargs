@@ -77,7 +77,7 @@ describe('Checkout flow integration', () => {
     await renderScreen();
     await fireEvent.changeText(
       screen.getByPlaceholderText(copy.checkout.deliveryAddressPlaceholder),
-      '12 Berea Road',
+      'Main Street, Kokstad, 4700',
     );
     await waitForButtonEnabled();
     expect(placeOrderButton().props.accessibilityState.disabled).toBe(false);
@@ -94,7 +94,7 @@ describe('Checkout flow integration', () => {
     await renderScreen();
     await fireEvent.changeText(
       screen.getByPlaceholderText(copy.checkout.deliveryAddressPlaceholder),
-      '12 Berea Road',
+      'Main Street, Kokstad, 4700',
     );
     await waitForButtonEnabled();
     await fireEvent.press(placeOrderButton());
@@ -113,7 +113,7 @@ describe('Checkout flow integration', () => {
     await renderScreen();
     await fireEvent.changeText(
       screen.getByPlaceholderText(copy.checkout.deliveryAddressPlaceholder),
-      '12 Berea Road',
+      'Main Street, Kokstad, 4700',
     );
     await waitForButtonEnabled();
     await fireEvent.press(placeOrderButton());
@@ -129,7 +129,7 @@ describe('Checkout flow integration', () => {
     await renderScreen();
     await fireEvent.changeText(
       screen.getByPlaceholderText(copy.checkout.deliveryAddressPlaceholder),
-      '12 Berea Road',
+      'Main Street, Kokstad, 4700',
     );
     await waitForButtonEnabled();
     await fireEvent.press(placeOrderButton());
@@ -146,7 +146,7 @@ describe('Checkout flow integration', () => {
     await renderScreen();
     await fireEvent.changeText(
       screen.getByPlaceholderText(copy.checkout.deliveryAddressPlaceholder),
-      '12 Berea Road',
+      'Main Street, Kokstad, 4700',
     );
     await waitForButtonEnabled();
     await fireEvent.press(placeOrderButton());

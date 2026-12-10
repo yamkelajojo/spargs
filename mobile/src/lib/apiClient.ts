@@ -346,22 +346,36 @@ export async function fetchProducts(params: QueryParams): Promise<ApiPagination<
 /** Fetch ALL products across all pages (for cart, search, etc.) */
 export async function fetchAllProducts(params: Omit<QueryParams, 'page'> = {}): Promise<ApiProduct[]> {
   const api = await getApi();
-  let page = 1;
-  const allProducts: ApiProduct[] = [];
   const perPage = 100;
   const maxPages = 50; // Safety limit to prevent infinite loops on misconfigured API
-  
-  while (page <= maxPages) {
-    const result = await api.get<ApiPagination<ApiProduct>>('/products', { 
-      ...params, 
-      page, 
-      per_page: perPage 
+  const byId = new Map<number, ApiProduct>();
+  let page = 1;
+
+  for (;;) {
+    const result = await api.get<ApiPagination<ApiProduct>>('/products', {
+      ...params,
+      page,
+      per_page: perPage,
     }, false);
-    allProducts.push(...result.data);
-    if (page >= result.last_page) break;
+
+    // Dedupe by id: rows shift between pages when the catalogue changes
+    // mid-walk, so the same product can arrive on two pages.
+    for (const product of result.data) byId.set(product.id, product);
+
+    const lastPage = Number(result.last_page);
+    if (result.data.length === 0 || !Number.isFinite(lastPage) || page >= lastPage) break;
+
+    if (page >= maxPages) {
+      // Never truncate silently: a product missing from this list prices as
+      // R0 in the cart.
+      console.warn(`[products] catalogue exceeds ${maxPages * perPage} items; returning a partial list`);
+      break;
+    }
+
     page++;
   }
-  return allProducts;
+
+  return [...byId.values()];
 }
 
 export async function fetchProductBySlug(slug: string): Promise<ApiProduct> {
@@ -410,9 +424,28 @@ export async function placeOrder(input: {
   delivery_longitude?: number;
   delivery_notes?: string;
   payment_method?: 'cash_on_delivery';
+  promotion_code?: string;
 }): Promise<ApiPlaceOrderResponse> {
   const api = await getApi();
   return api.post<ApiPlaceOrderResponse>('/orders', input, true);
+}
+
+export interface ApiPromotionQuote {
+  valid: true;
+  discount_type: 'percentage' | 'fixed';
+  discount_value: number;
+  discount_cents: number;
+  new_total_cents: number;
+  code: string;
+}
+
+/**
+ * Quotes a promotion against a subtotal. Side-effect free: the code is only
+ * redeemed when the order is placed, so abandoning checkout never burns a use.
+ */
+export async function validatePromotion(input: { code: string; subtotal_cents: number }): Promise<ApiPromotionQuote> {
+  const api = await getApi();
+  return api.post<ApiPromotionQuote>('/promotions/validate', input, true);
 }
 
 // ---- Address book ----
@@ -611,6 +644,39 @@ export async function fetchFavorites(page: number = 1): Promise<any> {
   return api.get('/favorites', { page }, true);
 }
 
+/**
+ * Every favorite across pages. Reconciliation must see the complete server
+ * set: a single page would make the rest look deleted.
+ */
+export async function fetchAllFavorites(): Promise<any[]> {
+  const api = await getApi();
+  const perPage = 100;
+  const maxPages = 20;
+  const byId = new Map<number, any>();
+  let page = 1;
+
+  for (;;) {
+    const result = await api.get<any>('/favorites', { page, per_page: perPage }, true);
+    const rows = Array.isArray(result?.data) ? result.data : Array.isArray(result) ? result : [];
+
+    for (const item of rows) {
+      const raw = item?.product ?? item;
+      const id = Number(item?.product_id ?? raw?.id);
+      if (Number.isFinite(id) && id > 0) byId.set(id, item);
+    }
+
+    const lastPage = Number(result?.last_page ?? 1);
+    if (rows.length === 0 || !Number.isFinite(lastPage) || page >= lastPage) break;
+    if (page >= maxPages) {
+      console.warn(`[favorites] list exceeds ${maxPages * perPage} items; reconciling a partial set`);
+      break;
+    }
+    page++;
+  }
+
+  return [...byId.values()];
+}
+
 export async function addFavorite(productId: number): Promise<any> {
   const api = await getApi();
   return api.post('/favorites', { product_id: productId }, true);
@@ -635,9 +701,10 @@ export async function fetchRecommendations(): Promise<any> {
 
 // ---- Banners ----
 
-export async function fetchBanners(): Promise<ApiBanner[]> {
+export async function fetchBanners(storeId?: number | null): Promise<ApiBanner[]> {
   const api = await getApi();
-  const res = await api.get<{ data: ApiBanner[] }>('/banners', undefined, false);
+  const params = storeId != null ? { store_id: storeId } : undefined;
+  const res = await api.get<{ data: ApiBanner[] }>('/banners', params, false);
   return res.data;
 }
 

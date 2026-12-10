@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { motion } from 'motion/react'
-import { Package, Bike, Loader2, AlertCircle, CheckCircle, Lock } from 'lucide-react'
+import { Package, Bike, Loader2, AlertCircle, CheckCircle, Lock } from '@/components/icons'
 import { useAuthStore } from '@/stores/auth-store'
 import { api } from '@/lib/api'
 import { usePendingDispatch, useDispatchRiders } from '@/lib/query'
@@ -13,6 +13,7 @@ import { orderStatusLabel, riderLabel, riderName } from '@/lib/labels'
 import ErrorState from '@/components/admin/ErrorState'
 import { SpargsLoadingIndicator } from '@/components/brand/SpargsLoadingIndicator'
 import Select from '@/components/ui/select'
+import { hasRole } from '@/types'
 
 const allowedRoles = ['store_manager', 'logistics_officer', 'store_owner', 'developer']
 
@@ -24,7 +25,7 @@ export default function DispatchConsoleClient() {
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   const authResolved = !authLoading && !!user
-  const authorized = authResolved && allowedRoles.includes(user!.role)
+  const authorized = authResolved && hasRole(user, allowedRoles)
   const storeId = user?.role === 'developer' && storeIdInput ? Number(storeIdInput) : undefined
   const canQuery = authorized && (user?.role !== 'developer' || !!storeId)
 

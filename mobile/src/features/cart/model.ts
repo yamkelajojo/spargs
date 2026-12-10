@@ -18,6 +18,11 @@ function toCartItem(line: ApiCartSyncResponse['data'][number]): CartItem {
   return { productId: String(line.product_id), quantity: cap(line.quantity), storeProductId: line.store_product_id != null ? String(line.store_product_id) : null };
 }
 
+/** Server sync lines as cart items (one shape everywhere). */
+export function serverCartItems(response: ApiCartSyncResponse): CartItem[] {
+  return response.data.map(toCartItem);
+}
+
 export function applyServerMerge(draft: CartItem[], response: ApiCartSyncResponse): ServerMergeResult {
   const pending = new Map(response.data.map((line) => [String(line.product_id), line]));
   const items: CartItem[] = [];
@@ -38,65 +43,60 @@ function normalizeId(id: string | number | null | undefined): string | null {
   return String(id);
 }
 
-function sameStoreId(a: string | number | null | undefined, b: string | number | null | undefined): boolean {
-  return normalizeId(a) === normalizeId(b);
+/**
+ * One line identity everywhere: same product, and the store binding matches
+ * when both sides have one. A line without a store id is unbound (e.g. added
+ * from a product page) and must match any store line for the same product,
+ * otherwise one product becomes two lines and decrements hit only one.
+ */
+function linesMatch(
+  line: { productId: string; storeProductId?: string | number | null },
+  target: { productId: string; storeProductId?: string | number | null },
+): boolean {
+  if (line.productId !== target.productId) return false;
+  const lineStore = normalizeId(line.storeProductId);
+  const targetStore = normalizeId(target.storeProductId);
+  return lineStore == null || targetStore == null || lineStore === targetStore;
 }
 
 export const cartRules = {
   addItem(items: CartItem[], target: CartAddTarget, quantity: number): CartItem[] {
     const targetStoreId = normalizeId(target.storeProductId);
-    // Match by productId, and if storeProductId is provided, also match by that (normalized)
-    const existingIdx = items.findIndex((i) => {
-      if (i.productId !== target.productId) return false;
-      if (targetStoreId != null) return sameStoreId(i.storeProductId, targetStoreId);
-      return true;
-    });
+    const existingIdx = items.findIndex((i) => linesMatch(i, target));
     if (existingIdx === -1) {
       return [...items, { productId: target.productId, quantity: cap(quantity), storeProductId: targetStoreId }];
     }
     return items.map((item, idx) =>
-      idx === existingIdx ? { ...item, quantity: cap(item.quantity + quantity) } : item,
+      idx === existingIdx
+        // Bind the store id once it is known, so later store-scoped
+        // decrements/removals address this same line.
+        ? { ...item, quantity: cap(item.quantity + quantity), storeProductId: item.storeProductId ?? targetStoreId }
+        : item,
     );
   },
 
   removeItem(items: CartItem[], productId: string, storeProductId?: string | number | null): CartItem[] {
-    const targetStoreId = normalizeId(storeProductId);
-    return items.filter((i) => {
-      if (i.productId !== productId) return true;
-      if (targetStoreId != null) return !sameStoreId(i.storeProductId, targetStoreId);
-      return false;
-    });
+    return items.filter((i) => !linesMatch(i, { productId, storeProductId }));
   },
 
   decrementItem(items: CartItem[], productId: string, storeProductId?: string | number | null): CartItem[] {
-    const targetStoreId = normalizeId(storeProductId);
-    const existing = items.find((i) => {
-      if (i.productId !== productId) return false;
-      if (targetStoreId != null) return sameStoreId(i.storeProductId, targetStoreId);
-      return true;
-    });
+    const existing = items.find((i) => linesMatch(i, { productId, storeProductId }));
     if (!existing) return items;
-    if (existing.quantity <= 1) return cartRules.removeItem(items, productId, targetStoreId);
+    if (existing.quantity <= 1) return cartRules.removeItem(items, productId, storeProductId);
     return items.map((i) =>
-      i.productId === productId && (targetStoreId == null || sameStoreId(i.storeProductId, targetStoreId))
-        ? { ...i, quantity: i.quantity - 1 }
-        : i
+      linesMatch(i, { productId, storeProductId }) ? { ...i, quantity: i.quantity - 1 } : i
     );
   },
 
   /**
-   * Merges the local guest cart onto the authoritative server cart:
-   * server wins for products on the server, local-only products are kept,
-   * every quantity capped at 8.
+   * Merges the authoritative server cart into the local one: server wins for
+   * products it has, local-only products (added offline or while the server
+   * cart was stale) are kept, every quantity capped at 8.
    */
   mergeWithServer(local: CartItem[], server: CartItem[]): CartItem[] {
-    const merged: CartItem[] = server.map((s) => ({
-      productId: s.productId,
-      quantity: cap(s.quantity),
-    }));
-    const serverIds = new Set(server.map((s) => s.productId));
+    const merged: CartItem[] = server.map((s) => ({ ...s, quantity: cap(s.quantity) }));
     for (const item of local) {
-      if (!serverIds.has(item.productId)) {
+      if (!merged.some((m) => linesMatch(m, item))) {
         merged.push(item);
       }
     }

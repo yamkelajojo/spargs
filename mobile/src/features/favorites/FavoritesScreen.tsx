@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigation } from '@react-navigation/native';
 import { Heart, WifiOff, RefreshCw } from '../../components/shared/FeatherIcons';
 import { queryKeys } from '../../lib/queryKeys';
-import { fetchFavorites } from '../../lib/apiClient';
+import { fetchAllFavorites } from '../../lib/apiClient';
 import { ProductGrid } from '../../components/shared/ProductGrid';
 import { ProductCardSkeleton } from '../../components/shared/ProductCardSkeleton';
 import { EmptyState } from '../../components/shared/EmptyState';
@@ -48,11 +48,11 @@ export function FavoritesScreen() {
   const favoriteIds = useFavoritesStore((s) => s.favorites);
   const favoriteProducts = useFavoritesStore((s) => s.favoriteProducts);
   const favoritesLoaded = useFavoritesStore((s) => s.loaded);
-  const syncFromProducts = useFavoritesStore((s) => s.syncFromProducts);
+  const syncFromServer = useFavoritesStore((s) => s.syncFromServer);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: queryKeys.favorites,
-    queryFn: () => fetchFavorites(),
+    queryFn: () => fetchAllFavorites(),
     enabled: sessionStatus === 'authenticated',
   });
 
@@ -68,10 +68,12 @@ export function FavoritesScreen() {
   }, [data]);
 
   useEffect(() => {
-    if (serverProducts.length > 0) {
-      syncFromProducts(serverProducts);
+    // Even an empty list must sync: it means every favorite was removed
+    // elsewhere, and an additive merge would keep showing them forever.
+    if (data !== undefined) {
+      syncFromServer(serverProducts);
     }
-  }, [serverProducts, syncFromProducts]);
+  }, [data, serverProducts, syncFromServer]);
 
   const products = useMemo<ProductVO[]>(() => {
     const byId = new Map<number, ProductVO>();

@@ -99,6 +99,15 @@ describe("AuthRequiredModal", () => {
     expect(screen.getByText(/Spargs app/i)).toBeInTheDocument();
   });
 
+  it("shows the supplied App Store and Google Play marks", () => {
+    render(<AuthRequiredModal open onClose={onClose} />);
+
+    const appStoreImage = screen.getByRole("link", { name: "App Store" }).querySelector("img");
+    const googlePlayImage = screen.getByRole("link", { name: "Google Play" }).querySelector("img");
+    expect(appStoreImage?.getAttribute("src")).toContain("apple-app-store-logo.png");
+    expect(googlePlayImage?.getAttribute("src")).toContain("google-play-store-logo.png");
+  });
+
   it("closes on Escape", () => {
     render(<AuthRequiredModal open onClose={onClose} />);
     fireEvent.keyDown(document, { key: "Escape" });

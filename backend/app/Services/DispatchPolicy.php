@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\OrderStatus;
 use App\Models\Rider;
 use App\Models\Store;
 use Illuminate\Support\Collection;
@@ -42,7 +43,7 @@ class DispatchPolicy
             // enforced inside the claim transaction.
             ->when($maxConcurrent >= 1, function ($query) use ($maxConcurrent) {
                 $query->whereDoesntHave('orders', function ($q) use ($maxConcurrent) {
-                    $q->whereIn('status', ['confirmed', 'preparing', 'out_for_delivery'])
+                    $q->whereIn('status', OrderStatus::activeForRider())
                         ->when($maxConcurrent > 1, function ($qq) use ($maxConcurrent) {
                             $qq->groupBy('rider_id')
                                 ->havingRaw('COUNT(*) >= ?', [$maxConcurrent]);

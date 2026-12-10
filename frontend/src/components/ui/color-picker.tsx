@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'motion/react'
-import { Check, Copy, Sparkles, Pipette } from 'lucide-react'
+import { Check, Copy, Sparkles, Pipette } from '@/components/icons'
 import { spring, time } from '@/lib/motion/tokens'
 
 export interface ColorPickerProps {

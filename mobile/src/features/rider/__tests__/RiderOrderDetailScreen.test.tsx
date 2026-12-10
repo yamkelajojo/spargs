@@ -116,7 +116,8 @@ describe('RiderOrderDetailScreen', () => {
 
   it('shows a delivered confirmation with no actions once delivered', async () => {
     await renderOrder('delivered');
-    expect(await screen.findByText('Delivered ✓')).toBeTruthy();
+    expect((await screen.findAllByText('Delivered')).length).toBeGreaterThan(0);
+    expect(screen.getByTestId('spargs-logo-success')).toBeTruthy();
     expect(screen.queryByRole('button', { name: copy.rider.markItemsBought })).toBeNull();
     expect(screen.queryByRole('button', { name: copy.rider.markDelivered })).toBeNull();
   });

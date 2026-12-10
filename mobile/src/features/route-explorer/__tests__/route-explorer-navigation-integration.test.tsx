@@ -42,14 +42,16 @@ describe('RouteExplorerScreen with forwarded navigator params', () => {
   test('renders a map with numeric markers from decimal-string params', async () => {
     await render(<RouteExplorerScreen />);
 
-    const markers = screen.getAllByTestId('map-marker');
+    const markers = screen.getAllByTestId('marker');
     expect(markers).toHaveLength(2);
-    expect(markers[0].props.coordinate).toEqual({ latitude: -29.8167, longitude: 30.8833 });
-    expect(markers[1].props.coordinate).toEqual({ latitude: -29.835, longitude: 30.972 });
+    expect(markers[0].props.lngLat).toEqual([30.8833, -29.8167]);
+    expect(markers[1].props.lngLat).toEqual([30.972, -29.835]);
 
-    const region = screen.getByTestId('map-view').props.initialRegion;
-    expect(Number.isFinite(region.latitude)).toBe(true);
-    expect(Number.isFinite(region.longitude)).toBe(true);
+    const bounds = screen.getByTestId('camera').props.initialViewState.bounds;
+    expect(bounds).toHaveLength(4);
+    for (const value of bounds) {
+      expect(Number.isFinite(value)).toBe(true);
+    }
   });
 
   test('shows the endpoints, the distance and the duration', async () => {

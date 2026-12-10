@@ -115,7 +115,6 @@ vi.mock("@/lib/query", () => ({
     error: null,
   }),
   useSpecials: () => ({ data: [], isLoading: false, error: null }),
-  useRecipes: () => ({ data: [], isLoading: false, error: null }),
   usePendingDispatch: (_storeId?: number, options?: { enabled?: boolean }) => ({
     data: options?.enabled === false ? [] : scratch.pendingDispatch,
     isLoading: false,

@@ -15,6 +15,7 @@ use App\Services\DispatchPolicy;
 use App\Services\DispatchService;
 use App\Services\OrderClaim;
 use App\Services\OrderStateMachine;
+use App\Services\StockReservationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Tests\TestCase;
@@ -35,7 +36,11 @@ class DispatchServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->service = new DispatchService(new OrderStateMachine, new DispatchPolicy, new OrderClaim(new OrderStateMachine));
+        $this->service = new DispatchService(
+            new OrderStateMachine(new StockReservationService),
+            new DispatchPolicy,
+            new OrderClaim(new OrderStateMachine(new StockReservationService), new StockReservationService),
+        );
 
         Config::set('dispatch.max_fallback_stores', 10);
 

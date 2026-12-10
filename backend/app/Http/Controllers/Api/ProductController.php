@@ -25,12 +25,14 @@ class ProductController extends Controller
         // per page instead of one per product).
         if (! $product->relationLoaded('storeProducts')) {
             $product->load(['storeProducts' => fn ($q) => $q
+                ->whereHas('store', fn ($store) => $store->where('is_active', true))
                 ->where('is_available', true)
                 ->where('stock_quantity', '>', 0)
-                ->with('store:id,name,slug')]);
+                ->with('store:id,name,slug,is_active')]);
         }
 
         $storeProducts = $product->storeProducts
+            ->filter(fn (StoreProduct $sp) => $sp->store !== null && $sp->store->is_active)
             ->where('is_available', true)
             ->where('stock_quantity', '>', 0)
             ->values();
@@ -82,7 +84,13 @@ class ProductController extends Controller
     public function index(Request $request): JsonResponse
     {
         $query = Product::where('is_active', true)
-            ->with(['category', 'specials', 'storeProducts.store:id,name,slug']);
+            ->with([
+                'category',
+                'specials',
+                'storeProducts' => fn ($q) => $q
+                    ->whereHas('store', fn ($store) => $store->where('is_active', true))
+                    ->with('store:id,name,slug,is_active'),
+            ]);
 
         if ($request->filled('category')) {
             $query->whereHas('category', fn ($q) => $q->where('slug', $request->category));
@@ -105,6 +113,12 @@ class ProductController extends Controller
 
         if ($request->filled('featured')) {
             $query->where('is_featured', true);
+        }
+
+        // Department scoping: Nxiba (clothing) shares the catalogue tables but
+        // must not leak into grocery-only surfaces (and vice versa).
+        if ($request->filled('department')) {
+            $query->where('department', (string) $request->query('department'));
         }
 
         if ($request->filled('search')) {
@@ -141,9 +155,11 @@ class ProductController extends Controller
 
         $products = $query->orderBy('sort_order')->paginate($perPage);
 
+        $storeId = $request->filled('store_id') ? (int) $request->query('store_id') : null;
+
         foreach ($products as $product) {
             $this->media->applyToProduct($product);
-            $product->effective_price = $this->pricingService->effectivePrice($product, $product->specials ?? collect());
+            $product->effective_price = $this->pricingService->effectivePrice($product, $product->specials ?? collect(), $storeId);
             $this->appendStoreAvailability($product);
         }
 
@@ -152,21 +168,68 @@ class ProductController extends Controller
         return response()->json($products);
     }
 
-    public function show(string $slug): JsonResponse
+    public function show(Request $request, string $slug): JsonResponse
     {
+        $storeId = $request->filled('store_id') ? (int) $request->query('store_id') : null;
+
         $product = Product::where('slug', $slug)
             ->where('is_active', true)
             ->with(['category', 'specials', 'storeProducts' => fn ($q) => $q
                 ->where('is_available', true)
-                ->where('stock_quantity', '>', 0)])
+                ->where('stock_quantity', '>', 0)
+                ->whereHas('store', fn ($store) => $store->where('is_active', true))
+                ->with('store:id,name,slug,is_active')])
             ->firstOrFail();
 
         $this->media->applyToProduct($product);
-        $product->effective_price = $this->pricingService->effectivePrice($product, $product->specials ?? collect());
+        $product->effective_price = $this->pricingService->effectivePrice($product, $product->specials ?? collect(), $storeId);
         $this->appendStoreAvailability($product);
         $this->appendTrackingMetrics([$product]);
+        $this->appendVariantSiblings($product, $storeId);
 
         return response()->json(['data' => $product]);
+    }
+
+    /**
+     * Nxiba size/colour variants are sibling Product rows sharing a
+     * `variant_group`. The detail page needs them in one payload so the
+     * picker can link between real SKUs (each with its own stock and price)
+     * without a second round trip.
+     */
+    private function appendVariantSiblings(Product $product, ?int $storeId = null): void
+    {
+        if ($product->variant_group === null) {
+            return;
+        }
+
+        $siblings = Product::where('variant_group', $product->variant_group)
+            ->where('is_active', true)
+            ->with([
+                'specials',
+                'storeProducts' => fn ($q) => $q
+                    ->where('is_available', true)
+                    ->where('stock_quantity', '>', 0)
+                    ->whereHas('store', fn ($store) => $store->where('is_active', true)),
+            ])
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $product->variants = $siblings->map(function (Product $sibling) use ($storeId) {
+            $this->media->applyToProduct($sibling);
+
+            return [
+                'id' => $sibling->id,
+                'name' => $sibling->name,
+                'slug' => $sibling->slug,
+                'variant_label' => $sibling->variant_label,
+                'unit' => $sibling->unit,
+                'price' => $sibling->price,
+                'effective_price' => $this->pricingService->effectivePrice($sibling, $sibling->specials ?? collect(), $storeId),
+                'image' => $sibling->image,
+                'in_stock' => $sibling->storeProducts->isNotEmpty(),
+            ];
+        })->values();
     }
 
     /**
@@ -185,9 +248,11 @@ class ProductController extends Controller
         $service = new \App\Services\RecommendationService;
         $related = $service->getRelatedProducts($product, $limit);
 
-        $related->each(function (Product $item) {
+        $storeId = $request->filled('store_id') ? (int) $request->query('store_id') : null;
+
+        $related->each(function (Product $item) use ($storeId) {
             $this->media->applyToProduct($item);
-            $item->effective_price = $this->pricingService->effectivePrice($item, $item->specials ?? collect());
+            $item->effective_price = $this->pricingService->effectivePrice($item, $item->specials ?? collect(), $storeId);
             $this->appendStoreAvailability($item);
         });
 

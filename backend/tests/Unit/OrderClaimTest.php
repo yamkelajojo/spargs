@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Services\ClaimResult;
 use App\Services\OrderClaim;
 use App\Services\OrderStateMachine;
+use App\Services\StockReservationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Tests\TestCase;
@@ -36,7 +37,7 @@ class OrderClaimTest extends TestCase
     {
         parent::setUp();
 
-        $this->orderClaim = new OrderClaim(new OrderStateMachine);
+        $this->orderClaim = new OrderClaim(new OrderStateMachine(new StockReservationService), new StockReservationService);
 
         $this->customer = User::create([
             'name' => 'Jane Customer',

@@ -1,8 +1,9 @@
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import Animated, {
   Easing,
+  runOnJS,
   useAnimatedProps,
   useSharedValue,
   withTiming,
@@ -10,6 +11,8 @@ import Animated, {
 import { BAR_PATHS } from '../../brand/geometry';
 import { MORPH_TARGETS, type BrandState } from '../../brand/morphs';
 import { themeColors, type SpargsTheme, type SpargsVariant } from '../../brand/tokens';
+import { useTheme } from '../../theme';
+import { fontFamily } from '../../theme/typography';
 import { buildMorphFrames } from './morphFrames';
 import { useSpargsBrand } from './SpargsBrandProvider';
 
@@ -34,43 +37,97 @@ const WORDMARK_VARIANTS: SpargsVariant[] = [
 
 export function SpargsLogo({
   variant = 'monogram-mark',
-  theme = 'full-color',
-  state,
+  theme,
+  state = 'idle',
   size = 120,
   subBrand,
   accessibilityLabel,
   decorative = false,
 }: SpargsLogoProps) {
-  const { state: liveState, previousState, gate } = useSpargsBrand();
-  const activeState = state ?? liveState;
+  const { gate } = useSpargsBrand();
+  const appTheme = useTheme();
+  const activeState = state;
   const config = MORPH_TARGETS[activeState];
-  const palette = themeColors[theme];
-  const frames = useMemo(
-    () => buildMorphFrames(previousState, activeState),
-    [previousState, activeState],
-  );
+  // The app is dark-first: the navy wordmark disappears on near-black, so the
+  // surface-appropriate palette is the default unless a call site overrides it.
+  const palette = themeColors[theme ?? (appTheme.name === 'dark' ? 'dark-surface' : 'full-color')];
+
+  const [morph, setMorph] = useState<{ from: BrandState; to: BrandState }>({
+    from: activeState,
+    to: activeState,
+  });
+  const frames = useMemo(() => buildMorphFrames(morph.from, morph.to), [morph]);
 
   const progress = useSharedValue(1);
   const drawOn = activeState === 'loading' && gate.allowLogoMotion;
   const draw = useSharedValue(1);
+
+  // The state whose frames are on screen (or the target of the running morph),
+  // plus the newest request received while it runs. A request never restarts
+  // the current morph; it replaces the "next" slot and runs when this one ends.
+  const shown = useRef<BrandState>(activeState);
+  const queued = useRef<BrandState | null>(null);
+  const running = useRef(false);
+  const startMorphRef = useRef<(next: BrandState) => void>(() => {});
+
+  const handleMorphComplete = useCallback(() => {
+    running.current = false;
+    const next = queued.current;
+    if (next && next !== shown.current) startMorphRef.current(next);
+  }, []);
+
+  startMorphRef.current = useCallback(
+    (next: BrandState) => {
+      const from = shown.current;
+      shown.current = next;
+      running.current = true;
+      queued.current = null;
+      setMorph({ from, to: next });
+
+      const duration = MORPH_TARGETS[next].duration * 1000;
+      progress.value = 0;
+      progress.value = withTiming(
+        1,
+        { duration, easing: Easing.out(Easing.cubic) },
+        (finished) => {
+          if (finished) runOnJS(handleMorphComplete)();
+        },
+      );
+
+      if (next === 'loading') {
+        draw.value = 0;
+        draw.value = withTiming(1, { duration, easing: Easing.inOut(Easing.quad) });
+      } else {
+        draw.value = 1;
+      }
+    },
+    [draw, handleMorphComplete, progress],
+  );
+
   useEffect(() => {
-    if (!gate.allowLogoMotion || config.duration === 0 || previousState === activeState) {
+    // Reduced motion / low-end devices, and states designed to snap, always
+    // land instantly instead of animating.
+    if (!gate.allowLogoMotion || config.duration === 0) {
+      // Idempotent: shared values are not React state, and re-setting the same
+      // frames on every effect run would loop forever under unstable deps.
+      const alreadySnapped =
+        shown.current === activeState && !running.current && queued.current === null;
+      queued.current = null;
+      running.current = false;
+      shown.current = activeState;
       progress.value = 1;
       draw.value = 1;
+      if (!alreadySnapped) setMorph({ from: activeState, to: activeState });
       return;
     }
-    progress.value = 0;
-    progress.value = withTiming(1, {
-      duration: config.duration * 1000,
-      easing: Easing.out(Easing.cubic),
-    });
-    if (activeState === 'loading') {
-      draw.value = 0;
-      draw.value = withTiming(1, { duration: config.duration * 1000, easing: Easing.inOut(Easing.quad) });
-    } else {
-      draw.value = 1;
+
+    if (running.current) {
+      queued.current = activeState;
+      return;
     }
-  }, [activeState, previousState, config.duration, gate.allowLogoMotion, progress, draw]);
+    if (shown.current === activeState) return;
+    startMorphRef.current(activeState);
+  }, [activeState, config.duration, draw, gate.allowLogoMotion, progress]);
 
   const animatedProps = useAnimatedProps(() => {
     const index = Math.min(
@@ -135,8 +192,8 @@ export function SpargsLogo({
             style={{
               color: markColor,
               fontSize: wordmarkSize,
-              fontWeight: '800',
-              fontFamily: 'serif',
+              fontWeight: '700',
+              fontFamily: fontFamily.bold,
               marginTop: 2,
             }}
           >
@@ -153,8 +210,8 @@ export function SpargsLogo({
                 style={{
                   color: markColor,
                   fontSize: wordmarkSize,
-                  fontWeight: '800',
-                  fontFamily: 'serif',
+                  fontWeight: '700',
+                  fontFamily: fontFamily.bold,
                 }}
               >
                 Spargs

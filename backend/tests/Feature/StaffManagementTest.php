@@ -67,6 +67,27 @@ class StaffManagementTest extends TestCase
         ]);
     }
 
+    public function test_hired_staff_can_use_manager_routes_without_a_global_role_change(): void
+    {
+        $staffUser = User::factory()->create(['role' => UserRole::Customer]);
+
+        $this->actingAs($this->owner)
+            ->postJson('/api/store/staff', [
+                'user_id' => $staffUser->id,
+                'role' => StaffRole::StoreManager->value,
+                'store_id' => $this->store->id,
+            ])
+            ->assertStatus(201);
+
+        // Hiring is a store assignment, not an account-role edit.
+        $this->assertSame(UserRole::Customer, $staffUser->fresh()->role);
+
+        // ...but the assignment must authorize the manager surfaces.
+        $this->actingAs($staffUser->fresh())
+            ->getJson('/api/admin/specials')
+            ->assertStatus(200);
+    }
+
     public function test_owner_can_fire_store_staff(): void
     {
         $staffUser = User::factory()->create(['role' => UserRole::Customer]);

@@ -3,11 +3,12 @@
 import { useEffect, useState, useMemo, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { motion, useReducedMotion } from 'motion/react'
-import { Navigation, MapPin, Clock, WifiOff, Hourglass } from 'lucide-react'
+import { Navigation, MapPin, Clock, WifiOff, Hourglass } from '@/components/icons'
 import { useOrderRiderLocation, useOrderRiderTrail, useRouteGeometry } from '@/lib/query'
 import { decodePolyline, type LatLng } from '@/lib/polyline'
 import { spring, ease } from '@/lib/motion/tokens'
 import { formatTime } from '@/lib/dates'
+import { escapeHtml } from '@/lib/escapeHtml'
 
 const MapContainer = dynamic(() => import('@/components/MapContainer'), {
   ssr: false,
@@ -88,7 +89,7 @@ export default function OrderTrackingMap({
       }
     }
     return null
-  }, [storeLat, storeLng, deliveryLat, deliveryLng])
+  }, [storeLat, storeLng, deliveryLat, deliveryLng, geometry])
 
   const routePoints = useMemo<LatLng[]>(() => {
     if (!geometry) return []
@@ -124,16 +125,19 @@ export default function OrderTrackingMap({
   const markers = useMemo(() => {
     const m: Array<{ position: [number, number]; popup?: string; tooltip?: string }> = []
     if (storeLat != null && storeLng != null) {
-      m.push({ position: [storeLat, storeLng], popup: storeName, tooltip: storeName })
+      m.push({ position: [storeLat, storeLng], popup: escapeHtml(storeName), tooltip: escapeHtml(storeName) })
     }
     if (deliveryLat != null && deliveryLng != null) {
-      m.push({ position: [deliveryLat, deliveryLng], popup: deliveryAddress || 'Delivery address', tooltip: 'Delivery' })
+      m.push({ position: [deliveryLat, deliveryLng], popup: escapeHtml(deliveryAddress || 'Delivery address'), tooltip: 'Delivery' })
     }
     if (riderLocation) {
+      const riderLabel = riderName ? `${riderName} — ${isStale ? 'stale' : 'live'}` : isStale ? 'Rider (stale)' : 'Rider (live)'
       m.push({
         position: [riderLocation.latitude, riderLocation.longitude],
-        popup: riderName ? `${riderName} — ${isStale ? 'stale' : 'live'}` : isStale ? 'Rider (stale)' : 'Rider (live)',
-        tooltip: riderName || 'Rider',
+        // Leaflet assigns popups via innerHTML: rider-controlled names must
+        // never reach it as raw markup.
+        popup: escapeHtml(riderLabel),
+        tooltip: escapeHtml(riderName || 'Rider'),
       })
     }
     return m

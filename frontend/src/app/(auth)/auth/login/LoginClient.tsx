@@ -4,12 +4,13 @@ import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'motion/react'
-import { Mail } from 'lucide-react'
+import { Mail } from '@/components/icons'
 import { ease, time } from '@/lib/motion/tokens'
 import { Loader } from '@/components/Loader'
 import { SpargsLogo } from '@/components/brand/SpargsLogo'
 import PasswordField from '@/components/PasswordField'
 import { useAuthStore } from '@/stores/auth-store'
+import { hasRole } from '@/types'
 
 export default function LoginClient() {
   const router = useRouter()
@@ -36,9 +37,8 @@ export default function LoginClient() {
         router.push(redirectTo)
         return
       }
-      const role = user.role
-      if (role === 'rider') router.push('/rider/dashboard')
-      else if (role === 'store_owner' || role === 'store_manager' || role === 'logistics_officer' || role === 'developer') router.push('/admin/dashboard')
+      if (hasRole(user, 'rider')) router.push('/rider/dashboard')
+      else if (hasRole(user, ['store_owner', 'store_manager', 'logistics_officer', 'developer'])) router.push('/admin/dashboard')
       else router.push('/')
     }
   }, [isAuthenticated, user, loading, router, redirectTo])

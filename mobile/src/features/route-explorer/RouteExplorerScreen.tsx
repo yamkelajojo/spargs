@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   AccessibilityInfo,
 } from 'react-native';
-import MapView, { Marker, Polyline, PROVIDER_DEFAULT } from 'react-native-maps';
+import { SpargsMap, type SpargsMapLine, type SpargsMapMarker } from '../../components/shared/SpargsMap';
 import { StorePin } from '../../components/shared/StorePin';
 import { ArrowLeft, MapPin, Navigation } from '../../components/shared/FeatherIcons';
 import { useTheme } from '../../theme';
@@ -14,7 +14,7 @@ import { brand } from '../../theme/colors';
 import { textStyle, weights } from '../../theme/typography';
 import { semanticSpacing, semanticRadius } from '../../theme/spacing';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { decodePolyline, computeBoundingRegion, type LatLng } from '../../lib/polyline';
+import { decodePolyline, type LatLng } from '../../lib/polyline';
 import { toLatLng, formatNumeric, type Numeric } from '../../lib/numbers';
 import { useReducedMotion } from '../../components/shared/useReducedMotion';
 import { useTopSafeArea } from '../../components/shared/ScreenHeader';
@@ -59,15 +59,14 @@ export function RouteExplorerScreen() {
   const topInset = useTopSafeArea(semanticSpacing.xs);
   const [progress, setProgress] = useState(0);
   const progressRef = useRef(0);
-  const mapRef = useRef<MapView>(null);
   const [fetchedGeometry, setFetchedGeometry] = useState<string | null>(null);
   const [fetchedGeometryPrecision, setFetchedGeometryPrecision] = useState<5 | 6>(5);
   const [fetchedSource, setFetchedSource] = useState<string | undefined>(undefined);
   const [fetchedDistanceKm, setFetchedDistanceKm] = useState<number | undefined>(undefined);
   const [fetchedDurationMinutes, setFetchedDurationMinutes] = useState<number | undefined>(undefined);
 
-  // Normalise once: react-native-maps reads native doubles, and string
-  // coordinates would silently drop the markers or NaN the region midpoint.
+  // Normalise once: MapLibre reads native doubles, and string
+  // coordinates would silently drop the markers or NaN the bounds midpoint.
   const storePoint = toLatLng({ lat: storeLat, lng: storeLng });
   const rawDeliveryPoint = toLatLng({ lat: deliveryLat, lng: deliveryLng });
   const deliveryPoint = useMemo<LatLng | null>(() => {
@@ -117,22 +116,33 @@ export function RouteExplorerScreen() {
     }
   }, [effectiveGeometry, geometryPrecision, fetchedGeometryPrecision, effectiveSource]);
 
-  // Build all points for bounding region
-  const allPoints = useMemo<LatLng[]>(() => {
-    const pts: LatLng[] = [];
-    if (storePoint) pts.push(storePoint);
-    if (deliveryPoint) pts.push(deliveryPoint);
-    pts.push(...routePoints);
-    return pts;
-  }, [storePoint, deliveryPoint, routePoints]);
+  const markers: SpargsMapMarker[] = [
+    {
+      id: 'store',
+      point: storePoint!,
+      anchor: 'bottom',
+      children: <StorePin size={28} />,
+    },
+    {
+      id: 'delivery',
+      point: deliveryPoint!,
+      anchor: 'center',
+      children: <View style={[styles.markerDot, { backgroundColor: brand.success }]} />,
+    },
+  ];
 
-  const region = useMemo(() => {
-    if (allPoints.length >= 2) return computeBoundingRegion(allPoints);
-    if (allPoints.length === 1) {
-      return { latitude: allPoints[0].lat, longitude: allPoints[0].lng, latitudeDelta: 0.02, longitudeDelta: 0.02 };
-    }
-    return { latitude: -30.5472, longitude: 29.4244, latitudeDelta: 0.1, longitudeDelta: 0.1 };
-  }, [allPoints]);
+  const lines: SpargsMapLine[] =
+    routePoints.length > 1
+      ? [{ id: 'route', points: routePoints, color: brand.orange, width: 4 }]
+      : [
+          {
+            id: 'direct',
+            points: [storePoint!, deliveryPoint!],
+            color: brand.orange,
+            width: 2,
+            dashed: true,
+          },
+        ];
 
   // Progress animation — 2.5s from 0 to 1
   useEffect(() => {
@@ -163,23 +173,6 @@ export function RouteExplorerScreen() {
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
   }, [reducedMotion]);
-
-  // Fit map to show both markers
-  useEffect(() => {
-    if (allPoints.length >= 2 && mapRef.current) {
-      const timeout = setTimeout(() => {
-        // react-native-maps refs are partial objects under test mocks; guard the
-        // imperative call so a deferred fit after teardown can never throw.
-        if (typeof mapRef.current?.fitToCoordinates === 'function') {
-          mapRef.current.fitToCoordinates(
-            allPoints.map((p) => ({ latitude: p.lat, longitude: p.lng })),
-            { edgePadding: { top: 50, right: 50, bottom: 50, left: 50 }, animated: true },
-          );
-        }
-      }, 300);
-      return () => clearTimeout(timeout);
-    }
-  }, [allPoints]);
 
   // Announce to screen reader
   useEffect(() => {
@@ -228,58 +221,13 @@ export function RouteExplorerScreen() {
       {/* Map Preview */}
       <View style={[styles.mapContainer, { borderColor: theme.colors.border.subtle, backgroundColor: theme.colors.surface.primary }]}>
         {hasCoordinates ? (
-          <MapView
-            ref={mapRef}
-            provider={PROVIDER_DEFAULT}
+          <SpargsMap
             style={styles.map}
-            initialRegion={region}
-            scrollEnabled={false}
-            zoomEnabled={false}
-            pitchEnabled={false}
-            rotateEnabled={false}
-            toolbarEnabled={false}
-            cacheEnabled
-          >
-            {/* Store marker */}
-            <Marker
-              coordinate={{ latitude: storePoint!.lat, longitude: storePoint!.lng }}
-              anchor={{ x: 0.5, y: 1 }}
-              accessibilityLabel={`${storeName} store`}
-            >
-              <StorePin size={28} />
-            </Marker>
-
-            {/* Delivery marker */}
-            <Marker
-              coordinate={{ latitude: deliveryPoint!.lat, longitude: deliveryPoint!.lng }}
-              anchor={{ x: 0.5, y: 0.5 }}
-              accessibilityLabel={`Delivery: ${deliveryAddress || 'address'}`}
-            >
-              <View style={[styles.markerDot, { backgroundColor: brand.success }]} />
-            </Marker>
-
-            {/* Route polyline */}
-            {routePoints.length > 1 && (
-              <Polyline
-                coordinates={routePoints.map((p) => ({ latitude: p.lat, longitude: p.lng }))}
-                strokeColor={brand.orange}
-                strokeWidth={4}
-              />
-            )}
-
-            {/* Straight-line fallback */}
-            {routePoints.length === 0 && (
-              <Polyline
-                coordinates={[
-                  { latitude: storePoint!.lat, longitude: storePoint!.lng },
-                  { latitude: deliveryPoint!.lat, longitude: deliveryPoint!.lng },
-                ]}
-                strokeColor={brand.orange}
-                strokeWidth={2}
-                lineDashPattern={[8, 4]}
-              />
-            )}
-          </MapView>
+            interactive={false}
+            padding={40}
+            markers={markers}
+            lines={lines}
+          />
         ) : (
           <View style={[styles.map, styles.mapFallback, { backgroundColor: theme.colors.surface.elevated }]}>
             <MapPin size={32} color={theme.colors.text.tertiary} />

@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react'
+import type { IconComponent } from '@/components/icons'
 
 /**
  * The storefront's one empty state.
@@ -16,7 +16,7 @@ import type { LucideIcon } from 'lucide-react'
 interface EmptyStateProps {
   /** Bare glyph, drawn at 1.5 stroke like the mobile equivalent. Optional:
    *  some slots already carry an icon in their heading. */
-  icon?: LucideIcon
+  icon?: IconComponent
   /** What is missing. Rendered as a heading so it is navigable. */
   title: string
   /** What to do next. One line. */

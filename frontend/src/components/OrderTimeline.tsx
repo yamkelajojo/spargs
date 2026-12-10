@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useReducedMotion } from 'motion/react'
-import { CheckCircle, Clock, Package, Truck, XCircle } from 'lucide-react'
+import { CheckCircle, Clock, Package, Truck, XCircle } from '@/components/icons'
 import type { OrderStatus } from '@/types'
 import { spring, ease } from '@/lib/motion/tokens'
 

@@ -24,9 +24,11 @@ import { formatZar } from '../../lib/currency';
 import { ChevronLeft } from '../../components/shared/FeatherIcons';
 import { useDeliveryStore } from '../../stores/deliveryStore';
 import { useToast } from '../../components/shared/GlassToast';
-import { trackProductView } from '../../services/trackingService';
+import { trackProductView, type EventSource } from '../../services/trackingService';
 import { SaveHeart } from '../../components/shared/SaveHeart';
 import { haptic } from '../../lib/haptics';
+import { SpargsLogo } from '../../components/brand/SpargsLogo';
+import { brandStateForDepartment } from '../../brand/departments';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, withSpring, interpolate } from 'react-native-reanimated';
 
 function RelatedCard({ item, index }: { item: ProductVO; index: number }) {
@@ -105,7 +107,7 @@ export function ProductDetailScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute();
   const insets = useSafeAreaInsets();
-  const { slug, source = 'direct' } = route.params as { slug: string; source?: string };
+  const { slug, source = 'direct' } = route.params as { slug: string; source?: EventSource };
   const { data: product, isLoading } = useProduct(slug);
   const currentStore = useDeliveryStore((s) => s.fulfillmentStore);
   const [imageSource, setImageSource] = useState<{ uri: string } | null>(null);
@@ -118,10 +120,15 @@ export function ProductDetailScreen() {
 
   const startTime = useRef(Date.now());
   useEffect(() => {
+    if (!product) return;
+    const productId = product.id;
+    startTime.current = Date.now();
     return () => {
-      if (product) trackProductView(product.id, Date.now() - startTime.current, source as any);
+      trackProductView(productId, Date.now() - startTime.current, source);
     };
-  }, [product]);
+    // Keyed on the id, not the product object: a background refetch returns a
+    // new object and would otherwise log a second view for the same visit.
+  }, [product?.id, source]);
 
   const quantity = useCart((s) => (product ? s.items.find((i) => i.productId === String(product.id))?.quantity ?? 0 : 0));
   const add = useCart((s) => s.add);
@@ -301,13 +308,14 @@ export function ProductDetailScreen() {
 
           <FadeSlideIn delay={120} distance={10}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              {product.categoryName ? (
-                <View style={{ backgroundColor: brand.orange + '15', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: brand.orange + '20' }}>
-                  <Text style={{ color: brand.orange, fontSize: 10, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' }}>{product.categoryName}</Text>
-                </View>
-              ) : (
-                <View />
-              )}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <SpargsLogo variant="monogram-mark" size={20} state={brandStateForDepartment(product?.department)} decorative />
+                {product.categoryName ? (
+                  <View style={{ backgroundColor: brand.orange + '15', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: brand.orange + '20' }}>
+                    <Text style={{ color: brand.orange, fontSize: 10, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' }}>{product.categoryName}</Text>
+                  </View>
+                ) : null}
+              </View>
               {product.brand ? <Text style={{ color: theme.colors.text.tertiary, fontSize: 11, letterSpacing: 0.4, textTransform: 'uppercase', fontWeight: '500' }}>{product.brand}</Text> : null}
             </View>
           </FadeSlideIn>
@@ -315,6 +323,42 @@ export function ProductDetailScreen() {
           <FadeSlideIn delay={160} distance={8}>
             <Text style={[textStyle.h2, { color: theme.colors.text.primary, letterSpacing: -0.3, lineHeight: 26 }]}>{product.name}</Text>
           </FadeSlideIn>
+
+          {product.variants && product.variants.length > 1 ? (
+            <FadeSlideIn delay={170} distance={8}>
+              <View style={{ gap: 8 }}>
+                <Text style={{ fontWeight: '700', color: theme.colors.text.primary, fontSize: 12, letterSpacing: -0.2 }}>Choose an option</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {product.variants.map((variant) => {
+                    const isCurrent = variant.slug === product.slug;
+                    return (
+                      <TactilePressable
+                        key={variant.id}
+                        onPress={() => {
+                          if (!isCurrent) navigation.push('ProductDetail', { slug: variant.slug, source: 'direct' });
+                        }}
+                        haptic={isCurrent ? undefined : 'selection'}
+                        accessibilityState={{ selected: isCurrent, disabled: !variant.inStock && !isCurrent }}
+                        style={{
+                          borderRadius: 999,
+                          paddingHorizontal: 12,
+                          paddingVertical: 7,
+                          borderWidth: 1,
+                          borderColor: isCurrent ? theme.colors.text.primary : theme.colors.border.subtle,
+                          backgroundColor: isCurrent ? theme.colors.text.primary : theme.colors.surface.primary,
+                          opacity: variant.inStock || isCurrent ? 1 : 0.45,
+                        }}
+                      >
+                        <Text style={{ fontSize: 11, fontWeight: '600', color: isCurrent ? theme.colors.text.inverse : theme.colors.text.primary }}>
+                          {variant.label ?? variant.name}
+                        </Text>
+                      </TactilePressable>
+                    );
+                  })}
+                </View>
+              </View>
+            </FadeSlideIn>
+          ) : null}
 
           <FadeSlideIn delay={180} distance={8}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

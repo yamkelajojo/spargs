@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
-import { Package, Heart } from "lucide-react";
+import { Package, type IconComponent } from "@/components/icons";
 
 // Callers pass a real next/link; the double keeps the href assertable.
 vi.mock("next/link", () => ({
@@ -49,8 +49,14 @@ describe("EmptyState", () => {
   });
 
   it("draws the icon it is given", () => {
-    const { container } = render(<EmptyState icon={Heart} title="No favorites yet" />);
-    expect(container.querySelector("svg.lucide-heart")).not.toBeNull();
+    // Assert the contract (the caller's icon is rendered), not the icon
+    // library's DOM class: the kit moved from lucide to Phosphor and the
+    // old `svg.lucide-heart` selector outlived it.
+    const TestIcon: IconComponent = ({ size, className }) => (
+      <svg data-testid="given-icon" width={size} height={size} className={className} />
+    );
+    const { container } = render(<EmptyState icon={TestIcon} title="No favorites yet" />);
+    expect(container.querySelector('[data-testid="given-icon"]')).not.toBeNull();
   });
 
   it("works without an icon (some slots already have one)", () => {

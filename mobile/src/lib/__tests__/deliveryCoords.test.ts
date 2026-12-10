@@ -34,14 +34,14 @@ describe('getDeliveryCoords', () => {
     expect(getCurrentPosition).toHaveBeenCalledWith({ accuracy: Location.Accuracy.Balanced });
   });
 
-  it('falls back to Durban when foreground permission is denied', async () => {
+  it('falls back to Kokstad when foreground permission is denied', async () => {
     requestPermission.mockResolvedValue(denied);
 
     await expect(getDeliveryCoords()).resolves.toEqual({ ...KOKSTAD_COORDS, usedFallback: true });
     expect(getCurrentPosition).not.toHaveBeenCalled();
   });
 
-  it('falls back to Durban when location services are off', async () => {
+  it('falls back to Kokstad when location services are off', async () => {
     requestPermission.mockResolvedValue(granted);
     servicesEnabled.mockResolvedValue(false);
 
@@ -49,7 +49,7 @@ describe('getDeliveryCoords', () => {
     expect(getCurrentPosition).not.toHaveBeenCalled();
   });
 
-  it('falls back to Durban when the position call rejects', async () => {
+  it('falls back to Kokstad when the position call rejects', async () => {
     requestPermission.mockResolvedValue(granted);
     servicesEnabled.mockResolvedValue(true);
     getCurrentPosition.mockRejectedValue(new Error('no fix'));
@@ -57,7 +57,7 @@ describe('getDeliveryCoords', () => {
     await expect(getDeliveryCoords()).resolves.toEqual({ ...KOKSTAD_COORDS, usedFallback: true });
   });
 
-  it('falls back to Durban when the fix exceeds the timeout', async () => {
+  it('falls back to Kokstad when the fix exceeds the timeout', async () => {
     jest.useFakeTimers();
     try {
       requestPermission.mockResolvedValue(granted);

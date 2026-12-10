@@ -1,4 +1,4 @@
-import { AlertCircle, Loader2 } from 'lucide-react'
+import { AlertCircle, Loader2 } from '@/components/icons'
 
 /**
  * The storefront's one error notice.

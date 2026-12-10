@@ -39,6 +39,7 @@ import {
 import { TactilePressable } from '../../components/shared/TactilePressable';
 import { useToast } from '../../components/shared/GlassToast';
 import { getApiBaseUrl, markDelivered } from '../../lib/apiClient';
+import { formatTime } from '../../lib/formatters';
 import { queryKeys } from '../../lib/queryKeys';
 import {
   buildUserLocation,
@@ -458,10 +459,7 @@ function RiderNavigationMap({
     backgroundColor: theme.colors.action.primary.background,
   };
   const eta = progress
-    ? new Date(Date.now() + progress.durationRemaining * 1000).toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-      })
+    ? formatTime(new Date(Date.now() + progress.durationRemaining * 1000))
     : null;
 
   return (

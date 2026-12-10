@@ -48,4 +48,9 @@ class Store extends Model
     {
         return $this->hasMany(Rider::class);
     }
+
+    public function fuelPrices(): HasMany
+    {
+        return $this->hasMany(FuelPrice::class);
+    }
 }

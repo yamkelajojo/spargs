@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Heart } from 'lucide-react'
+import { Heart } from '@/components/icons'
 import { ApiError } from '@/lib/api'
 import { useFavorites, useAddFavorite, useRemoveFavorite } from '@/lib/query'
 import { useAuthStore } from '@/stores/auth-store'

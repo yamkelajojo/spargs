@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Clock3, Fuel, Shirt, ShoppingBasket, ArrowRight } from 'lucide-react'
+import { Clock3, Fuel, Shirt, ShoppingBasket, ArrowRight } from '@/components/icons'
 
 const departments = [
   { icon: ShoppingBasket, title: 'Spargs Supermarket', description: 'Everyday groceries, fresh food and household essentials.' },

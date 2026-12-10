@@ -9,20 +9,18 @@ import {
   useCategories,
   useStores,
   useSpecials,
-  useRecipes,
   useStoreOrders,
   useStoreInventory,
   usePendingDispatch,
 } from "@/lib/query";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Order, Store } from "@/types";
-import { resolveUserStore } from "@/types";
+import { resolveUserStore, userRoles } from "@/types";
 import {
   ShoppingBag,
   Store as StoreIcon,
   Tags,
   Sparkles,
-  BookOpen,
   HeartPulse,
   Loader2,
   AlertCircle,
@@ -32,7 +30,7 @@ import {
   AlertTriangle,
   PackageX,
   Bike as BikeIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   fadeUpTight as fadeUp,
   staggerTight as stagger,
@@ -88,7 +86,7 @@ function StaffDashboard({
   const storeId = myStore?.id ?? null;
   // lib/labels owns role vocabulary (was an inline snake_case transform that
   // produced "Logistics Officer" here and "logistics officer" elsewhere).
-  const role = roleLabel(user.role);
+  const role = roleLabel(userRoles(user)[0] ?? user.role);
 
   const { data: pending = [], isLoading: pendingLoading } = usePendingDispatch(
     storeId ?? undefined,
@@ -395,11 +393,6 @@ function AdminDashboardBody({
     isLoading: specialsLoading,
     error: specialsError,
   } = useSpecials();
-  const {
-    data: recipes = [],
-    isLoading: recipesLoading,
-    error: recipesError,
-  } = useRecipes();
 
   const {
     data: contactData,
@@ -454,7 +447,6 @@ function AdminDashboardBody({
   const categoriesCount = categories.length || 0;
   const storesCount = stores.length || 0;
   const specialsCount = specials.length || 0;
-  const recipesCount = recipes.length || 0;
   const contactCount = Array.isArray(contactData?.data)
     ? (contactData.data as unknown[]).length
     : Array.isArray(contactData)
@@ -466,14 +458,12 @@ function AdminDashboardBody({
     categoriesLoading ||
     storesLoading ||
     specialsLoading ||
-    recipesLoading ||
     contactLoading;
   const error =
     productsError?.message ||
     categoriesError?.message ||
     storesError?.message ||
     specialsError?.message ||
-    recipesError?.message ||
     contactError?.message ||
     null;
   const recentOrders = [...storeOrders]
@@ -489,7 +479,6 @@ function AdminDashboardBody({
     queryClient.invalidateQueries({ queryKey: ["store-orders"] });
     queryClient.invalidateQueries({ queryKey: ["stores"] });
     queryClient.invalidateQueries({ queryKey: ["specials"] });
-    queryClient.invalidateQueries({ queryKey: ["recipes"] });
     queryClient.invalidateQueries({ queryKey: ["contact-messages"] });
     queryClient.invalidateQueries({ queryKey: ["admin-health"] });
   };
@@ -596,12 +585,6 @@ function AdminDashboardBody({
                 label="Live Sales"
                 value={specialsCount}
                 color="bg-amber-500"
-              />
-              <StatCard
-                icon={BookOpen}
-                label="Recipes"
-                value={recipesCount}
-                color="bg-pink-500"
               />
             </div>
           )}

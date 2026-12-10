@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { motion } from 'motion/react'
-import { CheckCircle2, XCircle } from 'lucide-react'
+import { CheckCircle2, XCircle } from '@/components/icons'
 import { api } from '@/lib/api'
 import { SpargsLoadingIndicator } from '@/components/brand/SpargsLoadingIndicator'
 

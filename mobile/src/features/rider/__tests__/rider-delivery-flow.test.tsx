@@ -85,7 +85,7 @@ describe('Rider Delivery Flow', () => {
     }));
     (useQueryClient as jest.Mock).mockReturnValue({ invalidateQueries: mockInvalidate });
     await render(<RiderOrderDetailScreen />);
-    expect(await screen.findByText('Delivered ✓')).toBeTruthy();
+    expect((await screen.findAllByText('Delivered')).length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: copy.rider.markItemsBought })).toBeNull();
     expect(screen.queryByRole('button', { name: copy.rider.markDelivered })).toBeNull();
   });

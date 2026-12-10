@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { motion, AnimatePresence, LayoutGroup } from '@/lib/motion'
 import { orchestratedLayout } from '@/lib/motion/variants'
 import { spring } from '@/lib/motion/tokens'
-import { Maximize2, Minimize2, Store as StoreIcon, ArrowLeft, ChevronRight, BarChart3, FileClock } from 'lucide-react'
+import { Maximize2, Minimize2, Store as StoreIcon, ArrowLeft, ChevronRight, BarChart3, FileClock } from '@/components/icons'
 import dynamic from 'next/dynamic'
 import MetricsHud from '@/components/operations/MetricsHud'
 

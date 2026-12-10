@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Calendar, Heart } from "lucide-react";
+import { Calendar, Heart } from "@/components/icons";
 import SafeImage from "@/components/SafeImage";
 import { useCommunityPosts } from "@/lib/query";
 import { fadeUp } from "@/lib/motion/variants";

@@ -6,16 +6,18 @@ use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\Rider;
 use App\Models\Store;
-use App\Models\StoreProduct;
 use Illuminate\Support\Facades\DB;
 
 class OrderClaim
 {
     private OrderStateMachine $stateMachine;
 
-    public function __construct(OrderStateMachine $stateMachine)
+    private StockReservationService $reservations;
+
+    public function __construct(OrderStateMachine $stateMachine, StockReservationService $reservations)
     {
         $this->stateMachine = $stateMachine;
+        $this->reservations = $reservations;
     }
 
     public function claim(Order $order, Rider $rider, Store $store): ClaimResult
@@ -25,7 +27,7 @@ class OrderClaim
         $claimed = DB::transaction(function () use ($order, $rider, $store) {
             $query = Order::where('id', $order->id)
                 ->whereNull('rider_id')
-                ->whereIn('status', [OrderStatus::Confirmed, OrderStatus::Retrying])
+                ->whereIn('status', OrderStatus::dispatchable())
                 ->lockForUpdate();
 
             // SKIP LOCKED lets concurrent claimants race without blocking —
@@ -59,7 +61,7 @@ class OrderClaim
             $fresh->store_id = $store->id;
             $fresh->save();
 
-            $this->syncAndReserveInventory($fresh);
+            $this->reservations->reserve($fresh, clamp: true);
 
             return true;
         });
@@ -84,51 +86,9 @@ class OrderClaim
         }
 
         $active = Order::where('rider_id', $rider->id)
-            ->whereIn('status', [OrderStatus::Confirmed, OrderStatus::Preparing, OrderStatus::OutForDelivery])
+            ->whereIn('status', OrderStatus::activeForRider())
             ->count();
 
         return $active >= $max;
-    }
-
-    /**
-     * Bind each order item to the fulfilling store's stock row and reserve
-     * the quantities, in ONE locked query. Reservations are clamped to the
-     * physical stock: several orders can be placed against the same stock
-     * before any is claimed (placement checks availability but does not
-     * reserve), so a blind increment could push reserved_quantity past
-     * stock_quantity — a hard CHECK-constraint failure on MySQL that would
-     * abort the claim. The buy-time stock check still guards the customer,
-     * so clamping only affects the soft counter, never what is handed over.
-     */
-    private function syncAndReserveInventory(Order $order): void
-    {
-        $productIds = $order->items->pluck('product_id')->unique()->all();
-        if ($productIds === []) {
-            return;
-        }
-
-        $storeProducts = StoreProduct::where('store_id', $order->store_id)
-            ->whereIn('product_id', $productIds)
-            ->lockForUpdate()
-            ->get()
-            ->keyBy('product_id');
-
-        foreach ($order->items as $item) {
-            $sp = $storeProducts->get($item->product_id);
-            if (! $sp) {
-                continue;
-            }
-
-            if ((int) $item->store_product_id !== $sp->id) {
-                $item->store_product_id = $sp->id;
-                $item->save();
-            }
-
-            $sp->reserved_quantity = min(
-                (int) $sp->stock_quantity,
-                (int) ($sp->reserved_quantity ?? 0) + (int) $item->quantity,
-            );
-            $sp->save();
-        }
     }
 }

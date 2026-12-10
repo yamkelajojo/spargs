@@ -1,15 +1,8 @@
-import { render, screen } from '@testing-library/react'
-import { describe, it, expect } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, it, expect, beforeEach } from 'vitest'
 import React from 'react'
 
 vi.mock('motion/react', async () => (await import('@/test/motion-mock')).default)
-
-const addItem = vi.fn()
-
-vi.mock('@/stores/cart-store', () => ({
-  useCartStore: (selector: (s: { addItem: () => void }) => unknown) =>
-    selector({ addItem }),
-}))
 
 vi.mock('@/components/FavoriteHeart', () => ({
   default: () => null,
@@ -39,6 +32,7 @@ vi.mock('@/lib/api', () => ({
 
 import ProductCard from '../ProductCard'
 import { onCartAdded } from '@/lib/cart-events'
+import { useCartStore } from '@/stores/cart-store'
 import type { Product } from '@/types'
 
 const product = (over: Partial<Product> = {}): Product => ({
@@ -58,6 +52,10 @@ const product = (over: Partial<Product> = {}): Product => ({
 })
 
 describe('ProductCard', () => {
+  beforeEach(() => {
+    useCartStore.getState().clearCart()
+  })
+
   it('styles the Special badge in black with a lighter weight (user request)', () => {
     render(<ProductCard product={product({ sale_price: 29.99, effective_price: 29.99 })} />)
 
@@ -130,10 +128,37 @@ describe('ProductCard', () => {
     let announced: { name: string; quantity: number } | null = null
     const off = onCartAdded((e) => { announced = e })
     render(<ProductCard product={product()} />)
-    screen.getByRole('button', { name: 'Add Fresh Spinach to cart' }).click()
-    expect(addItem).toHaveBeenCalledWith(product())
+    fireEvent.click(screen.getByRole('button', { name: 'Add Fresh Spinach to cart' }))
+    expect(useCartStore.getState().items[0]).toEqual({ product: product(), quantity: 1 })
     expect(announced).toEqual({ name: 'Fresh Spinach', quantity: 1, at: expect.any(Number) })
     off()
+  })
+
+  it('switches to an animated quantity stepper and removes the product when decremented to zero', () => {
+    render(<ProductCard product={product()} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Fresh Spinach to cart' }))
+    expect(screen.getByRole('group', { name: 'Quantity for Fresh Spinach' })).toBeTruthy()
+    expect(screen.getByText('1')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Increase quantity of Fresh Spinach' }))
+    expect(screen.getByText('2')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease quantity of Fresh Spinach' }))
+    expect(screen.getByText('1')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease quantity of Fresh Spinach' }))
+
+    expect(screen.getByRole('button', { name: 'Add Fresh Spinach to cart' })).toBeTruthy()
+    expect(useCartStore.getState().items).toEqual([])
+  })
+
+  it('disables the increment control at the cart store quantity cap', () => {
+    useCartStore.getState().addItem(product(), 8)
+    render(<ProductCard product={product()} />)
+
+    const increment = screen.getByRole('button', { name: 'Increase quantity of Fresh Spinach' })
+    expect(increment).toBeDisabled()
+    fireEvent.click(increment)
+    expect(useCartStore.getState().items[0].quantity).toBe(8)
   })
 
   it('keeps the pack-size caption on the muted-but-legible gray-500 token (gray-400 failed AA at 12px)', () => {

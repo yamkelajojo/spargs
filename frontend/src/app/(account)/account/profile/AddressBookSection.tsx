@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'motion/react'
-import { MapPin, Plus, Pencil, Trash2, Star, Loader2, LocateFixed, X } from 'lucide-react'
+import { MapPin, Plus, Pencil, Trash2, Star, Loader2, LocateFixed, X } from '@/components/icons'
 import { api, ApiError } from '@/lib/api'
 import { getDeliveryCoords } from '@/lib/delivery-coords'
 import { searchAddressSuggestions, resolveAddressCoordinates, reverseResolveAddress } from '@/lib/address-suggestions'
@@ -227,6 +227,10 @@ export default function AddressBookSection() {
                   let lng = form.longitude.trim()
                   if (!lat || !lng || Number.isNaN(Number(lat)) || Number.isNaN(Number(lng))) {
                     const resolved = resolveAddressCoordinates(form.address)
+                    if (!resolved) {
+                      setFormError('Choose a Kokstad suggestion, use your current location, or enter coordinates.')
+                      return
+                    }
                     lat = String(resolved.latitude)
                     lng = String(resolved.longitude)
                   }
@@ -274,7 +278,7 @@ export default function AddressBookSection() {
                     onBlur={() => setTimeout(() => setShowSuggestions(false), 180)}
                     onChange={e => {
                       const val = e.target.value
-                      setForm({ ...form, address: val })
+                      setForm({ ...form, address: val, latitude: '', longitude: '' })
                       setShowSuggestions(true)
                     }}
                     placeholder="Start typing a street or suburb"
@@ -305,6 +309,9 @@ export default function AddressBookSection() {
                           </div>
                         </button>
                       ))}
+                      <p className="px-3 py-2 text-[10px] text-gray-500">
+                        Map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">© OpenStreetMap contributors</a>, ODbL 1.0
+                      </p>
                     </div>
                   )}
                 </div>

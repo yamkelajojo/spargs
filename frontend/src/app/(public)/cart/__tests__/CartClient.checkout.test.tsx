@@ -12,7 +12,7 @@ import type { Product } from '@/types'
  * - Fulfilment toggle: delivery (saved-address prompt) vs store pickup.
  */
 
-const { ApiError, getAddressesMock, getStoresMock, createAddressMock } = vi.hoisted(() => {
+const { ApiError, getAddressesMock, getStoresMock, createAddressMock, validatePromotionMock } = vi.hoisted(() => {
   class ApiError extends Error {
     status: number
     payload: unknown
@@ -28,6 +28,7 @@ const { ApiError, getAddressesMock, getStoresMock, createAddressMock } = vi.hois
     getAddressesMock: vi.fn(),
     getStoresMock: vi.fn(),
     createAddressMock: vi.fn(),
+    validatePromotionMock: vi.fn(),
   }
 })
 
@@ -38,6 +39,7 @@ vi.mock('@/lib/api', () => ({
     getAddresses: (...args: unknown[]) => getAddressesMock(...args),
     getStores: (...args: unknown[]) => getStoresMock(...args),
     createAddress: (...args: unknown[]) => createAddressMock(...args),
+    validatePromotion: (...args: unknown[]) => validatePromotionMock(...args),
   },
 }))
 
@@ -170,7 +172,7 @@ describe('CartClient guest checkout gate', () => {
 
     await openCheckout()
     const address = await screen.findByLabelText(/delivery address/i)
-    fireEvent.change(address, { target: { value: '12 Umgeni Rd, Durban' } })
+    fireEvent.change(address, { target: { value: 'Main Street, Kokstad, 4700' } })
     fireEvent.click(screen.getByRole('button', { name: /place order/i }))
 
     await waitFor(() => expect(screen.findByText('Sign in to check out')).toBeTruthy())
@@ -295,7 +297,7 @@ describe('CartClient fulfilment (delivery vs pickup)', () => {
 
     await openCheckout()
     const address = await screen.findByLabelText(/delivery address/i)
-    fireEvent.change(address, { target: { value: '12 Umgeni Rd, Durban' } })
+    fireEvent.change(address, { target: { value: 'Main Street, Kokstad, 4700' } })
     fireEvent.click(screen.getByRole('button', { name: /place order/i }))
 
     await waitFor(() => expect(mutateAsync).toHaveBeenCalled())
@@ -311,21 +313,94 @@ describe('CartClient fulfilment (delivery vs pickup)', () => {
 
     await openCheckout()
 
-    // Choose "Enter a new address…" in the picker (single saved address case:
-    // none saved → the textarea shows immediately).
-    fireEvent.change(screen.getByLabelText(/delivery address/i), { target: { value: '9 New Street, Durban' } })
+    const address = screen.getByLabelText(/delivery address/i)
+    fireEvent.change(address, { target: { value: 'Main Street, Kokstad, 4700' } })
+    fireEvent.mouseDown(screen.getByRole('button', { name: /Main Street, Kokstad, 4700/ }))
     fireEvent.click(screen.getByRole('checkbox', { name: /save this address for next time/i }))
     fireEvent.change(screen.getByLabelText(/address label/i), { target: { value: 'Home' } })
     fireEvent.click(screen.getByRole('button', { name: /place order/i }))
 
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({
-      delivery_address: '9 New Street, Durban',
-      delivery_latitude: -29.85,
+      delivery_address: 'Main Street, Kokstad, 4700',
+      delivery_latitude: -30.5480759,
+      delivery_longitude: 29.4247842,
     })))
     await waitFor(() => expect(createAddressMock).toHaveBeenCalledWith(expect.objectContaining({
       label: 'Home',
-      address: '9 New Street, Durban',
+      address: 'Main Street, Kokstad, 4700',
       is_default: true,
     })))
+  })
+
+  it('does not submit an unrecognized typed address without an explicit location pin', async () => {
+    await openCheckout()
+    fireEvent.change(screen.getByLabelText(/delivery address/i), {
+      target: { value: '12 Umgeni Road, Durban' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /place order/i }))
+
+    expect(await screen.findByText(/choose a kokstad suggestion or use your current location/i)).toBeTruthy()
+    expect(mutateAsync).not.toHaveBeenCalled()
+  })
+
+  it('uses the exact coordinates when the customer explicitly selects current location', async () => {
+    mutateAsync.mockResolvedValue({
+      data: { id: 5, order_number: 'CS-5', payment_status: 'pending' },
+      dispatch: { status: 'assigned' },
+    })
+    await openCheckout()
+    fireEvent.click(screen.getByRole('button', { name: /use my current location/i }))
+    await waitFor(() => {
+      expect(screen.getByLabelText(/delivery address/i)).toHaveValue('Current location')
+    })
+    fireEvent.click(screen.getByRole('button', { name: /place order/i }))
+
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({
+      delivery_address: 'Current location',
+      delivery_latitude: -29.85,
+      delivery_longitude: 31.02,
+    })))
+  })
+})
+
+describe('CartClient promotion code', () => {
+  it('quotes the code, shows the discount and sends it with the order', async () => {
+    validatePromotionMock.mockResolvedValue({
+      valid: true,
+      discount_type: 'fixed',
+      discount_value: 10,
+      discount_cents: 1000,
+      new_total_cents: 6998,
+      code: 'SAVE10',
+    })
+    mutateAsync.mockResolvedValue({
+      data: { id: 6, order_number: 'CS-6', payment_status: 'pending' },
+      dispatch: { status: 'assigned' },
+    })
+
+    await openCheckout()
+    fireEvent.change(screen.getByLabelText(/promo code/i), { target: { value: 'save10' } })
+    fireEvent.click(screen.getByRole('button', { name: /apply/i }))
+
+    expect(await screen.findByText('Code SAVE10')).toBeTruthy()
+    expect(validatePromotionMock).toHaveBeenCalledWith({ code: 'save10', subtotal_cents: 7998 })
+    expect(screen.getByText('−R 10.00')).toBeTruthy()
+
+    fireEvent.change(screen.getByLabelText(/delivery address/i), { target: { value: 'Main Street, Kokstad, 4700' } })
+    fireEvent.click(screen.getByRole('button', { name: /place order/i }))
+
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({
+      promotion_code: 'SAVE10',
+    })))
+  })
+
+  it('shows the server reason when the code is rejected', async () => {
+    validatePromotionMock.mockRejectedValue(new ApiError('Minimum order amount not met', 422, { error: 'Minimum order amount not met' }))
+
+    await openCheckout()
+    fireEvent.change(screen.getByLabelText(/promo code/i), { target: { value: 'BIG' } })
+    fireEvent.click(screen.getByRole('button', { name: /apply/i }))
+
+    expect(await screen.findByText('Minimum order amount not met')).toBeTruthy()
   })
 })

@@ -311,7 +311,7 @@ export const ScaleBlur = forwardRef<HTMLDivElement, ScaleBlurProps>(
 )
 ScaleBlur.displayName = 'ScaleBlur'
 
-// ── AppleCard — Dedicated for ProductCard, RecipeCard, StoreCard
+// ── AppleCard — Dedicated for ProductCard, StoreCard
 // Each card has its own arrival: blur + y + scale + shadow
 
 interface AppleCardProps {

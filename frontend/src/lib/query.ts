@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
-import type { Category, Product, Store, Order, Rider, Special, Recipe, CommunityPost, CareerListing, User, CartItem, Banner, Paginated } from '@/types'
+import type { Category, Product, Store, Order, Rider, Special, CommunityPost, CareerListing, User, CartItem, Banner, Paginated } from '@/types'
 
 /**
  * Why this file has a single normalizePaginated helper:
@@ -152,18 +152,10 @@ export function useStore(slug: string) {
   })
 }
 
-export function useRecipes() {
+export function useFuelPrices(storeSlug?: string) {
   return useQuery({
-    queryKey: ['recipes'],
-    queryFn: () => api.getRecipes().then(r => r.data),
-  })
-}
-
-export function useRecipe(slug: string) {
-  return useQuery({
-    queryKey: ['recipe', slug],
-    queryFn: () => api.getRecipe(slug),
-    enabled: !!slug,
+    queryKey: ['fuel-prices', storeSlug ?? 'kokstad-fuel'],
+    queryFn: () => api.getFuelPrices(storeSlug),
   })
 }
 
@@ -607,36 +599,6 @@ export function useUpdateAdminRider() {
   })
 }
 
-export function useAdminRecipes() {
-  return useQuery({
-    queryKey: ['admin-recipes'],
-    queryFn: async () => {
-      const res = await api.getAdminRecipes()
-      return normalizePaginated<Recipe>(res as any)
-    },
-  })
-}
-export function useCreateAdminRecipe() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (data: Record<string, unknown>) => api.createAdminRecipe(data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-recipes'] }),
-  })
-}
-export function useUpdateAdminRecipe() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: ({ id, ...data }: { id: number } & Record<string, unknown>) => api.updateAdminRecipe(id, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-recipes'] }),
-  })
-}
-export function useDeleteAdminRecipe() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (id: number) => api.deleteAdminRecipe(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-recipes'] }),
-  })
-}
 
 export function useAdminCommunityPosts(options?: { enabled?: boolean }) {
   return useQuery({

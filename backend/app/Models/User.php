@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StaffRole;
 use App\Enums\UserRole;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -58,6 +59,46 @@ class User extends Authenticatable implements MustVerifyEmail
     public function age(): ?int
     {
         return $this->date_of_birth?->age;
+    }
+
+    /**
+     * Every role this account can act as: the primary account role plus any
+     * store-staff assignment. Hiring writes only `store_staff`, so
+     * authorization must consult both or a freshly hired manager stays
+     * locked out of the manager routes.
+     *
+     * @return array<int, UserRole>
+     */
+    public function effectiveRoles(): array
+    {
+        $roles = [$this->role];
+
+        $staffRoles = $this->relationLoaded('storeStaff')
+            ? $this->storeStaff->pluck('role')
+            : $this->storeStaff()->pluck('role');
+
+        foreach ($staffRoles as $staffRole) {
+            $value = $staffRole instanceof StaffRole ? $staffRole->value : (string) $staffRole;
+            $role = UserRole::tryFrom($value);
+
+            if ($role !== null && ! in_array($role, $roles, true)) {
+                $roles[] = $role;
+            }
+        }
+
+        return $roles;
+    }
+
+    /** Authorization check across the account role and store assignments. */
+    public function hasAnyRole(string ...$roles): bool
+    {
+        foreach ($this->effectiveRoles() as $role) {
+            if (in_array($role->value, $roles, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function store(): HasOne

@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, ShoppingBag, Bike, Store, Shield, Star, Search, MapPin } from 'lucide-react'
+import { ArrowRight, ShoppingBag, Bike, Store, Shield, Star, Search, MapPin } from '@/components/icons'
 import { AirtimeTicker } from '@/components/AirtimeTicker'
 import { DownloadTheApp } from '@/components/DownloadTheApp'
 import { CommunityBanner } from '@/components/CommunityBanner'
@@ -40,17 +40,6 @@ export default function HomePage() {
               }}
               className="max-w-[600px]"
             >
-              <motion.div
-                variants={{
-                  hidden: shouldReduce ? { opacity: 0 } : { opacity: 0, y: 16, filter: 'blur(8px)' },
-                  visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.6, ease: ease.apple } },
-                }}
-                className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 backdrop-blur-md border border-gray-200/50 shadow-sm mb-6"
-              >
-                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse shadow-[0_0_6px_rgba(34,197,94,0.5)]" />
-                <span className="text-[11px] font-semibold tracking-wide text-gray-700">Your local supermarket in Kokstad</span>
-              </motion.div>
-
               <motion.h1
                 variants={{
                   hidden: shouldReduce ? { opacity: 0 } : { opacity: 0, y: 24, filter: 'blur(12px)', scale: 0.98 },

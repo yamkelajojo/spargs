@@ -20,11 +20,18 @@ class RiderOrderService
 
     private OrderClaim $orderClaim;
 
-    public function __construct(OrderStateMachine $stateMachine, GamificationService $gamification, OrderClaim $orderClaim)
-    {
+    private StockReservationService $reservations;
+
+    public function __construct(
+        OrderStateMachine $stateMachine,
+        GamificationService $gamification,
+        OrderClaim $orderClaim,
+        StockReservationService $reservations,
+    ) {
         $this->stateMachine = $stateMachine;
         $this->gamification = $gamification;
         $this->orderClaim = $orderClaim;
+        $this->reservations = $reservations;
     }
 
     public function claim(Rider $rider, int $orderId): ?Order
@@ -35,7 +42,7 @@ class RiderOrderService
 
         $order = Order::findOrFail($orderId);
 
-        if ($order->rider_id !== null || ! in_array($order->status, [OrderStatus::Confirmed, OrderStatus::Retrying], true)) {
+        if ($order->rider_id !== null || ! in_array($order->status, OrderStatus::dispatchable(), true)) {
             return null;
         }
 
@@ -163,12 +170,9 @@ class RiderOrderService
                     continue;
                 }
 
-                // Release this item's reservation and decrement stock. The item
-                // is bought exactly once (guarded above), so this runs at most
-                // once per item.
-                $sp->reserved_quantity = max(0, ($sp->reserved_quantity ?? 0) - $item->quantity);
-                $sp->decrement('stock_quantity', $item->quantity);
-                $sp->save();
+                // Release this item's reservation and take the stock together
+                // (the ledger service moves both counters in one save).
+                $this->reservations->consumeItem($sp, (int) $item->quantity);
 
                 $marked->push($item);
             }
@@ -198,7 +202,6 @@ class RiderOrderService
 
         return $order->fresh(['items']);
     }
-
 
     public function advanceStatus(Rider $rider, int $orderId, OrderStatus $to): Order
     {

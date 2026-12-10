@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'motion/react'
-import { Mail, ArrowRight } from 'lucide-react'
+import { Mail, ArrowRight } from '@/components/icons'
 import { Loader } from '@/components/Loader'
 
 export default function ForgotPasswordClient() {

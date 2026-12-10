@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { motion, AnimatePresence } from '@/lib/motion'
-import { AlertTriangle, X, Clock, User } from 'lucide-react'
+import { AlertTriangle, X, Clock, User } from '@/components/icons'
 import { api } from '@/lib/api'
 
 interface Alert {

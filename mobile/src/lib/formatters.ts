@@ -91,7 +91,13 @@ export function formatLongDate(date: string | Date | null | undefined): string {
 
 /** Formats a number with thousands separator: "1 234" */
 export function formatNumber(num: number): string {
-  return new Intl.NumberFormat('en-ZA').format(num);
+  // No Intl: Hermes on iOS does not ship it, and the grouped form must be
+  // identical on every platform. en-ZA Intl output is a non-breaking space
+  // between groups and a comma before the fraction, which this reproduces.
+  if (!Number.isFinite(num)) return String(num);
+  const [whole, fraction] = String(num).split('.');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+  return fraction ? `${grouped},${fraction}` : grouped;
 }
 
 /** Formats a relative time: "2h ago", "3d ago", "just now" */

@@ -1,4 +1,4 @@
-import type { ApiProduct, ApiSpecial, ApiStoreAvailability } from './types';
+import type { ApiProduct, ApiProductVariant, ApiSpecial, ApiStoreAvailability } from './types';
 import { effectivePriceCents } from './pricing';
 
 /** Converts a Rand decimal string ("12.50") from the API into whole cents. */
@@ -17,6 +17,17 @@ export interface StoreAvailabilityVO {
   isAvailable: boolean;
 }
 
+export interface ProductVariantVO {
+  id: number;
+  name: string;
+  slug: string;
+  label: string | null;
+  unit: string;
+  effectivePriceCents: number;
+  image: string | null;
+  inStock: boolean;
+}
+
 export interface ProductVO {
   id: number;
   slug: string;
@@ -25,6 +36,8 @@ export interface ProductVO {
   unit: string;
   categoryId: number;
   categoryName: string | null;
+  department?: string | null;
+  variants?: ProductVariantVO[];
   tags: string[];
   cannabinoidProfile?: ApiProduct['cannabinoid_profile'];
   mgPerServing?: number | null;
@@ -77,6 +90,17 @@ export function mapProduct(api: ApiProduct): ProductVO {
     unit: api.unit,
     categoryId: api.category_id,
     categoryName: api.category?.name ?? null,
+    department: api.department ?? null,
+    variants: (api.variants ?? []).map((v: ApiProductVariant) => ({
+      id: v.id,
+      name: v.name,
+      slug: v.slug,
+      label: v.variant_label,
+      unit: v.unit,
+      effectivePriceCents: v.effective_price != null && toCents(v.effective_price) > 0 ? toCents(v.effective_price) : toCents(v.price),
+      image: v.image,
+      inStock: v.in_stock,
+    })),
     tags: api.tags ?? [],
     cannabinoidProfile: api.cannabinoid_profile ?? null,
     mgPerServing: api.mg_per_serving == null ? null : Number(api.mg_per_serving),

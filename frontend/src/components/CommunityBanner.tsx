@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
-import { MapPin, Store } from "lucide-react";
+import { MapPin, Store } from "@/components/icons";
 import { fadeUp } from "@/lib/motion/variants";
 
 export function CommunityBanner() {

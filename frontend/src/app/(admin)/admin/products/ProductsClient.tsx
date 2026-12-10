@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Plus, Edit3, Trash2, Search, Loader2, AlertCircle, Package, X, Save, Eye, EyeOff } from 'lucide-react'
+import { Plus, Edit3, Trash2, Search, Loader2, AlertCircle, Package, X, Save, Eye, EyeOff } from '@/components/icons'
 import { useAdminProducts, useCreateAdminProduct, useUpdateAdminProduct, useDeleteAdminProduct, useCategories } from '@/lib/query'
 import { useAuthStore } from '@/stores/auth-store'
 import { toast } from 'sonner'

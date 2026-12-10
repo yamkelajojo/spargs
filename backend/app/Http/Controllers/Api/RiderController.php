@@ -36,7 +36,7 @@ class RiderController extends Controller
     {
         $rider = $this->getRider($request);
 
-        $orders = Order::whereIn('status', [OrderStatus::Confirmed, OrderStatus::Retrying])
+        $orders = Order::whereIn('status', OrderStatus::dispatchable())
             ->whereNull('rider_id')
             // Pickup orders are collected by the customer — never rider work.
             ->where('fulfilment_method', 'delivery')

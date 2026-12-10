@@ -52,8 +52,11 @@ export function HomeScreen() {
   const { data: newArrivals = [] } = useNewArrivals();
   const { data: specials = [] } = useSpecials(store?.id ?? null);
   const { data: banners = [] } = useQuery({
-    queryKey: queryKeys.banners,
-    queryFn: fetchBanners,
+    // Chain-wide banners plus this store's own; the key includes the store so
+    // switching fulfilment stores refetches instead of serving another
+    // store's carousel from cache.
+    queryKey: [...queryKeys.banners, store?.id ?? null],
+    queryFn: () => fetchBanners(store?.id ?? null),
   });
   const storeName = store?.name ?? null;
 

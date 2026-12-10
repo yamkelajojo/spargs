@@ -2,7 +2,7 @@
 
 import { motion } from 'motion/react'
 import { fadeUpTight as fadeUp } from '@/lib/motion/variants'
-import { AlertCircle, RefreshCw } from 'lucide-react'
+import { AlertCircle, RefreshCw } from '@/components/icons'
 
 export function Skeleton({ className = '' }: { className?: string }) {
   return <div className={`animate-pulse bg-gray-100 rounded ${className}`} />

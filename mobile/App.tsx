@@ -14,7 +14,8 @@ import { useSession } from './src/stores/session';
 import { useDeliveryStore } from './src/stores/deliveryStore';
 import { setUnauthorizedHandler, syncCart } from './src/lib/apiClient';
 import { useCart } from './src/features/cart/store';
-import { performCartSync } from './src/lib/cartSync';
+import { serverCartItems } from './src/features/cart/model';
+import { performCartSync, getGlobalSyncRef } from './src/lib/cartSync';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { SpargsBrandProvider } from './src/components/brand/SpargsBrandProvider';
 import { brandTokens } from './src/brand/tokens';
@@ -80,7 +81,10 @@ const styles = StyleSheet.create({
 
 export default function App() {
   const sessionStatus = useSession((s) => s.status);
-  const cartSyncRef = useRef(false);
+  // Shared with AuthScreen's post-login sync. A local ref here let both
+  // entry points sync the same draft, and the server's summing merge doubled
+  // every quantity.
+  const cartSyncRef = getGlobalSyncRef();
 
   useEffect(() => {
     void useThemePreference.getState().init();
@@ -97,6 +101,12 @@ export default function App() {
     void performCartSync(cartSyncRef, {
       syncCart,
       getLocalCart: () => useCart.getState().items,
+      getUserId: () => useSession.getState().user?.id ?? null,
+      getMergedOwnerId: () => useCart.getState().mergedForUserId,
+      markMerged: (id) => useCart.getState().markMerged(id),
+      pullServerCart: (response) => {
+        if (!cancelled) useCart.getState().syncFromServer(serverCartItems(response));
+      },
       setCart: (items, response): ServerMergeResult => {
         if (!cancelled) {
           return useCart.getState().mergeLocalOntoServer(items, response);

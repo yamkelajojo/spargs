@@ -1,5 +1,4 @@
 import { View, Text } from 'react-native';
-import { CheckCircle2, RefreshCw, XCircle } from '../../components/shared/FeatherIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../../theme';
@@ -19,11 +18,12 @@ import { resolveDispatchOutcome } from './model';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withDelay } from 'react-native-reanimated';
 import { useEffect } from 'react';
 import { springs } from '../../theme/motion';
+import { SpargsLogo } from '../../components/brand/SpargsLogo';
 
 const TONE = {
-  assigned: { icon: CheckCircle2, color: brand.success, bg: '#DCFCE7' },
-  retrying: { icon: RefreshCw, color: brand.warning, bg: '#FEF3C7' },
-  cancelled: { icon: XCircle, color: brand.error, bg: '#FEE2E2' },
+  assigned: { color: brand.success, bg: '#DCFCE7' },
+  retrying: { color: brand.warning, bg: '#FEF3C7' },
+  cancelled: { color: brand.error, bg: '#FEE2E2' },
 } as const;
 
 export function OrderPlacedScreen() {
@@ -35,7 +35,7 @@ export function OrderPlacedScreen() {
 
   const outcome = resolveDispatchOutcome(dispatch, order?.status);
   const tone = TONE[outcome as keyof typeof TONE] ?? TONE.assigned;
-  const Icon = tone.icon;
+  const brandState = outcome === 'cancelled' ? 'error' : outcome === 'retrying' ? 'loading' : 'success';
   const headline = outcome === 'retrying' ? copy.orders.retryingTitle : outcome === 'cancelled' ? copy.orders.dispatchFailedTitle : copy.orders.placedTitle;
   const body = outcome === 'retrying' ? copy.orders.retryingBody : outcome === 'cancelled' ? copy.orders.dispatchFailedBody : formatString(copy.orders.placedBody, { store: order?.store?.name ?? 'the store' });
 
@@ -60,7 +60,7 @@ export function OrderPlacedScreen() {
       <FadeSlideIn delay={60} distance={16}>
         <View style={{ alignItems: 'center', gap: 16 }}>
           <Animated.View style={[{ width: 88, height: 88, borderRadius: 44, backgroundColor: tone.bg, borderWidth: 1, borderColor: tone.color + '20', alignItems: 'center', justifyContent: 'center', shadowColor: tone.color, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 12, elevation: 3 }, iconStyle]}>
-            <Icon size={40} color={tone.color} strokeWidth={1.8} />
+            <SpargsLogo variant="monogram-mark" size={56} state={brandState} decorative />
           </Animated.View>
 
           <View style={{ alignItems: 'center', gap: 8 }}>

@@ -22,8 +22,11 @@ vi.mock('@/lib/api', () => ({
 }))
 
 const addItem = vi.fn()
+const decrementItem = vi.fn()
 vi.mock('@/stores/cart-store', () => ({
-  useCartStore: (selector: (s: { addItem: () => void }) => unknown) => selector({ addItem }),
+  // ProductCard reads items/decrementItem too; the old mock only had addItem.
+  useCartStore: (selector: (s: { addItem: () => void; decrementItem: () => void; items: [] }) => unknown) =>
+    selector({ addItem, decrementItem, items: [] }),
 }))
 vi.mock('@/components/FavoriteHeart', () => ({ default: () => null }))
 

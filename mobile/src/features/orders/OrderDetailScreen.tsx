@@ -20,7 +20,7 @@ import { saveAndShareGpx } from '../../lib/gpxFile';
 import { apiErrorReason } from '../../lib/api';
 import { queryKeys } from '../../lib/queryKeys';
 import { formatZar } from '../../lib/currency';
-import { formatDate } from '../../lib/formatters';
+import { formatDate, formatDateTime } from '../../lib/formatters';
 import { TactilePressable } from '../../components/shared/TactilePressable';
 import { SkeletonCard } from '../../components/shared/SkeletonCard';
 import { haptic } from '../../lib/haptics';
@@ -29,6 +29,7 @@ import { copy } from '../../lib/strings';
 import { useCart } from '../cart/store';
 import { POLL_BASE_MS, POLL_MAX_MS } from '../../lib/constants';
 import { LiveDeliveryMap } from '../../components/shared/LiveDeliveryMap';
+import { SpargsLogo } from '../../components/brand/SpargsLogo';
 import type { RootStackParamList } from '../../navigation/types';
 import {
   STATUS_STEPS,
@@ -190,7 +191,10 @@ export function OrderDetailScreen() {
           <FadeSlideIn delay={100} distance={10}>
             <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: semanticRadius.card, padding: semanticSpacing.md, gap: 14, borderWidth: 1, borderColor: theme.colors.border.subtle, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8, elevation: 1 }}>
               {cancelled ? (
-                <Text style={[textStyle.body, { color: brand.error, fontWeight: fontWeight.bold, textAlign: 'center' }]}>{copy.orders.cancelled}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                  <SpargsLogo variant="monogram-mark" size={22} state="error" decorative />
+                  <Text style={[textStyle.body, { color: brand.error, fontWeight: fontWeight.bold }]}>{copy.orders.cancelled}</Text>
+                </View>
               ) : (
                 STATUS_STEPS.map((step, i) => {
                   const done = i <= statusIndex;
@@ -230,6 +234,12 @@ export function OrderDetailScreen() {
                   );
                 })
               )}
+              {!cancelled && order.status === 'delivered' ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <SpargsLogo variant="monogram-mark" size={22} state="success" decorative />
+                  <Text style={[textStyle.body, { color: brand.success, fontWeight: fontWeight.bold }]}>{copy.orders.orderUpdates.delivered}</Text>
+                </View>
+              ) : null}
             </View>
           </FadeSlideIn>
 
@@ -318,7 +328,7 @@ export function OrderDetailScreen() {
                           {statusText}
                         </Text>
                         <Text style={[textStyle.caption, { color: theme.colors.text.tertiary }]}>
-                          {new Date(log.created_at).toLocaleString()}
+                          {formatDateTime(log.created_at)}
                         </Text>
                       </View>
                     </FadeSlideIn>

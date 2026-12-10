@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Order;
@@ -43,12 +44,12 @@ class OperationsController extends Controller
         // `pending` status (intake auto-confirms); the operationally meaningful
         // backlog is confirmed/retrying orders with no rider yet.
         $pendingOrders = Order::where('store_id', $store->id)
-            ->whereIn('status', ['confirmed', 'retrying'])
+            ->whereIn('status', OrderStatus::dispatchable())
             ->whereNull('rider_id')
             ->count();
 
         $activeDeliveries = Order::where('store_id', $store->id)
-            ->whereIn('status', ['confirmed', 'preparing', 'out_for_delivery'])
+            ->whereIn('status', OrderStatus::activeForRider())
             ->count();
 
         $deliveredToday = Order::where('store_id', $store->id)
@@ -75,7 +76,7 @@ class OperationsController extends Controller
         // assign within seconds when riders exist — anything older means
         // dispatch is stuck)
         $stalePending = Order::where('store_id', $store->id)
-            ->whereIn('status', ['confirmed', 'retrying'])
+            ->whereIn('status', OrderStatus::dispatchable())
             ->whereNull('rider_id')
             ->where('created_at', '<=', Carbon::now()->subMinutes(5))
             ->count();
@@ -91,7 +92,7 @@ class OperationsController extends Controller
 
         // No riders available for over 10 minutes with orders awaiting dispatch
         $hasPendingOrders = Order::where('store_id', $store->id)
-            ->whereIn('status', ['confirmed', 'retrying'])
+            ->whereIn('status', OrderStatus::dispatchable())
             ->whereNull('rider_id')
             ->exists();
 

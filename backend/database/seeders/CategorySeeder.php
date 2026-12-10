@@ -10,6 +10,8 @@ class CategorySeeder extends Seeder
 {
     public function run(): void
     {
+        $production = app()->environment('production');
+
         // Match the actual supermarket aisle folders in assets/images/products.
         $categories = [
             ['name' => 'Fruits & Vegetables', 'slug' => 'fruits-vegetables', 'sort_order' => 1],
@@ -26,10 +28,31 @@ class CategorySeeder extends Seeder
             ['name' => 'Pet Supplies', 'slug' => 'pet-supplies', 'sort_order' => 12],
             ['name' => 'Ready Meals & Deli', 'slug' => 'ready-meals-deli', 'sort_order' => 13],
             ['name' => 'Stationery & School', 'slug' => 'stationery-school', 'sort_order' => 14],
+            // Nxiba clothing department. Same catalogue machinery, scoped by
+            // products.department = 'nxiba'.
+            ['name' => 'Nxiba Tops', 'slug' => 'nxiba-tops', 'sort_order' => 20],
+            ['name' => 'Nxiba Bottoms', 'slug' => 'nxiba-bottoms', 'sort_order' => 21],
+            ['name' => 'Nxiba Footwear', 'slug' => 'nxiba-footwear', 'sort_order' => 22],
+            ['name' => 'Nxiba Accessories', 'slug' => 'nxiba-accessories', 'sort_order' => 23],
         ];
 
         foreach ($categories as $cat) {
-            Category::updateOrCreate(['slug' => $cat['slug']], [...$cat, 'is_active' => true]);
+            if ($production) {
+                Category::firstOrCreate(['slug' => $cat['slug']], [...$cat, 'is_active' => true]);
+            } else {
+                Category::updateOrCreate(['slug' => $cat['slug']], [...$cat, 'is_active' => true]);
+            }
+        }
+
+        if ($production) {
+            $legacyCategoryIds = Category::query()
+                ->whereNotIn('slug', array_column($categories, 'slug'))
+                ->pluck('id');
+
+            Category::query()->whereIn('id', $legacyCategoryIds)->update(['is_active' => false]);
+            Product::query()->whereIn('category_id', $legacyCategoryIds)->update(['is_active' => false]);
+
+            return;
         }
 
         Category::whereNotIn('slug', array_column($categories, 'slug'))->update(['is_active' => false]);

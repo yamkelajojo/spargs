@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { motion } from 'motion/react'
-import { User, Mail, Phone, Loader2, Save, CheckCircle, MailCheck } from 'lucide-react'
+import { User, Mail, Phone, Loader2, Save, CheckCircle, MailCheck } from '@/components/icons'
 import { useAuthStore } from '@/stores/auth-store'
 import ErrorNotice from '@/components/ErrorNotice'
 import { SpargsLoadingIndicator } from '@/components/brand/SpargsLoadingIndicator'

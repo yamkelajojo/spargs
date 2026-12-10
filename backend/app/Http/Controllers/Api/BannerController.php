@@ -22,10 +22,18 @@ class BannerController extends Controller
      * (id/slug/title) when the banner fronts a sale — clients deep-link to
      * the sale's products instead of a free-text URL.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
+        $storeId = $request->filled('store_id') ? (int) $request->query('store_id') : null;
+
         $banners = BannerCreative::published()
             ->with(['store:id,name,slug', 'special:id,slug,title'])
+            // A shopper in a store sees chain-wide banners plus that store's
+            // own; without a store context (generic marketing pages) the full
+            // published feed is returned.
+            ->when($storeId !== null, fn ($query) => $query->where(
+                fn ($q) => $q->whereNull('store_id')->orWhere('store_id', $storeId),
+            ))
             ->orderBy('created_at', 'desc')
             ->get();
 

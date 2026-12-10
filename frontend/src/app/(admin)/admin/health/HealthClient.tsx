@@ -2,7 +2,7 @@
 
 import { useAdminHealth } from '@/lib/query'
 import { useAuthStore } from '@/stores/auth-store'
-import { Loader2, CheckCircle, Server, Clock, Code } from 'lucide-react'
+import { Loader2, CheckCircle, Server, Clock, Code } from '@/components/icons'
 
 export default function HealthClient() {
   const { user } = useAuthStore()

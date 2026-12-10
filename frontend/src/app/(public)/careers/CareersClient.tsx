@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { Briefcase, MapPin, Clock, Calendar, ArrowRight, Building } from 'lucide-react'
+import { Briefcase, MapPin, Clock, Calendar, ArrowRight, Building } from '@/components/icons'
 import { useCareers } from '@/lib/query'
 import { fadeUp } from '@/lib/motion/variants'
 import { formatDate } from '@/lib/dates'

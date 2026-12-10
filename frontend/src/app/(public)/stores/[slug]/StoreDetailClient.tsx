@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import { motion } from 'motion/react'
-import { MapPin, Phone, Clock, ChevronLeft, Navigation, Mail } from 'lucide-react'
+import { MapPin, Phone, Clock, ChevronLeft, Navigation, Mail } from '@/components/icons'
 import Link from 'next/link'
 import { useStore } from '@/lib/query'
 import { escapeHtml } from '@/lib/escapeHtml'

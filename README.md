@@ -22,6 +22,16 @@ npm run setup
 
 On first run the setup script also links the shared map data (see below).
 
+The default database seed imports the grocery catalogue from
+`products_dataset/products.json`; its product photos are served from
+`backend/public/products` and match the source images in `assets/images/products`.
+The catalogue JSON is a required deployment input and is not tracked in this
+checkout; provide an authorized file at that path before seeding a clean deploy.
+In production, `php artisan db:seed` runs only the store and catalogue seeders,
+preserving existing store/product values and hiding legacy-category products. It
+does not create demo accounts, fixture orders or synthetic stock; load inventory
+from the retailer's actual stock data before enabling sales.
+
 ## Shared map data
 
 `assets/maps` and `valhalla-src` are **directory junctions** (Windows) or symlinks (POSIX) to a

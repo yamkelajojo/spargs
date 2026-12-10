@@ -17,6 +17,7 @@ import { ageInYears } from '../../lib/age';
 import { login, register, registerRider, syncCart } from '../../lib/apiClient';
 import { useSession } from '../../stores/session';
 import { useCart } from '../cart/store';
+import { serverCartItems } from '../cart/model';
 import { getGlobalSyncRef, performCartSync } from '../../lib/cartSync';
 import { useToast } from '../../components/shared/GlassToast';
 import { queryClient, queryKeys } from '../../lib/queryKeys';
@@ -28,19 +29,17 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function syncDraftCartAfterAuth(role: ApiUser['role'], notifyDropped: (count: number) => void): Promise<void> {
   if (role !== 'customer') return;
-  // An empty local cart (e.g. just after placing an order) must clear the
-  // server cart too: the server sums quantities on sync, so stale server lines
-  // would resurrect an already-checked-out cart on the next login.
-  if (useCart.getState().items.length === 0) {
-    try { await syncCart([]); } catch {}
-    return;
-  }
   try {
     // One guarded sync path (lib/cartSync) so a retry or a second auth event
-    // cannot merge the same draft twice. The server response is authoritative.
+    // cannot merge the same draft twice. A cart already merged for this user
+    // is pulled, never re-posted (the server merge is additive).
     const result = await performCartSync(getGlobalSyncRef(), {
       syncCart,
       getLocalCart: () => useCart.getState().items,
+      getUserId: () => useSession.getState().user?.id ?? null,
+      getMergedOwnerId: () => useCart.getState().mergedForUserId,
+      markMerged: (id) => useCart.getState().markMerged(id),
+      pullServerCart: (response) => useCart.getState().syncFromServer(serverCartItems(response)),
       setCart: (items, response) => useCart.getState().mergeLocalOntoServer(items, response),
     });
     if (result && result.droppedCount > 0) notifyDropped(result.droppedCount);

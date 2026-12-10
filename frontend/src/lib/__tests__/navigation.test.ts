@@ -1,14 +1,15 @@
 import { describe, it, expect } from "vitest";
-import { isNavLinkActive, navLinks } from "@/lib/navigation";
+import { departmentForPath, isNavLinkActive, navLinks } from "@/lib/navigation";
 
 describe("navLinks", () => {
   it("keeps the public header tabs in the requested order", () => {
     expect(navLinks.map((link) => link.label)).toEqual([
       "Home",
       "Products",
+      "Nxiba",
+      "Fuel",
       "Specials",
       "Stores",
-      "Recipes",
       "About",
       "Contact",
     ]);
@@ -31,13 +32,33 @@ describe("isNavLinkActive", () => {
     expect(
       isNavLinkActive("/products/banting-revolution-lime", "/products"),
     ).toBe(true);
-    expect(isNavLinkActive("/recipes/braai-bredie", "/recipes")).toBe(true);
+    expect(isNavLinkActive("/specials/winter", "/specials")).toBe(true);
     expect(isNavLinkActive("/stores/durban-central", "/stores")).toBe(true);
   });
 
   it("does not mark a link active for a sibling or unrelated path", () => {
     expect(isNavLinkActive("/specialss", "/specials")).toBe(false);
-    expect(isNavLinkActive("/recipes", "/products")).toBe(false);
+    expect(isNavLinkActive("/specials", "/products")).toBe(false);
     expect(isNavLinkActive("/", "/contact")).toBe(false);
+  });
+});
+
+describe("departmentForPath", () => {
+  it("maps department routes and their detail pages", () => {
+    expect(departmentForPath("/nxiba")).toBe("nxiba");
+    expect(departmentForPath("/nxiba/linen-shirt")).toBe("nxiba");
+    expect(departmentForPath("/fuel")).toBe("fuel");
+    expect(departmentForPath("/express/coffee")).toBe("express");
+  });
+
+  it("does not match a sibling route that merely shares a prefix", () => {
+    expect(departmentForPath("/nixba")).toBeNull();
+    expect(departmentForPath("/fuelling")).toBeNull();
+  });
+
+  it("keeps every non-department route on the plain mark", () => {
+    for (const pathname of ["/", "/products", "/cart", "/checkout", "/account/profile", "/admin/dashboard", "/rider/dashboard"]) {
+      expect(departmentForPath(pathname), pathname).toBeNull();
+    }
   });
 });

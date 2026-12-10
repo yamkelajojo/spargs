@@ -1,6 +1,8 @@
 import { useEffect, useState, useRef } from 'react';
-import { View, Text, TextInput, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, TextInput, ScrollView, KeyboardAvoidingView, Platform, Linking } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Store, Lock, CheckCircle2, AlertCircle, MapPin, ShoppingBag } from '../../components/shared/FeatherIcons';
+import { SpargsLogo } from '../../components/brand/SpargsLogo';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../../theme';
@@ -11,13 +13,14 @@ import { useCart } from '../cart/store';
 import { cartRules } from '../cart/model';
 import { useAllProducts } from '../catalog/hooks';
 import { useSession } from '../../stores/session';
-import { placeOrder, validateFulfillment, fetchStores, fetchAddresses, syncCart } from '../../lib/apiClient';
+import { placeOrder, validateFulfillment, validatePromotion, fetchStores, fetchAddresses, syncCart } from '../../lib/apiClient';
 import { ApiError } from '../../lib/api';
 import type { ApiStore, ApiUserAddress } from '../../lib/types';
 import { getDeliveryCoords } from '../../lib/deliveryCoords';
 import {
   searchAddressSuggestions,
   resolveAddressCoordinates,
+  reverseResolveAddress,
   type AddressSuggestion,
 } from '../../lib/addressSuggestions';
 import { formatZar } from '../../lib/currency';
@@ -60,10 +63,16 @@ export function CheckoutScreen() {
   const status = useSession((s) => s.status);
   const toast = useToast();
   const topInset = useTopSafeArea(semanticSpacing.sm);
+  const insets = useSafeAreaInsets();
+  // Checkout opens as a modal. On iOS that is a page sheet which already starts
+  // below the status bar, so adding the full safe-area inset would leave a big
+  // empty band at the top; Android modals are full-screen and do need it.
+  const sheetTopInset = Platform.OS === 'ios' ? semanticSpacing.sm : topInset;
 
   const [address, setAddress] = useState('');
   const [selectedSuggestionCoords, setSelectedSuggestionCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [notes, setNotes] = useState('');
   const [paymentMethod] = useState<PaymentMethod>('cash_on_delivery');
   const [usedFallbackLocation, setUsedFallbackLocation] = useState(false);
@@ -72,6 +81,10 @@ export function CheckoutScreen() {
   const [fulfillmentStore, setFulfillmentStore] = useState<FulfillmentStoreInfo | null>(null);
   const [fulfillmentError, setFulfillmentError] = useState<string | null>(null);
   const [validatingFulfillment, setValidatingFulfillment] = useState(false);
+  const [promoInput, setPromoInput] = useState('');
+  const [promo, setPromo] = useState<{ code: string; discountCents: number; subtotalCents: number } | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [promoLoading, setPromoLoading] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [fulfilment, setFulfilment] = useState<'delivery' | 'pickup'>('delivery');
@@ -109,32 +122,53 @@ export function CheckoutScreen() {
     };
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    void getDeliveryCoords()
-      .then((coords) => {
-        if (!cancelled) setUsedFallbackLocation(coords.usedFallback);
-      })
-      .catch(() => {
-        if (!cancelled) setUsedFallbackLocation(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const isPickup = fulfilment === 'pickup';
 
-  const { data: products = [] } = useAllProducts({ storeId: undefined });
+  // Price the cart in the context of the store that will actually fulfil it:
+  // store-owned specials only apply at their own store, so pricing without a
+  // store could advertise a deal the placed order will not get.
+  const pricingStoreId = isPickup ? selectedStoreId : fulfillmentStore?.id ?? null;
+  const { data: products = [] } = useAllProducts({ storeId: pricingStoreId ?? undefined });
   const priceOf = (id: string) => products.find((p) => p.id === Number(id))?.effectivePriceCents ?? 0;
   const subtotal = cartRules.subtotalCents(items, priceOf);
   const deliveryFeeCents = subtotal >= FREE_DELIVERY_THRESHOLD_CENTS ? 0 : EST_DELIVERY_FEE_CENTS;
   const deliveryProgress = subtotal > 0 ? Math.min(subtotal / FREE_DELIVERY_THRESHOLD_CENTS, 1) : 0;
-  const total = subtotal + deliveryFeeCents;
+  const discountCents = promo?.discountCents ?? 0;
+  const total = Math.max(0, subtotal + (isPickup ? 0 : deliveryFeeCents) - discountCents);
+
+  // A quote is only valid for the subtotal it was computed against; editing the
+  // cart invalidates it rather than showing a discount the order will not get.
+  useEffect(() => {
+    if (promo && promo.subtotalCents !== subtotal) setPromo(null);
+  }, [promo, subtotal]);
+
+  const applyPromotion = async () => {
+    const code = promoInput.trim();
+    if (!code) return;
+    setPromoLoading(true);
+    setPromoError(null);
+    try {
+      const quote = await validatePromotion({ code, subtotal_cents: subtotal });
+      setPromo({ code: quote.code, discountCents: quote.discount_cents, subtotalCents: subtotal });
+      setPromoInput('');
+      haptic.success();
+    } catch (e) {
+      setPromo(null);
+      const reason = e instanceof ApiError ? (e.payload as { error?: string } | null)?.error : null;
+      setPromoError(reason ?? (e instanceof Error ? e.message : 'Could not apply that code.'));
+      haptic.warning();
+    } finally {
+      setPromoLoading(false);
+    }
+  };
   const addressSuggestions: AddressSuggestion[] = showSuggestions ? searchAddressSuggestions(address, 5) : [];
   const selectedStore = stores.find((x) => x.id === selectedStoreId) ?? null;
-  const isPickup = fulfilment === 'pickup';
   const usingSavedAddress = !isPickup && selectedAddressId !== 'new' && savedAddresses.some((a) => a.id === selectedAddressId);
   const activeSavedAddress = usingSavedAddress ? savedAddresses.find((a) => a.id === selectedAddressId) ?? null : null;
   const effectiveAddressForValidation = activeSavedAddress?.address ?? address;
+  const pinForNewAddress = isPickup || usingSavedAddress
+    ? null
+    : selectedSuggestionCoords ?? resolveAddressCoordinates(address);
   const canSubmitOrder = isPickup
     ? canSubmit({
         itemCount: items.length,
@@ -178,12 +212,13 @@ export function CheckoutScreen() {
             coords = selectedSuggestionCoords;
           }
           if (!coords) {
-            const gps = await getDeliveryCoords();
-            if (gps.usedFallback && address.trim().length > 0) {
-              coords = resolveAddressCoordinates(address);
-            } else {
-              coords = { latitude: gps.latitude, longitude: gps.longitude };
+            const resolved = resolveAddressCoordinates(address);
+            if (!resolved) {
+              setFulfillmentStore(null);
+              setFulfillmentError('Choose a Kokstad suggestion or use your current location.');
+              return;
             }
+            coords = resolved;
           }
           if (cancelled) return;
           const result = await validateFulfillment({
@@ -249,6 +284,10 @@ export function CheckoutScreen() {
       setError('Please choose a store to collect from.');
       return;
     }
+    if (!isPickup && !usingSavedAddress && !pinForNewAddress) {
+      setError('Choose a Kokstad suggestion or use your current location.');
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -260,6 +299,7 @@ export function CheckoutScreen() {
           store_id: selectedStoreId!,
           delivery_notes: notes.trim() || undefined,
           payment_method: paymentMethod,
+          promotion_code: promo?.code,
         });
       } else {
         const saved = savedAddresses.find((a) => a.id === selectedAddressId);
@@ -272,34 +312,18 @@ export function CheckoutScreen() {
             delivery_longitude: Number(saved.longitude),
             delivery_notes: notes.trim() || undefined,
             payment_method: paymentMethod,
+            promotion_code: promo?.code,
           });
         } else {
-          let finalLat: number;
-          let finalLng: number;
-          if (selectedSuggestionCoords) {
-            finalLat = selectedSuggestionCoords.latitude;
-            finalLng = selectedSuggestionCoords.longitude;
-            setUsedFallbackLocation(false);
-          } else {
-            const coords = await getDeliveryCoords();
-            setUsedFallbackLocation(coords.usedFallback);
-            if (coords.usedFallback && address.trim().length > 0) {
-              const resolved = resolveAddressCoordinates(address);
-              finalLat = resolved.latitude;
-              finalLng = resolved.longitude;
-            } else {
-              finalLat = coords.latitude;
-              finalLng = coords.longitude;
-            }
-          }
           res = await placeOrder({
             items: items.map((i) => ({ product_id: Number(i.productId), quantity: i.quantity })),
             fulfilment_method: 'delivery',
             delivery_address: address.trim(),
-            delivery_latitude: finalLat,
-            delivery_longitude: finalLng,
+            delivery_latitude: pinForNewAddress!.latitude,
+            delivery_longitude: pinForNewAddress!.longitude,
             delivery_notes: notes.trim() || undefined,
             payment_method: paymentMethod,
+            promotion_code: promo?.code,
           });
         }
       }
@@ -324,6 +348,23 @@ export function CheckoutScreen() {
     }
   };
 
+  const useCurrentLocation = async () => {
+    setLocating(true);
+    setError(null);
+    try {
+      const fix = await getDeliveryCoords();
+      const resolved = reverseResolveAddress(fix.latitude, fix.longitude);
+      setAddress(resolved.address);
+      setSelectedSuggestionCoords({ latitude: resolved.latitude, longitude: resolved.longitude });
+      setUsedFallbackLocation(fix.usedFallback);
+      setShowSuggestions(false);
+    } catch {
+      setError('Could not get your location. Choose a Kokstad suggestion instead.');
+    } finally {
+      setLocating(false);
+    }
+  };
+
   const row = (label: string, value: string, strong = false) => (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
       <Text style={{ color: theme.colors.text.secondary, fontSize: 13 }}>{label}</Text>
@@ -333,7 +374,7 @@ export function CheckoutScreen() {
 
   if (items.length === 0) {
     return (
-      <View style={{ flex: 1, backgroundColor: theme.colors.background.primary, paddingTop: topInset }}>
+      <View style={{ flex: 1, backgroundColor: theme.colors.background.primary, paddingTop: sheetTopInset }}>
         <FadeSlideIn delay={60} distance={12}>
           <Text style={{ paddingHorizontal: semanticSpacing.screenPadding, fontSize: 28, fontWeight: '800', letterSpacing: -0.5, color: theme.colors.text.primary }}>{copy.checkout.title}</Text>
         </FadeSlideIn>
@@ -346,7 +387,7 @@ export function CheckoutScreen() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: theme.colors.background.primary }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ paddingBottom: 160 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <FadeSlideIn delay={60} distance={12}>
-          <View style={{ paddingTop: topInset, paddingHorizontal: semanticSpacing.screenPadding, paddingBottom: 12 }}>
+          <View style={{ paddingTop: sheetTopInset, paddingHorizontal: semanticSpacing.screenPadding, paddingBottom: 12 }}>
             <Text style={{ fontSize: 28, fontWeight: '800', letterSpacing: -0.5, color: theme.colors.text.primary }}>{copy.checkout.title}</Text>
           </View>
         </FadeSlideIn>
@@ -552,6 +593,23 @@ export function CheckoutScreen() {
                   textAlignVertical: 'top',
                 }}
               />
+              <TactilePressable
+                onPress={() => void useCurrentLocation()}
+                disabled={locating}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                  alignSelf: 'flex-start',
+                  paddingVertical: 6,
+                  opacity: locating ? 0.6 : 1,
+                }}
+              >
+                <MapPin size={14} color={brand.orange} />
+                <Text style={{ color: brand.orange, fontWeight: '600', fontSize: 11 }}>
+                  {locating ? 'Locating…' : 'Use my current location'}
+                </Text>
+              </TactilePressable>
               {showSuggestions && addressSuggestions.length > 0 && (
                 <View
                   style={{
@@ -610,6 +668,16 @@ export function CheckoutScreen() {
                       </View>
                     </TactilePressable>
                   ))}
+                  <Text
+                    style={{
+                      paddingHorizontal: 12,
+                      paddingVertical: 8,
+                      fontSize: 10,
+                      color: theme.colors.text.tertiary,
+                    }}
+                  >
+                    Map data <Text accessibilityRole="link" onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')} style={{ textDecorationLine: 'underline' }}>© OpenStreetMap contributors</Text>, ODbL 1.0
+                  </Text>
                 </View>
               )}
             </View>
@@ -689,7 +757,39 @@ export function CheckoutScreen() {
                 </View>
               )}
               <View style={{ height: 1, backgroundColor: theme.colors.border.subtle, marginVertical: 2 }} />
-              {row(copy.checkout.total, formatZar(isPickup ? subtotal : total), true)}
+              {promo ? (
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text style={{ color: brand.success, fontSize: 12, fontWeight: '600' }}>{`Code ${promo.code}`}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Text style={{ color: brand.success, fontSize: 12, fontWeight: '600' }}>{`-${formatZar(promo.discountCents)}`}</Text>
+                    <TactilePressable onPress={() => setPromo(null)} haptic="selection" accessibilityLabel="Remove promotion code">
+                      <Text style={{ color: theme.colors.text.tertiary, fontSize: 15 }}>×</Text>
+                    </TactilePressable>
+                  </View>
+                </View>
+              ) : (
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <TextInput
+                    value={promoInput}
+                    onChangeText={setPromoInput}
+                    placeholder="Promo code"
+                    autoCapitalize="characters"
+                    autoCorrect={false}
+                    style={{ flex: 1, borderWidth: 1, borderColor: theme.colors.border.subtle, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 12, color: theme.colors.text.primary, backgroundColor: theme.colors.background.primary }}
+                  />
+                  <TactilePressable
+                    onPress={applyPromotion}
+                    haptic="commit"
+                    disabled={promoLoading || promoInput.trim().length === 0}
+                    style={{ backgroundColor: theme.colors.text.primary, borderRadius: 8, paddingHorizontal: 14, justifyContent: 'center', opacity: promoLoading || promoInput.trim().length === 0 ? 0.5 : 1 }}
+                  >
+                    <Text style={{ color: theme.colors.text.inverse, fontSize: 11, fontWeight: '700', textTransform: 'uppercase' }}>{promoLoading ? '…' : 'Apply'}</Text>
+                  </TactilePressable>
+                </View>
+              )}
+              {promoError ? <Text style={{ color: brand.error, fontSize: 11 }}>{promoError}</Text> : null}
+              <View style={{ height: 1, backgroundColor: theme.colors.border.subtle, marginVertical: 2 }} />
+              {row(copy.checkout.total, formatZar(total), true)}
             </View>
           </FadeSlideIn>
 
@@ -709,15 +809,16 @@ export function CheckoutScreen() {
 
           {error != null && (
             <FadeSlideIn delay={0} distance={6}>
-              <View style={{ backgroundColor: '#FEF2F2', borderRadius: 10, padding: 12, borderWidth: 1, borderColor: '#FECACA' }}>
-                <Text style={{ color: '#DC2626', fontSize: 12, lineHeight: 16 }}>{error}</Text>
+              <View style={{ backgroundColor: '#FEF2F2', borderRadius: 10, padding: 12, borderWidth: 1, borderColor: '#FECACA', flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <SpargsLogo variant="monogram-mark" size={24} state="error" decorative />
+                <Text style={{ color: '#DC2626', fontSize: 12, lineHeight: 16, flex: 1 }}>{error}</Text>
               </View>
             </FadeSlideIn>
           )}
         </View>
       </ScrollView>
 
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: semanticSpacing.screenPadding, borderTopWidth: 1, borderTopColor: theme.colors.border.subtle, backgroundColor: theme.colors.background.primary, gap: 8, shadowColor: '#000', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 8 }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: semanticSpacing.screenPadding, paddingBottom: Math.max(insets.bottom, semanticSpacing.screenPadding), borderTopWidth: 1, borderTopColor: theme.colors.border.subtle, backgroundColor: theme.colors.background.primary, gap: 8, shadowColor: '#000', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 8 }}>
         <TactilePressable
           onPress={submit}
           haptic="commit"
@@ -740,7 +841,7 @@ export function CheckoutScreen() {
               <SpargsLoadingIndicator size={16} decorative />
             )}
             <Text style={{ color: canSubmitOrder ? theme.colors.text.inverse : theme.colors.text.secondary, fontWeight: '700', fontSize: 12, letterSpacing: 0.3, textTransform: 'uppercase' }}>
-              {submitting ? copy.checkout.placingOrder : `${copy.checkout.placeOrder} · ${formatZar(isPickup ? subtotal : total)}`}
+              {submitting ? copy.checkout.placingOrder : `${copy.checkout.placeOrder} · ${formatZar(total)}`}
             </Text>
           </View>
         </TactilePressable>

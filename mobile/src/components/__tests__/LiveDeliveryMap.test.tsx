@@ -6,27 +6,6 @@ jest.mock('../../lib/apiClient', () => ({
   fetchOrderRiderLocation: jest.fn().mockResolvedValue(null),
 }));
 
-jest.mock('react-native-maps', () => {
-  const React = require('react');
-  function MockMapView(props: any) {
-    return React.createElement('MapView', props, props.children);
-  }
-  MockMapView.prototype.fitToCoordinates = jest.fn();
-  function MockMarker(props: any) {
-    return React.createElement('Marker', props, props.children);
-  }
-  function MockPolyline() {
-    return null;
-  }
-  return {
-    __esModule: true,
-    default: MockMapView,
-    Marker: MockMarker,
-    Polyline: MockPolyline,
-    PROVIDER_DEFAULT: 'default',
-  };
-});
-
 jest.mock('react-native-reanimated', () => {
   const React = require('react');
   const Easing = {

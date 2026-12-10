@@ -8,11 +8,14 @@ import { getWithLegacyFallback, LEGACY_STORAGE_KEYS, STORAGE_KEYS } from '../../
 
 interface CartState {
   items: CartItem[];
+  /** User whose server cart this device last merged with (persisted). */
+  mergedForUserId: number | null;
   add: (productId: string, quantity?: number, storeProductId?: number | string | null) => void;
   decrement: (productId: string, storeProductId?: number | string | null) => void;
   remove: (productId: string, storeProductId?: number | string | null) => void;
   syncFromServer: (lines: CartItem[]) => void;
   mergeLocalOntoServer: (local: CartItem[], serverResponse: ApiCartSyncResponse) => ServerMergeResult;
+  markMerged: (userId: number) => void;
   clear: () => void;
 }
 
@@ -35,6 +38,7 @@ export const useCart = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
+      mergedForUserId: null,
 
       add(productId, quantity = 1, storeProductId = null) {
         const normalized = normalizeStoreProductId(storeProductId as number | string | null);
@@ -63,8 +67,14 @@ export const useCart = create<CartState>()(
         return { items, droppedCount };
       },
 
+      markMerged(userId) {
+        set({ mergedForUserId: userId });
+      },
+
       clear() {
-        set({ items: [] });
+        // The marker describes a cart that no longer exists; keeping it
+        // would make the next login skip a merge it still needs.
+        set({ items: [], mergedForUserId: null });
       },
     }),
     {

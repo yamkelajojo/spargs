@@ -11,6 +11,7 @@ import { fetchRiderHistory } from '../../lib/apiClient';
 import { queryKeys } from '../../lib/queryKeys';
 import { formatZar } from '../../lib/currency';
 import { formatDate } from '../../lib/formatters';
+import { toOptionalNumber } from '../../lib/numbers';
 import { getOrderTotal } from '../../lib/orderTotal';
 import { TactilePressable } from '../../components/shared/TactilePressable';
 import { EmptyState } from '../../components/shared/EmptyState';
@@ -77,7 +78,7 @@ export function RiderHistoryScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <Star size={12} color={theme.colors.status.star.primary} />
               <Text style={{ fontSize: typeScale.caption, color: theme.colors.text.secondary }}>
-                {item.rider_rating.toFixed(1)} rating
+                {(toOptionalNumber(item.rider_rating) ?? 0).toFixed(1)} rating
               </Text>
             </View>
           )}

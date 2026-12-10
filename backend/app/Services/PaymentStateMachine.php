@@ -8,7 +8,7 @@ use App\Enums\TransactionType;
 use App\Models\Order;
 use App\Models\Transaction;
 use App\Models\User;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class PaymentStateMachine
@@ -39,7 +39,7 @@ class PaymentStateMachine
         return in_array($to->value, $allowed, true);
     }
 
-    public function transition(Order $order, PaymentStatus $to, ?User $actor = null): void
+    public function transition(Order $order, PaymentStatus $to, ?User $actor = null, ?float $amount = null): void
     {
         $from = $order->payment_status;
 
@@ -53,27 +53,40 @@ class PaymentStateMachine
             );
         }
 
-        $order->payment_status = $to;
-        $order->save();
+        // Status and ledger commit together: an order must never read as Paid
+        // while its financial audit row is missing.
+        DB::transaction(function () use ($order, $to, $actor, $from, $amount) {
+            // Compare-and-swap on the persisted row, mirroring
+            // OrderStateMachine: even a caller that forgot to lock the order
+            // cannot double-apply the transition (and its ledger row) from a
+            // stale model.
+            $transitioned = Order::whereKey($order->getKey())
+                ->where('payment_status', $from->value)
+                ->update(['payment_status' => $to->value, 'updated_at' => now()]);
 
-        // Financial audit trail: create Transaction record
-        if ($this->recordTransaction) {
-            $type = $to === PaymentStatus::Paid ? TransactionType::Payment : TransactionType::Refund;
-            $direction = $to === PaymentStatus::Paid ? TransactionDirection::Debit : TransactionDirection::Credit;
-            try {
+            if ($transitioned !== 1) {
+                throw new InvalidArgumentException(
+                    "Payment status changed concurrently; cannot transition from {$from->value} to {$to->value}"
+                );
+            }
+
+            $order->payment_status = $to;
+            $order->syncOriginalAttribute('payment_status');
+
+            if ($this->recordTransaction) {
+                $type = $to === PaymentStatus::Paid ? TransactionType::Payment : TransactionType::Refund;
+                $direction = $to === PaymentStatus::Paid ? TransactionDirection::Debit : TransactionDirection::Credit;
+
                 Transaction::create([
                     'order_id' => $order->id,
                     'user_id' => $actor?->id ?? $order->customer_id,
                     'direction' => $direction->value,
-                    'amount' => $order->total,
+                    'amount' => $amount ?? $order->total,
                     'type' => $type->value,
                     'payout_status' => null,
                     'metadata' => ['from' => $from->value, 'to' => $to->value],
                 ]);
-            } catch (\Throwable $e) {
-                // Transaction audit failure should not block payment transition; log it
-                Log::warning('Failed to create transaction', ['order_id' => $order->id, 'error' => $e->getMessage()]);
             }
-        }
+        });
     }
 }

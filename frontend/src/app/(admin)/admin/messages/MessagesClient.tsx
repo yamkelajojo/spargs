@@ -21,7 +21,7 @@ function timeAgo(dateStr: string): string {
   if (diffDay < 7) return `${diffDay}d ago`
   return formatDayMonth(dateStr)
 }
-import { Inbox, Send, Loader2, AlertCircle, RefreshCw, MailOpen, Mail, MessageSquare, Lock } from 'lucide-react'
+import { Inbox, Send, Loader2, AlertCircle, RefreshCw, MailOpen, Mail, MessageSquare, Lock } from '@/components/icons'
 import { fadeUpTight as fadeUp, staggerTight as stagger } from '@/lib/motion/variants'
 import { formatDayMonth } from '@/lib/dates'
 

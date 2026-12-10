@@ -18,6 +18,39 @@ export const brandTokens = {
     successBright: "#10B981",
     error: "#DC2626",
   },
+  /**
+   * Translucent surface recipes. Use these instead of inventing one-off
+   * `bg-white/70 backdrop-blur` combinations so overlays, headers and badges
+   * read as the same material everywhere.
+   */
+  glass: {
+    light: {
+      background: "rgba(255, 255, 255, 0.68)",
+      backdropFilter: "blur(20px) saturate(180%)",
+      border: "1px solid rgba(255, 255, 255, 0.85)",
+      boxShadow: "0 20px 40px -15px rgba(0, 43, 92, 0.18)",
+    },
+    dark: {
+      background: "rgba(0, 43, 92, 0.62)",
+      backdropFilter: "blur(24px) saturate(190%)",
+      border: "1px solid rgba(255, 255, 255, 0.16)",
+      boxShadow: "0 0 24px rgba(243, 112, 33, 0.18)",
+    },
+    acrylicOrange: {
+      background: "rgba(243, 112, 33, 0.2)",
+      border: "1px solid rgba(255, 133, 56, 0.8)",
+    },
+  },
+  /**
+   * Minimum clear space around the mark, as a fraction of the mark's own
+   * width. Nothing (text, edge, another icon) enters this zone.
+   */
+  safeZones: {
+    primaryStacked: 0.16,
+    horizontalLockup: 0.12,
+    monogram: 0.18,
+    appIcon: 0.14,
+  },
 } as const;
 
 export type SpargsTheme =

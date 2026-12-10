@@ -202,6 +202,22 @@ describe("MapContainer markers", () => {
     expect(leaflet.state.markers[0].bindPopup).toHaveBeenCalledWith("Spargs Kokstad");
   });
 
+  it("places markers whose coordinates arrive as decimal strings from the API", async () => {
+    // Laravel's decimal cast serializes stores.latitude as "-30.5472000".
+    // The API therefore hands the map strings even though the TS type says
+    // number; the pin must still appear and the bounds must still apply.
+    const decimal = ["-30.5472", "29.4244"] as unknown as [number, number];
+
+    render(<MapContainer markers={[{ position: decimal }]} fitBounds={[decimal]} />);
+
+    await waitFor(() => expect(leaflet.state.markers).toHaveLength(1));
+    expect(leaflet.state.markers[0].position).toEqual([-30.5472, 29.4244]);
+    expect(leaflet.state.maps[0].fitBounds).toHaveBeenCalledWith(
+      [[-30.5472, 29.4244]],
+      { padding: [50, 50] },
+    );
+  });
+
   it("still places markers that arrive after mount (data races the map init)", async () => {
     const { rerender } = render(<MapContainer markers={[]} />);
 

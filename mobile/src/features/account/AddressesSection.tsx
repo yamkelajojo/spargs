@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { View, Text, TextInput } from 'react-native';
+import { View, Text, TextInput, Linking } from 'react-native';
 import { MapPin, Plus, Star, Trash2, LocateFixed } from '../../components/shared/FeatherIcons';
 import { useTheme } from '../../theme';
 import { brand } from '../../theme/colors';
@@ -67,21 +67,14 @@ export function AddressesSection() {
     if (!address.trim()) { setError('Please enter the street address.'); haptic.warning(); return; }
     let latitude = coords?.latitude, longitude = coords?.longitude;
     if (latitude == null || longitude == null) {
-      try {
-        const fix = await getDeliveryCoords();
-        if (fix.usedFallback) {
-          const resolved = resolveAddressCoordinates(address);
-          latitude = resolved.latitude;
-          longitude = resolved.longitude;
-        } else {
-          latitude = fix.latitude;
-          longitude = fix.longitude;
-        }
-      } catch {
-        const resolved = resolveAddressCoordinates(address);
-        latitude = resolved.latitude;
-        longitude = resolved.longitude;
+      const resolved = resolveAddressCoordinates(address);
+      if (!resolved) {
+        setError('Choose a Kokstad suggestion or use your current location.');
+        haptic.warning();
+        return;
       }
+      latitude = resolved.latitude;
+      longitude = resolved.longitude;
     }
     setSaving(true); setError(null);
     try {
@@ -215,6 +208,7 @@ export function AddressesSection() {
               value={address}
               onChangeText={(val) => {
                 setAddress(val);
+                setCoords(null);
                 setShowSuggestions(true);
               }}
               onFocus={() => setShowSuggestions(true)}
@@ -252,6 +246,9 @@ export function AddressesSection() {
                     </View>
                   </TactilePressable>
                 ))}
+                <Text style={{ paddingHorizontal: 10, paddingVertical: 8, fontSize: 10, color: theme.colors.text.tertiary }}>
+                  Map data <Text accessibilityRole="link" onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')} style={{ textDecorationLine: 'underline' }}>© OpenStreetMap contributors</Text>, ODbL 1.0
+                </Text>
               </View>
             ) : null}
             <TactilePressable onPress={() => void useMyLocation()} haptic="selection" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: theme.colors.border.subtle, backgroundColor: theme.colors.surface.elevated }}>

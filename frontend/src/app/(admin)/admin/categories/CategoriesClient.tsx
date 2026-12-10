@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { Plus, Edit3, Trash2, Search, Loader2, AlertCircle, Tags, X, Save } from 'lucide-react'
+import { Plus, Edit3, Trash2, Search, Loader2, AlertCircle, Tags, X, Save } from '@/components/icons'
 import { useAdminCategories, useCreateAdminCategory, useUpdateAdminCategory, useDeleteAdminCategory } from '@/lib/query'
 import { useAuthStore } from '@/stores/auth-store'
 import { toast } from 'sonner'

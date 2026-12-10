@@ -6,7 +6,7 @@
  * screen with the REAL wire shape (GET /api/rider/active-deliveries returns
  * `decimal:7` coordinates as strings) and verifies:
  *
- *   1. the embedded RouteMap hands react-native-maps numeric markers,
+ *   1. the embedded RouteMap hands MapLibre numeric markers,
  *   2. the distance metric formats correctly,
  *   3. "Explore Route" forwards the order's coordinates to RouteExplorer,
  *      which normalises them itself (see RouteExplorerScreen).
@@ -108,20 +108,16 @@ describe('RiderOrderDetail → RouteMap integration', () => {
     await render(<RiderOrderDetailScreen />);
 
     expect(await screen.findByText('Order #42')).toBeTruthy();
-    const markers = screen.getAllByTestId('map-marker');
+    const markers = screen.getAllByTestId('marker');
     expect(markers).toHaveLength(2);
-    expect(markers[0].props.coordinate).toEqual({
-      latitude: -29.8167,
-      longitude: 30.8833,
-    });
-    expect(markers[1].props.coordinate).toEqual({
-      latitude: -29.835,
-      longitude: 30.972,
-    });
+    expect(markers[0].props.lngLat).toEqual([30.8833, -29.8167]);
+    expect(markers[1].props.lngLat).toEqual([30.972, -29.835]);
 
-    const region = screen.getByTestId('map-view').props.initialRegion;
-    expect(Number.isFinite(region.latitude)).toBe(true);
-    expect(Number.isFinite(region.longitude)).toBe(true);
+    const bounds = screen.getByTestId('camera').props.initialViewState.bounds;
+    expect(bounds).toHaveLength(4);
+    for (const value of bounds) {
+      expect(Number.isFinite(value)).toBe(true);
+    }
   });
 
   test('route metrics render from the geometry query', async () => {

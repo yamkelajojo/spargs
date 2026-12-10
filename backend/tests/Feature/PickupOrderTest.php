@@ -324,6 +324,78 @@ class PickupOrderTest extends TestCase
         $this->assertNull($order->fresh()->rider_id);
     }
 
+    public function test_pickup_stock_is_held_at_placement_and_consumed_on_collection(): void
+    {
+        Queue::fake();
+
+        $store = $this->makeStore();
+        $product = $this->makeProduct();
+        $this->stockAt($store, $product, 5);
+        $customer = $this->makeCustomer();
+        $staff = User::create([
+            'name' => 'Stock Owner',
+            'email' => 'stock-owner@example.com',
+            'password' => Hash::make('password123'),
+            'role' => \App\Enums\UserRole::StoreOwner,
+            'is_active' => true,
+        ]);
+        $store->update(['owner_id' => $staff->id]);
+
+        $orderId = $this->actingAs($customer)->postJson('/api/orders', [
+            'items' => [['product_id' => $product->id, 'quantity' => 3]],
+            'fulfilment_method' => 'pickup',
+            'store_id' => $store->id,
+        ])->assertStatus(201)->json('data.id');
+
+        $stock = StoreProduct::where('store_id', $store->id)->where('product_id', $product->id)->first();
+        $this->assertSame(3, $stock->reserved_quantity, 'pickup placement must hold the units');
+        $this->assertSame(5, $stock->stock_quantity);
+        $this->assertNotNull(Order::find($orderId)->items()->first()->store_product_id);
+
+        foreach (['preparing', 'ready', 'delivered'] as $status) {
+            $this->actingAs($staff)
+                ->patchJson("/api/store/orders/{$orderId}/status", ['status' => $status])
+                ->assertStatus(200);
+        }
+
+        $stock->refresh();
+        $this->assertSame(0, $stock->reserved_quantity, 'collection releases the hold');
+        $this->assertSame(2, $stock->stock_quantity, 'collection is the sale');
+        $this->assertNotNull(Order::find($orderId)->items()->first()->bought_at);
+    }
+
+    public function test_cancelling_a_pickup_order_releases_the_held_stock(): void
+    {
+        Queue::fake();
+
+        $store = $this->makeStore();
+        $product = $this->makeProduct();
+        $this->stockAt($store, $product, 5);
+        $customer = $this->makeCustomer();
+        $staff = User::create([
+            'name' => 'Cancel Owner',
+            'email' => 'cancel-owner@example.com',
+            'password' => Hash::make('password123'),
+            'role' => \App\Enums\UserRole::StoreOwner,
+            'is_active' => true,
+        ]);
+        $store->update(['owner_id' => $staff->id]);
+
+        $orderId = $this->actingAs($customer)->postJson('/api/orders', [
+            'items' => [['product_id' => $product->id, 'quantity' => 2]],
+            'fulfilment_method' => 'pickup',
+            'store_id' => $store->id,
+        ])->assertStatus(201)->json('data.id');
+
+        $this->actingAs($staff)
+            ->patchJson("/api/store/orders/{$orderId}/status", ['status' => 'cancelled'])
+            ->assertStatus(200);
+
+        $stock = StoreProduct::where('store_id', $store->id)->where('product_id', $product->id)->first();
+        $this->assertSame(0, $stock->reserved_quantity);
+        $this->assertSame(5, $stock->stock_quantity, 'cancelling must not consume stock');
+    }
+
     public function test_pickup_orders_do_not_appear_in_the_store_dispatch_queue(): void
     {
         $store = $this->makeStore();

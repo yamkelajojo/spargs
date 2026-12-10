@@ -18,7 +18,11 @@ export default function NavLink({ href, label, onNavigate }: Props) {
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     onNavigate?.();
-    // Trigger navigation lifecycle for smooth transition
+    // Same-page, modified and non-primary clicks never change the pathname,
+    // so starting the transition would leave its progress bar stuck.
+    const sameRoute = pathname === href;
+    const modified = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0;
+    if (sameRoute || modified) return;
     startNavigation();
   };
 

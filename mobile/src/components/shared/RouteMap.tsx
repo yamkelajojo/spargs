@@ -1,13 +1,13 @@
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import MapView, { Marker, Polyline, PROVIDER_DEFAULT } from 'react-native-maps';
+import { SpargsMap, type SpargsMapLine, type SpargsMapMarker } from './SpargsMap';
 import { StorePin } from './StorePin';
 import { MapPin, Navigation } from './FeatherIcons';
 import { useTheme } from '../../theme';
 import { brand } from '../../theme/colors';
 import { textStyle, weights } from '../../theme/typography';
 import { semanticSpacing, semanticRadius } from '../../theme/spacing';
-import { decodePolyline, computeBoundingRegion, type LatLng } from '../../lib/polyline';
+import { decodePolyline, type LatLng } from '../../lib/polyline';
 import { toLatLng, formatNumeric, type Numeric } from '../../lib/numbers';
 
 interface RouteMapProps {
@@ -15,7 +15,7 @@ interface RouteMapProps {
   /**
    * Coordinates and distance arrive from the API as Laravel `decimal:N` casts,
    * which serialise as strings ("-29.8350000"). They are normalised to numbers
-   * before anything is handed to react-native-maps.
+   * before anything is handed to the map.
    */
   storeLat?: Numeric;
   storeLng?: Numeric;
@@ -29,11 +29,7 @@ interface RouteMapProps {
   geometryPrecision?: number;
   /** Height of the map container in pixels. */
   mapHeight?: number;
-  /** Skip the Google Maps preview when the native Android build has no API key. */
-  disableNativeMap?: boolean;
 }
-
-const KOKSTAD_CBD: LatLng = { lat: -30.5472, lng: 29.4244 };
 
 export function RouteMap({
   storeName,
@@ -48,13 +44,12 @@ export function RouteMap({
   geometry,
   geometryPrecision,
   mapHeight = 220,
-  disableNativeMap = false,
 }: RouteMapProps) {
   const theme = useTheme();
 
-  // react-native-maps reads coordinates as native doubles: a decimal string
+  // MapLibre reads coordinates as native doubles: a decimal string
   // ("-29.8350000") makes the marker/polyline fail, and string arithmetic in
-  // the bounding-region midpoint produced NaN. Coerce once, use everywhere.
+  // the bounding region midpoint produced NaN. Coerce once, use everywhere.
   const storePoint = toLatLng({ lat: storeLat, lng: storeLng });
   const rawDeliveryPoint = toLatLng({ lat: deliveryLat, lng: deliveryLng });
   const deliveryPoint = useMemo<LatLng | null>(() => {
@@ -80,23 +75,33 @@ export function RouteMap({
     }
   }, [geometry, geometryPrecision, source]);
 
-  // Build coordinate list for map fitting
-  const allPoints = useMemo<LatLng[]>(() => {
-    const pts: LatLng[] = [];
-    if (storePoint) pts.push(storePoint);
-    if (deliveryPoint) pts.push(deliveryPoint);
-    pts.push(...routePoints);
-    return pts;
-  }, [storePoint, deliveryPoint, routePoints]);
+  const markers: SpargsMapMarker[] = [
+    {
+      id: 'store',
+      point: storePoint!,
+      anchor: 'bottom',
+      children: <StorePin size={28} />,
+    },
+    {
+      id: 'delivery',
+      point: deliveryPoint!,
+      anchor: 'center',
+      children: <View style={[styles.markerDot, { backgroundColor: brand.success }]} />,
+    },
+  ];
 
-  // Compute region that fits all points
-  const region = useMemo(() => {
-    if (allPoints.length >= 2) return computeBoundingRegion(allPoints);
-    if (allPoints.length === 1) {
-      return { latitude: allPoints[0].lat, longitude: allPoints[0].lng, latitudeDelta: 0.02, longitudeDelta: 0.02 };
-    }
-    return { latitude: KOKSTAD_CBD.lat, longitude: KOKSTAD_CBD.lng, latitudeDelta: 0.1, longitudeDelta: 0.1 };
-  }, [allPoints]);
+  const lines: SpargsMapLine[] =
+    routePoints.length > 1
+      ? [{ id: 'route', points: routePoints, color: brand.primary, width: 4 }]
+      : [
+          {
+            id: 'direct',
+            points: [storePoint!, deliveryPoint!],
+            color: brand.primary,
+            width: 2,
+            dashed: true,
+          },
+        ];
 
   // If no coordinates available, show a fallback info card
   if (!hasCoords) {
@@ -133,71 +138,14 @@ export function RouteMap({
         <InfoBox label="To" value={deliveryAddress || 'Delivery address not set'} theme={theme} />
       </View>
 
-      {disableNativeMap ? (
-        <View
-          testID="route-map-preview-unavailable"
-          style={[
-            styles.map,
-            {
-              height: mapHeight,
-              backgroundColor: theme.colors.surface.elevated,
-              alignItems: 'center',
-              justifyContent: 'center',
-              paddingHorizontal: semanticSpacing.md,
-            },
-          ]}
-        >
-          <Text style={[textStyle.body, { color: theme.colors.text.secondary, textAlign: 'center' }]}>
-            Map preview needs a Google Maps key. Use Start Navigation to open the offline map.
-          </Text>
-        </View>
-      ) : (
-        <MapView
-          provider={PROVIDER_DEFAULT}
-          style={[styles.map, { height: mapHeight }]}
-          initialRegion={region}
-          scrollEnabled={false}
-          zoomEnabled={false}
-          pitchEnabled={false}
-          rotateEnabled={false}
-          toolbarEnabled={false}
-          cacheEnabled
-        >
-          <Marker
-            coordinate={{ latitude: storePoint!.lat, longitude: storePoint!.lng }}
-            anchor={{ x: 0.5, y: 1 }}
-          >
-            <StorePin size={28} />
-          </Marker>
-
-          <Marker
-            coordinate={{ latitude: deliveryPoint!.lat, longitude: deliveryPoint!.lng }}
-            anchor={{ x: 0.5, y: 0.5 }}
-          >
-            <View style={[styles.markerDot, { backgroundColor: brand.success }]} />
-          </Marker>
-
-          {routePoints.length > 1 && (
-            <Polyline
-              coordinates={routePoints.map((p) => ({ latitude: p.lat, longitude: p.lng }))}
-              strokeColor={brand.primary}
-              strokeWidth={4}
-            />
-          )}
-
-          {routePoints.length === 0 && (
-            <Polyline
-              coordinates={[
-                { latitude: storePoint!.lat, longitude: storePoint!.lng },
-                { latitude: deliveryPoint!.lat, longitude: deliveryPoint!.lng },
-              ]}
-              strokeColor={brand.primary}
-              strokeWidth={2}
-              lineDashPattern={[8, 4]}
-            />
-          )}
-        </MapView>
-      )}
+      <SpargsMap
+        testID="route-map"
+        style={[styles.map, { height: mapHeight }]}
+        interactive={false}
+        padding={40}
+        markers={markers}
+        lines={lines}
+      />
 
       <MetricsRow distanceKm={distanceKm} durationMinutes={durationMinutes} source={source} theme={theme} />
     </View>

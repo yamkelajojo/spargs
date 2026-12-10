@@ -26,12 +26,20 @@ class StoreDispatchController extends Controller
 
     public function riders(Request $request): JsonResponse
     {
-        $riders = Rider::where('is_available', true)
+        $store = $this->storeContext->resolve(
+            $request->user(),
+            $request->query('store_id') !== null ? (int) $request->query('store_id') : null,
+        );
+
+        $riders = Rider::where('store_id', $store->id)
+            ->where('is_available', true)
             ->whereNull('suspended_at')
             ->with('user:id,name,email,is_active')
             ->get()
             ->filter(fn (Rider $r) => $r->user && $r->user->is_active)
-            ->values();
+            ->values()
+            // Payroll data is not dispatch data.
+            ->map(fn (Rider $r) => $r->makeHidden(['banking_details']));
 
         return response()->json(['data' => $riders]);
     }

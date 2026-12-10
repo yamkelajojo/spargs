@@ -11,6 +11,7 @@ import { semanticSpacing, semanticRadius } from '../../theme/spacing';
 import { useCart } from './store';
 import { cartRules } from './model';
 import { useAllProducts } from '../catalog/hooks';
+import { useDeliveryStore } from '../../stores/deliveryStore';
 import { Stepper } from '../../components/shared/Stepper';
 import { FadeSlideIn } from '../../components/shared/FadeSlideIn';
 import { CrashCascadeIn } from '../../components/shared/CrashCascadeIn';
@@ -27,7 +28,10 @@ export function CartScreen() {
   const theme = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const items = useCart((s) => s.items);
-  const { data: products = [], isLoading } = useAllProducts({ storeId: undefined });
+  // Price in the same store context checkout uses, or the cart total would
+  // disagree with what is charged.
+  const storeId = useDeliveryStore((s) => s.fulfillmentStore?.id ?? null);
+  const { data: products = [], isLoading } = useAllProducts({ storeId: storeId ?? undefined });
 
   const priceOf = (id: string) => products.find((p) => p.id === Number(id))?.effectivePriceCents ?? 0;
   const subtotal = cartRules.subtotalCents(items, priceOf);
@@ -84,7 +88,7 @@ export function CartScreen() {
       ) : (
         <FlatList
           data={items}
-          keyExtractor={(i) => i.productId}
+          keyExtractor={(i) => `${i.productId}:${i.storeProductId ?? 'unbound'}`}
           contentContainerStyle={{ padding: semanticSpacing.screenPadding, gap: semanticSpacing.sm, paddingBottom: 140 }}
           ListHeaderComponent={
             <FadeSlideIn delay={80} distance={8}>

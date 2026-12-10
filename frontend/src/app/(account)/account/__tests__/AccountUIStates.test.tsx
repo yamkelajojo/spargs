@@ -12,7 +12,7 @@ const { redirectMock, apiMocks, coordsMock } = vi.hoisted(() => ({
     deleteAddress: vi.fn(),
   },
   coordsMock: vi.fn(() =>
-    Promise.resolve({ latitude: -29.8289, longitude: 31.0145, usedFallback: false }),
+    Promise.resolve({ latitude: -30.5480759, longitude: 29.4247842, usedFallback: false }),
   ),
 }))
 
@@ -81,18 +81,18 @@ describe('Account UI States, Transitions & Autocomplete (White-Box)', () => {
     expect(await screen.findByText('Please enter the street address.')).toBeInTheDocument()
     expect(apiMocks.createAddress).not.toHaveBeenCalled()
 
-    // Transition 2: Focus & type in Street Address -> Durban suggestions dropdown opens
+    // Transition 2: Focus & type in Street Address -> Kokstad suggestions dropdown opens
     fireEvent.focus(streetInput)
-    fireEvent.change(streetInput, { target: { value: 'Florida' } })
+    fireEvent.change(streetInput, { target: { value: 'Main' } })
 
-    const suggestionBtn = await screen.findByText('195 Florida Road, Morningside, Durban, 4001')
+    const suggestionBtn = await screen.findByText('Main Street, Kokstad, 4700')
     expect(suggestionBtn).toBeInTheDocument()
 
     // Transition 3: Selecting suggestion populates address & coordinates and closes dropdown
     fireEvent.mouseDown(suggestionBtn)
-    expect(streetInput).toHaveValue('195 Florida Road, Morningside, Durban, 4001')
-    expect(screen.getByLabelText('Latitude')).toHaveValue('-29.8289')
-    expect(screen.getByLabelText('Longitude')).toHaveValue('31.0145')
+    expect(streetInput).toHaveValue('Main Street, Kokstad, 4700')
+    expect(screen.getByLabelText('Latitude')).toHaveValue('-30.5480759')
+    expect(screen.getByLabelText('Longitude')).toHaveValue('29.4247842')
 
     // Transition 4: Submit form -> calls createAddress and closes form
     fireEvent.change(screen.getByLabelText('Label'), { target: { value: 'Work' } })
@@ -101,9 +101,9 @@ describe('Account UI States, Transitions & Autocomplete (White-Box)', () => {
     await waitFor(() => expect(apiMocks.createAddress).toHaveBeenCalledTimes(1))
     expect(apiMocks.createAddress).toHaveBeenCalledWith({
       label: 'Work',
-      address: '195 Florida Road, Morningside, Durban, 4001',
-      latitude: -29.8289,
-      longitude: 31.0145,
+      address: 'Main Street, Kokstad, 4700',
+      latitude: -30.5480759,
+      longitude: 29.4247842,
       is_default: false,
     })
   })
@@ -117,12 +117,12 @@ describe('Account UI States, Transitions & Autocomplete (White-Box)', () => {
 
     await waitFor(() =>
       expect(screen.getByLabelText('Street Address')).toHaveValue(
-        '195 Florida Road, Morningside, Durban, 4001',
+        'Main Street, Kokstad, 4700',
       ),
     )
-    expect(screen.getByLabelText('Label')).toHaveValue('Morningside')
-    expect(screen.getByLabelText('Latitude')).toHaveValue('-29.8289')
-    expect(screen.getByLabelText('Longitude')).toHaveValue('31.0145')
+    expect(screen.getByLabelText('Label')).toHaveValue('Kokstad')
+    expect(screen.getByLabelText('Latitude')).toHaveValue('-30.5480759')
+    expect(screen.getByLabelText('Longitude')).toHaveValue('29.4247842')
   })
 
   it('supports editing, setting default, and deleting saved addresses', async () => {

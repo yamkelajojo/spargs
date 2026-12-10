@@ -17,8 +17,13 @@ describe('effectivePriceCents', () => {
     expect(effectivePriceCents({ basePriceCents: 1000, salePriceCents: null, collectionSalePriceCents: 800 })).toBe(800);
   });
 
-  it('gives the product-level sale price priority over a collection special', () => {
+  it('picks the cheapest of the sale price and the collection special', () => {
     expect(effectivePriceCents({ basePriceCents: 1000, salePriceCents: 700, collectionSalePriceCents: 800 })).toBe(700);
+    expect(effectivePriceCents({ basePriceCents: 1000, salePriceCents: 800, collectionSalePriceCents: 600 })).toBe(600);
+  });
+
+  it('never charges more than the base price', () => {
+    expect(effectivePriceCents({ basePriceCents: 1000, salePriceCents: 1200, collectionSalePriceCents: 1100 })).toBe(1000);
   });
 });
 

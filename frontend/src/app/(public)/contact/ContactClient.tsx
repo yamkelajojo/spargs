@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { Send, MapPin, Phone, Mail, Loader2, CheckCircle } from 'lucide-react'
+import { Send, MapPin, Phone, Mail, Loader2, CheckCircle } from '@/components/icons'
 import { api, ApiError } from '@/lib/api'
 
 export default function ContactClient() {

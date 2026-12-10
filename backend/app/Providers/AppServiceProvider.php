@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Contracts\Payments\PaymentGateway;
 use App\Models\User;
+use App\Services\Payments\SimulatedStripeGateway;
+use App\Services\Payments\StripeGateway;
 use App\Services\RoutingService;
 use Illuminate\Auth\Notifications\ResetPassword as ResetPasswordNotification;
 use Illuminate\Auth\Notifications\VerifyEmail as VerifyEmailNotification;
@@ -18,6 +21,16 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(RoutingService::class, function ($app) {
             return new RoutingService;
+        });
+
+        // Payment gateway seam. The simulated driver is the default; the
+        // Stripe driver is swapped in by config only (no keys or network in
+        // the mock). TODO(stripe): implement App\Services\Payments\StripeGateway.
+        $this->app->singleton(PaymentGateway::class, function ($app) {
+            return match (config('payments.default', 'simulated')) {
+                'stripe' => new StripeGateway((array) config('payments.drivers.stripe', [])),
+                default => new SimulatedStripeGateway,
+            };
         });
     }
 

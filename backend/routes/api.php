@@ -12,9 +12,11 @@ use App\Http\Controllers\Api\CommunityPostController;
 use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\DispatchController;
 use App\Http\Controllers\Api\FavoriteController;
+use App\Http\Controllers\Api\FuelPriceController;
 use App\Http\Controllers\Api\FulfillmentController;
 use App\Http\Controllers\Api\OperationsController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductCarouselController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\PromotionController;
@@ -79,9 +81,14 @@ Route::post('/auth/email/verification-notification', [AuthController::class, 'se
     Route::get('/cart', [CartController::class, 'show'])->middleware('throttle:30,1');
     Route::post('/cart/sync', [CartController::class, 'sync'])->middleware('throttle:30,1');
 
+    // Payments (Stripe-shaped; simulated driver in v1)
+    Route::post('/payments/intent', [PaymentController::class, 'createIntent'])->middleware('throttle:20,1');
+    Route::post('/payments/confirm', [PaymentController::class, 'confirm'])->middleware('throttle:20,1');
+    Route::get('/payments/{providerIntentId}', [PaymentController::class, 'show'])->middleware('throttle:30,1');
+    Route::post('/payments/{providerIntentId}/refund', [PaymentController::class, 'refund'])
+        ->middleware(['role:developer,store_owner,store_manager', 'throttle:10,1']);
     // Favorites
-    Route::get('/favorites', [FavoriteController::class, 'index'])->middleware('throttle:30,1');
-    Route::post('/favorites', [FavoriteController::class, 'store'])->middleware('throttle:30,1');
+    Route::get('/favorites', [FavoriteController::class, 'index'])->middleware('throttle:30,1');    Route::post('/favorites', [FavoriteController::class, 'store'])->middleware('throttle:30,1');
     Route::delete('/favorites/{product}', [FavoriteController::class, 'destroy'])->middleware('throttle:30,1');
     Route::get('/favorites/{product}/check', [FavoriteController::class, 'check'])->middleware('throttle:30,1');
 
@@ -189,12 +196,17 @@ Route::get('/specials', [SpecialController::class, 'index']);
 Route::get('/specials/{slug}', [SpecialController::class, 'show']);
 Route::get('/stores', [StoreController::class, 'index']);
 Route::get('/stores/{slug}', [StoreController::class, 'show']);
+// Forecourt information: grades + per-litre prices (no fuel orders in v1).
+Route::get('/fuel/prices', [FuelPriceController::class, 'index']);
 Route::get('/recipes', [RecipeController::class, 'index']);
 Route::get('/recipes/{slug}', [RecipeController::class, 'show']);
 Route::get('/community-posts', [CommunityPostController::class, 'index']);
 Route::get('/careers', [CareerController::class, 'index']);
 Route::get('/banners', [BannerController::class, 'index']);
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:10,1');
+// Stripe webhook receiver: signature verification and reconciliation are
+// wired but disabled until the real Stripe driver is enabled.
+Route::post('/payments/webhook', [PaymentController::class, 'webhook'])->middleware('throttle:60,1');
 
 // Fulfillment (public - no auth required for validation)
 Route::post('/fulfillment/validate', [FulfillmentController::class, 'validate'])->middleware('throttle:30,1');

@@ -26,7 +26,7 @@ import {
   MapPin,
   User,
   Calendar,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   fadeUpTight as fadeUp,
   staggerTight as stagger,
@@ -34,7 +34,7 @@ import {
 import Select from "@/components/ui/select";
 import Tooltip from "@/components/ui/tooltip";
 import Link from "next/link";
-import type { Order } from "@/types";
+import { hasRole, type Order } from "@/types";
 import { formatZar } from '@/lib/money'
 import { formatDateTime } from '@/lib/dates'
 
@@ -113,7 +113,7 @@ export default function StoreOrdersClient() {
     "developer",
   ];
   const authResolved = !authLoading && !!user;
-  const authorized = authResolved && allowedRoles.includes(user!.role);
+  const authorized = authResolved && hasRole(user, allowedRoles);
 
   const { data: stores = [] } = useStores();
   const activeStoreId =

@@ -17,6 +17,18 @@ describe('SpargsLogo', () => {
     expect(screen.getByRole('img', { name: 'Spargs' })).toBeTruthy()
   })
 
+  it('uses the shared Inter face and lighter weights for its lettering', () => {
+    const { container } = renderLogo({ variant: 'sub-brand-lockup', subBrand: 'Groceries' })
+    const lettering = container.querySelectorAll('svg text')
+
+    expect(lettering).toHaveLength(2)
+    expect([...lettering].map((text) => text.getAttribute('font-family'))).toEqual([
+      'var(--font-inter), sans-serif',
+      'var(--font-inter), sans-serif',
+    ])
+    expect([...lettering].map((text) => text.getAttribute('font-weight'))).toEqual(['700', '500'])
+  })
+
   it('hides decorative marks from assistive technology', () => {
     const { container } = renderLogo({ decorative: true })
     expect(container.querySelector('[aria-hidden="true"]')).toBeTruthy()

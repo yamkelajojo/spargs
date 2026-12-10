@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { Heart, ShoppingBag, Trash2, Search, AlertCircle, Loader2 } from 'lucide-react'
+import { Heart, ShoppingBag, Trash2, Search, AlertCircle, Loader2 } from '@/components/icons'
 import { useFavorites, useRemoveFavorite } from '@/lib/query'
 import { useAuthStore } from '@/stores/auth-store'
 import EmptyState from '@/components/EmptyState'

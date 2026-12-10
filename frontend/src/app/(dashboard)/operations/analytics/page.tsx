@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { motion } from '@/lib/motion'
 import { staggerContainer, item as itemVariant } from '@/lib/motion/variants'
-import { ArrowLeft, TrendingUp, ShoppingBag, DollarSign, Users, Store as StoreIcon } from 'lucide-react'
+import { ArrowLeft, TrendingUp, ShoppingBag, DollarSign, Users, Store as StoreIcon } from '@/components/icons'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import ChartCard from '@/components/operations/charts/ChartCard'

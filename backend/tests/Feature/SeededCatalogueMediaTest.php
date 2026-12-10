@@ -77,6 +77,29 @@ class SeededCatalogueMediaTest extends TestCase
         $this->assertSame([], $broken, "Product.images[] entries must exist on disk:\n".implode("\n", $broken));
     }
 
+    public function test_every_catalogue_image_can_be_rebuilt_from_the_source_assets(): void
+    {
+        $datasetPath = base_path('../products_dataset/products.json');
+        $dataset = json_decode(file_get_contents($datasetPath), true, 512, JSON_THROW_ON_ERROR);
+        $missing = [];
+
+        foreach ($dataset['products'] as $product) {
+            $image = $product['image'] ?? '';
+            if (! is_string($image) || ! str_starts_with($image, 'images/')) {
+                $missing[] = (string) ($product['slug'] ?? '[unknown]').' => invalid image path';
+
+                continue;
+            }
+
+            $source = base_path('../assets/images/products/'.substr($image, strlen('images/')));
+            if (! is_file($source)) {
+                $missing[] = (string) ($product['slug'] ?? '[unknown]').' => '.$source;
+            }
+        }
+
+        $this->assertSame([], $missing, "Catalogue images must exist in the source assets:\n".implode("\n", $missing));
+    }
+
     public function test_no_catalogue_endpoint_emits_a_dead_or_svg_media_url(): void
     {
         $endpoints = [

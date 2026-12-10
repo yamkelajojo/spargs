@@ -1,6 +1,6 @@
-// Web-export support: react-native-maps and react-native-pager-view have no
-// web implementations; reroute them to local shims when bundling for web.
-// Native (iOS/Android) bundling is untouched.
+// Web-export support: react-native-pager-view has no web implementation;
+// reroute it to a local shim when bundling for web. Native bundling is
+// untouched.
 const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);
@@ -18,9 +18,6 @@ config.resolver.assetExts = [...new Set([...config.resolver.assetExts, 'pmtiles'
 const originalResolveRequest = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (platform === 'web') {
-    if (moduleName === 'react-native-maps') {
-      return { filePath: 'shims-web/MapView.stub.js', type: 'sourceFile' };
-    }
     if (moduleName === 'react-native-pager-view') {
       return { filePath: 'shims-web/PagerView.web.js', type: 'sourceFile' };
     }

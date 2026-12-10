@@ -7,6 +7,7 @@ use App\Models\Special;
 use App\Services\MediaService;
 use App\Services\PricingService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class SpecialController extends Controller
 {
@@ -15,15 +16,24 @@ class SpecialController extends Controller
         private MediaService $media,
     ) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $specials = Special::activeWindow()
+        $storeId = $request->filled('store_id') ? (int) $request->query('store_id') : null;
+
+        $query = Special::activeWindow()
             ->with(['products' => $this->productQuery(), 'store:id,name,slug', 'banner:id,name,status'])
-            ->orderBy('sort_order')
-            ->get();
+            ->orderBy('sort_order');
+
+        // A store's sale belongs to that store; chain-wide sales (store_id
+        // null) are always listed. No store context keeps the full list.
+        if ($storeId !== null) {
+            $query->where(fn ($q) => $q->whereNull('store_id')->orWhere('store_id', $storeId));
+        }
+
+        $specials = $query->get();
 
         foreach ($specials as $special) {
-            $this->enrich($special);
+            $this->enrich($special, $storeId);
         }
 
         return response()->json(['data' => $specials]);
@@ -35,13 +45,15 @@ class SpecialController extends Controller
      * Single sale landing: the sale with its products, whether or not the
      * date window has passed (clients show an "Ended" badge).
      */
-    public function show(string $slug): JsonResponse
+    public function show(Request $request, string $slug): JsonResponse
     {
+        $storeId = $request->filled('store_id') ? (int) $request->query('store_id') : null;
+
         $special = Special::where('slug', $slug)
             ->with(['products' => $this->productQuery(), 'store:id,name,slug', 'banner:id,name,status'])
             ->firstOrFail();
 
-        $this->enrich($special);
+        $this->enrich($special, $storeId);
 
         $payload = $special->toArray();
         $payload['in_window'] = $special->is_active
@@ -62,10 +74,15 @@ class SpecialController extends Controller
         };
     }
 
-    private function enrich(Special $special): void
+    private function enrich(Special $special, ?int $storeId = null): void
     {
+        // A sale's products are priced in the sale's own store context; an
+        // explicit shopper store still wins. Without this a store sale's
+        // landing page would hide its own deal under the default scoping.
+        $pricingStoreId = $storeId ?? $special->store_id;
+
         foreach ($special->products as $product) {
-            $product->effective_price = $this->pricingService->effectivePrice($product, $product->specials ?? collect());
+            $product->effective_price = $this->pricingService->effectivePrice($product, $product->specials ?? collect(), $pricingStoreId);
 
             $this->media->applyToProduct($product);
 

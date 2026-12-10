@@ -11,6 +11,7 @@ use App\Models\OrderActivityLog;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\OrderStateMachine;
+use App\Services\StockReservationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use InvalidArgumentException;
 use Tests\TestCase;
@@ -27,7 +28,7 @@ class OrderStateMachineTest extends TestCase
     {
         parent::setUp();
 
-        $this->machine = new OrderStateMachine;
+        $this->machine = new OrderStateMachine(new StockReservationService);
 
         $store = Store::create([
             'name' => 'Test Store',

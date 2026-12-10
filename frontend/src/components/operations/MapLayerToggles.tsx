@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback, useEffect, useRef } from 'react'
-import { MapPin, Route, BarChart3 } from 'lucide-react'
+import { MapPin, Route, BarChart3 } from '@/components/icons'
 
 interface LayerToggle {
   id: string

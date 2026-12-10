@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import MapView, { Marker, Polyline, PROVIDER_DEFAULT } from 'react-native-maps';
+import { SpargsMap, type SpargsMapLine, type SpargsMapMarker } from './SpargsMap';
 import { StorePin } from './StorePin';
 import { useQuery } from '@tanstack/react-query';
 import { Navigation, Clock, MapPin, WifiOff, Hourglass } from './FeatherIcons';
@@ -21,12 +21,10 @@ import { semanticSpacing, semanticRadius } from '../../theme/spacing';
 import { springs } from '../../theme/motion';
 import { fetchOrderRiderLocation, fetchOrderRiderTrail, fetchRouteGeometry } from '../../lib/apiClient';
 import { queryKeys } from '../../lib/queryKeys';
-import { decodePolyline, computeBoundingRegion, type LatLng } from '../../lib/polyline';
+import { decodePolyline, type LatLng } from '../../lib/polyline';
 import { toLatLng, formatNumeric, type Numeric } from '../../lib/numbers';
 import { formatTime } from '../../lib/formatters';
 import { useReducedMotion } from './useReducedMotion';
-
-const KOKSTAD_CBD: LatLng = { lat: -30.5472, lng: 29.4244 };
 
 const LOCATION_POLL_MS = 5_000;
 const STALE_THRESHOLD_MS = 90_000;
@@ -38,7 +36,7 @@ interface LiveDeliveryMapProps {
   /**
    * Coordinates, distance and duration come from the API as Laravel
    * `decimal:N` casts — i.e. strings like "-29.8350000". They are coerced to
-   * numbers before reaching react-native-maps, whose native side reads doubles.
+   * numbers before reaching the map, whose native side reads doubles.
    */
   storeLat?: Numeric;
   storeLng?: Numeric;
@@ -69,8 +67,6 @@ export function LiveDeliveryMap({
 }: LiveDeliveryMapProps) {
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
-  const mapRef = useRef<MapView>(null);
-  const [hasFitted, setHasFitted] = useState(false);
 
   // Normalise the two fixed endpoints once. Everything downstream (geometry
   // fetch, bounding region, markers, polylines) uses these numeric pairs, so a
@@ -200,40 +196,65 @@ export function LiveDeliveryMap({
   // decimal-string coordinates; normalise it the same way.
   const riderPoint = toLatLng({ lat: riderLocation?.latitude, lng: riderLocation?.longitude });
 
-  // All points for bounding region
-  const allPoints = useMemo<LatLng[]>(() => {
-    const pts: LatLng[] = [];
-    if (storePoint) pts.push(storePoint);
-    if (deliveryPoint) pts.push(deliveryPoint);
-    if (riderPoint) pts.push(riderPoint);
-    pts.push(...routePoints);
-    pts.push(...trailPoints);
-    return pts;
-  }, [storePoint, deliveryPoint, riderPoint, routePoints, trailPoints]);
-
-  const region = useMemo(() => {
-    if (allPoints.length >= 2) return computeBoundingRegion(allPoints);
-    if (allPoints.length === 1) {
-      return { latitude: allPoints[0].lat, longitude: allPoints[0].lng, latitudeDelta: 0.02, longitudeDelta: 0.02 };
-    }
-    return { latitude: KOKSTAD_CBD.lat, longitude: KOKSTAD_CBD.lng, latitudeDelta: 0.1, longitudeDelta: 0.1 };
-  }, [allPoints]);
-
-  // Fit map to show all markers after first rider location arrives
-  useEffect(() => {
-    if (!hasFitted && allPoints.length >= 2 && mapRef.current) {
-      const timeout = setTimeout(() => {
-        mapRef.current?.fitToCoordinates(
-          allPoints.map((p) => ({ latitude: p.lat, longitude: p.lng })),
-          { edgePadding: { top: 60, right: 60, bottom: 60, left: 60 }, animated: true },
-        );
-        setHasFitted(true);
-      }, 500);
-      return () => clearTimeout(timeout);
-    }
-  }, [allPoints, hasFitted]);
-
   const hasCoords = storePoint != null && deliveryPoint != null;
+
+  const markers: SpargsMapMarker[] = [
+    {
+      id: 'store',
+      point: storePoint!,
+      anchor: 'bottom',
+      children: <StorePin size={30} />,
+    },
+    {
+      id: 'delivery',
+      point: deliveryPoint!,
+      anchor: 'center',
+      children: (
+        <View style={[styles.markerDot, { backgroundColor: brand.success }]}>
+          <View style={[styles.markerInner, { backgroundColor: '#fff' }]} />
+        </View>
+      ),
+    },
+    ...(hasRider && riderPoint
+      ? [
+          {
+            id: 'rider',
+            point: riderPoint,
+            anchor: 'center' as const,
+            children: (
+              <Animated.View style={[styles.riderMarker, animatedRiderStyle as any]}>
+                <Animated.View style={[styles.riderPulse, animatedPulseStyle as any]} />
+                <View style={[styles.riderDot, isStale && { backgroundColor: brand.warning }]}>
+                  <Navigation size={14} color="#fff" style={{ transform: [{ rotate: '45deg' }] }} />
+                </View>
+              </Animated.View>
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  const lines: SpargsMapLine[] = [
+    ...(routePoints.length > 1
+      ? [{ id: 'route', points: routePoints, color: brand.primary, width: 4 }]
+      : []),
+    ...(trailPoints.length > 1
+      ? [{ id: 'trail', points: trailPoints, color: brand.orange, width: 3 }]
+      : []),
+    // Straight-line fallback until real route geometry is available.
+    ...(routePoints.length === 0 && hasCoords
+      ? [
+          {
+            id: 'direct',
+            points: [storePoint!, ...(hasRider && riderPoint ? [riderPoint] : []), deliveryPoint!],
+            color: brand.primary,
+            width: 2,
+            dashed: true,
+          },
+        ]
+      : []),
+  ];
+
   const isPreparing = orderStatus === 'confirmed' || orderStatus === 'preparing';
   const isWaitingForRider = isPreparing && !hasRider;
 
@@ -271,88 +292,7 @@ export function LiveDeliveryMap({
       {/* Map */}
       <View style={[styles.mapContainer, { height: mapHeight }]}>
         {hasCoords ? (
-          <MapView
-            ref={mapRef}
-            provider={PROVIDER_DEFAULT}
-            style={styles.map}
-            initialRegion={region}
-            showsUserLocation={false}
-            showsMyLocationButton={false}
-            toolbarEnabled={false}
-            cacheEnabled
-          >
-            {/* Store marker */}
-            <Marker
-              coordinate={{ latitude: storePoint!.lat, longitude: storePoint!.lng }}
-              anchor={{ x: 0.5, y: 1 }}
-              accessibilityLabel={`${storeName} store`}
-            >
-              <StorePin size={30} />
-            </Marker>
-
-            {/* Delivery marker */}
-            <Marker
-              coordinate={{ latitude: deliveryPoint!.lat, longitude: deliveryPoint!.lng }}
-              anchor={{ x: 0.5, y: 0.5 }}
-              accessibilityLabel={`Delivery: ${deliveryAddress || 'address'}`}
-            >
-              <View style={[styles.markerDot, { backgroundColor: brand.success }]}>
-                <View style={[styles.markerInner, { backgroundColor: '#fff' }]} />
-              </View>
-            </Marker>
-
-            {/* Rider marker — animated */}
-            {hasRider && riderPoint && (
-              <Marker
-                coordinate={{
-                  latitude: riderPoint.lat,
-                  longitude: riderPoint.lng,
-                }}
-                anchor={{ x: 0.5, y: 0.5 }}
-                accessibilityLabel={`Rider location: ${riderName || 'rider'}`}
-              >
-                <Animated.View style={[styles.riderMarker, animatedRiderStyle as any]}>
-                  <Animated.View style={[styles.riderPulse, animatedPulseStyle as any]} />
-                  <View style={[styles.riderDot, isStale && { backgroundColor: brand.warning }]}>
-                    <Navigation size={14} color="#fff" style={{ transform: [{ rotate: '45deg' }] }} />
-                  </View>
-                </Animated.View>
-              </Marker>
-            )}
-
-            {/* Route polyline */}
-            {routePoints.length > 1 && (
-              <Polyline
-                coordinates={routePoints.map((p) => ({ latitude: p.lat, longitude: p.lng }))}
-                strokeColor={brand.primary}
-                strokeWidth={4}
-              />
-            )}
-
-            {trailPoints.length > 1 && (
-              <Polyline
-                coordinates={trailPoints.map((p) => ({ latitude: p.lat, longitude: p.lng }))}
-                strokeColor={brand.orange}
-                strokeWidth={3}
-              />
-            )}
-
-            {/* Straight-line fallback */}
-            {routePoints.length === 0 && hasCoords && (
-              <Polyline
-                coordinates={[
-                  { latitude: storePoint!.lat, longitude: storePoint!.lng },
-                  ...(hasRider && riderPoint
-                    ? [{ latitude: riderPoint.lat, longitude: riderPoint.lng }]
-                    : []),
-                  { latitude: deliveryPoint!.lat, longitude: deliveryPoint!.lng },
-                ]}
-                strokeColor={brand.primary}
-                strokeWidth={2}
-                lineDashPattern={[8, 4]}
-              />
-            )}
-          </MapView>
+          <SpargsMap style={styles.map} padding={60} markers={markers} lines={lines} />
         ) : (
           <View style={[styles.map, styles.mapFallback]}>
             <MapPin size={32} color={theme.colors.text.tertiary} />

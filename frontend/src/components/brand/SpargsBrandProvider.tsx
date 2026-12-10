@@ -1,8 +1,7 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useReducedMotion } from 'motion/react'
-import type { BrandState } from '@/brand/morphs'
 
 export interface BrandGate {
   prefersReducedMotion: boolean
@@ -12,21 +11,10 @@ export interface BrandGate {
 }
 
 export interface SpargsBrandValue {
-  state: BrandState
-  previousState: BrandState
-  setState: (next: BrandState) => void
   gate: BrandGate
 }
 
-interface StatePair {
-  state: BrandState
-  previousState: BrandState
-}
-
 const DEFAULT_VALUE: SpargsBrandValue = {
-  state: 'idle',
-  previousState: 'idle',
-  setState: () => {},
   gate: {
     prefersReducedMotion: false,
     isLowEndDevice: false,
@@ -46,14 +34,14 @@ function detectLowEndDevice(): boolean {
   return typeof memory === 'number' && memory > 0 && memory <= 4
 }
 
-export function SpargsBrandProvider({ children, initialState = 'idle' }: { children: ReactNode; initialState?: BrandState }) {
+/**
+ * Owns only the motion capability gate. Brand state is explicit at each call
+ * site (`<SpargsLogo state={...} />`), so a page cannot leak a mood into the
+ * header or footer.
+ */
+export function SpargsBrandProvider({ children }: { children: ReactNode }) {
   const reducedMotion = useReducedMotion()
   const [lowEnd, setLowEnd] = useState(false)
-  const [pair, dispatch] = useReducer(
-    (current: StatePair, next: BrandState): StatePair =>
-      current.state === next ? current : { state: next, previousState: current.state },
-    { state: initialState, previousState: initialState },
-  )
 
   useEffect(() => {
     setLowEnd(detectLowEndDevice())
@@ -67,18 +55,14 @@ export function SpargsBrandProvider({ children, initialState = 'idle' }: { child
     allowShimmer: !prefersReducedMotion && !lowEnd,
   }), [prefersReducedMotion, lowEnd])
 
-  const setState = useCallback((next: BrandState) => dispatch(next), [])
-  const value = useMemo<SpargsBrandValue>(
-    () => ({ ...pair, setState, gate }),
-    [pair, setState, gate],
-  )
+  const value = useMemo<SpargsBrandValue>(() => ({ gate }), [gate])
 
   return <SpargsBrandContext.Provider value={value}>{children}</SpargsBrandContext.Provider>
 }
 
 /**
- * Safe outside the provider (returns an idle, motion-disabled default) so the
- * logo stays SSR-safe and existing standalone renders do not throw.
+ * Safe outside the provider (returns a motion-disabled default) so the logo
+ * stays SSR-safe and standalone renders do not throw.
  */
 export function useSpargsBrand(): SpargsBrandValue {
   return useContext(SpargsBrandContext)

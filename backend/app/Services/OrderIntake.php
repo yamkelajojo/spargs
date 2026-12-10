@@ -8,7 +8,8 @@ use App\Enums\PaymentStatus;
 use App\Jobs\RetryDispatch;
 use App\Models\Order;
 use App\Models\Product;
-use App\Models\StoreProduct;
+use App\Models\Promotion;
+use App\Models\PromotionRedemption;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,8 @@ class OrderIntake
 
     private StoreFulfillmentService $fulfillmentService;
 
+    private StockReservationService $reservations;
+
     public function __construct(
         PricingService $pricingService,
         OrderStateMachine $stateMachine,
@@ -35,6 +38,7 @@ class OrderIntake
         DispatchPolicy $dispatchPolicy,
         OrderCartPolicy $cartPolicy,
         StoreFulfillmentService $fulfillmentService,
+        StockReservationService $reservations,
     ) {
         $this->pricingService = $pricingService;
         $this->stateMachine = $stateMachine;
@@ -42,11 +46,36 @@ class OrderIntake
         $this->dispatchPolicy = $dispatchPolicy;
         $this->cartPolicy = $cartPolicy;
         $this->fulfillmentService = $fulfillmentService;
+        $this->reservations = $reservations;
     }
 
     public function place(array $validated, User $customer): OrderIntakeResult
     {
         return DB::transaction(function () use ($validated, $customer) {
+            // Serialize concurrent placements for this customer. Without it,
+            // two in-flight requests sharing an idempotency key both miss the
+            // replay check below and the loser dies on the unique index (a
+            // 500) instead of replaying the winner's order.
+            $customer = User::whereKey($customer->getKey())->lockForUpdate()->firstOrFail();
+
+            $idempotencyKey = $validated['idempotency_key'] ?? null;
+
+            // Replay: the same checkout attempt (network retry, double tap,
+            // second tab) must return the original order, not create another.
+            if (is_string($idempotencyKey) && $idempotencyKey !== '') {
+                $existing = Order::where('idempotency_key', $idempotencyKey)
+                    ->with('items')
+                    ->first();
+
+                if ($existing !== null) {
+                    if ((int) $existing->customer_id !== (int) $customer->id) {
+                        throw new \InvalidArgumentException('This checkout key was already used.');
+                    }
+
+                    return $this->replay($existing);
+                }
+            }
+
             $subtotal = 0;
             $orderItems = [];
 
@@ -57,35 +86,8 @@ class OrderIntake
                 $consolidated[$pid] = ($consolidated[$pid] ?? 0) + (int) $item['quantity'];
             }
 
-            foreach ($consolidated as $productId => $quantity) {
-                $product = Product::with('specials')->findOrFail($productId);
-                if (! $product->is_active) {
-                    throw new \InvalidArgumentException("Product {$product->name} is not available");
-                }
-                if ($quantity > 8) {
-                    throw new \InvalidArgumentException("Quantity for {$product->name} exceeds maximum of 8");
-                }
-                $price = $this->pricingService->effectivePrice($product, $product->specials);
-                $total = $price * $quantity;
-                $subtotal += $total;
-
-                $orderItems[] = [
-                    'product_id' => $product->id,
-                    'quantity' => $quantity,
-                    'unit_price' => $price,
-                    'total_price' => $total,
-                    'product_snapshot' => json_encode([
-                        'name' => $product->name,
-                        'image' => $product->image,
-                        'unit' => $product->unit,
-                        'slug' => $product->slug,
-                    ]),
-                ];
-            }
-
-            // Resolve fulfilment. Delivery orders resolve from the customer's
-            // coordinates (nearest eligible store); pickup orders from the
-            // store the customer chose (radius is irrelevant — they travel).
+            // Resolve fulfilment before pricing: a store's specials only
+            // apply at that store, so the price needs to know the store.
             $fulfilmentMethod = $validated['fulfilment_method'] ?? 'delivery';
 
             if ($fulfilmentMethod === 'pickup') {
@@ -102,11 +104,46 @@ class OrderIntake
 
             $fulfillmentStore = $fulfillmentResult->store;
 
+            foreach ($consolidated as $productId => $quantity) {
+                $product = Product::with('specials')->findOrFail($productId);
+                if (! $product->is_active) {
+                    throw new \InvalidArgumentException("Product {$product->name} is not available");
+                }
+                if ($quantity > 8) {
+                    throw new \InvalidArgumentException("Quantity for {$product->name} exceeds maximum of 8");
+                }
+                $price = $this->pricingService->effectivePrice($product, $product->specials, $fulfillmentStore->id);
+                $total = $price * $quantity;
+                $subtotal += $total;
+
+                $orderItems[] = [
+                    'product_id' => $product->id,
+                    'quantity' => $quantity,
+                    'unit_price' => $price,
+                    'total_price' => $total,
+                    'product_snapshot' => [
+                        'name' => $product->name,
+                        'image' => $product->image,
+                        'unit' => $product->unit,
+                        'slug' => $product->slug,
+                    ],
+                ];
+            }
+
             // The customer who collects pays no delivery fee.
             $deliveryFee = $fulfilmentMethod === 'pickup'
                 ? 0.0
                 : (float) config('dispatch.delivery_fee', 0);
-            $total = $subtotal + $deliveryFee;
+
+            // Redeem inside the placement transaction: a failure later in this
+            // transaction rolls the used_count increment back too.
+            $promotion = null;
+            $discountCents = 0;
+            if (! empty($validated['promotion_code'])) {
+                [$promotion, $discountCents] = $this->redeemPromotion($validated['promotion_code'], $subtotal);
+            }
+            $discount = $discountCents / 100;
+            $total = max(0.0, $subtotal + $deliveryFee - $discount);
 
             // Retry order number generation on collision. The insert runs in a
             // nested transaction (savepoint) so a duplicate-key rollback doesn't
@@ -116,14 +153,17 @@ class OrderIntake
             do {
                 $orderNumber = 'CS-'.now()->format('Ymd').'-'.strtoupper(Str::random(4));
                 try {
-                    $order = DB::transaction(function () use ($orderNumber, $customer, $fulfillmentStore, $validated, $subtotal, $deliveryFee, $total, $fulfilmentMethod) {
+                    $order = DB::transaction(function () use ($orderNumber, $idempotencyKey, $customer, $fulfillmentStore, $validated, $subtotal, $deliveryFee, $discount, $total, $fulfilmentMethod, $promotion) {
                         return Order::create([
                             'order_number' => $orderNumber,
+                            'idempotency_key' => $idempotencyKey ?: null,
                             'customer_id' => $customer->id,
                             'store_id' => $fulfillmentStore->id,
                             'status' => OrderStatus::Pending,
                             'payment_status' => PaymentStatus::Pending,
                             'payment_method' => $validated['payment_method'] ?? 'cash_on_delivery',
+                            'promotion_id' => $promotion?->id,
+                            'promotion_code' => $promotion?->code,
                             'fulfilment_method' => $fulfilmentMethod,
                             'delivery_address' => $fulfilmentMethod === 'delivery' ? $validated['delivery_address'] : null,
                             'delivery_latitude' => $fulfilmentMethod === 'delivery' ? $validated['delivery_latitude'] : null,
@@ -131,6 +171,7 @@ class OrderIntake
                             'delivery_notes' => $validated['delivery_notes'] ?? null,
                             'subtotal' => $subtotal,
                             'delivery_fee' => $deliveryFee,
+                            'discount' => $discount,
                             'total' => $total,
                         ]);
                     });
@@ -149,20 +190,22 @@ class OrderIntake
                 $order->items()->create($oi);
             }
 
-            // Validate real availability (stock minus reservations held by
-            // other in-flight orders) under a row lock.
-            $stockViolations = [];
-            foreach ($consolidated as $productId => $quantity) {
-                $sp = StoreProduct::where('store_id', $fulfillmentStore->id)
-                    ->where('product_id', $productId)
-                    ->lockForUpdate()
-                    ->first();
-                $available = $sp ? ($sp->stock_quantity - ($sp->reserved_quantity ?? 0)) : 0;
-                if (! $sp || $available < $quantity) {
-                    $product = Product::find($productId);
-                    $stockViolations[] = ($product?->name ?? "Product #{$productId}")." (requested {$quantity}, available ".max(0, $available).')';
-                }
+            if ($promotion !== null) {
+                PromotionRedemption::create([
+                    'promotion_id' => $promotion->id,
+                    'order_id' => $order->id,
+                    'customer_id' => $customer->id,
+                    'discount_cents' => $discountCents,
+                ]);
             }
+
+            // Validate real availability (stock minus reservations held by
+            // other in-flight orders) under a row lock. Pickup orders hold
+            // their stock from placement; delivery orders reserve at claim.
+            $stockViolations = $fulfilmentMethod === 'pickup'
+                ? $this->reservations->reserve($order)
+                : $this->reservations->availability($order);
+
             if (! empty($stockViolations)) {
                 throw new \InvalidArgumentException('Insufficient stock: '.implode('; ', $stockViolations));
             }
@@ -209,5 +252,66 @@ class OrderIntake
                 storeId: $dispatchResult['store_id'] ?? null,
             );
         });
+    }
+
+    /**
+     * Redeem a promotion for this order inside the placement transaction.
+     * The conditional UPDATE keeps the max_uses cap race-safe; the redemption
+     * row ties the use to the order so cancellation can release it.
+     *
+     * @return array{0: Promotion, 1: int} the promotion and discount in cents
+     */
+    private function redeemPromotion(string $code, float $subtotal): array
+    {
+        $promo = Promotion::where('code', strtoupper(trim($code)))
+            ->where('is_active', true)
+            ->first();
+
+        if (! $promo) {
+            throw new \InvalidArgumentException('Invalid promo code');
+        }
+
+        if ($promo->expires_at && $promo->expires_at->isPast()) {
+            throw new \InvalidArgumentException('Promo code expired');
+        }
+
+        $subtotalCents = (int) round($subtotal * 100);
+
+        if ($subtotalCents < (int) $promo->min_order_cents) {
+            throw new \InvalidArgumentException(
+                'Order does not meet the promo minimum of R'.number_format($promo->min_order_cents / 100, 2)
+            );
+        }
+
+        $redeemed = Promotion::where('id', $promo->id)
+            ->when($promo->max_uses !== null, fn ($query) => $query->where('used_count', '<', $promo->max_uses))
+            ->increment('used_count');
+
+        if ($redeemed === 0) {
+            throw new \InvalidArgumentException('Promo code fully redeemed');
+        }
+
+        $discountCents = $promo->type === 'percentage'
+            ? (int) floor($subtotalCents * (int) $promo->value / 100)
+            : (int) $promo->value;
+
+        return [$promo, min($discountCents, $subtotalCents)];
+    }
+
+    /**
+     * Shape a replayed order like a fresh placement so the client can render
+     * the same confirmation without re-dispatching or re-reserving stock.
+     */
+    private function replay(Order $order): OrderIntakeResult
+    {
+        return new OrderIntakeResult(
+            order: $order,
+            dispatchStatus: $order->fulfilment_method === 'pickup'
+                ? 'pickup'
+                : ($order->rider_id !== null ? 'assigned' : 'retrying'),
+            claimLatencyMs: null,
+            riderId: $order->rider_id,
+            storeId: $order->store_id,
+        );
     }
 }

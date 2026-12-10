@@ -253,6 +253,64 @@ export const BRAND_STATE_LIST: readonly BrandState[] = [
   "error",
 ];
 
+/**
+ * Calibration record from the upstream brand study behind these morphs. Each
+ * target was tested at shapeIndex 0, 1 and 2 against the master S to remove
+ * mid-morph rotation; these are the winners and the reason. Do not "tidy" a
+ * shapeIndex without re-running that comparison.
+ */
+export interface MorphCalibration {
+  shapeIndex: 0 | 1 | 2;
+  map: "position" | "complexity" | "size";
+  type: "rotational" | "linear";
+  notes: string;
+}
+
+export const MORPH_CALIBRATION: Record<BrandState, MorphCalibration> = {
+  idle: {
+    shapeIndex: 0,
+    map: "position",
+    type: "rotational",
+    notes: "Master S anchor 0 sits at the top-right tip (249,12); rotational return prevents waist pinch.",
+  },
+  nxiba: {
+    shapeIndex: 0,
+    map: "position",
+    type: "rotational",
+    notes: "Hanger hook upper-right (164,24) aligns with S top-right (249,12); index 1 twists the collar 45°.",
+  },
+  fuel: {
+    shapeIndex: 1,
+    map: "position",
+    type: "rotational",
+    notes: "Index 1 aligns the droplet apex with the S upper arch crest for vertical consolidation without spin.",
+  },
+  express: {
+    shapeIndex: 0,
+    map: "position",
+    type: "linear",
+    notes: "Direct 1:1 minim topology snap; linear mapping preserves the italic S spine cleanly.",
+  },
+  loading: {
+    shapeIndex: 0,
+    map: "position",
+    type: "rotational",
+    notes: "Stroke-dasharray draw-on on the exact master S path + staggered six-bar sunrise pulse.",
+  },
+  success: {
+    shapeIndex: 0,
+    map: "position",
+    type: "rotational",
+    notes: "Checkmark upper-right tip (218,20) maps to S tip (249,12); zero kink at the vertex.",
+  },
+  error: {
+    shapeIndex: 0,
+    map: "position",
+    type: "linear",
+    notes: "Static desaturated master S; zero motion, instant snap to slate gray.",
+  },
+};
+
 
 const cache = new Map<string, (t: number) => string>();
 

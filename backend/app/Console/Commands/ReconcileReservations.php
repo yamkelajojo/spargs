@@ -2,10 +2,9 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\OrderStatus;
 use App\Models\StoreProduct;
+use App\Services\StockReservationService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Reservation ledger reconciliation.
@@ -27,22 +26,14 @@ class ReconcileReservations extends Command
 
     protected $description = 'Recompute store_product reserved_quantity from in-flight orders and correct drift';
 
+    public function __construct(private StockReservationService $reservations)
+    {
+        parent::__construct();
+    }
+
     public function handle(): int
     {
-        $activeStatuses = [
-            OrderStatus::Confirmed->value,
-            OrderStatus::Preparing->value,
-            OrderStatus::OutForDelivery->value,
-        ];
-
-        $expected = DB::table('order_items')
-            ->join('orders', 'order_items.order_id', '=', 'orders.id')
-            ->whereIn('orders.status', $activeStatuses)
-            ->whereNull('order_items.bought_at')
-            ->whereNotNull('order_items.store_product_id')
-            ->groupBy('order_items.store_product_id')
-            ->select('order_items.store_product_id', DB::raw('SUM(order_items.quantity) as expected_reserved'))
-            ->pluck('expected_reserved', 'store_product_id');
+        $expected = $this->reservations->expectedReservations();
 
         $storeProducts = StoreProduct::query()
             ->where(function ($q) use ($expected) {

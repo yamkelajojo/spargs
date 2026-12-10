@@ -352,6 +352,40 @@ class SalesAndBannersTest extends TestCase
             ->assertJsonPath('data.0.special', null);
     }
 
+    public function test_public_banner_feed_can_be_scoped_to_a_store(): void
+    {
+        $chain = BannerCreative::create([
+            'name' => 'Chain banner', 'store_id' => null, 'created_by' => $this->developer->id, 'status' => 'published',
+            'slides' => [$this->slidePayload()],
+        ]);
+        $storeABanner = BannerCreative::create([
+            'name' => 'Store A banner', 'store_id' => $this->storeA->id, 'created_by' => $this->ownerA->id, 'status' => 'published',
+            'slides' => [$this->slidePayload()],
+        ]);
+        $storeBBanner = BannerCreative::create([
+            'name' => 'Store B banner', 'store_id' => $this->storeB->id, 'created_by' => $this->developer->id, 'status' => 'published',
+            'slides' => [$this->slidePayload()],
+        ]);
+
+        // No store context (generic marketing pages) keeps the full feed.
+        $this->getJson('/api/banners')
+            ->assertStatus(200)
+            ->assertJsonCount(3, 'data');
+
+        // A shopper in store A sees chain-wide banners plus their own store's,
+        // never store B's.
+        $names = collect(
+            $this->getJson('/api/banners?store_id='.$this->storeA->id)
+                ->assertStatus(200)
+                ->assertJsonCount(2, 'data')
+                ->json('data'),
+        )->pluck('name');
+
+        $this->assertTrue($names->contains($chain->name));
+        $this->assertTrue($names->contains($storeABanner->name));
+        $this->assertFalse($names->contains($storeBBanner->name));
+    }
+
     public function test_public_banners_expose_special_summary_for_sale_banners(): void
     {
         $sale = Special::create(array_merge($this->salePayload('linked'), ['store_id' => $this->storeA->id]));

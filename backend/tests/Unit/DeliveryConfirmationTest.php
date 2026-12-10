@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\DeliveryConfirmation;
 use App\Services\OrderStateMachine;
 use App\Services\PaymentStateMachine;
+use App\Services\StockReservationService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -44,7 +45,7 @@ class DeliveryConfirmationTest extends TestCase
         Carbon::setTestNow(Carbon::parse('2026-09-06 12:00:00'));
 
         $this->service = new DeliveryConfirmation(
-            new OrderStateMachine,
+            new OrderStateMachine(new StockReservationService),
             new PaymentStateMachine,
         );
 

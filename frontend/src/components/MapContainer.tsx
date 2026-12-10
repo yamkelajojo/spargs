@@ -26,6 +26,20 @@ export const KOKSTAD_CENTER: [number, number] = [-30.5472, 29.4244];
 const DEFAULT_ZOOM = 12.5;
 
 /**
+ * Laravel serializes `decimal` columns as strings (stores.latitude is
+ * "-30.5472000"), and Leaflet only rejects them at render time. Coerce at this
+ * boundary so every map surface gets its pins and bounds.
+ */
+function toLatLng(point: readonly (number | string)[]): [number, number] | null {
+  if (!Array.isArray(point) || point.length < 2) return null;
+  const latitude = Number(point[0]);
+  const longitude = Number(point[1]);
+  return Number.isFinite(latitude) && Number.isFinite(longitude)
+    ? [latitude, longitude]
+    : null;
+}
+
+/**
  * Spargs-branded store pin: navy teardrop, white locator disc, and the Spargs
  * S over sunrise-orange horizon bars. Replaces Leaflet's default blue marker
  * on every map surface. Geometry and colours come from the canonical brand
@@ -196,11 +210,12 @@ export default function MapContainer({
     markersRef.current = [];
 
     markers.forEach(({ position, popup, tooltip }) => {
-      if (!Array.isArray(position) || position.length < 2 || !Number.isFinite(position[0]) || !Number.isFinite(position[1])) {
+      const latLng = toLatLng(position);
+      if (!latLng) {
         return;
       }
       try {
-        const marker = L.marker(position, { icon: spargsPinIcon(L) }).addTo(
+        const marker = L.marker(latLng, { icon: spargsPinIcon(L) }).addTo(
           map,
         );
         if (popup) marker.bindPopup(popup);
@@ -214,9 +229,9 @@ export default function MapContainer({
     const map = mapInstance.current;
     if (!map || !fitBounds || fitBounds.length === 0) return;
     try {
-      const validBounds = fitBounds.filter(
-        (pt) => Array.isArray(pt) && pt.length >= 2 && Number.isFinite(pt[0]) && Number.isFinite(pt[1]),
-      );
+      const validBounds = fitBounds
+        .map((pt) => toLatLng(pt))
+        .filter((pt): pt is [number, number] => pt !== null);
       if (validBounds.length > 0) {
         map.fitBounds(validBounds, { padding: [50, 50] });
       }

@@ -1,6 +1,6 @@
 'use client'
 
-import { Loader2, AlertCircle } from 'lucide-react'
+import { Loader2, AlertCircle } from '@/components/icons'
 import Modal from './Modal'
 
 /**

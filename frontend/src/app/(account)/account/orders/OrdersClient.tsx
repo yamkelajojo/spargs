@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'motion/react'
-import { ChevronRight, ShoppingBag, Package } from 'lucide-react'
+import { ChevronRight, ShoppingBag, Package } from '@/components/icons'
 import { useAuthStore } from '@/stores/auth-store'
 import { useOrders } from '@/lib/query'
 import EmptyState from '@/components/EmptyState'

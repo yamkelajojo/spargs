@@ -1,0 +1,152 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Enums\UserRole;
+use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Models\PaymentIntent;
+use App\Services\PaymentService;
+use App\Services\StoreContext;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use InvalidArgumentException;
+
+/**
+ * Stripe-shaped payment endpoints. The gateway behind them is simulated in
+ * v1; the HTTP contract stays the same when the real driver lands.
+ */
+class PaymentController extends Controller
+{
+    public function __construct(private PaymentService $payments, private StoreContext $storeContext) {}
+
+    public function createIntent(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'order_id' => 'required|integer|exists:orders,id',
+            'idempotency_key' => 'required|string|max:120',
+            // Deterministic mock hook, mirrors Stripe's test cards.
+            'test_outcome' => 'nullable|in:success,decline',
+        ]);
+
+        $order = Order::findOrFail($validated['order_id']);
+
+        if ($request->user()->cannot('view', $order)) {
+            return response()->json(['message' => 'Not your order'], 403);
+        }
+
+        $metadata = [];
+        if (($validated['test_outcome'] ?? 'success') === 'decline') {
+            $metadata['test_outcome'] = 'decline';
+        }
+
+        try {
+            $intent = $this->payments->createIntent(
+                $order,
+                $request->user(),
+                $validated['idempotency_key'],
+                $metadata,
+            );
+        } catch (InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        } catch (AuthorizationException $e) {
+            return response()->json(['message' => $e->getMessage()], 403);
+        }
+
+        return response()->json(['data' => $intent], 201);
+    }
+
+    public function confirm(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'payment_intent_id' => 'required|string|max:120',
+            'client_secret' => 'required|string|max:255',
+        ]);
+
+        $intent = PaymentIntent::where('provider_intent_id', $validated['payment_intent_id'])
+            ->with('order')
+            ->firstOrFail();
+
+        if ($request->user()->cannot('view', $intent->order)) {
+            return response()->json(['message' => 'Not your order'], 403);
+        }
+
+        try {
+            $intent = $this->payments->confirm($intent, $validated['client_secret'], $request->user());
+        } catch (InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        } catch (AuthorizationException $e) {
+            return response()->json(['message' => $e->getMessage()], 403);
+        }
+
+        return response()->json(['data' => $intent]);
+    }
+
+    public function show(Request $request, string $providerIntentId): JsonResponse
+    {
+        $intent = PaymentIntent::where('provider_intent_id', $providerIntentId)
+            ->with('order')
+            ->firstOrFail();
+
+        // Payment intents carry the client secret: only the paying customer
+        // may read one (OrderPolicy::view also admits the assigned rider).
+        if ((int) $intent->order->customer_id !== (int) $request->user()->id) {
+            return response()->json(['message' => 'Not your order'], 403);
+        }
+
+        return response()->json(['data' => $intent]);
+    }
+
+    /**
+     * Staff-initiated refund. Goes through PaymentStateMachine so the order,
+     * intent and Transaction audit row all move together.
+     */
+    public function refund(Request $request, string $providerIntentId): JsonResponse
+    {
+        $validated = $request->validate([
+            'amount_cents' => 'nullable|integer|min:1',
+        ]);
+
+        $intent = PaymentIntent::where('provider_intent_id', $providerIntentId)
+            ->with('order')
+            ->firstOrFail();
+
+        // Chain-wide refunds are for developers; everyone else must operate
+        // on the store that owns the order.
+        if ($request->user()->role !== UserRole::Developer) {
+            $store = $this->storeContext->resolve($request->user());
+            if ((int) $intent->order->store_id !== (int) $store->id) {
+                return response()->json(['message' => 'Not your store'], 403);
+            }
+        }
+
+        try {
+            $intent = $this->payments->refund(
+                $intent,
+                $validated['amount_cents'] ?? null,
+                $request->user(),
+            );
+        } catch (InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['data' => $intent]);
+    }
+
+    /**
+     * Stripe webhook receiver, wired but disabled in v1.
+     *
+     * TODO(stripe): when the Stripe driver is enabled, verify the
+     * Stripe-Signature header against payments.drivers.stripe.webhook_secret,
+     * then reconcile the PaymentIntent by provider_intent_id.
+     */
+    public function webhook(Request $request): JsonResponse
+    {
+        if (config('payments.default') !== 'stripe') {
+            return response()->json(['message' => 'Stripe webhooks are not enabled in v1.'], 503);
+        }
+
+        return response()->json(['message' => 'Stripe webhook handling is not implemented yet.'], 501);
+    }
+}

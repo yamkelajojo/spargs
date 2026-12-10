@@ -1,5 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useReducer, type ReactNode } from 'react';
-import type { BrandState } from '../../brand/morphs';
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useReducedMotion } from '../shared/useReducedMotion';
 
 export interface MobileGate {
@@ -10,15 +9,7 @@ export interface MobileGate {
 }
 
 export interface MobileBrandValue {
-  state: BrandState;
-  previousState: BrandState;
-  setState: (next: BrandState) => void;
   gate: MobileGate;
-}
-
-interface BrandStatePair {
-  state: BrandState;
-  previousState: BrandState;
 }
 
 /**
@@ -27,9 +18,6 @@ interface BrandStatePair {
  * wrapper, while disabling motion so we never animate on an unconfigured tree.
  */
 const DEFAULT_VALUE: MobileBrandValue = {
-  state: 'idle',
-  previousState: 'idle',
-  setState: () => {},
   gate: {
     prefersReducedMotion: false,
     isLowEndDevice: false,
@@ -40,20 +28,13 @@ const DEFAULT_VALUE: MobileBrandValue = {
 
 const Ctx = createContext<MobileBrandValue>(DEFAULT_VALUE);
 
-export function SpargsBrandProvider({
-  children,
-  initialState = 'idle',
-}: {
-  children: ReactNode;
-  initialState?: BrandState;
-}) {
+/**
+ * Owns only the motion capability gate. Brand state is explicit at each call
+ * site (`<SpargsLogo state={...} />`), so a screen cannot leak a mood into
+ * another part of the app.
+ */
+export function SpargsBrandProvider({ children }: { children: ReactNode }) {
   const prefersReducedMotion = useReducedMotion();
-  const [pair, dispatchState] = useReducer(
-    (current: BrandStatePair, next: BrandState): BrandStatePair =>
-      current.state === next ? current : { state: next, previousState: current.state },
-    { state: initialState, previousState: initialState },
-  );
-  const { state, previousState } = pair;
 
   // Native has no reliable hardwareConcurrency/deviceMemory signal; revisit
   // with expo-device in a later phase. Keeping it false preserves motion.
@@ -68,11 +49,7 @@ export function SpargsBrandProvider({
     [prefersReducedMotion],
   );
 
-  const setState = useCallback((next: BrandState) => dispatchState(next), []);
-  const value = useMemo<MobileBrandValue>(
-    () => ({ state, previousState, setState, gate }),
-    [state, previousState, setState, gate],
-  );
+  const value = useMemo<MobileBrandValue>(() => ({ gate }), [gate]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

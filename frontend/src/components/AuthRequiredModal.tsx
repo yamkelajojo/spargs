@@ -3,7 +3,8 @@
 import { useRef } from 'react'
 import Link from 'next/link'
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
-import { X, Lock, Smartphone } from 'lucide-react'
+import { X, Lock, Smartphone } from '@/components/icons'
+import AppStoreLinks from '@/components/AppStoreLinks'
 import { useDialogFocus } from '@/hooks/useDialogFocus'
 
 interface AuthRequiredModalProps {
@@ -107,24 +108,7 @@ export default function AuthRequiredModal({ open, onClose, redirectTo = '/cart' 
                   <Smartphone size={14} className="text-gray-400" />
                   Prefer your phone? Get the Spargs app.
                 </p>
-                <div className="mt-3 flex items-center justify-center gap-2">
-                  <a
-                    href="https://apps.apple.com/app/spargs"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-full bg-gray-900 px-4 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
-                  >
-                    App Store
-                  </a>
-                  <a
-                    href="https://play.google.com/store/apps/details?id=za.co.spargs.mobile"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-full bg-gray-900 px-4 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
-                  >
-                    Google Play
-                  </a>
-                </div>
+                <AppStoreLinks className="mt-3 justify-center" />
               </div>
             </div>
           </motion.div>

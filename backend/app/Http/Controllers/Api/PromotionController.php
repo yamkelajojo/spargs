@@ -56,35 +56,22 @@ class PromotionController extends Controller
         ]);
     }
 
+    /**
+     * Legacy alias of validate. Redemption is owned by order placement (the
+     * order stores promotion_id/code and a redemption row), so this endpoint
+     * has no side effects: an abandoned checkout no longer burns a use.
+     */
     public function apply(Request $request): JsonResponse
     {
-        $validated = $request->validate(['code' => 'required|string']);
+        $response = $this->validate($request);
 
-        $promo = Promotion::where('code', strtoupper(trim($validated['code'])))
-            ->where('is_active', true)
-            ->first();
-
-        if (! $promo) {
-            return response()->json(['error' => 'Invalid code'], 404);
+        if ($response->getStatusCode() !== 200) {
+            return $response;
         }
 
-        if ($promo->expires_at && $promo->expires_at->isPast()) {
-            return response()->json(['error' => 'Code expired'], 422);
-        }
+        $payload = $response->getData(true);
+        $payload['success'] = true;
 
-        // Atomic bounded redemption: a single conditional UPDATE can never
-        // push used_count past max_uses, no matter how many requests race
-        // here. (A lockForUpdate without a surrounding transaction releases
-        // at implicit autocommit — it protects nothing — and an unchecked
-        // increment() overshoots the cap under concurrency.)
-        $redeemed = Promotion::where('id', $promo->id)
-            ->when($promo->max_uses !== null, fn ($query) => $query->where('used_count', '<', $promo->max_uses))
-            ->increment('used_count');
-
-        if ($redeemed === 0) {
-            return response()->json(['error' => 'Code fully redeemed'], 422);
-        }
-
-        return response()->json(['success' => true, 'code' => $promo->code]);
+        return response()->json($payload);
     }
 }

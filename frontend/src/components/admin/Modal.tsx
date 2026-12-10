@@ -3,7 +3,7 @@
 import { useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
-import { X } from 'lucide-react'
+import { X } from '@/components/icons'
 import { useDialogFocus } from '@/hooks/useDialogFocus'
 
 /**

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import SafeImage from '@/components/SafeImage';
 import { motion } from 'motion/react';
-import { MapPin, Phone, Clock, ArrowRight } from 'lucide-react';
+import { MapPin, Phone, Clock, ArrowRight } from '@/components/icons';
 
 export default function StoreCard({ store }: { store: any }) {
   return (

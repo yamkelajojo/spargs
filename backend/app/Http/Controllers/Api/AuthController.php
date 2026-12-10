@@ -100,7 +100,7 @@ class AuthController extends Controller
             $request->session()->regenerate();
         }
 
-        return response()->json(['user' => $user->load(['rider', 'store']), 'token' => $user->createToken('mobile')->plainTextToken]);
+        return response()->json(['user' => $user->load(['rider', 'store', 'storeStaff.store']), 'token' => $user->createToken('mobile')->plainTextToken]);
     }
 
     public function logout(Request $request): JsonResponse

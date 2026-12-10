@@ -37,6 +37,12 @@
       "expo-secure-store",
       "expo-status-bar",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Spargs uses your location to fill in delivery addresses and to guide riders to customers."
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {
@@ -46,6 +52,7 @@
             "infoPlist": {
               "NSAppTransportSecurity": {
                 "NSAllowsArbitraryLoads": false,
+                "NSAllowsLocalNetworking": true,
                 "NSExceptionDomains": {
                   "localhost": {
                     "NSExceptionAllowsInsecureHTTPLoads": true

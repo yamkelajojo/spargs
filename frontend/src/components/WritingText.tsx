@@ -25,6 +25,7 @@ export default function WritingText({
   const [inView, setInView] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   const hasStarted = useRef(false);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const startReveal = useCallback(() => {
     if (hasStarted.current || !trigger) return;
@@ -39,18 +40,27 @@ export default function WritingText({
 
     const timeout = setTimeout(() => {
       let count = 0;
-      const interval = setInterval(() => {
+      intervalRef.current = setInterval(() => {
         count += 1;
         if (count >= total) {
           setRevealed(total);
-          clearInterval(interval);
+          if (intervalRef.current) clearInterval(intervalRef.current);
+          intervalRef.current = null;
         } else {
           setRevealed(count);
         }
       }, speed);
     }, delay);
 
-    return () => clearTimeout(timeout);
+    // Cleanup must clear BOTH handles: the interval only exists after the
+    // timeout fires, so clearing just the timeout leaks a ticking interval.
+    return () => {
+      clearTimeout(timeout);
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
   }, [text, speed, mode, trigger, delay, shouldReduceMotion]);
 
   useEffect(() => {

@@ -3,10 +3,10 @@
  * to do, optional action button. Replaces the N slightly different
  * "No X" divs across admin screens.
  */
-import type { LucideIcon } from 'lucide-react'
+import type { IconComponent } from '@/components/icons'
 
 interface EmptyStateProps {
-  icon?: LucideIcon
+  icon?: IconComponent
   title: string
   hint?: string
   action?: React.ReactNode

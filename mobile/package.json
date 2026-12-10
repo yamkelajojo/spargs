@@ -40,7 +40,6 @@
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
     "react-native-gesture-handler": "~3.3.0",
-    "react-native-maps": "1.29.11",
     "react-native-pager-view": "9.0.7",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
@@ -89,7 +88,7 @@
       "\\.pmtiles$": "<rootDir>/__mocks__/pmtiles.js"
     },
     "transformIgnorePatterns": [
-      "node_modules/(?!(tamagui|@tamagui|react-native|expo|@expo|@react-native|@react-navigation|@stadiamaps|@maplibre|expo-modules-core|expo-haptics|expo-secure-store|expo-image|expo-blur|expo-location|expo-notifications|expo-font|expo-linear-gradient|expo-asset|expo-constants|expo-file-system|expo-keep-awake|expo-crypto|expo-random|expo-application|expo-device|expo-network|expo-system-ui|expo-web-browser|expo-linking|expo-sharing|expo-print|expo-document-picker|expo-media-library|expo-image-picker|expo-camera|expo-av|expo-video|expo-audio|expo-speech|expo-contacts|expo-calendar|expo-task-manager|expo-background-fetch|expo-sensors|expo-brightness|expo-battery|expo-screen-orientation|expo-updates|expo-splash-screen|expo-dev-client|expo-dev-launcher|expo-dev-menu|expo-build-properties|expo-application|expo-dev-server|expo-dev-client|expo-dev-menu|expo-dev-launcher|react-native-pager-view|react-native-maps)/)"
+      "node_modules/(?!(tamagui|@tamagui|react-native|expo|@expo|@react-native|@react-navigation|@stadiamaps|@maplibre|expo-modules-core|expo-haptics|expo-secure-store|expo-image|expo-blur|expo-location|expo-notifications|expo-font|expo-linear-gradient|expo-asset|expo-constants|expo-file-system|expo-keep-awake|expo-crypto|expo-random|expo-application|expo-device|expo-network|expo-system-ui|expo-web-browser|expo-linking|expo-sharing|expo-print|expo-document-picker|expo-media-library|expo-image-picker|expo-camera|expo-av|expo-video|expo-audio|expo-speech|expo-contacts|expo-calendar|expo-task-manager|expo-background-fetch|expo-sensors|expo-brightness|expo-battery|expo-screen-orientation|expo-updates|expo-splash-screen|expo-dev-client|expo-dev-launcher|expo-dev-menu|expo-build-properties|expo-application|expo-dev-server|expo-dev-client|expo-dev-menu|expo-dev-launcher|react-native-pager-view)/)"
     ]
   },
   "private": true

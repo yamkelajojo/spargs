@@ -15,6 +15,7 @@ import {
   type TextStyle,
   type SemanticTextStyle,
 } from '../typography';
+import { Platform } from 'react-native';
 
 describe('Font Family', () => {
   it('uses the bundled Inter font as primary', () => {
@@ -22,7 +23,7 @@ describe('Font Family', () => {
   });
 
   it('has monospace for technical content', () => {
-    expect(fontFamily.mono).toBe('monospace');
+    expect(fontFamily.mono).toBe(Platform.OS === 'ios' ? 'Menlo' : 'monospace');
   });
 });
 

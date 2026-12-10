@@ -6,6 +6,7 @@ Engineering documentation for the Spargs platform.
 
 - `ferrostar-setup.md` — Ferrostar navigation setup for the mobile app.
 - `routing-valhalla.md` — Valhalla routing service setup and API notes.
+- `architecture-decisions.md` — Structural decisions (SKU-level catalogue, storefront pricing, webhook scope, dispatch rules).
 - `superpowers/plans/2026-11-18-rustgis-tooling.md` — RustGIS tooling plan.
 - `superpowers/specs/2026-11-18-rustgis-tooling-design.md` — RustGIS tooling design.
 - `superpowers/reports/2026-11-18-mobile-map-pmtiles-proof.md` — Offline PMTiles proof on mobile.
