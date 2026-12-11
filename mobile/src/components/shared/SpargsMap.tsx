@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import {
   Camera,
   GeoJSONSource,
@@ -39,6 +39,12 @@ interface SpargsMapProps {
   /** Pan/zoom gestures. Preview maps pass false. */
   interactive?: boolean;
   mapStyle?: string;
+  /**
+   * Android renderer. `texture` is the default because a SurfaceView paints
+   * over sibling React Native overlays (metric chips, waiting banners) and
+   * ignores borderRadius. Rider navigation keeps `surface` for speed.
+   */
+  androidView?: 'surface' | 'texture';
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -98,11 +104,14 @@ export function SpargsMap({
   padding = 40,
   interactive = true,
   mapStyle = OSM_RASTER_STYLE,
+  androidView = 'texture',
   style,
   testID = 'spargs-map',
 }: SpargsMapProps) {
   const cameraRef = useRef<CameraRef>(null);
   const lastFit = useRef<string | null>(null);
+  const [styleLoaded, setStyleLoaded] = useState(false);
+  const [styleFailed, setStyleFailed] = useState(false);
 
   const contentPoints = useMemo(
     () => [...markers.map((marker) => marker.point), ...lines.flatMap((line) => line.points)],
@@ -110,12 +119,10 @@ export function SpargsMap({
   );
   const bounds = useMemo(() => computeBounds(contentPoints), [contentPoints]);
 
-  const viewPadding = {
-    top: padding,
-    right: padding,
-    bottom: padding,
-    left: padding,
-  };
+  const viewPadding = useMemo(
+    () => ({ top: padding, right: padding, bottom: padding, left: padding }),
+    [padding],
+  );
 
   // The native Camera reads this once on mount; later data is fitted through
   // the imperative ref below. Freezing it in a ref keeps re-renders from
@@ -129,71 +136,114 @@ export function SpargsMap({
   // Fit whenever the content changes (data can arrive after mount, e.g. the
   // rider's live position). The key guard skips re-fits when only the array
   // identity changed.
-  useEffect(() => {
+  const fitToBounds = useCallback(() => {
     const camera = cameraRef.current;
     if (!camera || !bounds) return;
 
     const key = bounds.join(',');
     if (lastFit.current === key) return;
-    lastFit.current = key;
 
     const [west, south, east, north] = bounds;
-    if (east - west < 1e-6 && north - south < 1e-6) {
-      camera.easeTo({ center: [west, south], zoom: SINGLE_POINT_ZOOM, duration: FIT_DURATION_MS });
-      return;
+    try {
+      if (east - west < 1e-6 && north - south < 1e-6) {
+        camera.easeTo({ center: [west, south], zoom: SINGLE_POINT_ZOOM, duration: FIT_DURATION_MS });
+      } else {
+        camera.fitBounds(bounds, { padding: viewPadding, duration: FIT_DURATION_MS });
+      }
+      lastFit.current = key;
+    } catch (error) {
+      // The native camera handle can be missing while the map is still
+      // mounting; leave lastFit unset so the next ready event retries instead
+      // of crashing the screen.
+      if (__DEV__) console.warn('[SpargsMap] camera fit skipped:', error);
     }
-    camera.fitBounds(bounds, { padding: viewPadding, duration: FIT_DURATION_MS });
-  }, [bounds, padding]);
+  }, [bounds, viewPadding]);
+
+  // The Map component mounts its native view (and therefore the Camera) only
+  // after layout, so the first effect run sees a null ref. Re-running once the
+  // style has loaded is what actually performs the initial fit.
+  useEffect(() => {
+    if (styleLoaded) fitToBounds();
+  }, [fitToBounds, styleLoaded]);
 
   return (
-    <MapLibreMap
-      testID={testID}
-      style={[styles.map, style]}
-      mapStyle={mapStyle}
-      dragPan={interactive}
-      touchZoom={interactive}
-      doubleTapZoom={interactive}
-      doubleTapHoldZoom={interactive}
-      touchRotate={interactive}
-      touchPitch={interactive}
-      logo={false}
-      compass={false}
-    >
-      <Camera ref={cameraRef} initialViewState={initialViewState.current} minZoom={2} maxZoom={18} />
+    <View style={[styles.map, style]}>
+      <MapLibreMap
+        testID={testID}
+        style={styles.map}
+        mapStyle={mapStyle}
+        androidView={androidView}
+        dragPan={interactive}
+        touchZoom={interactive}
+        doubleTapZoom={interactive}
+        doubleTapHoldZoom={interactive}
+        touchRotate={interactive}
+        touchPitch={interactive}
+        logo={false}
+        compass={false}
+        onDidFinishLoadingStyle={() => {
+          setStyleFailed(false);
+          setStyleLoaded(true);
+        }}
+        onDidFailLoadingMap={() => setStyleFailed(true)}
+      >
+        <Camera ref={cameraRef} initialViewState={initialViewState.current} minZoom={2} maxZoom={18} />
 
-      {lines.map((line) =>
-        line.points.length > 1 ? (
-          <GeoJSONSource key={line.id} id={`spargs-line-${line.id}`} data={lineData(line)}>
-            <Layer
-              id={`spargs-line-${line.id}`}
-              type="line"
-              layout={{ 'line-join': 'round', 'line-cap': 'round' }}
-              paint={{
-                'line-color': line.color,
-                'line-width': line.width ?? 3,
-                ...(line.dashed ? { 'line-dasharray': [2, 2] } : {}),
-              }}
-            />
-          </GeoJSONSource>
-        ) : null,
-      )}
+        {lines.map((line) =>
+          line.points.length > 1 ? (
+            <GeoJSONSource key={line.id} id={`spargs-line-${line.id}`} data={lineData(line)}>
+              <Layer
+                id={`spargs-line-${line.id}`}
+                type="line"
+                layout={{ 'line-join': 'round', 'line-cap': 'round' }}
+                paint={{
+                  'line-color': line.color,
+                  'line-width': line.width ?? 3,
+                  ...(line.dashed ? { 'line-dasharray': [2, 2] } : {}),
+                }}
+              />
+            </GeoJSONSource>
+          ) : null,
+        )}
 
-      {markers.map((marker) => (
-        <Marker
-          key={marker.id}
-          id={marker.id}
-          lngLat={[marker.point.lng, marker.point.lat]}
-          anchor={marker.anchor ?? 'center'}
-        >
-          {marker.children}
-        </Marker>
-      ))}
-    </MapLibreMap>
+        {markers.map((marker) => (
+          <Marker
+            key={marker.id}
+            id={marker.id}
+            lngLat={[marker.point.lng, marker.point.lat]}
+            anchor={marker.anchor ?? 'center'}
+          >
+            {marker.children}
+          </Marker>
+        ))}
+      </MapLibreMap>
+
+      {styleFailed ? (
+        <View pointerEvents="none" style={styles.errorOverlay} accessibilityRole="alert">
+          <Text style={styles.errorText}>Map unavailable</Text>
+        </View>
+      ) : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   map: {
     flex: 1,
+  },
+  errorOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+  },
+  errorText: {
+    color: '#fff',
+    fontSize: 13,
+    fontWeight: '600',
   },
 });

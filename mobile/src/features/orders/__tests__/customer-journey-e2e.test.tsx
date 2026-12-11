@@ -20,6 +20,7 @@ const mockGoBack = jest.fn();
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ goBack: mockGoBack }),
   useRoute: () => ({ params: { orderId: 42 } }),
+  useIsFocused: () => true,
 }));
 
 const baseOrder: ApiOrder = {

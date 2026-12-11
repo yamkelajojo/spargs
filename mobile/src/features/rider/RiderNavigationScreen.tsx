@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
-import { Alert, FlatList, Text, View, useWindowDimensions } from 'react-native';
+import { Alert, AccessibilityInfo, FlatList, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
@@ -8,6 +8,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import * as Location from 'expo-location';
 import type { LocationObject, LocationSubscription } from 'expo-location';
 import * as Speech from 'expo-speech';
+import { useKeepAwake } from 'expo-keep-awake';
 import { Map as MapLibreMap, Marker } from '@maplibre/maplibre-react-native';
 import {
   FerrostarProvider,
@@ -26,7 +27,7 @@ import {
   NavigationPuck,
   useCamera,
 } from '@stadiamaps/ferrostar-maplibre-react-native';
-import { WaypointKind } from '@stadiamaps/ferrostar-uniffi-react-native';
+import { WaypointKind, TripState_Tags } from '@stadiamaps/ferrostar-uniffi-react-native';
 import {
   Map,
   MapPin,
@@ -185,8 +186,23 @@ function RiderNavigationInner({ locationProvider }: InnerProps) {
   // Keep the loading surface up until the first route is actually started;
   // mounting NavigationMap earlier would show an empty map during the fix.
   const [navReady, setNavReady] = useState(false);
+  const [arrived, setArrived] = useState(false);
   const [mapStyle, setMapStyle] = useState<string | null>(null);
   const [mapStyleError, setMapStyleError] = useState(false);
+
+  // Ferrostar reports arrival through the trip state, but `useNavigationState`
+  // does not expose it. Listen directly so the rider gets an explicit
+  // "arrived" cue (and an announcement) instead of the screen silently
+  // returning to the destination step.
+  useEffect(() => {
+    const listenerId = core.addStateListener((state) => {
+      if (state.tripState?.tag === TripState_Tags.Complete) {
+        setArrived(true);
+        AccessibilityInfo.announceForAccessibility('Arrived at the delivery location');
+      }
+    });
+    return () => core.removeStateListener(listenerId);
+  }, [core]);
 
   useEffect(() => {
     let active = true;
@@ -399,6 +415,7 @@ function RiderNavigationInner({ locationProvider }: InnerProps) {
       storeName={storeName}
       deliveryLat={deliveryLat}
       deliveryLng={deliveryLng}
+      arrived={arrived}
       onEndNavigation={endNavigation}
       onMarkDelivered={onMarkDelivered}
     />
@@ -410,6 +427,7 @@ interface RiderNavigationMapProps {
   storeName?: string;
   deliveryLat?: number;
   deliveryLng?: number;
+  arrived: boolean;
   onEndNavigation: () => void;
   onMarkDelivered: () => void;
 }
@@ -419,13 +437,20 @@ function RiderNavigationMap({
   storeName,
   deliveryLat,
   deliveryLng,
+  arrived,
   onEndNavigation,
   onMarkDelivered,
 }: RiderNavigationMapProps) {
+  // Turn-by-turn guidance is useless with the screen asleep mid-ride.
+  useKeepAwake();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
   const core = useFerrostar();
+  const [mapFailed, setMapFailed] = useState(false);
+  // Remounting the map is the only reliable retry when the native style
+  // failed to load once; MapLibre caches the failure on the view instance.
+  const [mapInstance, setMapInstance] = useState(0);
   const {
     cameraChange,
     cameraMode,
@@ -465,6 +490,7 @@ function RiderNavigationMap({
   return (
     <View testID="rider-navigation-screen" style={{ flex: 1, backgroundColor: theme.colors.background.primary }}>
       <MapLibreMap
+        key={mapInstance}
         testID="navigation-map"
         style={{ flex: 1 }}
         mapStyle={mapStyle}
@@ -472,6 +498,7 @@ function RiderNavigationMap({
         compass={false}
         logo={false}
         onRegionIsChanging={cameraChange}
+        onDidFailLoadingMap={() => setMapFailed(true)}
       >
         <NavigationCamera layout="dynamic" />
         <NavigationPuck />
@@ -502,6 +529,59 @@ function RiderNavigationMap({
           </Marker>
         )}
       </MapLibreMap>
+
+      {mapFailed ? (
+        <View
+          accessibilityRole="alert"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: semanticSpacing.screenPadding,
+            backgroundColor: 'rgba(0, 0, 0, 0.45)',
+          }}
+        >
+          <Text
+            style={{
+              ...textStyle.body,
+              color: '#fff',
+              marginBottom: spacing.xs,
+              textAlign: 'center',
+            }}
+          >
+            Map unavailable — follow the voice guidance
+          </Text>
+          <TactilePressable
+            accessibilityLabel="Retry map"
+            accessibilityRole="button"
+            onPress={() => {
+              setMapFailed(false);
+              setMapInstance((instance) => instance + 1);
+            }}
+            style={{
+              minHeight: hitTarget.minimum,
+              paddingHorizontal: semanticSpacing.cardPadding,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: semanticRadius.button,
+              backgroundColor: theme.colors.action.primary.background,
+            }}
+          >
+            <Text
+              style={{
+                ...textStyle.buttonPrimary,
+                color: theme.colors.action.primary.foreground,
+              }}
+            >
+              Retry map
+            </Text>
+          </TactilePressable>
+        </View>
+      ) : null}
 
       <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
         <View
@@ -680,6 +760,30 @@ function RiderNavigationMap({
             backgroundColor: theme.colors.background.primary,
           }}
         >
+          {arrived ? (
+            <View
+              accessibilityRole="alert"
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: spacing.xs,
+                marginBottom: spacing.xs,
+                paddingVertical: spacing.xxs,
+              }}
+            >
+              <MapPin size={16} color={theme.colors.text.brand} />
+              <Text
+                style={{
+                  ...textStyle.bodySmall,
+                  color: theme.colors.text.brand,
+                  fontWeight: '600',
+                  flexShrink: 1,
+                }}
+              >
+                Arrived — hand the order over, then mark it delivered
+              </Text>
+            </View>
+          ) : null}
           <View
             style={{
               flexDirection: 'row',

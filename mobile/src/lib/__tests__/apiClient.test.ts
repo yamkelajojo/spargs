@@ -15,11 +15,13 @@ jest.mock('../storage', () => ({
 const mockStorage = storage as jest.Mocked<typeof storage>;
 
 describe('apiClient config', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
     mockStorage.get.mockResolvedValue(null);
     mockStorage.set.mockResolvedValue(undefined);
     mockStorage.remove.mockResolvedValue(undefined);
+    // The base URL is memoised module-wide; clear it so each case starts fresh.
+    await resetApiClient();
   });
 
   it('returns default URL when nothing is configured', async () => {

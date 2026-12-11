@@ -51,19 +51,34 @@ export function makeRouteProvider(apiBaseUrl: string): RouteProvider {
 
 /**
  * Map an Expo `getCurrentPositionAsync` / watch fix onto Ferrostar's
- * `UserLocation`. Speed and course-over-ground are intentionally left unset —
- * we do not request them from the platform. The `as unknown as` cast matches
- * the upstream example, where the generated UniFFI record is nominal.
+ * `UserLocation`.
+ *
+ * Expo reports heading in degrees clockwise from true north (the same
+ * convention as Ferrostar) and speed in metres per second. Both are nullable,
+ * and Android reports -1 while unavailable/stationary, so meaningless values
+ * are dropped. Setting the course matters: without it the navigation camera
+ * has no travel direction and stays north-up instead of the rider's heading.
+ * The `as unknown as` cast matches the upstream example, where the generated
+ * UniFFI record is nominal.
  */
 export function buildUserLocation(position: LocationObject): UserLocation {
+  const { coords } = position;
+  const { heading, speed } = coords;
+
   return {
     coordinates: {
-      lat: position.coords.latitude,
-      lng: position.coords.longitude,
+      lat: coords.latitude,
+      lng: coords.longitude,
     },
-    horizontalAccuracy: position.coords.accuracy ?? 0,
-    courseOverGround: undefined,
-    speed: undefined,
+    horizontalAccuracy: coords.accuracy ?? 0,
+    courseOverGround:
+      heading != null && Number.isFinite(heading) && heading >= 0
+        ? { degrees: heading }
+        : undefined,
+    speed:
+      speed != null && Number.isFinite(speed) && speed >= 0
+        ? { value: speed }
+        : undefined,
     timestamp: new Date(position.timestamp),
   } as unknown as UserLocation;
 }

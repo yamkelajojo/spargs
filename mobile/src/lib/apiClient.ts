@@ -10,6 +10,47 @@ import Constants from 'expo-constants';
 // 10.0.2.2 only works on Android emulator
 const DEFAULT_API_URL = 'http://10.0.2.2:8000/api';
 
+/** Endpoints are joined with `/...`, so a trailing slash would produce `//`. */
+function normaliseApiBaseUrl(url: string): string {
+  const trimmed = url.trim();
+  if (!trimmed) return DEFAULT_API_URL;
+  return trimmed.replace(/\/+$/, '');
+}
+
+/**
+ * Host part of a manifest value. Handles full URLs (`exp://192.168.0.5:8081`),
+ * `host:port` pairs and bracketed IPv6 literals (`[fe80::1]:8081`).
+ */
+function extractHost(raw: string): string | null {
+  if (raw.includes('://')) {
+    try {
+      return new URL(raw).hostname || null;
+    } catch {
+      return null;
+    }
+  }
+  if (raw.startsWith('[')) {
+    const end = raw.indexOf(']');
+    return end > 1 ? raw.slice(1, end) : null;
+  }
+  return raw.split(':')[0] || null;
+}
+
+/** Reject loopback/emulator-only hosts: they are meaningless from a device. */
+function isUsableRemoteHost(host: string): boolean {
+  const lower = host.toLowerCase();
+  if (lower === 'localhost' || lower === '127.0.0.1' || lower === '::1' || lower === '10.0.2.2') {
+    return false;
+  }
+  // Require a dotted IPv4/hostname or an IPv6 literal with colons.
+  return host.includes('.') || host.includes(':');
+}
+
+/** Build `host:port`, keeping IPv6 literals bracketed inside a URL authority. */
+function formatHostPort(host: string, port: number): string {
+  return host.includes(':') ? `[${host}]:${port}` : `${host}:${port}`;
+}
+
 /**
  * Extract the Metro bundler host IP from the Expo manifest.
  * When running via `exp://192.168.x.x:8081`, the manifest contains the host.
@@ -33,30 +74,8 @@ function getMetroHostIp(): string | null {
 
     for (const raw of candidates) {
       if (!raw) continue;
-      try {
-        // raw may be "192.168.0.149:8081" or "exp://192.168.0.149:8081" or full URL
-        if (raw.includes('://')) {
-          const url = new URL(raw);
-          const host = url.hostname;
-          if (host && host !== 'localhost' && host !== '127.0.0.1' && host !== '10.0.2.2') {
-            return host;
-          }
-        } else {
-          const host = raw.split(':')[0];
-          if (host && host !== 'localhost' && host !== '127.0.0.1' && host !== '10.0.2.2') {
-            // basic IP/host validation
-            if (host.includes('.') || host.includes(':')) return host;
-          }
-        }
-      } catch {}
-    }
-
-    // Last fallback: try bundleUrl as URL string
-    const bundleUrl = (Constants as any).manifest?.bundleUrl;
-    if (bundleUrl) {
-      const url = new URL(bundleUrl);
-      const host = url.hostname;
-      if (host && host !== 'localhost' && host !== '127.0.0.1') {
+      const host = extractHost(raw);
+      if (host && isUsableRemoteHost(host)) {
         return host;
       }
     }
@@ -96,12 +115,12 @@ async function getConfiguredApiUrl(): Promise<string> {
   const metroIp = getMetroHostIp();
   if (metroIp) {
     console.log('[API] Auto-detected Metro host:', metroIp);
-    return `http://${metroIp}:8000/api`;
+    return normaliseApiBaseUrl(`http://${formatHostPort(metroIp, 8000)}/api`);
   }
 
   // 4. Check env var (fallback if auto-detect failed)
   if (process.env.EXPO_PUBLIC_API_URL) {
-    return process.env.EXPO_PUBLIC_API_URL;
+    return normaliseApiBaseUrl(process.env.EXPO_PUBLIC_API_URL);
   }
 
   // 5. Platform-specific defaults
@@ -117,11 +136,15 @@ async function getConfiguredApiUrl(): Promise<string> {
 }
 
 export async function setApiBaseUrl(url: string): Promise<void> {
-  await storage.set(STORAGE_KEYS.apiBaseUrl, url);
+  const normalised = normaliseApiBaseUrl(url);
+  await storage.set(STORAGE_KEYS.apiBaseUrl, normalised);
+  // Rebuild the client so the next request actually uses the new origin
+  // instead of the one captured when the app booted.
+  await resetApiClient();
 }
 
 export async function getApiBaseUrl(): Promise<string> {
-  return getConfiguredApiUrl();
+  return getApiBaseUrlPromise();
 }
 
 // Lazy initialization - will be resolved on first API call
@@ -132,10 +155,18 @@ let apiBaseUrlPromise: Promise<string> | null = null;
 let resolvedApiBaseUrl: string | null = null;
 function getApiBaseUrlPromise(): Promise<string> {
   if (!apiBaseUrlPromise) {
-    apiBaseUrlPromise = getConfiguredApiUrl().then((url) => {
-      resolvedApiBaseUrl = url;
-      return url;
-    });
+    apiBaseUrlPromise = getConfiguredApiUrl()
+      .then((url) => {
+        const normalised = normaliseApiBaseUrl(url);
+        resolvedApiBaseUrl = normalised;
+        return normalised;
+      })
+      .catch((error) => {
+        // A rejected promise would otherwise be cached forever, poisoning
+        // every later request. Clear it so the next call can retry.
+        apiBaseUrlPromise = null;
+        throw error;
+      });
   }
   return apiBaseUrlPromise;
 }
@@ -266,12 +297,13 @@ export async function getApi(): Promise<ApiClient> {
   return client;
 }
 
-// Reset client when API URL changes
+// Reset client when API URL changes. Resolution stays lazy: the next request
+// re-reads storage, so a reset never bakes in whatever config existed at the
+// moment of the reset (and tests can reset between cases without side effects).
 export async function resetApiClient(): Promise<void> {
   client = null;
   apiBaseUrlPromise = null;
   resolvedApiBaseUrl = null;
-  await getApi(); // Re-initialize
 }
 
 // Force token refresh (call after successful login or when needed)

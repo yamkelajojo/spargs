@@ -116,33 +116,38 @@ export function RouteExplorerScreen() {
     }
   }, [effectiveGeometry, geometryPrecision, fetchedGeometryPrecision, effectiveSource]);
 
-  const markers: SpargsMapMarker[] = [
-    {
-      id: 'store',
-      point: storePoint!,
-      anchor: 'bottom',
-      children: <StorePin size={28} />,
-    },
-    {
-      id: 'delivery',
-      point: deliveryPoint!,
-      anchor: 'center',
-      children: <View style={[styles.markerDot, { backgroundColor: brand.success }]} />,
-    },
-  ];
+  const markers: SpargsMapMarker[] =
+    storePoint && deliveryPoint
+      ? [
+          {
+            id: 'store',
+            point: storePoint,
+            anchor: 'bottom',
+            children: <StorePin size={28} />,
+          },
+          {
+            id: 'delivery',
+            point: deliveryPoint,
+            anchor: 'center',
+            children: <View style={[styles.markerDot, { backgroundColor: brand.success }]} />,
+          },
+        ]
+      : [];
 
   const lines: SpargsMapLine[] =
-    routePoints.length > 1
-      ? [{ id: 'route', points: routePoints, color: brand.orange, width: 4 }]
-      : [
-          {
-            id: 'direct',
-            points: [storePoint!, deliveryPoint!],
-            color: brand.orange,
-            width: 2,
-            dashed: true,
-          },
-        ];
+    storePoint && deliveryPoint
+      ? routePoints.length > 1
+        ? [{ id: 'route', points: routePoints, color: brand.orange, width: 4 }]
+        : [
+            {
+              id: 'direct',
+              points: [storePoint, deliveryPoint],
+              color: brand.orange,
+              width: 2,
+              dashed: true,
+            },
+          ]
+      : [];
 
   // Progress animation — 2.5s from 0 to 1
   useEffect(() => {
@@ -190,9 +195,6 @@ export function RouteExplorerScreen() {
           paddingTop: topInset,
         },
       ]}
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={`${storeName} to delivery route preview. ${effectiveDistanceKm != null ? `${formatNumeric(effectiveDistanceKm, 1)} km, ` : ''}${effectiveDurationMinutes != null ? `${effectiveDurationMinutes} minutes.` : ''}`}
     >
       {/* Header */}
       <View style={styles.headerRow}>

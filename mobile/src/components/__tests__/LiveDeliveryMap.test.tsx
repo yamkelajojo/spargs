@@ -6,6 +6,10 @@ jest.mock('../../lib/apiClient', () => ({
   fetchOrderRiderLocation: jest.fn().mockResolvedValue(null),
 }));
 
+jest.mock('@react-navigation/native', () => ({
+  useIsFocused: () => true,
+}));
+
 jest.mock('react-native-reanimated', () => {
   const React = require('react');
   const Easing = {

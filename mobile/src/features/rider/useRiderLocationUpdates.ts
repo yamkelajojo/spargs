@@ -14,6 +14,10 @@ const LOCATION_ACCURACY = Location.Accuracy.Balanced;
  */
 export function useRiderLocationUpdates() {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // A GPS fix plus POST can outlast the 30 s interval (or the effect can
+  // restart while a request is in flight). Without this guard those runs pile
+  // up and send duplicate/stale positions for the same delivery.
+  const sendingRef = useRef(false);
 
   const { data: activeDeliveries = [] } = useQuery({
     queryKey: queryKeys.activeDeliveries,
@@ -37,6 +41,8 @@ export function useRiderLocationUpdates() {
     }
 
     const sendLocation = async () => {
+      if (sendingRef.current) return;
+      sendingRef.current = true;
       try {
         const { status } = await Location.getForegroundPermissionsAsync();
         if (status !== 'granted') return;
@@ -46,6 +52,8 @@ export function useRiderLocationUpdates() {
         await sendRiderLocation(location.coords.latitude, location.coords.longitude, location.coords.accuracy ?? undefined, orderIds);
       } catch (err) {
         console.warn('[RiderLocation] Failed to send location update:', err);
+      } finally {
+        sendingRef.current = false;
       }
     };
 

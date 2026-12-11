@@ -75,33 +75,38 @@ export function RouteMap({
     }
   }, [geometry, geometryPrecision, source]);
 
-  const markers: SpargsMapMarker[] = [
-    {
-      id: 'store',
-      point: storePoint!,
-      anchor: 'bottom',
-      children: <StorePin size={28} />,
-    },
-    {
-      id: 'delivery',
-      point: deliveryPoint!,
-      anchor: 'center',
-      children: <View style={[styles.markerDot, { backgroundColor: brand.success }]} />,
-    },
-  ];
+  const markers: SpargsMapMarker[] =
+    storePoint && deliveryPoint
+      ? [
+          {
+            id: 'store',
+            point: storePoint,
+            anchor: 'bottom',
+            children: <StorePin size={28} />,
+          },
+          {
+            id: 'delivery',
+            point: deliveryPoint,
+            anchor: 'center',
+            children: <View style={[styles.markerDot, { backgroundColor: brand.success }]} />,
+          },
+        ]
+      : [];
 
   const lines: SpargsMapLine[] =
-    routePoints.length > 1
-      ? [{ id: 'route', points: routePoints, color: brand.primary, width: 4 }]
-      : [
-          {
-            id: 'direct',
-            points: [storePoint!, deliveryPoint!],
-            color: brand.primary,
-            width: 2,
-            dashed: true,
-          },
-        ];
+    storePoint && deliveryPoint
+      ? routePoints.length > 1
+        ? [{ id: 'route', points: routePoints, color: brand.primary, width: 4 }]
+        : [
+            {
+              id: 'direct',
+              points: [storePoint, deliveryPoint],
+              color: brand.primary,
+              width: 2,
+              dashed: true,
+            },
+          ]
+      : [];
 
   // If no coordinates available, show a fallback info card
   if (!hasCoords) {

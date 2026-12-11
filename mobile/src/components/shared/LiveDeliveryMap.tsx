@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { SpargsMap, type SpargsMapLine, type SpargsMapMarker } from './SpargsMap';
 import { StorePin } from './StorePin';
 import { useQuery } from '@tanstack/react-query';
@@ -67,6 +68,11 @@ export function LiveDeliveryMap({
 }: LiveDeliveryMapProps) {
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
+  // React Navigation keeps covered screens mounted, so polling must pause
+  // while another screen is on top — otherwise tracking keeps hitting the API
+  // (and the rider keeps moving) behind the user's back.
+  const isFocused = useIsFocused();
+  const isTracking = isFocused && orderStatus === 'out_for_delivery';
 
   // Normalise the two fixed endpoints once. Everything downstream (geometry
   // fetch, bounding region, markers, polylines) uses these numeric pairs, so a
@@ -85,18 +91,18 @@ export function LiveDeliveryMap({
     return rawDeliveryPoint;
   }, [rawDeliveryPoint?.lat, rawDeliveryPoint?.lng, storePoint?.lat, storePoint?.lng]);
 
-  // Poll rider location — stop when screen loses focus
+  // Poll rider location — stop when the screen loses focus
   const { data: riderLocation } = useQuery({
     queryKey: [...queryKeys.order(orderId), 'rider-location'],
     queryFn: () => fetchOrderRiderLocation(orderId),
-    refetchInterval: orderStatus === 'out_for_delivery' ? LOCATION_POLL_MS : false,
+    refetchInterval: isTracking ? LOCATION_POLL_MS : false,
     refetchIntervalInBackground: false,
   });
 
   const { data: riderTrail } = useQuery({
     queryKey: [...queryKeys.order(orderId), 'rider-trail'],
     queryFn: () => fetchOrderRiderTrail(orderId),
-    refetchInterval: orderStatus === 'out_for_delivery' ? LOCATION_POLL_MS : false,
+    refetchInterval: isTracking ? LOCATION_POLL_MS : false,
     refetchIntervalInBackground: false,
     enabled: orderStatus === 'out_for_delivery' || orderStatus === 'delivered',
   });
@@ -121,13 +127,24 @@ export function LiveDeliveryMap({
   const effectiveDistanceKm = distanceKm ?? fetchedRoute?.distance_km
   const effectiveDurationMinutes = durationMinutes ?? fetchedRoute?.duration_minutes
 
-  // Compute staleness from recorded_at
-  const isStale = useMemo(() => {
-    if (!riderLocation?.recorded_at) return false;
-    return Date.now() - new Date(riderLocation.recorded_at).getTime() > STALE_THRESHOLD_MS;
-  }, [riderLocation]);
-
+  // Compute staleness from recorded_at. `Date.now()` alone would freeze the
+  // verdict at render time, so a clock ticks while tracking is live and the
+  // badge flips to STALE when the rider stops reporting.
   const hasRider = riderLocation != null;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!isTracking) return;
+    const timer = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(timer);
+  }, [isTracking]);
+
+  const isStale = useMemo(() => {
+    const recordedAt = riderLocation?.recorded_at;
+    if (!recordedAt) return false;
+    const recordedMs = new Date(recordedAt).getTime();
+    if (!Number.isFinite(recordedMs)) return false;
+    return now - recordedMs > STALE_THRESHOLD_MS;
+  }, [riderLocation, now]);
 
   // Animated rider marker
   const riderOpacity = useSharedValue(riderLocation ? 1 : 0);
@@ -145,6 +162,16 @@ export function LiveDeliveryMap({
       }
     }
   }, [riderLocation, reducedMotion]);
+
+  // Cancel marker animations on unmount; reanimated keeps them scheduled
+  // otherwise, which leaks work into the next screen that reuses the values.
+  useEffect(
+    () => () => {
+      cancelAnimation(riderOpacity);
+      cancelAnimation(riderScale);
+    },
+    [riderOpacity, riderScale],
+  );
 
   // Pulse animation when rider is live and not stale
   useEffect(() => {
@@ -184,12 +211,19 @@ export function LiveDeliveryMap({
   const trailPoints = useMemo<LatLng[]>(() => {
     if (riderTrail?.geometry) {
       try {
-        return decodePolyline(riderTrail.geometry, riderTrail.geometry_precision);
-      } catch {
+        const decoded = decodePolyline(riderTrail.geometry, riderTrail.geometry_precision);
+        const finite = decoded.filter(
+          (point) => Number.isFinite(point.lat) && Number.isFinite(point.lng),
+        );
         // Keep the sampled GPS trace visible if the matched shape is invalid.
+        if (finite.length > 1) return finite;
+      } catch {
+        // Fall through to the raw sampled points below.
       }
     }
-    return (riderTrail?.points ?? []).map((point) => ({ lat: point.latitude, lng: point.longitude }));
+    return (riderTrail?.points ?? [])
+      .map((point) => toLatLng({ lat: point.latitude, lng: point.longitude }))
+      .filter((point): point is LatLng => point != null);
   }, [riderTrail]);
 
   // The rider's live position is polled from the API, so it carries the same
@@ -361,9 +395,9 @@ export function LiveDeliveryMap({
       </View>
 
       {/* Last updated */}
-      {hasRider && riderLocation!.recorded_at && (
+      {hasRider && riderLocation?.recorded_at && (
         <Text style={[textStyle.micro, { color: theme.colors.text.tertiary, textAlign: 'center', paddingBottom: semanticSpacing.xs }]}>
-          Updated {formatTime(riderLocation!.recorded_at)}
+          Updated {formatTime(riderLocation.recorded_at)}
         </Text>
       )}
     </View>
