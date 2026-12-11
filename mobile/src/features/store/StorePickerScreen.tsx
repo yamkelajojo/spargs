@@ -1,5 +1,5 @@
 import { View, Text, FlatList } from 'react-native';
-import { Store } from '../../components/shared/FeatherIcons';
+import { Store } from '../../components/shared/AppIcons';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../theme';
 import { brand } from '../../theme/colors';

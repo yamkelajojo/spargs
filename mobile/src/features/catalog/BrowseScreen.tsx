@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { useRoute } from '@react-navigation/native';
-import { PackageSearch, Search, SearchX, WifiOff, RefreshCw } from '../../components/shared/FeatherIcons';
+import { PackageSearch, Search, SearchX, WifiOff, RefreshCw } from '../../components/shared/AppIcons';
 import { useTheme } from '../../theme';
 import { brand } from '../../theme/colors';
 import { semanticSpacing, semanticRadius } from '../../theme/spacing';

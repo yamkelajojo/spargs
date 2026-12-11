@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
-import { Check, AlertTriangle } from '../../components/shared/FeatherIcons';
+import { Check, AlertTriangle } from '../../components/shared/AppIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useTheme } from '../../theme';
 import { textStyle, fontWeight } from '../../theme/typography';
@@ -131,7 +131,7 @@ export function RiderOrderDetailScreen() {
           </FadeSlideIn>
 
           <FadeSlideIn delay={140} distance={12}>
-            <RouteMap storeName={order.store?.name ?? 'Spargs'} storeLat={order.store?.latitude ?? undefined} storeLng={order.store?.longitude ?? undefined} deliveryAddress={order.delivery_address} deliveryLat={order.delivery_latitude ?? undefined} deliveryLng={order.delivery_longitude ?? undefined} distanceKm={routeGeometry?.distance_km} durationMinutes={routeGeometry?.duration_minutes} source={routeGeometry?.source ?? 'haversine_fallback'} geometry={routeGeometry?.geometry ?? null} />
+            <RouteMap storeName={order.store?.name ?? 'Spargs'} storeLat={order.store?.latitude ?? undefined} storeLng={order.store?.longitude ?? undefined} deliveryAddress={order.delivery_address} deliveryLat={order.delivery_latitude ?? undefined} deliveryLng={order.delivery_longitude ?? undefined} distanceKm={routeGeometry?.distance_km} durationMinutes={routeGeometry?.duration_minutes} source={routeGeometry?.source ?? 'haversine_fallback'} geometry={routeGeometry?.geometry ?? null} geometryPrecision={routeGeometry?.geometry_precision} />
           </FadeSlideIn>
 
           {hasRouteCoords ? (
@@ -150,6 +150,7 @@ export function RiderOrderDetailScreen() {
                     durationMinutes: routeGeometry?.duration_minutes,
                     source: routeGeometry?.source ?? 'haversine_fallback',
                     geometry: routeGeometry?.geometry ?? null,
+                    geometryPrecision: routeGeometry?.geometry_precision,
                   });
                 }}
                 style={{ backgroundColor: theme.colors.text.primary, borderRadius: 999, paddingVertical: 14, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 8, elevation: 3 }}

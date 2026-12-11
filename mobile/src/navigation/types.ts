@@ -28,6 +28,7 @@ export type RootStackParamList = {
     durationMinutes?: number;
     source?: string;
     geometry?: string | null;
+    geometryPrecision?: 5 | 6;
   };
 };
 

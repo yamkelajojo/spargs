@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { View, Text, TextInput, ScrollView, KeyboardAvoidingView, Platform, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Store, Lock, CheckCircle2, AlertCircle, MapPin, ShoppingBag } from '../../components/shared/FeatherIcons';
+import { Store, Lock, CheckCircle2, AlertCircle, MapPin, ShoppingBag } from '../../components/shared/AppIcons';
 import { SpargsLogo } from '../../components/brand/SpargsLogo';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';

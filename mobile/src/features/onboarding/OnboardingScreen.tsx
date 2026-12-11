@@ -4,7 +4,7 @@ import { View, Text, useWindowDimensions, NativeSyntheticEvent } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'react-native';
 import PagerView from 'react-native-pager-view';
-import { ShoppingBasket, Tag, MapPin } from '../../components/shared/FeatherIcons';
+import { ShoppingBasket, Tag, MapPin } from '../../components/shared/AppIcons';
 import { useTheme } from '../../theme';
 import { brand } from '../../theme/colors';
 import { textStyle, fontWeight, letterSpacing } from '../../theme/typography';

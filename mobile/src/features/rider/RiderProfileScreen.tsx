@@ -1,5 +1,5 @@
 import { View, Text, ScrollView, Alert } from 'react-native';
-import { Star, PackageCheck, ShoppingBag, LogOut, ChevronRight } from '../../components/shared/FeatherIcons';
+import { Star, PackageCheck, ShoppingBag, LogOut, ChevronRight } from '../../components/shared/AppIcons';
 import { useTheme } from '../../theme';
 import { textStyle, fontWeight } from '../../theme/typography';
 import { semanticSpacing, semanticRadius } from '../../theme/spacing';

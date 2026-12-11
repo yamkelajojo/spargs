@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, ScrollView, TextInput, type StyleProp, type ViewStyle } from 'react-native';
 import Constants from 'expo-constants';
-import { LogOut, Package, RefreshCw, Settings, ChevronDown, ChevronUp, MapPin } from '../../components/shared/FeatherIcons';
+import { LogOut, Package, RefreshCw, Settings, ChevronDown, ChevronUp, MapPin } from '../../components/shared/AppIcons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../../theme';

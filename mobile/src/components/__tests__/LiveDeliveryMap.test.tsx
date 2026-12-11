@@ -45,7 +45,7 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
-jest.mock('../shared/FeatherIcons', () => {
+jest.mock('../shared/AppIcons', () => {
   const React = require('react');
   function MockIcon(props: any) {
     return React.createElement('Icon', props);

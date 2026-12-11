@@ -21,7 +21,7 @@ import { FadeSlideIn } from '../../components/shared/FadeSlideIn';
 import { CrashCascadeIn } from '../../components/shared/CrashCascadeIn';
 import { useCart } from '../cart/store';
 import { formatZar } from '../../lib/currency';
-import { ChevronLeft } from '../../components/shared/FeatherIcons';
+import { ChevronLeft } from '../../components/shared/AppIcons';
 import { useDeliveryStore } from '../../stores/deliveryStore';
 import { useToast } from '../../components/shared/GlassToast';
 import { trackProductView, type EventSource } from '../../services/trackingService';

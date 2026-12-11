@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { View, Text } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigation } from '@react-navigation/native';
-import { Heart, WifiOff, RefreshCw } from '../../components/shared/FeatherIcons';
+import { Heart, WifiOff, RefreshCw } from '../../components/shared/AppIcons';
 import { queryKeys } from '../../lib/queryKeys';
 import { fetchAllFavorites } from '../../lib/apiClient';
 import { ProductGrid } from '../../components/shared/ProductGrid';

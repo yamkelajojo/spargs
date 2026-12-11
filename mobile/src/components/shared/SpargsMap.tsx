@@ -55,7 +55,23 @@ const FIT_DURATION_MS = 250;
 
 type Bounds = [west: number, south: number, east: number, north: number];
 
-/** [west, south, east, north] over every finite point, or null when empty. */
+/**
+ * MapLibre throws a native exception on out-of-range coordinates, so every
+ * point is validated here before it can reach the native map.
+ */
+function isValidPoint(point: LatLng | null | undefined): point is LatLng {
+  return (
+    point != null &&
+    Number.isFinite(point.lat) &&
+    Number.isFinite(point.lng) &&
+    point.lat >= -90 &&
+    point.lat <= 90 &&
+    point.lng >= -180 &&
+    point.lng <= 180
+  );
+}
+
+/** [west, south, east, north] over every valid point, or null when empty. */
 function computeBounds(points: LatLng[]): Bounds | null {
   let west = Infinity;
   let south = Infinity;
@@ -64,7 +80,7 @@ function computeBounds(points: LatLng[]): Bounds | null {
   let seen = 0;
 
   for (const point of points) {
-    if (!Number.isFinite(point?.lat) || !Number.isFinite(point?.lng)) continue;
+    if (!isValidPoint(point)) continue;
     west = Math.min(west, point.lng);
     east = Math.max(east, point.lng);
     south = Math.min(south, point.lat);
@@ -113,9 +129,21 @@ export function SpargsMap({
   const [styleLoaded, setStyleLoaded] = useState(false);
   const [styleFailed, setStyleFailed] = useState(false);
 
+  const validMarkers = useMemo(
+    () => markers.filter((marker) => isValidPoint(marker.point)),
+    [markers],
+  );
+  const validLines = useMemo(
+    () =>
+      lines
+        .map((line) => ({ ...line, points: line.points.filter(isValidPoint) }))
+        .filter((line) => line.points.length > 1),
+    [lines],
+  );
+
   const contentPoints = useMemo(
-    () => [...markers.map((marker) => marker.point), ...lines.flatMap((line) => line.points)],
-    [markers, lines],
+    () => [...validMarkers.map((marker) => marker.point), ...validLines.flatMap((line) => line.points)],
+    [validMarkers, validLines],
   );
   const bounds = useMemo(() => computeBounds(contentPoints), [contentPoints]);
 
@@ -189,24 +217,22 @@ export function SpargsMap({
       >
         <Camera ref={cameraRef} initialViewState={initialViewState.current} minZoom={2} maxZoom={18} />
 
-        {lines.map((line) =>
-          line.points.length > 1 ? (
-            <GeoJSONSource key={line.id} id={`spargs-line-${line.id}`} data={lineData(line)}>
-              <Layer
-                id={`spargs-line-${line.id}`}
-                type="line"
-                layout={{ 'line-join': 'round', 'line-cap': 'round' }}
-                paint={{
-                  'line-color': line.color,
-                  'line-width': line.width ?? 3,
-                  ...(line.dashed ? { 'line-dasharray': [2, 2] } : {}),
-                }}
-              />
-            </GeoJSONSource>
-          ) : null,
-        )}
+        {validLines.map((line) => (
+          <GeoJSONSource key={line.id} id={`spargs-line-${line.id}`} data={lineData(line)}>
+            <Layer
+              id={`spargs-line-${line.id}`}
+              type="line"
+              layout={{ 'line-join': 'round', 'line-cap': 'round' }}
+              paint={{
+                'line-color': line.color,
+                'line-width': line.width ?? 3,
+                ...(line.dashed ? { 'line-dasharray': [2, 2] } : {}),
+              }}
+            />
+          </GeoJSONSource>
+        ))}
 
-        {markers.map((marker) => (
+        {validMarkers.map((marker) => (
           <Marker
             key={marker.id}
             id={marker.id}

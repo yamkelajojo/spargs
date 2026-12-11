@@ -4,7 +4,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { SpargsMap, type SpargsMapLine, type SpargsMapMarker } from './SpargsMap';
 import { StorePin } from './StorePin';
 import { useQuery } from '@tanstack/react-query';
-import { Navigation, Clock, MapPin, WifiOff, Hourglass } from './FeatherIcons';
+import { Navigation, Clock, MapPin, WifiOff, Hourglass } from './AppIcons';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,

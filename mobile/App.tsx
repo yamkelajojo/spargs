@@ -82,6 +82,7 @@ const styles = StyleSheet.create({
 export default function App() {
   const sessionStatus = useSession((s) => s.status);
   const resolvedTheme = useThemePreference((s) => s.resolved);
+  const themePreference = useThemePreference((s) => s.preference);
   // Shared with AuthScreen's post-login sync. A local ref here let both
   // entry points sync the same draft, and the server's summing merge doubled
   // every quantity.
@@ -93,9 +94,12 @@ export default function App() {
 
   useEffect(() => {
     // Native chrome (keyboard, alerts, pickers) must follow the in-app theme,
-    // not only the OS appearance.
-    Appearance.setColorScheme(resolvedTheme);
-  }, [resolvedTheme]);
+    // but 'auto' is essential while following the system: Android persists a
+    // per-app night-mode override, and Appearance.getColorScheme() would then
+    // report our own override back on the next launch, locking the app into
+    // the previous theme instead of the OS one.
+    Appearance.setColorScheme(themePreference === 'system' ? 'auto' : resolvedTheme);
+  }, [resolvedTheme, themePreference]);
 
   useEffect(() => {
     if (sessionStatus === 'guest') {
@@ -152,7 +156,7 @@ export default function App() {
 
   return (
     <FontLoader>
-      <TamaguiProvider config={config} defaultTheme="dark">
+      <TamaguiProvider config={config} defaultTheme={resolvedTheme}>
         <GestureHandlerRootView style={{ flex: 1 }}>
           <SafeAreaProvider>
             <ThemeProvider forcedTheme={resolvedTheme}>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 import { render, screen, fireEvent, act } from '@testing-library/react-native';
-import { Heart } from '../FeatherIcons';
+import { Heart } from '../AppIcons';
 import { TactilePressable } from '../TactilePressable';
 import { EmptyState } from '../EmptyState';
 import { FavoritesScreen } from '../../../features/favorites/FavoritesScreen';

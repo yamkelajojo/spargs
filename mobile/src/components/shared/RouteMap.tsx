@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { SpargsMap, type SpargsMapLine, type SpargsMapMarker } from './SpargsMap';
 import { StorePin } from './StorePin';
-import { MapPin, Navigation } from './FeatherIcons';
+import { MapPin, Navigation } from './AppIcons';
 import { useTheme } from '../../theme';
 import { brand } from '../../theme/colors';
 import { textStyle, weights } from '../../theme/typography';

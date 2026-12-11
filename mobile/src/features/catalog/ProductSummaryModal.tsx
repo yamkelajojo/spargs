@@ -3,7 +3,7 @@ import { Modal, View, Text, Pressable, StyleSheet, useWindowDimensions } from 'r
 import { Image } from 'expo-image';
 import { mediaSource } from '../../lib/media';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
-import { ChevronRight } from '../../components/shared/FeatherIcons';
+import { ChevronRight } from '../../components/shared/AppIcons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { ProductVO } from '../../lib/product';

@@ -1,7 +1,7 @@
 import { View, Text, ViewStyle } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence, withDelay } from 'react-native-reanimated';
 import { useEffect } from 'react';
-import { Minus, Plus } from './FeatherIcons';
+import { Minus, Plus } from './AppIcons';
 import { TactilePressable } from './TactilePressable';
 import { useTheme } from '../../theme';
 import { brand } from '../../theme/colors';

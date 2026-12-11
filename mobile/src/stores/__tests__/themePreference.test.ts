@@ -12,7 +12,7 @@ const mockStorage = storage as jest.Mocked<typeof storage>;
 describe('themePreference', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    useThemePreference.setState({ preference: 'dark', resolved: 'dark' });
+    useThemePreference.setState({ preference: 'system', resolved: 'light' });
   });
 
   describe('resolveTheme', () => {
@@ -39,12 +39,13 @@ describe('themePreference', () => {
   });
 
   it('keeps the default when nothing valid is saved', async () => {
+    jest.spyOn(Appearance, 'getColorScheme').mockReturnValue('light');
     mockStorage.get.mockResolvedValue(null);
 
     await useThemePreference.getState().init();
 
-    expect(useThemePreference.getState().preference).toBe('dark');
-    expect(useThemePreference.getState().resolved).toBe('dark');
+    expect(useThemePreference.getState().preference).toBe('system');
+    expect(useThemePreference.getState().resolved).toBe('light');
   });
 
   it('persists and resolves a new preference', async () => {

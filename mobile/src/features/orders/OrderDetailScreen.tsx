@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View, Text, ScrollView, Pressable, Alert, TextInput, Platform } from 'react-native';
-import { Check, RefreshCw, Star } from '../../components/shared/FeatherIcons';
+import { Check, RefreshCw, Star } from '../../components/shared/AppIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../../theme';

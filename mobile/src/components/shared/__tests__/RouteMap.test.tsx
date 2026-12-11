@@ -114,10 +114,16 @@ describe('RouteMap', () => {
       expect(Number.isFinite(marker.props.lngLat[0])).toBe(true);
       expect(Number.isFinite(marker.props.lngLat[1])).toBe(true);
     }
-    const coordinates = JSON.parse(screen.getByTestId('geojson-source').props.data).geometry.coordinates;
-    for (const [lng, lat] of coordinates) {
-      expect(Number.isFinite(lng)).toBe(true);
-      expect(Number.isFinite(lat)).toBe(true);
+    // Malformed geometry is now dropped before it reaches the map, so no line
+    // source may be rendered at all; if one is, it must contain finite points.
+    const source = screen.queryByTestId('geojson-source');
+    if (source) {
+      const coordinates = JSON.parse(source.props.data).geometry.coordinates;
+      expect(coordinates.length).toBeGreaterThan(1);
+      for (const [lng, lat] of coordinates) {
+        expect(Number.isFinite(lng)).toBe(true);
+        expect(Number.isFinite(lat)).toBe(true);
+      }
     }
   });
 });

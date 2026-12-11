@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
-import { Search, SearchX, History, ChevronLeft } from '../../components/shared/FeatherIcons';
+import { Search, SearchX, History, ChevronLeft } from '../../components/shared/AppIcons';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../theme';
 import { brand } from '../../theme/colors';

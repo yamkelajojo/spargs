@@ -3,7 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import { useTheme } from '../theme';
 import { brand } from '../theme/colors';
 import { semanticRadius } from '../theme/spacing';
-import { Home, LayoutGrid, Heart, ShoppingCart, User } from '../components/shared/FeatherIcons';
+import { Home, LayoutGrid, Heart, ShoppingCart, User } from '../components/shared/AppIcons';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,

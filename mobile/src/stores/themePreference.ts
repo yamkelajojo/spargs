@@ -27,11 +27,15 @@ export function resolveTheme(
 }
 
 export const useThemePreference = create<ThemePreferenceState>((set, get) => ({
-  // Dark is the product default until the shopper chooses otherwise.
-  preference: 'dark',
-  resolved: 'dark',
+  // Follow the device by default; the shopper can pin a theme in Account → Appearance.
+  preference: 'system',
+  resolved: resolveTheme('system', Appearance.getColorScheme()),
 
   async init() {
+    // Clear any per-app night-mode override persisted by a previous run so
+    // 'system' resolves against the real OS scheme. A pinned preference is
+    // re-applied by the App effect right after.
+    Appearance.setColorScheme('auto');
     const saved = await storage.get<ThemePreference>(STORAGE_KEYS.themePreference);
     const preference = isThemePreference(saved) ? saved : get().preference;
     set({ preference, resolved: resolveTheme(preference, Appearance.getColorScheme()) });

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { View, Text, TextInput, Linking } from 'react-native';
-import { MapPin, Plus, Star, Trash2, LocateFixed } from '../../components/shared/FeatherIcons';
+import { MapPin, Plus, Star, Trash2, LocateFixed } from '../../components/shared/AppIcons';
 import { useTheme } from '../../theme';
 import { brand } from '../../theme/colors';
 import { textStyle, fontWeight } from '../../theme/typography';

@@ -1,7 +1,7 @@
 import { View, Text, FlatList, Pressable } from 'react-native';
 import { Image } from 'expo-image';
 import { mediaUri } from '../../lib/media';
-import { ShoppingCart, ArrowRight, Trash2 } from '../../components/shared/FeatherIcons';
+import { ShoppingCart, ArrowRight, Trash2 } from '../../components/shared/AppIcons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../../theme';

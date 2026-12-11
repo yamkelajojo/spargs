@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { View, Text, ScrollView, RefreshControl, Image } from 'react-native';
 import { mediaUri } from '../../lib/media';
-import { Tag } from '../../components/shared/FeatherIcons';
+import { Tag } from '../../components/shared/AppIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RouteProp } from '@react-navigation/native';

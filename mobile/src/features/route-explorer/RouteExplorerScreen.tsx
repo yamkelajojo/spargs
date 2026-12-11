@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { SpargsMap, type SpargsMapLine, type SpargsMapMarker } from '../../components/shared/SpargsMap';
 import { StorePin } from '../../components/shared/StorePin';
-import { ArrowLeft, MapPin, Navigation } from '../../components/shared/FeatherIcons';
+import { ArrowLeft, MapPin, Navigation } from '../../components/shared/AppIcons';
 import { useTheme } from '../../theme';
 import { brand } from '../../theme/colors';
 import { textStyle, weights } from '../../theme/typography';
@@ -60,7 +60,7 @@ export function RouteExplorerScreen() {
   const [progress, setProgress] = useState(0);
   const progressRef = useRef(0);
   const [fetchedGeometry, setFetchedGeometry] = useState<string | null>(null);
-  const [fetchedGeometryPrecision, setFetchedGeometryPrecision] = useState<5 | 6>(5);
+  const [fetchedGeometryPrecision, setFetchedGeometryPrecision] = useState<5 | 6 | undefined>(undefined);
   const [fetchedSource, setFetchedSource] = useState<string | undefined>(undefined);
   const [fetchedDistanceKm, setFetchedDistanceKm] = useState<number | undefined>(undefined);
   const [fetchedDurationMinutes, setFetchedDurationMinutes] = useState<number | undefined>(undefined);

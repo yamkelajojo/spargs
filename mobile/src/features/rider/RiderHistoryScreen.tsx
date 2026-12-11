@@ -1,7 +1,7 @@
 import { View, Text, FlatList, RefreshControl } from 'react-native';
 import { useState, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Package, Star, MapPin } from '../../components/shared/FeatherIcons';
+import { ArrowLeft, Package, Star, MapPin } from '../../components/shared/AppIcons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../../theme';
