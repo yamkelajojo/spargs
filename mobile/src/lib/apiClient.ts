@@ -556,7 +556,7 @@ export async function toggleAvailability(): Promise<{ message: string }> {
 export async function fetchAvailableOrders(): Promise<ApiOrder[]> {
   const api = await getApi();
   const res = await api.get<{ data: ApiOrder[] }>('/rider/available-orders', undefined, true);
-  return res.data;
+  return res?.data ?? [];
 }
 
 export async function claimOrder(id: number | string): Promise<ApiOrder> {
@@ -568,7 +568,7 @@ export async function claimOrder(id: number | string): Promise<ApiOrder> {
 export async function fetchActiveDeliveries(): Promise<ApiOrder[]> {
   const api = await getApi();
   const res = await api.get<{ data: ApiOrder[] }>('/rider/active-deliveries', undefined, true);
-  return res.data;
+  return res?.data ?? [];
 }
 
 export async function markItemsBought(id: number | string, itemIds: number[]): Promise<ApiOrder> {

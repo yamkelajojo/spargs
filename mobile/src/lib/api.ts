@@ -138,6 +138,18 @@ export function createApiClient(config: ApiClientConfig) {
         ? await response.text()
         : await response.json().catch(() => null);
 
+      // A 2xx with an unparseable or empty body is a transport failure (the
+      // connection dropped mid-body, a proxy truncated it, …), not a valid
+      // response. Handing `null` to callers that expect an object turns into
+      // "Cannot read property 'data' of null" far from the real cause.
+      if (!text && payload === null && response.status !== 204) {
+        if (canAutoRetry && attempt < retryOptions.maxRetries) {
+          await sleep(calculateBackoff(attempt, retryOptions));
+          return request(method, path, body, auth, params, attempt + 1, text);
+        }
+        throw new ApiError('Empty response from server', response.status, null, true);
+      }
+
       if (response.status === 401) {
         if (auth && token) {
           await config.onUnauthorized();
