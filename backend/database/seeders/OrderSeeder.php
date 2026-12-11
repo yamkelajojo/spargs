@@ -40,6 +40,7 @@ class OrderSeeder extends Seeder
 
         $storeIds = DB::table('stores')->pluck('id')->toArray();
         $productIds = DB::table('products')->pluck('id')->toArray();
+        $productNames = DB::table('products')->pluck('name', 'id')->all();
         $riderIds = DB::table('riders')->pluck('id')->toArray();
         $customerIds = DB::table('users')->where('role', 'customer')->pluck('id')->toArray();
 
@@ -131,7 +132,7 @@ class OrderSeeder extends Seeder
                         'quantity' => $quantity,
                         'unit_price' => $unitPrice,
                         'total_price' => round($unitPrice * $quantity, 2),
-                        'product_snapshot' => json_encode(['name' => "Product #{$productId}"]),
+                        'product_snapshot' => json_encode(['name' => $productNames[$productId] ?? "Product #{$productId}"]),
                         'created_at' => $createdAt,
                         'updated_at' => $createdAt,
                     ];
