@@ -4,6 +4,7 @@ import { interpolatePath } from "d3-interpolate-path";
 export type BrandState =
   | "idle"      // Default: S + bars, full color
   | "nxiba"     // Clothing department: S morphs toward hanger motif
+  | "sella"     // Liquor department: S morphs toward bottle motif
   | "fuel"      // Fuel station: S morphs toward drop motif
   | "express"   // 24-hour: simplified minim for small sizes
   | "loading"   // Draw-on animation, bars pulse
@@ -59,6 +60,45 @@ export const NXIBA_COMMANDS: readonly PathCommand[] = [
   { type: "C", x1: 260, y1: 134, x2: 262, y2: 118, x: 252, y: 112 },
   { type: "C", x1: 220, y1: 94, x2: 184, y2: 74, x: 152, y: 57 },
   { type: "C", x1: 160, y1: 48, x2: 166, y2: 36, x: 164, y: 24 },
+  { type: "Z" },
+];
+
+/**
+ * SELLA BOTTLE MOTIF (16 commands — tall liquor bottle silhouette)
+ * Optical zone: x 100..180, y 6..142 (centered x=140).
+ * Anchor mapping to Master S_SHAPE:
+ *   A0  (130,  6) -> cap top-left -> maps to S upper-left arch return
+ *   A1  (150,  6) -> cap top-right -> maps to S top-right tip
+ *   A2  (150, 16) -> cap lip right
+ *   A3  (146, 26) -> neck right
+ *   A4  (146, 52) -> neck base right
+ *   A5  (172, 72) -> right shoulder swell -> maps to S right flank
+ *   A6  (180,128) -> body right flank
+ *   A7  (168,141) -> base right corner -> maps to S lower-right sweep
+ *   A8  (112,141) -> base left corner -> maps to S bottom-left foot
+ *   A9  (100,128) -> body left flank
+ *   A10 (108, 72) -> left shoulder swell -> maps to S left curve
+ *   A11 (134, 52) -> neck base left
+ *   A12 (134, 26) -> neck left
+ *   A13 (130, 16) -> cap lip left
+ *   A14 (130,  6) -> closes cleanly to cap top-left
+ */
+export const SELLA_COMMANDS: readonly PathCommand[] = [
+  { type: "M", x: 130, y: 6 },
+  { type: "C", x1: 136, y1: 6, x2: 144, y2: 6, x: 150, y: 6 },
+  { type: "C", x1: 152, y1: 10, x2: 152, y2: 14, x: 150, y: 16 },
+  { type: "C", x1: 148, y1: 18, x2: 146, y2: 20, x: 146, y: 26 },
+  { type: "C", x1: 146, y1: 36, x2: 146, y2: 44, x: 146, y: 52 },
+  { type: "C", x1: 146, y1: 60, x2: 168, y2: 62, x: 172, y: 72 },
+  { type: "C", x1: 180, y1: 82, x2: 180, y2: 100, x: 180, y: 128 },
+  { type: "C", x1: 180, y1: 136, x2: 176, y2: 140, x: 168, y: 141 },
+  { type: "C", x1: 152, y1: 142, x2: 128, y2: 142, x: 112, y: 141 },
+  { type: "C", x1: 104, y1: 140, x2: 100, y2: 136, x: 100, y: 128 },
+  { type: "C", x1: 100, y1: 100, x2: 100, y2: 82, x: 108, y: 72 },
+  { type: "C", x1: 112, y1: 62, x2: 134, y2: 60, x: 134, y: 52 },
+  { type: "C", x1: 134, y1: 44, x2: 134, y2: 36, x: 134, y: 26 },
+  { type: "C", x1: 134, y1: 20, x2: 132, y2: 18, x: 130, y: 16 },
+  { type: "C", x1: 128, y1: 14, x2: 128, y2: 10, x: 130, y: 6 },
   { type: "Z" },
 ];
 
@@ -160,7 +200,7 @@ export const MORPH_TARGETS: Record<BrandState, MorphConfig> = {
     id: "idle",
     label: "Idle / Supermarket",
     department: "Spargs Supermarket",
-    description: "Master Spargs S + six horizon bars in full heritage navy & sunrise orange.",
+    description: "Master Spargs S + motion lines in full heritage navy & sunrise orange.",
     commands: S_SHAPE,
     path: S_PATH,
     duration: 0.72,
@@ -179,6 +219,18 @@ export const MORPH_TARGETS: Record<BrandState, MorphConfig> = {
     ease: "power3.inOut",
     barsBehavior: "fade-20",
     barsTargetOpacity: 0.2,
+  },
+  sella: {
+    id: "sella",
+    label: "Sella Liquor",
+    department: "Sella Bottle Store",
+    description: "S flows into a sculpted bottle silhouette for the Sella liquor department; motion lines clear.",
+    commands: SELLA_COMMANDS,
+    path: commandsToSvgPath(SELLA_COMMANDS),
+    duration: 0.75,
+    ease: "power3.inOut",
+    barsBehavior: "hidden",
+    barsTargetOpacity: 0,
   },
   fuel: {
     id: "fuel",
@@ -245,6 +297,7 @@ export const MORPH_TARGETS: Record<BrandState, MorphConfig> = {
 export const BRAND_STATE_LIST: readonly BrandState[] = [
   "idle",
   "nxiba",
+  "sella",
   "fuel",
   "express",
   "loading",
@@ -278,6 +331,12 @@ export const MORPH_CALIBRATION: Record<BrandState, MorphCalibration> = {
     type: "rotational",
     notes: "Hanger hook upper-right (164,24) aligns with S top-right (249,12); index 1 twists the collar 45°.",
   },
+  sella: {
+    shapeIndex: 0,
+    map: "position",
+    type: "rotational",
+    notes: "Bottle cap top-right aligns with the S top-right tip; rotational return keeps the neck from pinching.",
+  },
   fuel: {
     shapeIndex: 1,
     map: "position",
@@ -294,7 +353,7 @@ export const MORPH_CALIBRATION: Record<BrandState, MorphCalibration> = {
     shapeIndex: 0,
     map: "position",
     type: "rotational",
-    notes: "Stroke-dasharray draw-on on the exact master S path + staggered six-bar sunrise pulse.",
+    notes: "Stroke-dasharray draw-on on the exact master S path + staggered motion-line pulse.",
   },
   success: {
     shapeIndex: 0,

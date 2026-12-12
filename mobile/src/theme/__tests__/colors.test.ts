@@ -222,20 +222,20 @@ describe('Semantic Tokens — Dark Theme', () => {
     expect(dark.text.tertiary).toBe(neutral.dark100);
     expect(dark.text.disabled).toBe(neutral.dark200);
     expect(dark.text.inverse).toBe(neutral.warm950);
-    expect(dark.text.brand).toBe('#F37021');
+    expect(dark.text.brand).toBe('#88C9F7');
   });
 
-  it('action.primary uses brand yellow with charcoal text in dark mode', () => {
-    expect(dark.action.primary.background).toBe(brand.yellow);
-    expect(dark.action.primary.foreground).toBe(brand.charcoal);
-    expect(dark.action.primary.pressed).toBe('#D95A12');
+  it('action.primary uses the Spargs blue with white text in dark mode', () => {
+    expect(dark.action.primary.background).toBe(brand.primary);
+    expect(dark.action.primary.foreground).toBe(neutral.white);
+    expect(dark.action.primary.pressed).toBe(brand.primaryDark);
     expect(dark.action.primary.disabledBackground).toBe(neutral.dark300);
     expect(dark.action.primary.disabledForeground).toBe(neutral.dark200);
   });
 
   it('action.secondary uses dark-appropriate values', () => {
     expect(dark.action.secondary.background).toBe('#2B2B28');
-    expect(dark.action.secondary.foreground).toBe('#F37021');
+    expect(dark.action.secondary.foreground).toBe('#88C9F7');
     expect(dark.action.secondary.border).toBe('#555552');
     expect(dark.action.secondary.pressedBackground).toBe('#3C3C39');
   });

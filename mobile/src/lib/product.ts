@@ -37,6 +37,7 @@ export interface ProductVO {
   categoryId: number;
   categoryName: string | null;
   department?: string | null;
+  ageRestricted?: boolean;
   variants?: ProductVariantVO[];
   tags: string[];
   cannabinoidProfile?: ApiProduct['cannabinoid_profile'];
@@ -91,6 +92,7 @@ export function mapProduct(api: ApiProduct): ProductVO {
     categoryId: api.category_id,
     categoryName: api.category?.name ?? null,
     department: api.department ?? null,
+    ageRestricted: api.age_restricted === true,
     variants: (api.variants ?? []).map((v: ApiProductVariant) => ({
       id: v.id,
       name: v.name,

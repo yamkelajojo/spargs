@@ -189,7 +189,7 @@ export function SaleDetailScreen() {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={handleRefresh}
-          tintColor={brand.orange}
+          tintColor={theme.colors.accent.foreground}
         />
       }
     >

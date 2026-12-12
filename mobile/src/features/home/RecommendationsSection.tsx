@@ -15,12 +15,14 @@ import { mapProduct, findStoreAvailability, type ProductVO } from '../../lib/pro
 import { getGridMetrics } from '../../lib/grid';
 import { useSession } from '../../stores/session';
 import { useDeliveryStore } from '../../stores/deliveryStore';
+import { useDepartment } from '../../stores/department';
 
 export function RecommendationsSection() {
   const theme = useTheme();
   const { columnWidth, screenPadding, gap } = getGridMetrics();
   const sessionStatus = useSession((s) => s.status);
   const store = useDeliveryStore((s) => s.fulfillmentStore);
+  const department = useDepartment((s) => s.department);
   const isAuthenticated = sessionStatus === 'authenticated';
 
   const { data, isLoading } = useQuery({
@@ -44,8 +46,8 @@ export function RecommendationsSection() {
         } catch {}
       }
     }
-    return mapped;
-  }, [data]);
+    return mapped.filter((p) => (p.department ?? 'grocery') === department);
+  }, [data, department]);
 
   const isPersonalised = (data as any)?.based_on === 'collaborative' || (data as any)?.isPersonalised === true;
 
@@ -80,7 +82,7 @@ export function RecommendationsSection() {
               <Text style={{ fontSize: 10 }}>✨</Text>
             </View>
             <Text style={{ ...textStyle.h3, color: theme.colors.text.primary, letterSpacing: -0.3, fontWeight: fontWeight.bold }}>{isPersonalised ? 'Picked for You' : 'Recommended for You'}</Text>
-            {isPersonalised ? <View style={{ backgroundColor: brand.orange + '15', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 }}><Text style={{ fontSize: 9, fontWeight: '700', color: brand.orange, letterSpacing: 0.3, textTransform: 'uppercase' }}>For you</Text></View> : null}
+            {isPersonalised ? <View style={{ backgroundColor: theme.colors.accent.soft, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 }}><Text style={{ fontSize: 9, fontWeight: '700', color: theme.colors.accent.foreground, letterSpacing: 0.3, textTransform: 'uppercase' }}>For you</Text></View> : null}
           </View>
           {isPersonalised ? <Text style={{ fontSize: 11, color: theme.colors.text.secondary, letterSpacing: -0.1, marginLeft: 28 }}>Based on your recent orders</Text> : null}
         </View>

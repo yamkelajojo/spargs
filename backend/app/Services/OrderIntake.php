@@ -112,6 +112,9 @@ class OrderIntake
                 if ($quantity > 8) {
                     throw new \InvalidArgumentException("Quantity for {$product->name} exceeds maximum of 8");
                 }
+                if ($product->age_restricted && empty($validated['age_confirmed'])) {
+                    throw new \InvalidArgumentException('Confirm you are 18 or older to order age-restricted items');
+                }
                 $price = $this->pricingService->effectivePrice($product, $product->specials, $fulfillmentStore->id);
                 $total = $price * $quantity;
                 $subtotal += $total;

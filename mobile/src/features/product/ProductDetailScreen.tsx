@@ -311,8 +311,8 @@ export function ProductDetailScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <SpargsLogo variant="monogram-mark" size={20} state={brandStateForDepartment(product?.department)} decorative />
                 {product.categoryName ? (
-                  <View style={{ backgroundColor: brand.orange + '15', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: brand.orange + '20' }}>
-                    <Text style={{ color: brand.orange, fontSize: 10, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' }}>{product.categoryName}</Text>
+                  <View style={{ backgroundColor: theme.colors.accent.soft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: theme.colors.accent.soft }}>
+                    <Text style={{ color: theme.colors.accent.foreground, fontSize: 10, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' }}>{product.categoryName}</Text>
                   </View>
                 ) : null}
               </View>
@@ -376,7 +376,7 @@ export function ProductDetailScreen() {
           {showAvailabilityAlert && currentStore ? (
             <FadeSlideIn delay={220} distance={8}>
               <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: theme.colors.border.subtle, flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-                <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: brand.orange + '15', alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: theme.colors.accent.soft, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ fontSize: 12 }}>ℹ️</Text>
                 </View>
                 <Text style={{ flex: 1, color: theme.colors.text.secondary, fontSize: 11, lineHeight: 15 }}>Not available from your nearest store. We&apos;ll check another nearby store at checkout.</Text>
@@ -421,7 +421,7 @@ export function ProductDetailScreen() {
                 <View style={{ gap: 8, backgroundColor: theme.colors.surface.primary, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: theme.colors.border.subtle }}>
                   {product.keyPoints.map((point, i) => (
                     <View key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-                      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: brand.orange, marginTop: 6 }} />
+                      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.accent.primary, marginTop: 6 }} />
                       <Text style={{ color: theme.colors.text.secondary, fontSize: 12, lineHeight: 16, flex: 1 }}>{point}</Text>
                     </View>
                   ))}
@@ -434,7 +434,7 @@ export function ProductDetailScreen() {
             <FadeSlideIn delay={280} distance={8}>
               <View style={{ gap: 6 }}>
                 <Text style={{ fontWeight: '700', color: theme.colors.text.primary, fontSize: 13, letterSpacing: -0.2, paddingHorizontal: 2 }}>Storage Tip</Text>
-                <View style={{ backgroundColor: brand.orange + '0F', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: brand.orange + '20' }}>
+                <View style={{ backgroundColor: theme.colors.accent.soft, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: theme.colors.accent.soft }}>
                   <Text style={{ fontSize: 12, color: theme.colors.text.secondary, lineHeight: 16 }}>{product.storageTip}</Text>
                 </View>
               </View>

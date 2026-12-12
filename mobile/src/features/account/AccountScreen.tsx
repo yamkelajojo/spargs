@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, ScrollView, TextInput, type StyleProp, type ViewStyle } from 'react-native';
+import { View, Text, ScrollView, TextInput, Image, type StyleProp, type ViewStyle } from 'react-native';
 import Constants from 'expo-constants';
-import { LogOut, Package, RefreshCw, Settings, ChevronDown, ChevronUp, MapPin } from '../../components/shared/AppIcons';
-import { useNavigation } from '@react-navigation/native';
+import { LogOut, Package, Settings, ChevronDown, ChevronUp, MapPin } from '../../components/shared/AppIcons';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../../theme';
 import { brand } from '../../theme/colors';
@@ -15,9 +16,8 @@ import { fetchOrders } from '../../lib/apiClient';
 import { queryKeys } from '../../lib/queryKeys';
 import { formatZar } from '../../lib/currency';
 import { formatDate } from '../../lib/formatters';
+import { mediaUri } from '../../lib/media';
 import { TactilePressable } from '../../components/shared/TactilePressable';
-import { useCart } from '../cart/store';
-import { haptic } from '../../lib/haptics';
 import { EmptyState } from '../../components/shared/EmptyState';
 import { AddressesSection } from './AddressesSection';
 import { SpargsLogo } from '../../components/brand/SpargsLogo';
@@ -78,19 +78,6 @@ export function AccountScreen() {
     refetchOnMount: true,
   });
 
-  const handleReorder = (order: NonNullable<typeof orders>[number]) => {
-    if (!order.items) return;
-    let added = 0;
-    for (const item of order.items) {
-      try {
-        useCart.getState().add(String(item.product_id), item.quantity);
-        added++;
-      } catch {}
-    }
-    haptic.success();
-    toast.show(`${added} item(s) added to cart`, { tone: 'success' });
-  };
-
   const name = user?.name ?? 'Guest';
   const initial = name?.[0]?.toUpperCase() ?? '?';
   const [devExpanded, setDevExpanded] = React.useState(false);
@@ -125,7 +112,7 @@ export function AccountScreen() {
               elevation: 2,
             }}
           >
-            <Text style={{ fontSize: 34, fontWeight: fontWeight.black, color: brand.orange, letterSpacing: -1 }}>{initial}</Text>
+            <Text style={{ fontSize: 34, fontWeight: fontWeight.black, color: theme.colors.accent.foreground, letterSpacing: -1 }}>{initial}</Text>
           </View>
         </FadeSlideIn>
         <FadeSlideIn delay={140}>
@@ -203,8 +190,8 @@ export function AccountScreen() {
             icon={<Package size={14} color={theme.colors.text.secondary} />}
             trailing={
               orders.length > 0 ? (
-                <View style={{ backgroundColor: brand.orange + '15', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 }}>
-                  <Text style={{ fontSize: 10, fontWeight: '700', color: brand.orange }}>{orders.length}</Text>
+                <View style={{ backgroundColor: theme.colors.accent.soft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 }}>
+                  <Text style={{ fontSize: 10, fontWeight: '700', color: theme.colors.accent.foreground }}>{orders.length}</Text>
                 </View>
               ) : undefined
             }
@@ -224,7 +211,6 @@ export function AccountScreen() {
                   key={String(order.id)}
                   order={order}
                   onOpen={() => navigation.navigate('OrderDetail', { orderId: order.id })}
-                  onReorder={() => handleReorder(order)}
                   theme={theme}
                 />
               ))}
@@ -269,7 +255,7 @@ export function AccountScreen() {
                       alignItems: 'center',
                       paddingVertical: 9,
                       borderRadius: 999,
-                      backgroundColor: active ? brand.orange : 'transparent',
+                      backgroundColor: active ? theme.colors.accent.primary : 'transparent',
                     }}
                   >
                     <Text
@@ -364,12 +350,96 @@ interface OrderRowProps {
     items?: unknown[];
   };
   onOpen: () => void;
-  onReorder: () => void;
   theme: ReturnType<typeof useTheme>;
 }
 
-function OrderRow({ order, onOpen, onReorder, theme }: OrderRowProps) {
-  const canReorder = order.status !== 'pending' && order.status !== 'preparing';
+/**
+ * OrderThumb - small product-image square that cycles through an order's
+ * products. Each card keeps its own shuffled list and picks a random 3-6s
+ * interval, so cards switch independently. The switch is a subtle
+ * blur-like crossfade: fade out, drift in from the right, fade back in.
+ * Animates only while the Account screen is focused.
+ */
+function OrderThumb({ images }: { images: string[] }) {
+  const theme = useTheme();
+  const isFocused = useIsFocused();
+  const [index, setIndex] = React.useState(0);
+  const opacity = useSharedValue(1);
+  const translateX = useSharedValue(0);
+
+  React.useEffect(() => {
+    setIndex(0);
+  }, [images.length]);
+
+  React.useEffect(() => {
+    if (images.length < 2 || !isFocused) return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const schedule = () => {
+      timer = setTimeout(() => {
+        opacity.value = withTiming(0, { duration: 180 }, (finished) => {
+          if (!finished) return;
+          runOnJS(setIndex)((i) => (i + 1) % images.length);
+          translateX.value = 6;
+          opacity.value = withTiming(1, { duration: 240 });
+          translateX.value = withTiming(0, { duration: 240 });
+        });
+        schedule();
+      }, 3000 + Math.random() * 3000);
+    };
+    schedule();
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
+  }, [images.length, isFocused, opacity, translateX]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    transform: [{ translateX: translateX.value }],
+  }));
+
+  const uri = images[index] ?? images[0];
+  return (
+    <View
+      style={{
+        width: 48,
+        height: 48,
+        borderRadius: semanticRadius.imageFrame,
+        overflow: 'hidden',
+        backgroundColor: theme.colors.surface.elevated,
+        borderWidth: 1,
+        borderColor: theme.colors.border.subtle,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {uri ? (
+        <Animated.Image
+          source={{ uri: mediaUri(uri) }}
+          style={[{ width: '100%', height: '100%' }, animatedStyle]}
+          resizeMode="cover"
+        />
+      ) : (
+        <Package size={18} color={theme.colors.text.tertiary} />
+      )}
+    </View>
+  );
+}
+
+function OrderRow({ order, onOpen, theme }: OrderRowProps) {
+  const images = React.useMemo(() => {
+    const items = (order.items ?? []) as { product_snapshot?: { image?: string | null } | null }[];
+    const urls = items
+      .map((item) => item.product_snapshot?.image)
+      .filter((url): url is string => typeof url === 'string' && url.length > 0);
+    const unique = [...new Set(urls)];
+    // Shuffle once per card so different cards cycle different products.
+    for (let i = unique.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [unique[i], unique[j]] = [unique[j], unique[i]];
+    }
+    return unique;
+  }, [order.id]);
+
   return (
     <View
       style={{
@@ -387,28 +457,21 @@ function OrderRow({ order, onOpen, onReorder, theme }: OrderRowProps) {
         overflow: 'hidden',
       }}
     >
+      <View style={{ paddingLeft: semanticSpacing.md }}>
+        <OrderThumb images={images} />
+      </View>
       <TactilePressable onPress={onOpen} haptic="selection" style={{ flex: 1, padding: semanticSpacing.md }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text style={{ fontWeight: fontWeight.bold, color: theme.colors.text.primary, fontSize: 13, letterSpacing: -0.2 }}>Order #{order.id}</Text>
           <Text style={{ fontSize: 11, color: theme.colors.text.secondary }}>{formatDate(order.created_at)}</Text>
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: semanticSpacing.xs, alignItems: 'center' }}>
-          <View style={{ backgroundColor: brand.orange + '12', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
-            <Text style={{ fontSize: 10, color: brand.orange, fontWeight: '700', letterSpacing: 0.3, textTransform: 'uppercase' }}>{STATUS_LABEL[order.status] ?? order.status}</Text>
+          <View style={{ backgroundColor: theme.colors.accent.soft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
+            <Text style={{ fontSize: 10, color: theme.colors.accent.foreground, fontWeight: '700', letterSpacing: 0.3, textTransform: 'uppercase' }}>{STATUS_LABEL[order.status] ?? order.status}</Text>
           </View>
           <Text style={{ fontWeight: fontWeight.bold, color: theme.colors.text.primary, fontSize: 13, letterSpacing: -0.2 }}>{formatZar(order.total_cents ?? 0)}</Text>
         </View>
       </TactilePressable>
-      {canReorder && (
-        <TactilePressable
-          onPress={onReorder}
-          haptic="commit"
-          accessibilityLabel={`Reorder order ${order.id}`}
-          style={{ padding: semanticSpacing.md, borderLeftWidth: 1, borderLeftColor: theme.colors.border.subtle, backgroundColor: theme.colors.surface.elevated }}
-        >
-          <RefreshCw size={16} color={brand.orange} strokeWidth={2} />
-        </TactilePressable>
-      )}
     </View>
   );
 }
@@ -481,8 +544,8 @@ function DebugSection({ theme, toast, getLocalIp }: { theme: ReturnType<typeof u
         <Text style={{ fontSize: 10, color: theme.colors.text.tertiary }}>Suggested: {suggestedUrl}</Text>
       </View>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
-        <TactilePressable onPress={handleSave} haptic="commit" disabled={testing || !apiUrl.trim()} style={{ flex: 1, backgroundColor: brand.orange, borderRadius: 999, paddingVertical: 12, opacity: testing ? 0.6 : 1 }}>
-          <Text style={{ color: brand.charcoal, textAlign: 'center', fontWeight: '700', fontSize: 12, letterSpacing: 0.3, textTransform: 'uppercase' }}>{testing ? 'Testing...' : 'Save & Test'}</Text>
+        <TactilePressable onPress={handleSave} haptic="commit" disabled={testing || !apiUrl.trim()} style={{ flex: 1, backgroundColor: theme.colors.accent.primary, borderRadius: 999, paddingVertical: 12, opacity: testing ? 0.6 : 1 }}>
+          <Text style={{ color: theme.colors.accent.onPrimary, textAlign: 'center', fontWeight: '700', fontSize: 12, letterSpacing: 0.3, textTransform: 'uppercase' }}>{testing ? 'Testing...' : 'Save & Test'}</Text>
         </TactilePressable>
         <TactilePressable onPress={handleReset} haptic="tap" style={{ backgroundColor: theme.colors.surface.primary, borderRadius: 999, paddingVertical: 12, paddingHorizontal: 20, borderWidth: 1, borderColor: theme.colors.border.subtle }}>
           <Text style={{ color: theme.colors.text.primary, fontWeight: '600', fontSize: 12 }}>Reset</Text>

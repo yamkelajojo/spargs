@@ -18,6 +18,7 @@ import { serverCartItems } from './src/features/cart/model';
 import { performCartSync, getGlobalSyncRef } from './src/lib/cartSync';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { SpargsBrandProvider } from './src/components/brand/SpargsBrandProvider';
+import { SplashMark } from './src/components/brand/SplashMark';
 import { brandTokens } from './src/brand/tokens';
 import { linking } from './src/navigation/linking';
 import { ErrorBoundary } from './src/components/shared/ErrorBoundary';
@@ -25,7 +26,7 @@ import type { RootStackParamList } from './src/navigation/types';
 import { TamaguiProvider } from 'tamagui';
 import config from './tamagui.config';
 import type { ServerMergeResult } from './src/features/cart/model';
-import { View, ActivityIndicator, StyleSheet, Appearance } from 'react-native';
+import { View, StyleSheet, Appearance } from 'react-native';
 
 export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
@@ -58,7 +59,7 @@ function FontLoader({ children }: { children: React.ReactNode }) {
   if (!fontsLoaded && !fontError) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={brandTokens.colors.orange} />
+        <SplashMark size={140} tone="dark-surface" showWordmark={false} />
       </View>
     );
   }

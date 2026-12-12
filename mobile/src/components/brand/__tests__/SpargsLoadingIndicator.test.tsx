@@ -23,9 +23,9 @@ describe('SpargsLoadingIndicator', () => {
     expect(screen.getByTestId('spargs-loading').props.accessibilityLiveRegion).toBe('polite');
   });
 
-  it('renders six horizon bars', async () => {
+  it('renders every motion line', async () => {
     await renderIndicator();
-    expect(screen.getAllByTestId('spargs-loading-bar')).toHaveLength(6);
+    expect(screen.getAllByTestId('spargs-loading-bar')).toHaveLength(8);
   });
 
   it('does not claim the progressbar role for an indeterminate loader', async () => {
@@ -41,6 +41,6 @@ describe('SpargsLoadingIndicator', () => {
   it('renders the static bars under reduced motion', async () => {
     useMotionPreferences.setState({ reduceMotion: true });
     await renderIndicator();
-    expect(screen.getAllByTestId('spargs-loading-bar')).toHaveLength(6);
+    expect(screen.getAllByTestId('spargs-loading-bar')).toHaveLength(8);
   });
 });

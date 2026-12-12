@@ -8,7 +8,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { BAR_PATHS } from '../../brand/geometry';
+import { BAR_PATHS, S_PATH_LENGTH } from '../../brand/geometry';
 import { MORPH_TARGETS, type BrandState } from '../../brand/morphs';
 import { themeColors, type SpargsTheme, type SpargsVariant } from '../../brand/tokens';
 import { useTheme } from '../../theme';
@@ -134,7 +134,7 @@ export function SpargsLogo({
       frames.length - 1,
       Math.max(0, Math.round(progress.value * (frames.length - 1))),
     );
-    return { d: frames[index], strokeDashoffset: 1200 * (1 - draw.value) };
+    return { d: frames[index], strokeDashoffset: S_PATH_LENGTH * (1 - draw.value) };
   });
 
   const showBars = config.barsBehavior !== 'hidden';
@@ -167,7 +167,7 @@ export function SpargsLogo({
         accessible={false}
         stroke={drawOn ? markColor : undefined}
         strokeWidth={drawOn ? 2 : undefined}
-        strokeDasharray={drawOn ? '1200' : undefined}
+        strokeDasharray={drawOn ? String(S_PATH_LENGTH) : undefined}
       />
     </Svg>
   );

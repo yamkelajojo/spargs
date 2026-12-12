@@ -116,8 +116,8 @@ export function RiderOrderDetailScreen() {
           <FadeSlideIn delay={60} distance={12}>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
               <Text style={{ fontSize: 20, fontWeight: '800', letterSpacing: -0.4, color: theme.colors.text.primary }}>Order #{order.id}</Text>
-              <View style={{ backgroundColor: brand.orange + '12', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
-                <Text style={{ color: brand.orange, fontWeight: '700', fontSize: 10, letterSpacing: 0.3, textTransform: 'uppercase' }}>{STATUS_LABEL[order.status] ?? order.status}</Text>
+              <View style={{ backgroundColor: theme.colors.accent.soft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
+                <Text style={{ color: theme.colors.accent.foreground, fontWeight: '700', fontSize: 10, letterSpacing: 0.3, textTransform: 'uppercase' }}>{STATUS_LABEL[order.status] ?? order.status}</Text>
               </View>
             </View>
           </FadeSlideIn>

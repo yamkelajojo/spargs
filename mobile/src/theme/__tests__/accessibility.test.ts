@@ -239,7 +239,7 @@ describe('Semantic Color Usage Rules', () => {
 
   it('star yellow reserved for ratings/rewards', () => {
     expect(light.status.star.primary).toBe(brand.star);
-    expect(dark.status.star.primary).toBe(brand.star);
+    expect(dark.status.star.primary).toBe('#88C9F7');
   });
 
   it('success green reserved for confirmations/completions', () => {

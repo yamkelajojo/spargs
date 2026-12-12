@@ -2,6 +2,7 @@ export const navLinks = [
   { href: "/", label: "Home" },
   { href: "/products", label: "Products" },
   { href: "/nxiba", label: "Nxiba" },
+  { href: "/sella", label: "Sella" },
   { href: "/fuel", label: "Fuel" },
   { href: "/specials", label: "Specials" },
   { href: "/stores", label: "Stores" },
@@ -23,6 +24,7 @@ export function isNavLinkActive(pathname: string, href: string): boolean {
  */
 const DEPARTMENT_ROUTES: ReadonlyArray<{ prefix: string; department: string }> = [
   { prefix: "/nxiba", department: "nxiba" },
+  { prefix: "/sella", department: "sella" },
   { prefix: "/fuel", department: "fuel" },
   { prefix: "/express", department: "express" },
 ];

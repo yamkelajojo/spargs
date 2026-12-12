@@ -50,6 +50,15 @@ const Animated = Object.assign(
 // this whole namespace object, not `.default`. Mirror the Animated members at
 // the top level so both `Animated.createAnimatedComponent(...)` (module
 // default) and `Reanimated.Animated.View` resolve under jest.
+const enteringAnimation = () => {
+  const builder = {};
+  builder.duration = () => builder;
+  builder.delay = () => builder;
+  builder.easing = () => builder;
+  builder.springify = () => builder;
+  return builder;
+};
+
 const Reanimated = Object.assign({}, Animated, {
   default: Animated,
   Animated,
@@ -75,12 +84,13 @@ const Reanimated = Object.assign({}, Animated, {
   Extrapolate: { CLAMP: 'clamp', EXTEND: 'extend', IDENTITY: 'identity' },
   Extrapolation: { CLAMP: 'clamp', EXTEND: 'extend', IDENTITY: 'identity' },
   Layout: { duration: () => ({}) },
-  FadeIn: { duration: () => ({}) },
+  FadeIn: enteringAnimation(),
   FadeOut: { duration: () => ({}) },
   SlideInRight: { duration: () => ({}) },
   SlideOutLeft: { duration: () => ({}) },
   Curves: {},
   ZoomIn: { duration: () => ({}) },
+  ZoomInEasyDown: enteringAnimation(),
   ZoomOut: { duration: () => ({}) },
   LinearTransition: {},
   SequencedTransition: {},

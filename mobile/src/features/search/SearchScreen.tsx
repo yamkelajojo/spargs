@@ -7,6 +7,7 @@ import { brand } from '../../theme/colors';
 import { fontWeight, textStyle } from '../../theme/typography';
 import { semanticSpacing, semanticRadius } from '../../theme/spacing';
 import { useInfiniteProducts } from '../catalog/hooks';
+import { useDepartment, departmentLabel } from '../../stores/department';
 import { useDeliveryStore } from '../../stores/deliveryStore';
 import { ProductGrid } from '../../components/shared/ProductGrid';
 import { CollectionPill } from '../../components/shared/CollectionPill';
@@ -45,9 +46,11 @@ export function SearchScreen() {
   }, []);
 
   const searching = debounced.length >= 2;
+  const department = useDepartment((s) => s.department);
   const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = useInfiniteProducts({
     search: searching ? debounced : undefined,
     storeId: store?.id ?? null,
+    department,
     enabled: searching,
   });
 
@@ -137,9 +140,9 @@ export function SearchScreen() {
               autoFocus
               value={term}
               onChangeText={setTerm}
-              placeholder="Search for products"
+              placeholder={`Search ${departmentLabel(department)} products`}
               placeholderTextColor={theme.colors.text.tertiary}
-              accessibilityLabel="Search for products"
+              accessibilityLabel={`Search ${departmentLabel(department)} products`}
               style={{ flex: 1, color: theme.colors.text.primary, fontSize: 13, letterSpacing: -0.1 }}
             />
             {term.length > 0 ? (
@@ -224,8 +227,8 @@ export function SearchScreen() {
           ListHeaderComponent={
             <FadeSlideIn delay={80} distance={8}>
               <Pressable onPress={() => { haptic.selection(); recordSearch(); }} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: semanticSpacing.screenPadding, paddingBottom: semanticSpacing.xs }}>
-                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: brand.orange }} />
-                <Text style={{ color: brand.orange, fontSize: 11, fontWeight: '600', letterSpacing: 0.2 }}>{results.length} results · save search</Text>
+                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.accent.primary }} />
+                <Text style={{ color: theme.colors.accent.foreground, fontSize: 11, fontWeight: '600', letterSpacing: 0.2 }}>{results.length} results · save search</Text>
               </Pressable>
             </FadeSlideIn>
           }

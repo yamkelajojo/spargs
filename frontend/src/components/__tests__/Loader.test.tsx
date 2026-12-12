@@ -7,9 +7,9 @@ import { Loader } from '../Loader'
  */
 
 describe('Loader', () => {
-  it('renders the six horizon bars', () => {
+  it('renders the motion lines', () => {
     const { container } = render(<Loader />)
-    expect(container.querySelectorAll('.spargs-bar-pulse')).toHaveLength(6)
+    expect(container.querySelectorAll('.spargs-bar-pulse')).toHaveLength(8)
   })
 
   it('announces loading once through the wrapper status region', () => {

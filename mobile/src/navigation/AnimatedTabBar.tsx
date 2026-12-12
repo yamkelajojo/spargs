@@ -42,6 +42,7 @@ interface AnimatedTabBarProps {
 }
 
 function CartBadge({ count }: { count: number }) {
+  const theme = useTheme();
   const scale = useSharedValue(1);
 
   useEffect(() => {
@@ -66,7 +67,7 @@ function CartBadge({ count }: { count: number }) {
           minWidth: 14,
           height: 14,
           borderRadius: semanticRadius.badge,
-          backgroundColor: brand.orange,
+          backgroundColor: theme.colors.accent.primary,
           alignItems: 'center',
           justifyContent: 'center',
           paddingHorizontal: 3,
@@ -74,7 +75,7 @@ function CartBadge({ count }: { count: number }) {
         animatedStyle,
       ]}
     >
-      <Text style={{ color: brand.charcoal, fontSize: 9, fontWeight: '700' }}>{count > 99 ? '99+' : count}</Text>
+      <Text style={{ color: theme.colors.accent.onPrimary, fontSize: 9, fontWeight: '700' }}>{count > 99 ? '99+' : count}</Text>
     </Animated.View>
   );
 }
@@ -96,7 +97,7 @@ function TabItem({ config, isActive, onPress, cartCount }: TabItemProps) {
   const theme = useTheme();
   const { Icon } = config;
 
-  const activeColor = brand.orange;
+  const activeColor = theme.colors.accent.foreground;
   const inactiveColor = theme.name === 'dark' ? theme.colors.text.tertiary : theme.colors.text.disabled;
   const color = isActive ? activeColor : inactiveColor;
 
@@ -212,9 +213,9 @@ export function AnimatedTabBar({
               left: 0,
               width: `${100 / TABS.length}%`,
               height: 2.5,
-              backgroundColor: brand.orange,
+              backgroundColor: theme.colors.accent.primary,
               borderRadius: 1.25,
-              shadowColor: brand.orange,
+              shadowColor: theme.colors.accent.primary,
               shadowOffset: { width: 0, height: 0 },
               shadowOpacity: 0.4,
               shadowRadius: 6,

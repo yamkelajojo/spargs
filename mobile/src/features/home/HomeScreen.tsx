@@ -22,6 +22,8 @@ import { useDeliveryStore } from '../../stores/deliveryStore';
 import { EmptyState } from '../../components/shared/EmptyState';
 import type { RootStackParamList } from '../../navigation/types';
 import { SpargsLogo } from '../../components/brand/SpargsLogo';
+import { DepartmentPill } from '../../components/shared/DepartmentPill';
+import { useDepartment } from '../../stores/department';
 import { useStoreSelection } from '../catalog/storeSelection';
 import { useTopSafeArea } from '../../components/shared/ScreenHeader';
 import type { ProductVO } from '../../lib/product';
@@ -59,6 +61,22 @@ export function HomeScreen() {
     queryFn: () => fetchBanners(store?.id ?? null),
   });
   const storeName = store?.name ?? null;
+  const department = useDepartment((s) => s.department);
+  // Department scoping is client-side for the home rails (the rail endpoints
+  // return the chain mix); the Browse/Search surfaces scope server-side.
+  const inDepartment = useCallback(
+    (p: ProductVO) => (p.department ?? 'grocery') === department,
+    [department],
+  );
+  const visibleTrending = trending.filter(inDepartment);
+  const visiblePopular = popular.filter(inDepartment);
+  const visibleNewArrivals = newArrivals.filter(inDepartment);
+  const visibleSpecials = specials.filter(inDepartment);
+  const visibleCategories = categories.filter((c) =>
+    department === 'grocery'
+      ? !c.slug.startsWith('nxiba-') && !c.slug.startsWith('sella-')
+      : c.slug.startsWith(`${department}-`),
+  );
 
   const getStoreProductId = useCallback((product: ProductVO): number | null => {
     const selection = useStoreSelection.getState().getSelection(product.id);
@@ -115,7 +133,7 @@ export function HomeScreen() {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={handleRefresh}
-          tintColor={brand.orange}
+          tintColor={theme.colors.accent.foreground}
           progressBackgroundColor={theme.colors.surface.primary}
         />
       }
@@ -135,28 +153,19 @@ export function HomeScreen() {
             </FadeSlideIn>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: semanticSpacing.xs }}>
               {storeName ? (
-                <Text numberOfLines={1} style={{ maxWidth: 96, color: theme.colors.text.tertiary, fontSize: 10, fontWeight: fontWeight.medium }}>
-                  {storeName}
-                </Text>
+                <TactilePressable
+                  onPress={() => navigation.navigate('StorePicker')}
+                  haptic="selection"
+                  accessibilityRole="button"
+                  accessibilityLabel={`Delivery store: ${storeName}. Change store`}
+                  hitSlop={8}
+                >
+                  <Text numberOfLines={1} style={{ maxWidth: 72, color: theme.colors.text.tertiary, fontSize: 10, fontWeight: fontWeight.medium }}>
+                    {storeName}
+                  </Text>
+                </TactilePressable>
               ) : null}
-              <TactilePressable
-                onPress={() => navigation.navigate('StorePicker')}
-                haptic="selection"
-                accessibilityRole="button"
-                accessibilityLabel="Choose delivery store"
-                style={{
-                  backgroundColor: theme.colors.surface.primary,
-                  borderRadius: semanticRadius.buttonPill,
-                  width: 44,
-                  height: 44,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderWidth: 1,
-                  borderColor: theme.colors.border.subtle,
-                }}
-              >
-                <MapPin size={20} color={theme.colors.text.secondary} strokeWidth={2} />
-              </TactilePressable>
+              <DepartmentPill />
               <TactilePressable
                 onPress={() => navigation.navigate('Search')}
                 haptic="selection"
@@ -213,9 +222,9 @@ export function HomeScreen() {
               <View style={{ marginTop: semanticSpacing.md }}>
                 <SectionHeader
                   title="Best Deals"
-                  icon={<Tag size={16} color={brand.orange} />}
+                  icon={<Tag size={16} color={theme.colors.accent.foreground} />}
                   trailing={
-                    specials.length > 0 ? (
+                    visibleSpecials.length > 0 ? (
                       <TactilePressable
                         onPress={() => navigation.navigate('SaleDetail', { slug: 'all' })}
                         haptic="selection"
@@ -223,14 +232,14 @@ export function HomeScreen() {
                         accessibilityLabel="View all specials"
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       >
-                        <Text style={{ color: brand.orange, fontWeight: fontWeight.semibold, ...textStyle.caption }}>View all</Text>
+                        <Text style={{ color: theme.colors.accent.foreground, fontWeight: fontWeight.semibold, ...textStyle.caption }}>View all</Text>
                       </TactilePressable>
                     ) : null
                   }
                 />
-                {specials.length > 0 ? (
+                {visibleSpecials.length > 0 ? (
                   <ProductCarousel
-                    data={specials}
+                    data={visibleSpecials}
                     getStoreProductId={getStoreProductId}
                     source="home"
                   />
@@ -242,16 +251,16 @@ export function HomeScreen() {
           ))}
 
           {/* Categories — Horizontal Pills */}
-          {categories.length > 0 && renderSection(3, (
+          {visibleCategories.length > 0 && renderSection(3, (
             <View style={{ marginTop: semanticSpacing.md }}>
-              <SectionHeader title="Shop by category" icon={<Store size={16} color={brand.orange} />} />
+              <SectionHeader title="Shop by category" icon={<Store size={16} color={theme.colors.accent.foreground} />} />
               <FadeEdgeScroll
                 fadeWidth={32}
                 contentPaddingLeft={semanticSpacing.screenPadding}
                 contentPaddingRight={semanticSpacing.screenPadding}
                 backgroundColor={theme.colors.background.primary}
               >
-                {categories.map((c, idx) => (
+                {visibleCategories.map((c, idx) => (
                   <FadeSlideIn key={c.id} delay={idx * 15} distance={6}>
                     <CollectionPill
                       label={c.name}
@@ -264,11 +273,11 @@ export function HomeScreen() {
           ))}
 
           {/* Trending Now — Product Rail */}
-          {trending.length > 0 && renderSection(4, (
+          {visibleTrending.length > 0 && renderSection(4, (
             <View style={{ marginTop: semanticSpacing.md }}>
-              <SectionHeader title="Trending Now" icon={<Tag size={16} color={brand.orange} />} />
+              <SectionHeader title="Trending Now" icon={<Tag size={16} color={theme.colors.accent.foreground} />} />
               <ProductCarousel
-                data={trending}
+                data={visibleTrending}
                 getStoreProductId={getStoreProductId}
                 source="home"
               />
@@ -276,11 +285,11 @@ export function HomeScreen() {
           ))}
 
           {/* Popular — Product Rail */}
-          {popular.length > 0 && renderSection(5, (
+          {visiblePopular.length > 0 && renderSection(5, (
             <View style={{ marginTop: semanticSpacing.md }}>
-              <SectionHeader title="Popular" icon={<Tag size={16} color={brand.orange} />} />
+              <SectionHeader title="Popular" icon={<Tag size={16} color={theme.colors.accent.foreground} />} />
               <ProductCarousel
-                data={popular}
+                data={visiblePopular}
                 getStoreProductId={getStoreProductId}
                 source="home"
               />
@@ -288,18 +297,18 @@ export function HomeScreen() {
           ))}
 
           {/* New Arrivals — 2-Col Grid */}
-          {newArrivals.length > 0 && renderSection(6, (
+          {visibleNewArrivals.length > 0 && renderSection(6, (
             <View style={{ marginTop: semanticSpacing.md }}>
               <SectionHeader
                 title="New Arrivals"
                 trailing={
-                  <View style={{ backgroundColor: brand.orange + '15', borderRadius: semanticRadius.smallControl, paddingHorizontal: 8, paddingVertical: 2 }}>
-                    <Text style={{ fontSize: 10, fontWeight: '700', color: brand.orange, letterSpacing: 0.5 }}>NEW</Text>
+                  <View style={{ backgroundColor: theme.colors.accent.soft, borderRadius: semanticRadius.smallControl, paddingHorizontal: 8, paddingVertical: 2 }}>
+                    <Text style={{ fontSize: 10, fontWeight: '700', color: theme.colors.accent.foreground, letterSpacing: 0.5 }}>NEW</Text>
                   </View>
                 }
               />
               <ProductGrid
-                data={newArrivals}
+                data={visibleNewArrivals}
                 getStoreProductId={getStoreProductId}
                 source="home"
                 scrollEnabled={false}

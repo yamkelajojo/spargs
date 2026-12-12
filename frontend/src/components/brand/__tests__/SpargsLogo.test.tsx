@@ -50,7 +50,7 @@ describe('SpargsLogo', () => {
   it('fades the bars to the state target opacity', () => {
     const { container } = renderLogo({ state: 'fuel' })
     const bars = container.querySelectorAll('[data-spargs-bar]')
-    expect(bars.length).toBe(6)
+    expect(bars.length).toBe(8)
     expect(bars[0].getAttribute('opacity')).toBe('0.2')
   })
 

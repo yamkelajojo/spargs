@@ -186,6 +186,14 @@ export const light = {
     },
   },
 
+  // Brand accent (light keeps the sunrise orange)
+  accent: {
+    primary: brand.orange,
+    foreground: brand.orange,
+    soft: brand.orangeSoft,
+    onPrimary: brand.charcoal,
+  },
+
   // Overlay
   overlay: 'rgba(22, 22, 20, 0.55)',
 
@@ -248,21 +256,21 @@ export const dark = {
     tertiary: neutral.dark100,     // #A9B7AC — lower-priority content
     disabled: neutral.dark200,     // #829287 — disabled (3:1 on bg)
     inverse: neutral.warm950,      // #17211D — text on light surfaces
-    brand: brand.yellow,
+    brand: '#88C9F7',            // dark mode: readable Spargs blue for text
   },
 
   // Action / Interactive
   action: {
     primary: {
-      background: brand.yellow,
-      foreground: brand.charcoal,
-      pressed: '#D95A12',
+      background: brand.primary,
+      foreground: neutral.white,
+      pressed: brand.primaryDark,
       disabledBackground: neutral.dark300, // #566B5C
       disabledForeground: neutral.dark200, // #829287
     },
     secondary: {
       background: '#2B2B28',
-      foreground: brand.yellow,
+      foreground: '#88C9F7',
       border: '#555552',
       pressedBackground: '#3C3C39',
     },
@@ -291,10 +299,18 @@ export const dark = {
       strong: '#FCBAB6',
     },
     star: {
-      primary: brand.star,      // #FBBF24
-      dark: brand.starDark,     // #925E00
-      soft: brand.starSoft,     // #FFF4CC
+      primary: '#88C9F7',       // dark mode follows the blue accent
+      dark: brand.primary,
+      soft: '#122A44',
     },
+  },
+
+  // Brand accent (dark mode: the existing Spargs blue)
+  accent: {
+    primary: brand.primary,     // fills / indicators
+    foreground: '#88C9F7',      // text / icons on dark surfaces
+    soft: '#122A44',
+    onPrimary: neutral.white,
   },
 
   // Overlay
@@ -375,6 +391,11 @@ export interface ColorPalette {
     error: { primary: string; soft: string; strong: string };
     star: { primary: string; dark: string; soft: string };
   };
+  /**
+   * Brand accent. Orange in light mode; Spargs blue in dark mode
+   * (dark-mode decision: the accent is the existing brand blue, not a new tint).
+   */
+  accent: { primary: string; foreground: string; soft: string; onPrimary: string };
   overlay: string;
   hairline: string;
 

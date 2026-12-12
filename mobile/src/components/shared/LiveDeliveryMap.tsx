@@ -258,7 +258,7 @@ export function LiveDeliveryMap({
             children: (
               <Animated.View style={[styles.riderMarker, animatedRiderStyle as any]}>
                 <Animated.View style={[styles.riderPulse, animatedPulseStyle as any]} />
-                <View style={[styles.riderDot, isStale && { backgroundColor: brand.warning }]}>
+                <View style={[styles.riderDot, { backgroundColor: isStale ? brand.warning : theme.colors.accent.primary }]}>
                   <Navigation size={14} color="#fff" style={{ transform: [{ rotate: '45deg' }] }} />
                 </View>
               </Animated.View>
@@ -273,7 +273,7 @@ export function LiveDeliveryMap({
       ? [{ id: 'route', points: routePoints, color: brand.primary, width: 4 }]
       : []),
     ...(trailPoints.length > 1
-      ? [{ id: 'trail', points: trailPoints, color: brand.orange, width: 3 }]
+      ? [{ id: 'trail', points: trailPoints, color: theme.colors.accent.foreground, width: 3 }]
       : []),
     // Straight-line fallback until real route geometry is available.
     ...(routePoints.length === 0 && hasCoords
@@ -297,7 +297,7 @@ export function LiveDeliveryMap({
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <Navigation size={18} color={brand.orange} />
+          <Navigation size={18} color={theme.colors.accent.foreground} />
           <Text style={[textStyle.body, { fontWeight: weights.bold, color: theme.colors.text.primary }]}>
             {isWaitingForRider ? 'Preparing Order' : 'Live Tracking'}
           </Text>
@@ -348,7 +348,7 @@ export function LiveDeliveryMap({
           )}
           {effectiveDurationMinutes != null && (
             <View style={[styles.metricChip, { backgroundColor: 'rgba(0,0,0,0.75)' }]}>
-              <Clock size={12} color={brand.orange} />
+              <Clock size={12} color={theme.colors.accent.foreground} />
               <Text style={[textStyle.micro, { color: '#fff', fontWeight: weights.semibold }]}>
                 {effectiveDurationMinutes} min
               </Text>
@@ -362,7 +362,7 @@ export function LiveDeliveryMap({
         {/* Waiting for rider overlay */}
         {isWaitingForRider && hasCoords && (
           <View style={[styles.waitingOverlay, { backgroundColor: theme.colors.surface.elevated }]}>
-            <Hourglass size={16} color={brand.orange} />
+            <Hourglass size={16} color={theme.colors.accent.foreground} />
             <Text style={[textStyle.bodySmall, { color: theme.colors.text.secondary, flex: 1 }]}>
               Preparing your order — a rider will be assigned shortly
             </Text>
@@ -381,7 +381,7 @@ export function LiveDeliveryMap({
         {riderName && (
           <View style={styles.infoBoxCenter}>
             <Text style={[textStyle.caption, { color: theme.colors.text.tertiary }]}>Rider</Text>
-            <Text style={[textStyle.bodySmall, { fontWeight: weights.semibold, color: brand.orange }]} numberOfLines={1}>
+            <Text style={[textStyle.bodySmall, { fontWeight: weights.semibold, color: theme.colors.accent.foreground }]} numberOfLines={1}>
               {riderName}
             </Text>
           </View>
@@ -474,7 +474,6 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: brand.orange,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,

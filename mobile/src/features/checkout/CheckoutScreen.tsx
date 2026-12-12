@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { View, Text, TextInput, ScrollView, KeyboardAvoidingView, Platform, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Store, Lock, CheckCircle2, AlertCircle, MapPin, ShoppingBag } from '../../components/shared/AppIcons';
+import { Store, Lock, CheckCircle2, AlertCircle, MapPin, ShoppingBag, Check } from '../../components/shared/AppIcons';
 import { SpargsLogo } from '../../components/brand/SpargsLogo';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -83,6 +83,7 @@ export function CheckoutScreen() {
   const [validatingFulfillment, setValidatingFulfillment] = useState(false);
   const [promoInput, setPromoInput] = useState('');
   const [promo, setPromo] = useState<{ code: string; discountCents: number; subtotalCents: number } | null>(null);
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [promoError, setPromoError] = useState<string | null>(null);
   const [promoLoading, setPromoLoading] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -128,9 +129,14 @@ export function CheckoutScreen() {
   // store-owned specials only apply at their own store, so pricing without a
   // store could advertise a deal the placed order will not get.
   const pricingStoreId = isPickup ? selectedStoreId : fulfillmentStore?.id ?? null;
-  const { data: products = [] } = useAllProducts({ storeId: pricingStoreId ?? undefined });
+  const { data: products = [], isLoading: pricingLoading } = useAllProducts({ storeId: pricingStoreId ?? undefined });
   const priceOf = (id: string) => products.find((p) => p.id === Number(id))?.effectivePriceCents ?? 0;
   const subtotal = cartRules.subtotalCents(items, priceOf);
+  // Sella alcohol is 18+: checkout must confirm age, and the API re-checks.
+  const hasAgeRestricted = items.some(
+    (i) => products.find((p) => p.id === Number(i.productId))?.ageRestricted === true,
+  );
+  const agePayload = hasAgeRestricted ? { age_confirmed: ageConfirmed } : {};
   const deliveryFeeCents = subtotal >= FREE_DELIVERY_THRESHOLD_CENTS ? 0 : EST_DELIVERY_FEE_CENTS;
   const deliveryProgress = subtotal > 0 ? Math.min(subtotal / FREE_DELIVERY_THRESHOLD_CENTS, 1) : 0;
   const discountCents = promo?.discountCents ?? 0;
@@ -169,7 +175,7 @@ export function CheckoutScreen() {
   const pinForNewAddress = isPickup || usingSavedAddress
     ? null
     : selectedSuggestionCoords ?? resolveAddressCoordinates(address);
-  const canSubmitOrder = isPickup
+  const canSubmitBase = isPickup
     ? canSubmit({
         itemCount: items.length,
         subtotalCents: subtotal,
@@ -190,6 +196,7 @@ export function CheckoutScreen() {
         validatingFulfillment,
         fulfillmentValid: fulfillmentStore != null && fulfillmentError == null,
       });
+  const canSubmitOrder = canSubmitBase && (!hasAgeRestricted || ageConfirmed);
 
   useEffect(() => {
     if (items.length === 0 || fulfilment === 'pickup') {
@@ -300,6 +307,7 @@ export function CheckoutScreen() {
           delivery_notes: notes.trim() || undefined,
           payment_method: paymentMethod,
           promotion_code: promo?.code,
+          ...agePayload,
         });
       } else {
         const saved = savedAddresses.find((a) => a.id === selectedAddressId);
@@ -313,6 +321,7 @@ export function CheckoutScreen() {
             delivery_notes: notes.trim() || undefined,
             payment_method: paymentMethod,
             promotion_code: promo?.code,
+            ...agePayload,
           });
         } else {
           res = await placeOrder({
@@ -324,6 +333,7 @@ export function CheckoutScreen() {
             delivery_notes: notes.trim() || undefined,
             payment_method: paymentMethod,
             promotion_code: promo?.code,
+            ...agePayload,
           });
         }
       }
@@ -425,7 +435,7 @@ export function CheckoutScreen() {
                       shadowRadius: 3,
                     }}
                   >
-                    <Icon size={14} color={active ? brand.orange : theme.colors.text.secondary} strokeWidth={active ? 2.2 : 1.8} />
+                    <Icon size={14} color={active ? theme.colors.accent.foreground : theme.colors.text.secondary} strokeWidth={active ? 2.2 : 1.8} />
                     <Text style={{ fontWeight: active ? fontWeight.bold : fontWeight.semibold, fontSize: 12, letterSpacing: 0.2, color: active ? theme.colors.text.primary : theme.colors.text.secondary }}>{opt.label}</Text>
                   </TactilePressable>
                 );
@@ -456,11 +466,11 @@ export function CheckoutScreen() {
                             padding: 12,
                             borderRadius: 12,
                             borderWidth: 1,
-                            borderColor: active ? brand.orange : theme.colors.border.subtle,
-                            backgroundColor: active ? brand.orange + '08' : theme.colors.surface.primary,
+                            borderColor: active ? theme.colors.accent.primary : theme.colors.border.subtle,
+                            backgroundColor: active ? theme.colors.accent.soft : theme.colors.surface.primary,
                           }}
                         >
-                          {active ? <CheckCircle2 size={16} color={brand.orange} strokeWidth={2.2} /> : <Store size={16} color={theme.colors.text.secondary} />}
+                          {active ? <CheckCircle2 size={16} color={theme.colors.accent.foreground} strokeWidth={2.2} /> : <Store size={16} color={theme.colors.text.secondary} />}
                           <View style={{ flex: 1 }}>
                             <Text style={{ fontWeight: fontWeight.semibold, color: theme.colors.text.primary, fontSize: 13, letterSpacing: -0.1 }}>{storeOpt.name}</Text>
                             <Text style={{ color: theme.colors.text.secondary, fontSize: 11, marginTop: 2 }}>{storeOpt.address}</Text>
@@ -500,8 +510,8 @@ export function CheckoutScreen() {
             <FadeSlideIn delay={160} distance={8}>
               <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: semanticRadius.card, padding: 14, gap: 8, borderWidth: 1, borderColor: theme.colors.border.subtle, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 4 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: brand.orange + '15', alignItems: 'center', justifyContent: 'center' }}>
-                    <MapPin size={12} color={brand.orange} strokeWidth={2.2} />
+                  <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: theme.colors.accent.soft, alignItems: 'center', justifyContent: 'center' }}>
+                    <MapPin size={12} color={theme.colors.accent.foreground} strokeWidth={2.2} />
                   </View>
                   <Text style={{ color: theme.colors.text.secondary, fontSize: 12, flex: 1, lineHeight: 16 }}>
                     Fulfilled from <Text style={{ fontWeight: '700', color: theme.colors.text.primary }}>{fulfillmentStore.name}</Text>
@@ -531,11 +541,11 @@ export function CheckoutScreen() {
                           padding: 12,
                           borderRadius: 12,
                           borderWidth: 1,
-                          borderColor: active ? brand.orange : theme.colors.border.subtle,
-                          backgroundColor: active ? brand.orange + '08' : 'transparent',
+                          borderColor: active ? theme.colors.accent.primary : theme.colors.border.subtle,
+                          backgroundColor: active ? theme.colors.accent.soft : 'transparent',
                         }}
                       >
-                        {active ? <CheckCircle2 size={16} color={brand.orange} /> : <MapPin size={16} color={theme.colors.text.secondary} />}
+                        {active ? <CheckCircle2 size={16} color={theme.colors.accent.foreground} /> : <MapPin size={16} color={theme.colors.text.secondary} />}
                         <View style={{ flex: 1 }}>
                           <Text style={{ fontWeight: '600', color: theme.colors.text.primary, fontSize: 12 }}>{savedOpt.label}{savedOpt.is_default ? ' · Default' : ''}</Text>
                           <Text numberOfLines={1} style={{ color: theme.colors.text.secondary, fontSize: 11, marginTop: 2 }}>{savedOpt.address}</Text>
@@ -556,10 +566,10 @@ export function CheckoutScreen() {
                     padding: 12,
                     borderRadius: 12,
                     borderWidth: 1,
-                    borderColor: selectedAddressId === 'new' ? brand.orange : theme.colors.border.subtle,
+                    borderColor: selectedAddressId === 'new' ? theme.colors.accent.primary : theme.colors.border.subtle,
                   }}
                 >
-                  <MapPin size={16} color={selectedAddressId === 'new' ? brand.orange : theme.colors.text.secondary} />
+                  <MapPin size={16} color={selectedAddressId === 'new' ? theme.colors.accent.foreground : theme.colors.text.secondary} />
                   <Text style={{ fontWeight: '600', color: theme.colors.text.primary, fontSize: 12 }}>Enter a new address</Text>
                 </TactilePressable>
               </View>
@@ -605,8 +615,8 @@ export function CheckoutScreen() {
                   opacity: locating ? 0.6 : 1,
                 }}
               >
-                <MapPin size={14} color={brand.orange} />
-                <Text style={{ color: brand.orange, fontWeight: '600', fontSize: 11 }}>
+                <MapPin size={14} color={theme.colors.accent.foreground} />
+                <Text style={{ color: theme.colors.accent.foreground, fontWeight: '600', fontSize: 11 }}>
                   {locating ? 'Locating…' : 'Use my current location'}
                 </Text>
               </TactilePressable>
@@ -657,7 +667,7 @@ export function CheckoutScreen() {
                         borderTopColor: theme.colors.border.subtle,
                       }}
                     >
-                      <MapPin size={14} color={brand.orange} />
+                      <MapPin size={14} color={theme.colors.accent.foreground} />
                       <View style={{ flex: 1 }}>
                         <Text style={{ fontSize: 12, fontWeight: '600', color: theme.colors.text.primary }}>
                           {suggestion.label}
@@ -712,8 +722,8 @@ export function CheckoutScreen() {
           <FadeSlideIn delay={240} distance={8}>
             <View style={{ gap: 8 }}>
               <Text style={{ fontWeight: '600', color: theme.colors.text.primary, fontSize: 11, letterSpacing: 0.5, textTransform: 'uppercase' }}>{copy.checkout.paymentMethod}</Text>
-              <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: 12, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: brand.orange, shadowColor: brand.orange, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 6 }}>
-                <CheckCircle2 size={18} color={brand.orange} strokeWidth={2.2} />
+              <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: 12, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: theme.colors.accent.primary, shadowColor: theme.colors.accent.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 6 }}>
+                <CheckCircle2 size={18} color={theme.colors.accent.foreground} strokeWidth={2.2} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={{ fontWeight: '600', color: theme.colors.text.primary, fontSize: 13 }}>{copy.checkout.cashOnDelivery}</Text>
                   <Text style={{ color: theme.colors.text.secondary, fontSize: 11 }}>{copy.checkout.cashOnDeliveryNote}</Text>
@@ -722,24 +732,54 @@ export function CheckoutScreen() {
             </View>
           </FadeSlideIn>
 
+          {hasAgeRestricted && (
+            <FadeSlideIn delay={250} distance={8}>
+              <TactilePressable
+                haptic="selection"
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: ageConfirmed }}
+                accessibilityLabel="Confirm you are 18 or older"
+                onPress={() => setAgeConfirmed((v) => !v)}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 10,
+                  backgroundColor: theme.colors.surface.primary,
+                  borderRadius: 12,
+                  padding: 14,
+                  borderWidth: 1,
+                  borderColor: ageConfirmed ? theme.colors.accent.primary : theme.colors.border.subtle,
+                }}
+              >
+                <View style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: ageConfirmed ? theme.colors.accent.primary : theme.colors.border.default, backgroundColor: ageConfirmed ? theme.colors.accent.primary : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                  {ageConfirmed ? <Check size={13} color={theme.colors.accent.onPrimary} /> : null}
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={{ color: theme.colors.text.primary, fontSize: 13, fontWeight: '600' }}>I am 18 or older</Text>
+                  <Text style={{ color: theme.colors.text.secondary, fontSize: 11, lineHeight: 15 }}>Sella items are age-restricted. Your ID may be checked on delivery.</Text>
+                </View>
+              </TactilePressable>
+            </FadeSlideIn>
+          )}
+
           <FadeSlideIn delay={260} distance={10}>
             <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: semanticRadius.card, padding: 14, gap: 10, borderWidth: 1, borderColor: theme.colors.border.subtle }}>
               <Text style={{ fontWeight: '700', color: theme.colors.text.primary, fontSize: 13, letterSpacing: -0.2 }}>{copy.checkout.summary}</Text>
-              {row(`${cartRules.totalQuantity(items)} items`, formatZar(subtotal))}
+              {row(`${cartRules.totalQuantity(items)} items`, pricingLoading ? '…' : formatZar(subtotal))}
               {isPickup
                 ? row('Pickup', 'Free')
                 : row(
                     copy.checkout.estimatedDelivery,
-                    deliveryFeeCents === 0 ? 'Free' : formatZar(deliveryFeeCents),
+                    pricingLoading ? '…' : deliveryFeeCents === 0 ? 'Free' : formatZar(deliveryFeeCents),
                   )}
-              {!isPickup && subtotal > 0 && (
+              {!isPickup && !pricingLoading && subtotal > 0 && (
                 <View style={{ gap: 4, paddingTop: 2 }}>
                   <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.colors.border.subtle, overflow: 'hidden' }}>
                     <View
                       style={{
                         width: `${deliveryProgress * 100}%`,
                         height: '100%',
-                        backgroundColor: deliveryProgress >= 1 ? brand.success : brand.orange,
+                        backgroundColor: deliveryProgress >= 1 ? brand.success : theme.colors.accent.primary,
                         borderRadius: 2,
                       }}
                     />
@@ -789,7 +829,7 @@ export function CheckoutScreen() {
               )}
               {promoError ? <Text style={{ color: brand.error, fontSize: 11 }}>{promoError}</Text> : null}
               <View style={{ height: 1, backgroundColor: theme.colors.border.subtle, marginVertical: 2 }} />
-              {row(copy.checkout.total, formatZar(total), true)}
+              {row(copy.checkout.total, pricingLoading ? '…' : formatZar(total), true)}
             </View>
           </FadeSlideIn>
 
@@ -841,11 +881,11 @@ export function CheckoutScreen() {
               <SpargsLoadingIndicator size={16} decorative />
             )}
             <Text style={{ color: canSubmitOrder ? theme.colors.text.inverse : theme.colors.text.secondary, fontWeight: '700', fontSize: 12, letterSpacing: 0.3, textTransform: 'uppercase' }}>
-              {submitting ? copy.checkout.placingOrder : `${copy.checkout.placeOrder} · ${formatZar(total)}`}
+              {submitting ? copy.checkout.placingOrder : pricingLoading ? copy.checkout.placeOrder : `${copy.checkout.placeOrder} · ${formatZar(total)}`}
             </Text>
           </View>
         </TactilePressable>
-        {subtotal < MIN_ORDER_CENTS && (
+        {!pricingLoading && subtotal < MIN_ORDER_CENTS && (
           <Text style={{ textAlign: 'center', color: '#DC2626', fontSize: 10, lineHeight: 12 }}>{formatString(copy.cart.minOrder, { minCents: formatZar(MIN_ORDER_CENTS) })}</Text>
         )}
       </View>

@@ -190,7 +190,7 @@ export function FavoritesScreen() {
       <ScreenHeader title="Favorites" />
       <FadeSlideIn delay={80} distance={8}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: semanticSpacing.screenPadding, marginBottom: semanticSpacing.xs }}>
-          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: brand.orange }} />
+          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.accent.primary }} />
           <Text style={{ ...textStyle.caption, color: theme.colors.text.secondary, fontSize: 11, letterSpacing: 0.2 }}>
             {products.length} saved {products.length === 1 ? 'item' : 'items'}
           </Text>

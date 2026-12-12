@@ -116,8 +116,8 @@ export function AddressesSection() {
               borderColor: adding ? theme.colors.text.primary : theme.colors.border.subtle,
             }}
           >
-            <Plus size={12} color={adding ? theme.colors.text.inverse : brand.orange} strokeWidth={2.2} />
-            <Text style={{ color: adding ? theme.colors.text.inverse : brand.orange, fontWeight: '600', fontSize: 11, letterSpacing: 0.2 }}>{adding ? 'Close' : 'Add'}</Text>
+            <Plus size={12} color={adding ? theme.colors.text.inverse : theme.colors.accent.foreground} strokeWidth={2.2} />
+            <Text style={{ color: adding ? theme.colors.text.inverse : theme.colors.accent.foreground, fontWeight: '600', fontSize: 11, letterSpacing: 0.2 }}>{adding ? 'Close' : 'Add'}</Text>
           </TactilePressable>
         </View>
       </FadeSlideIn>
@@ -141,7 +141,7 @@ export function AddressesSection() {
               alignItems: 'center',
               gap: 10,
               borderWidth: 1,
-              borderColor: item.is_default ? brand.orange : theme.colors.border.subtle,
+              borderColor: item.is_default ? theme.colors.accent.primary : theme.colors.border.subtle,
               shadowColor: '#000',
               shadowOffset: { width: 0, height: 1 },
               shadowOpacity: item.is_default ? 0.05 : 0.02,
@@ -149,8 +149,8 @@ export function AddressesSection() {
               elevation: 0.5,
             }}
           >
-            <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: item.is_default ? brand.orange + '15' : theme.colors.surface.elevated, borderWidth: 1, borderColor: item.is_default ? brand.orange + '20' : theme.colors.border.subtle, alignItems: 'center', justifyContent: 'center' }}>
-              <MapPin size={14} color={item.is_default ? brand.orange : theme.colors.text.secondary} strokeWidth={2} />
+            <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: item.is_default ? theme.colors.accent.soft : theme.colors.surface.elevated, borderWidth: 1, borderColor: item.is_default ? theme.colors.accent.soft : theme.colors.border.subtle, alignItems: 'center', justifyContent: 'center' }}>
+              <MapPin size={14} color={item.is_default ? theme.colors.accent.foreground : theme.colors.text.secondary} strokeWidth={2} />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontWeight: '600', color: theme.colors.text.primary, fontSize: 12, letterSpacing: -0.1 }}>{item.label}{item.is_default ? ' · Default' : ''}</Text>
@@ -239,7 +239,7 @@ export function AddressesSection() {
                       borderBottomColor: theme.colors.border.subtle,
                     }}
                   >
-                    <MapPin size={12} color={brand.orange} />
+                    <MapPin size={12} color={theme.colors.accent.foreground} />
                     <View style={{ flex: 1 }}>
                       <Text style={{ fontSize: 11, fontWeight: '600', color: theme.colors.text.primary }}>{suggestion.label}</Text>
                       <Text style={{ fontSize: 10, color: theme.colors.text.secondary }} numberOfLines={1}>{suggestion.address}</Text>
@@ -252,8 +252,8 @@ export function AddressesSection() {
               </View>
             ) : null}
             <TactilePressable onPress={() => void useMyLocation()} haptic="selection" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: theme.colors.border.subtle, backgroundColor: theme.colors.surface.elevated }}>
-              <LocateFixed size={12} color={locating ? theme.colors.text.tertiary : brand.orange} />
-              <Text style={{ color: brand.orange, fontWeight: '600', fontSize: 11 }}>{locating ? 'Locating…' : coords ? `Pinned ${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)}` : 'Use my current location'}</Text>
+              <LocateFixed size={12} color={locating ? theme.colors.text.tertiary : theme.colors.accent.foreground} />
+              <Text style={{ color: theme.colors.accent.foreground, fontWeight: '600', fontSize: 11 }}>{locating ? 'Locating…' : coords ? `Pinned ${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)}` : 'Use my current location'}</Text>
             </TactilePressable>
             {error ? <Text style={{ fontSize: 11, color: '#DC2626' }}>{error}</Text> : null}
             <TactilePressable onPress={() => void save()} haptic="commit" disabled={saving} style={{ backgroundColor: theme.colors.text.primary, borderRadius: 999, paddingVertical: 12, alignItems: 'center', opacity: saving ? 0.6 : 1 }}>

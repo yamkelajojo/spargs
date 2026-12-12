@@ -34,6 +34,14 @@ class CategorySeeder extends Seeder
             ['name' => 'Nxiba Bottoms', 'slug' => 'nxiba-bottoms', 'sort_order' => 21],
             ['name' => 'Nxiba Footwear', 'slug' => 'nxiba-footwear', 'sort_order' => 22],
             ['name' => 'Nxiba Accessories', 'slug' => 'nxiba-accessories', 'sort_order' => 23],
+
+            // Spargs Sella liquor department. Same catalogue machinery,
+            // scoped by products.department = 'sella'.
+            ['name' => 'Sella Beer', 'slug' => 'sella-beer', 'sort_order' => 30],
+            ['name' => 'Sella Wine', 'slug' => 'sella-wine', 'sort_order' => 31],
+            ['name' => 'Sella Spirits', 'slug' => 'sella-spirits', 'sort_order' => 32],
+            ['name' => 'Sella Cider & RTD', 'slug' => 'sella-cider-rtd', 'sort_order' => 33],
+            ['name' => 'Sella Liqueurs', 'slug' => 'sella-liqueurs', 'sort_order' => 34],
         ];
 
         foreach ($categories as $cat) {

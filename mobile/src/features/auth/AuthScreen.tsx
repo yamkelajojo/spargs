@@ -255,8 +255,8 @@ export function AuthScreen() {
             </TactilePressable>
 
             {mode === 'register' && (
-              <TactilePressable onPress={() => { setError(null); setMode('rider'); }} haptic="selection" style={{ alignItems: 'center', paddingVertical: 8, backgroundColor: brand.orange + '10', borderRadius: 12, borderWidth: 1, borderColor: brand.orange + '20' }}>
-                <Text style={{ color: brand.orange, fontWeight: '600', fontSize: 12 }}>{copy.auth.registerAsRider}</Text>
+              <TactilePressable onPress={() => { setError(null); setMode('rider'); }} haptic="selection" style={{ alignItems: 'center', paddingVertical: 8, backgroundColor: theme.colors.accent.soft, borderRadius: 12, borderWidth: 1, borderColor: theme.colors.accent.soft }}>
+                <Text style={{ color: theme.colors.accent.foreground, fontWeight: '600', fontSize: 12 }}>{copy.auth.registerAsRider}</Text>
               </TactilePressable>
             )}
 

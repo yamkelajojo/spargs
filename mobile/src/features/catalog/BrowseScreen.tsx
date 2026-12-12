@@ -13,8 +13,10 @@ import { ProductSummaryModal, type SourceRect } from './ProductSummaryModal';
 import { SkeletonCard } from '../../components/shared/SkeletonCard';
 import { ProductCardSkeleton } from '../../components/shared/ProductCardSkeleton';
 import { ScreenHeader } from '../../components/shared/ScreenHeader';
+import { DepartmentPill } from '../../components/shared/DepartmentPill';
 import { EmptyState } from '../../components/shared/EmptyState';
 import { useDeliveryStore } from '../../stores/deliveryStore';
+import { useDepartment } from '../../stores/department';
 import type { ProductVO } from '../../lib/product';
 import { findStoreAvailability } from '../../lib/product';
 import { trackCategoryFilterTap } from '../../services/trackingService';
@@ -25,12 +27,26 @@ export function BrowseScreen() {
   const theme = useTheme();
   const route = useRoute();
   const store = useDeliveryStore((s) => s.fulfillmentStore);
+  const department = useDepartment((s) => s.department);
   const { data: categories = [] } = useCategories();
   const routeCategory = (route.params as { category?: string } | undefined)?.category;
   const [activeCategory, setActiveCategory] = useState<string | undefined>(routeCategory);
   const [term, setTerm] = useState('');
   const [debounced, setDebounced] = useState('');
   const [summaryState, setSummaryState] = useState<{ product: ProductVO; rect: SourceRect | null } | null>(null);
+
+  // Categories belong to a department; a filter from another department
+  // would show an empty shelf, so switching resets the category.
+  useEffect(() => {
+    setActiveCategory(undefined);
+  }, [department]);
+
+  // Grocery categories have no prefix; Nxiba / Sella own theirs.
+  const visibleCategories = categories.filter((c) =>
+    department === 'grocery'
+      ? !c.slug.startsWith('nxiba-') && !c.slug.startsWith('sella-')
+      : c.slug.startsWith(`${department}-`),
+  );
 
   useEffect(() => {
     if (routeCategory !== undefined) setActiveCategory(routeCategory);
@@ -56,6 +72,7 @@ export function BrowseScreen() {
     category: activeCategory,
     search: searching ? debounced.trim() : undefined,
     storeId: store?.id ?? null,
+    department,
     enabled: true,
   });
 
@@ -81,7 +98,7 @@ export function BrowseScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background.primary }}>
-      <ScreenHeader title="Browse" style={{ marginBottom: semanticSpacing.xs }} />
+      <ScreenHeader title="Browse" style={{ marginBottom: semanticSpacing.xs }} trailing={<DepartmentPill />} />
 
       {/* Sticky Search Bar */}
       <View
@@ -133,7 +150,7 @@ export function BrowseScreen() {
           contentPaddingRight={semanticSpacing.screenPadding}
           backgroundColor={theme.colors.background.primary}
         >
-          {[{ id: 0, name: 'All', slug: '' }, ...categories].map((cat) => {
+          {[{ id: 0, name: 'All', slug: '' }, ...visibleCategories].map((cat) => {
             const active = cat.id === 0 ? activeCategory == null : activeCategory === cat.slug;
             return (
               <CollectionPill
@@ -170,7 +187,7 @@ export function BrowseScreen() {
               disabled={isFetching}
               accessibilityLabel="Retry loading products"
               style={{
-                backgroundColor: brand.orange,
+                backgroundColor: theme.colors.accent.primary,
                 paddingHorizontal: semanticSpacing.lg,
                 paddingVertical: semanticSpacing.sm,
                 borderRadius: semanticRadius.buttonPill,

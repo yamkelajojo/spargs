@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
                 CategorySeeder::class,
                 ProductSeeder::class,
                 NxibaProductSeeder::class,
+                SellaProductSeeder::class,
                 FuelPriceSeeder::class,
             ]);
 
@@ -59,6 +60,7 @@ class DatabaseSeeder extends Seeder
             // After ProductSeeder: its non-production cleanup deactivates any
             // product outside the grocery dataset, Nxiba included.
             NxibaProductSeeder::class,
+            SellaProductSeeder::class,
             FuelPriceSeeder::class,
             RiderSeeder::class,
             OrderSeeder::class,

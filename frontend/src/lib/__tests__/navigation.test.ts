@@ -7,6 +7,7 @@ describe("navLinks", () => {
       "Home",
       "Products",
       "Nxiba",
+      "Sella",
       "Fuel",
       "Specials",
       "Stores",
@@ -47,6 +48,8 @@ describe("departmentForPath", () => {
   it("maps department routes and their detail pages", () => {
     expect(departmentForPath("/nxiba")).toBe("nxiba");
     expect(departmentForPath("/nxiba/linen-shirt")).toBe("nxiba");
+    expect(departmentForPath("/sella")).toBe("sella");
+    expect(departmentForPath("/sella/carling-black-label")).toBe("sella");
     expect(departmentForPath("/fuel")).toBe("fuel");
     expect(departmentForPath("/express/coffee")).toBe("express");
   });

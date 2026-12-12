@@ -76,6 +76,7 @@ jest.mock('../../theme', () => ({
   useTheme: () => ({
     name: 'light',
     colors: {
+      accent: { primary: '#00468B', onPrimary: '#fff', foreground: '#88C9F7' },
       background: { primary: '#fff' },
       surface: { elevated: '#fff', primary: '#fff' },
       border: { subtle: '#eee' },

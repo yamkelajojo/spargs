@@ -113,7 +113,7 @@ export function RouteMap({
     return (
       <View style={[styles.container, { backgroundColor: theme.colors.surface.sunken }]}>
         <View style={styles.header}>
-          <Navigation size={18} color={brand.orange} />
+          <Navigation size={18} color={theme.colors.accent.foreground} />
           <Text style={[textStyle.h3, { fontWeight: weights.bold, color: theme.colors.text.primary }]}>
             Delivery Route
           </Text>
@@ -132,7 +132,7 @@ export function RouteMap({
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.surface.sunken }]}>
       <View style={styles.header}>
-        <Navigation size={18} color={brand.orange} />
+        <Navigation size={18} color={theme.colors.accent.foreground} />
         <Text style={[textStyle.h3, { fontWeight: weights.bold, color: theme.colors.text.primary }]}>
           Delivery Route
         </Text>
@@ -180,7 +180,7 @@ function MetricsRow({ distanceKm, durationMinutes, source, theme }: { distanceKm
           </Text>
         </View>
         <View style={styles.metric}>
-          <Navigation size={16} color={brand.orange} />
+          <Navigation size={16} color={theme.colors.accent.foreground} />
           <Text style={[textStyle.caption, { color: theme.colors.text.secondary }]}>Duration</Text>
           <Text style={[textStyle.body, { fontWeight: weights.bold, color: theme.colors.text.primary }]}>
             {durationMinutes != null ? `${formatNumeric(durationMinutes, 0)} min` : '—'}

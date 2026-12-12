@@ -70,7 +70,7 @@ export function StorePickerScreen() {
                     borderRadius: semanticRadius.card,
                     padding: 14,
                     borderWidth: 1,
-                    borderColor: isFulfillmentStore ? brand.orange : theme.colors.border.subtle,
+                    borderColor: isFulfillmentStore ? theme.colors.accent.primary : theme.colors.border.subtle,
                     shadowColor: '#000',
                     shadowOffset: { width: 0, height: 2 },
                     shadowOpacity: isFulfillmentStore ? 0.06 : 0.03,
@@ -78,15 +78,15 @@ export function StorePickerScreen() {
                     elevation: 1,
                   }}
                 >
-                  <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: isFulfillmentStore ? brand.orange + '15' : theme.colors.surface.elevated, borderWidth: 1, borderColor: isFulfillmentStore ? brand.orange + '20' : theme.colors.border.subtle, alignItems: 'center', justifyContent: 'center' }}>
-                    <Store size={18} color={isFulfillmentStore ? brand.orange : theme.colors.text.secondary} strokeWidth={2} />
+                  <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: isFulfillmentStore ? theme.colors.accent.soft : theme.colors.surface.elevated, borderWidth: 1, borderColor: isFulfillmentStore ? theme.colors.accent.soft : theme.colors.border.subtle, alignItems: 'center', justifyContent: 'center' }}>
+                    <Store size={18} color={isFulfillmentStore ? theme.colors.accent.primary : theme.colors.text.secondary} strokeWidth={2} />
                   </View>
                   <View style={{ flex: 1, gap: 3 }}>
                     <Text style={{ fontWeight: '700', color: theme.colors.text.primary, fontSize: 13, letterSpacing: -0.2 }}>{item.name}</Text>
                     <Text style={{ fontSize: 11, color: theme.colors.text.secondary, lineHeight: 14 }}>{item.address ?? 'Address coming soon'} · {item.delivery_radius_km} km radius</Text>
                   </View>
                   {isFulfillmentStore ? (
-                    <View style={{ backgroundColor: brand.orange, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, shadowColor: brand.orange, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4 }}>
+                    <View style={{ backgroundColor: theme.colors.accent.primary, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, shadowColor: theme.colors.accent.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4 }}>
                       <Text style={{ color: brand.charcoal, fontWeight: '700', fontSize: 10, letterSpacing: 0.3, textTransform: 'uppercase' }}>Selected</Text>
                     </View>
                   ) : null}

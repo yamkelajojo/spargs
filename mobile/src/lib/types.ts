@@ -31,8 +31,10 @@ export interface ApiProduct {
   effective_price?: string | number | null;
   unit: string;
   category_id: number;
-  /** Retail vertical: grocery (default), nxiba, express or fuel. */
+  /** Retail vertical: grocery (default), nxiba, sella, express or fuel. */
   department?: string | null;
+  /** True for 18+ goods (Sella alcohol); checkout must confirm age. */
+  age_restricted?: boolean;
   /** Sibling SKUs of the same style, appended by the product detail endpoint. */
   variants?: ApiProductVariant[] | null;
   tags: string[] | null;

@@ -206,10 +206,10 @@ export function OrderDetailScreen() {
                             width: 24,
                             height: 24,
                             borderRadius: 12,
-                            backgroundColor: done ? brand.orange : theme.colors.border.subtle,
+                            backgroundColor: done ? theme.colors.accent.primary : theme.colors.border.subtle,
                             alignItems: 'center',
                             justifyContent: 'center',
-                            shadowColor: done ? brand.orange : 'transparent',
+                            shadowColor: done ? theme.colors.accent.primary : 'transparent',
                             shadowOffset: { width: 0, height: 2 },
                             shadowOpacity: done ? 0.25 : 0,
                             shadowRadius: 4,
@@ -462,7 +462,7 @@ function ReviewCard({ orderId, onDone }: { orderId: number; onDone: () => void }
         haptic="commit"
         disabled={rating === 0 || submitting}
         accessibilityRole="button"
-        style={{ backgroundColor: rating > 0 ? brand.orange : theme.colors.border.subtle, borderRadius: semanticRadius.buttonPill, opacity: rating > 0 ? 1 : 0.6, shadowColor: rating > 0 ? brand.orange : 'transparent', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 6 }}
+        style={{ backgroundColor: rating > 0 ? theme.colors.accent.primary : theme.colors.border.subtle, borderRadius: semanticRadius.buttonPill, opacity: rating > 0 ? 1 : 0.6, shadowColor: rating > 0 ? theme.colors.accent.primary : 'transparent', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 6 }}
       >
         <Text style={[textStyle.buttonPrimary, { color: rating > 0 ? theme.colors.text.inverse : theme.colors.text.secondary, textAlign: 'center', fontWeight: fontWeight.bold, textTransform: 'uppercase', letterSpacing: 0.3 }]}>
           {submitting ? '\u2026' : copy.review.cta}

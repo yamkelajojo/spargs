@@ -27,6 +27,10 @@ class PlaceOrderRequest extends FormRequest
             'delivery_longitude' => 'required_unless:fulfilment_method,pickup|numeric|between:-180,180',
             'delivery_notes' => 'nullable|string|max:1000',
             'payment_method' => 'nullable|in:cash_on_delivery,card',
+            // Checkout age confirmation for age-restricted lines (Sella
+            // alcohol). Enforced again in OrderIntake against the real
+            // products, never trusted from the client alone.
+            'age_confirmed' => 'nullable|boolean',
             // Optional promotion code: redeemed atomically by this order.
             'promotion_code' => 'nullable|string|max:50',
             // Optional client-generated key: retries replay the original order.

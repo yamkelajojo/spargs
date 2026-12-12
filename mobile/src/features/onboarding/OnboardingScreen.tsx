@@ -21,14 +21,14 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/types';
 
-const SLIDES = [
+const slidesFor = (theme: ReturnType<typeof useTheme>) => [
   {
     id: 'range',
     title: copy.onboarding.slides.rangeTitle,
     subtitle: copy.onboarding.slides.rangeSubtitle,
     Icon: ShoppingBasket,
     badge: 'Member range',
-    accentColor: brand.yellow,
+    accentColor: theme.colors.accent.primary,
   },
   {
     id: 'specials',
@@ -50,6 +50,7 @@ const SLIDES = [
 
 export function OnboardingScreen() {
   const theme = useTheme();
+  const SLIDES = slidesFor(theme);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { width: SCREEN_WIDTH } = useWindowDimensions();
   const pagerRef = useRef<PagerView>(null);
@@ -117,7 +118,7 @@ export function OnboardingScreen() {
     height: SCREEN_WIDTH * 0.58,
     borderRadius: semanticRadius.imageFrame,
     overflow: 'hidden' as const,
-    backgroundColor: theme.name === 'dark' ? theme.colors.surface.primary : brand.orangeSoft,
+    backgroundColor: theme.name === 'dark' ? theme.colors.surface.primary : theme.colors.accent.soft,
     borderWidth: 1,
     borderColor: theme.colors.border.subtle,
     alignItems: 'center' as const,

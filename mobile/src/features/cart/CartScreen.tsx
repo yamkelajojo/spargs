@@ -21,11 +21,13 @@ import { TactilePressable } from '../../components/shared/TactilePressable';
 import { copy } from '../../lib/strings';
 import { MIN_ORDER_CENTS } from '../../lib/constants';
 import { ScreenHeader } from '../../components/shared/ScreenHeader';
+import { useToast } from '../../components/shared/GlassToast';
 import { trackAddToCart, trackRemoveFromCart } from '../../services/trackingService';
 import type { RootStackParamList } from '../../navigation/types';
 
 export function CartScreen() {
   const theme = useTheme();
+  const toast = useToast();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const items = useCart((s) => s.items);
   // Price in the same store context checkout uses, or the cart total would
@@ -37,6 +39,18 @@ export function CartScreen() {
   const subtotal = cartRules.subtotalCents(items, priceOf);
   const quantity = cartRules.totalQuantity(items);
   const canCheckout = subtotal >= MIN_ORDER_CENTS && items.length > 0;
+
+  // A removed line can be brought back from the toast, restoring it at 1.
+  const showUndo = (item: { productId: string; storeProductId?: number | string | null }) => {
+    toast.show('Removed from cart', {
+      action: {
+        label: 'Undo',
+        onPress: () => {
+          useCart.getState().add(item.productId, 1, item.storeProductId);
+        },
+      },
+    });
+  };
 
   if (items.length === 0) {
     return (
@@ -88,8 +102,9 @@ export function CartScreen() {
       ) : (
         <FlatList
           data={items}
+          style={{ flex: 1 }}
           keyExtractor={(i) => `${i.productId}:${i.storeProductId ?? 'unbound'}`}
-          contentContainerStyle={{ padding: semanticSpacing.screenPadding, gap: semanticSpacing.sm, paddingBottom: 140 }}
+          contentContainerStyle={{ padding: semanticSpacing.screenPadding, gap: semanticSpacing.sm, paddingBottom: semanticSpacing.lg }}
           ListHeaderComponent={
             <FadeSlideIn delay={80} distance={8}>
               <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: semanticRadius.card, padding: 12, borderWidth: 1, borderColor: theme.colors.border.subtle, marginBottom: 4 }}>
@@ -160,14 +175,17 @@ export function CartScreen() {
                           trackAddToCart(Number(item.productId), item.quantity + 1);
                         }}
                         onDecrement={() => {
+                          const wasLast = item.quantity <= 1;
                           useCart.getState().decrement(item.productId);
                           trackRemoveFromCart(Number(item.productId));
+                          if (wasLast) showUndo(item);
                         }}
                       />
                       <TactilePressable
                         onPress={() => {
                           useCart.getState().remove(item.productId);
                           trackRemoveFromCart(Number(item.productId));
+                          showUndo(item);
                         }}
                         haptic="selection"
                         style={{ padding: 4 }}
@@ -202,10 +220,6 @@ export function CartScreen() {
       <FadeSlideIn delay={200} distance={12}>
         <View
           style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
             borderTopWidth: 1,
             borderTopColor: theme.colors.border.subtle,
             padding: semanticSpacing.screenPadding,

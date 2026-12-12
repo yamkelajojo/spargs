@@ -100,13 +100,13 @@ export function RiderHomeScreen() {
   const hasError = !!activeError || !!availableError;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: theme.colors.background.primary }} contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={brand.orange} />}>
+    <ScrollView style={{ flex: 1, backgroundColor: theme.colors.background.primary }} contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.accent.foreground} />}>
       <View style={{ paddingTop: topInset, paddingHorizontal: semanticSpacing.screenPadding, gap: 16 }}>
         <FadeSlideIn delay={60} distance={12}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.surface.primary, borderWidth: 1, borderColor: theme.colors.border.subtle, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6 }}>
-                <Bike size={18} color={brand.orange} strokeWidth={2} />
+                <Bike size={18} color={theme.colors.accent.foreground} strokeWidth={2} />
               </View>
               <Text style={{ fontSize: 20, fontWeight: '800', letterSpacing: -0.4, color: theme.colors.text.primary }}>Rider</Text>
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: isAvailable ? '#22C55E' : theme.colors.text.tertiary, shadowColor: isAvailable ? '#22C55E' : 'transparent', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.5, shadowRadius: 4 }} />
@@ -175,8 +175,8 @@ export function RiderHomeScreen() {
                   <TactilePressable onPress={() => navigation.navigate('RiderOrderDetail', { orderId: o.id })} haptic="selection" style={{ backgroundColor: theme.colors.surface.primary, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: theme.colors.border.subtle, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 4 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Text style={{ fontWeight: '700', color: theme.colors.text.primary, fontSize: 13, letterSpacing: -0.2 }}>Order #{o.id}</Text>
-                      <View style={{ backgroundColor: brand.orange + '12', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
-                        <Text style={{ fontSize: 10, color: brand.orange, fontWeight: '700', textTransform: 'capitalize' }}>{String(o.status).replace(/_/g, ' ')}</Text>
+                      <View style={{ backgroundColor: theme.colors.accent.soft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
+                        <Text style={{ fontSize: 10, color: theme.colors.accent.foreground, fontWeight: '700', textTransform: 'capitalize' }}>{String(o.status).replace(/_/g, ' ')}</Text>
                       </View>
                     </View>
                     <Text style={{ fontSize: 11, color: theme.colors.text.secondary, marginTop: 6 }}>{o.store?.name ?? 'Spargs'} · {formatZar(getOrderTotal(o))}</Text>
@@ -200,8 +200,8 @@ export function RiderHomeScreen() {
                   <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: 16, padding: 14, gap: 8, borderWidth: 1, borderColor: theme.colors.border.subtle, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 4 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Text style={{ fontWeight: '700', color: theme.colors.text.primary, fontSize: 13, letterSpacing: -0.2 }}>Order #{o.id}</Text>
-                      <View style={{ backgroundColor: brand.orange + '12', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
-                        <Text style={{ fontSize: 10, color: brand.orange, fontWeight: '700', textTransform: 'capitalize' }}>{String(o.status).replace(/_/g, ' ')}</Text>
+                      <View style={{ backgroundColor: theme.colors.accent.soft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
+                        <Text style={{ fontSize: 10, color: theme.colors.accent.foreground, fontWeight: '700', textTransform: 'capitalize' }}>{String(o.status).replace(/_/g, ' ')}</Text>
                       </View>
                     </View>
                     <Text style={{ fontSize: 11, color: theme.colors.text.secondary }}>{o.store?.name ?? 'Spargs'} · {formatZar(getOrderTotal(o))}</Text>
@@ -225,7 +225,7 @@ function StatCard({ icon: Icon, label, value, index }: { icon: any; label: strin
     <CrashCascadeIn index={index}>
       <View style={{ flex: 1, backgroundColor: theme.colors.surface.primary, borderRadius: 16, padding: 14, gap: 6, borderWidth: 1, borderColor: theme.colors.border.subtle, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 4 }}>
         <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: theme.colors.surface.elevated, borderWidth: 1, borderColor: theme.colors.border.subtle, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon size={14} color={brand.orange} strokeWidth={2} />
+          <Icon size={14} color={theme.colors.accent.foreground} strokeWidth={2} />
         </View>
         <Text style={{ fontSize: 18, fontWeight: '800', letterSpacing: -0.3, color: theme.colors.text.primary }}>{value}</Text>
         <Text style={{ fontSize: 10, color: theme.colors.text.secondary, textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: '600' }}>{label}</Text>
@@ -240,8 +240,8 @@ function SectionTitle({ title, count }: { title: string; count?: number }) {
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: semanticSpacing.screenPadding, marginBottom: 12 }}>
       <Text style={{ fontSize: 14, fontWeight: '700', letterSpacing: -0.2, color: theme.colors.text.primary }}>{title}</Text>
       {count != null && count > 0 ? (
-        <View style={{ backgroundColor: brand.orange + '15', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 }}>
-          <Text style={{ fontSize: 10, fontWeight: '700', color: brand.orange }}>{count}</Text>
+        <View style={{ backgroundColor: theme.colors.accent.soft, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 }}>
+          <Text style={{ fontSize: 10, fontWeight: '700', color: theme.colors.accent.foreground }}>{count}</Text>
         </View>
       ) : null}
     </View>

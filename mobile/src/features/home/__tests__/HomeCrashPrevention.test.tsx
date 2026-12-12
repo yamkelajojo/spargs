@@ -14,6 +14,7 @@
 import { render, screen } from '@testing-library/react-native';
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 import { HomeScreen } from '../HomeScreen';
+import { useDeliveryStore } from '../../../stores/deliveryStore';
 
 interface QueryState {
   data?: unknown;
@@ -62,6 +63,10 @@ jest.mock('@react-navigation/native', () => ({
 beforeEach(() => {
   jest.clearAllMocks();
   setState({ data: [], isLoading: false, error: null });
+  useDeliveryStore.setState({
+    fulfillmentStore: { id: 5, name: 'Kokstad', slug: 'kokstad', delivery_radius_km: 8 },
+    stores: [],
+  });
 });
 
 describe('HomeScreen crash prevention', () => {
@@ -70,7 +75,7 @@ describe('HomeScreen crash prevention', () => {
 
     // Search and store selection are always present, whatever the data does.
     expect(screen.getByLabelText('Search for products')).toBeTruthy();
-    expect(screen.getByLabelText('Choose delivery store')).toBeTruthy();
+    expect(screen.getByLabelText('Delivery store: Kokstad. Change store')).toBeTruthy();
   });
 
   it('mounts while every section is still loading', async () => {
@@ -79,7 +84,7 @@ describe('HomeScreen crash prevention', () => {
     await render(<HomeScreen />);
 
     expect(screen.getByLabelText('Search for products')).toBeTruthy();
-    expect(screen.queryByLabelText('Choose delivery store')).toBeTruthy();
+    expect(screen.queryByLabelText('Delivery store: Kokstad. Change store')).toBeTruthy();
   });
 
   it('offers a retry instead of a blank screen when sections fail', async () => {

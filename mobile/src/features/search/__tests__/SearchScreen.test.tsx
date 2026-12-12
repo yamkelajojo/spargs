@@ -52,7 +52,7 @@ const flush = () => act(async () => { await Promise.resolve(); });
 
 const type = async (text: string) => {
   await act(async () => {
-    fireEvent.changeText(screen.getByLabelText('Search for products'), text);
+    fireEvent.changeText(screen.getByLabelText('Search Spargs products'), text);
   });
 };
 
@@ -71,7 +71,7 @@ describe('idle state', () => {
     await act(async () => {
       fireEvent.press(screen.getByRole('button', { name: /beverages/i }));
     });
-    expect(screen.getByLabelText('Search for products').props.value).toBe('Beverages');
+    expect(screen.getByLabelText('Search Spargs products').props.value).toBe('Beverages');
   });
 
   it('queries with the store scope but disabled while under two characters', async () => {

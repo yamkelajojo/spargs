@@ -26,12 +26,27 @@ import { dark } from '../theme/colors';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+/**
+ * The splash animation runs for ~1.5s; keep the splash up long enough for the
+ * choreography to read even when session restore finishes instantly.
+ */
+const MIN_SPLASH_MS = 1500;
+
 export function RootNavigator() {
   const status = useSession((s) => s.status);
   const user = useSession((s) => s.user);
   const signal = useNavigationSignal((s) => s.v);
   const [onboardingSeen, setOnboardingSeen] = useState<boolean | undefined>(undefined);
+  // Only gates the cold-start boot splash. Mounts that are already resolved
+  // (e.g. tests, hot reloads) render immediately.
+  const [bootSplashElapsed, setBootSplashElapsed] = useState(status !== 'boot');
   const prevBranch = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (status !== 'boot' || bootSplashElapsed) return;
+    const timer = setTimeout(() => setBootSplashElapsed(true), MIN_SPLASH_MS);
+    return () => clearTimeout(timer);
+  }, [status, bootSplashElapsed]);
 
   useEffect(() => {
     if (status === 'guest') {
@@ -40,7 +55,7 @@ export function RootNavigator() {
   }, [status, signal]);
 
   // Spargs has no entry age gate (spec §4). Registration still validates DOB.
-  if (status === 'boot') {
+  if (status === 'boot' || !bootSplashElapsed) {
     return <SplashScreen />;
   }
 

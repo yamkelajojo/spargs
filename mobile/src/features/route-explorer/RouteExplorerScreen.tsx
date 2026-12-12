@@ -137,12 +137,12 @@ export function RouteExplorerScreen() {
   const lines: SpargsMapLine[] =
     storePoint && deliveryPoint
       ? routePoints.length > 1
-        ? [{ id: 'route', points: routePoints, color: brand.orange, width: 4 }]
+        ? [{ id: 'route', points: routePoints, color: theme.colors.accent.foreground, width: 4 }]
         : [
             {
               id: 'direct',
               points: [storePoint, deliveryPoint],
-              color: brand.orange,
+              color: theme.colors.accent.foreground,
               width: 2,
               dashed: true,
             },
@@ -250,7 +250,7 @@ export function RouteExplorerScreen() {
               </Text>
             </View>
             <View style={[styles.metricChip, { backgroundColor: theme.colors.surface.primary, borderColor: theme.colors.border.subtle }]}>
-              <Navigation size={14} color={brand.orange} />
+              <Navigation size={14} color={theme.colors.accent.foreground} />
               <Text style={[textStyle.caption, { color: theme.colors.text.secondary, fontWeight: weights.semibold }]}>Time</Text>
               <Text style={[textStyle.body, { color: theme.colors.text.primary, fontWeight: weights.bold }]}>
                 {effectiveDurationMinutes != null ? `${effectiveDurationMinutes} min` : '—'}
@@ -316,7 +316,7 @@ export function RouteExplorerScreen() {
         accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}
       >
         <View style={[styles.progressTrack, { backgroundColor: theme.colors.border.subtle }]}>
-          <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%` }]} />
+          <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%`, backgroundColor: theme.colors.accent.primary }]} />
         </View>
         <Text style={[textStyle.caption, { marginTop: semanticSpacing.xs, textAlign: 'center', color: theme.colors.text.secondary }]}>
           {Math.round(progress * 100)}% route explored
@@ -414,6 +414,5 @@ const styles = StyleSheet.create({
   progressFill: {
     height: '100%',
     borderRadius: 3,
-    backgroundColor: brand.orange,
   },
 });

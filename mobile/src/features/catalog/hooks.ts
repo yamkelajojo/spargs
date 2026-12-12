@@ -9,6 +9,7 @@ export interface CatalogParams {
   search?: string;
   storeId?: number | null;
   featured?: boolean;
+  department?: string;
 }
 
 export function useCategories() {
@@ -27,6 +28,7 @@ export function useProducts(params: CatalogParams & { enabled?: boolean }) {
         search: params.search,
         store_id: params.storeId ?? undefined,
         featured: params.featured ? true : undefined,
+        department: params.department,
       });
       return result.data.map(mapProduct);
     },
@@ -44,6 +46,7 @@ export function useInfiniteProducts(params: CatalogParams & { enabled?: boolean 
         search: params.search,
         store_id: params.storeId ?? undefined,
         featured: params.featured ? true : undefined,
+        department: params.department,
         page: pageParam,
         per_page: 20,
       });
@@ -67,6 +70,7 @@ export function useAllProducts(params: Omit<CatalogParams, 'featured'> & { enabl
         category: params.category,
         search: params.search,
         store_id: params.storeId ?? undefined,
+        department: params.department,
       });
       return result.map(mapProduct);
     },

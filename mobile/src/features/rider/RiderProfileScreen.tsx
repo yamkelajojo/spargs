@@ -77,7 +77,7 @@ function StatCard({ icon: Icon, label, value, index }: { icon: any; label: strin
     <CrashCascadeIn index={index}>
       <View style={{ flex: 1, backgroundColor: theme.colors.surface.primary, borderRadius: 16, padding: 14, gap: 6, borderWidth: 1, borderColor: theme.colors.border.subtle, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 4 }}>
         <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: theme.colors.surface.elevated, borderWidth: 1, borderColor: theme.colors.border.subtle, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon size={14} color={brand.orange} strokeWidth={2} />
+          <Icon size={14} color={theme.colors.accent.foreground} strokeWidth={2} />
         </View>
         <Text style={{ fontSize: 18, fontWeight: '800', letterSpacing: -0.3, color: theme.colors.text.primary }}>{value}</Text>
         <Text style={{ fontSize: 10, color: theme.colors.text.secondary, textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: '600' }}>{label}</Text>

@@ -457,6 +457,8 @@ export async function placeOrder(input: {
   delivery_notes?: string;
   payment_method?: 'cash_on_delivery';
   promotion_code?: string;
+  /** 18+ confirmation; required by the API for age-restricted (Sella) items. */
+  age_confirmed?: boolean;
 }): Promise<ApiPlaceOrderResponse> {
   const api = await getApi();
   return api.post<ApiPlaceOrderResponse>('/orders', input, true);

@@ -34,12 +34,12 @@ describe('SpargsLogo', () => {
     expect(screen.getByTestId('spargs-logo-nxiba')).toBeTruthy();
   });
 
-  it('renders six horizon bars for the idle state', async () => {
+  it('renders every motion line for the idle state', async () => {
     await renderLogo({ state: 'idle' });
-    expect(screen.getAllByTestId('spargs-bar')).toHaveLength(6);
+    expect(screen.getAllByTestId('spargs-bar')).toHaveLength(8);
   });
 
-  it('renders no horizon bars for the express state', async () => {
+  it('renders no motion lines for the express state', async () => {
     await renderLogo({ state: 'express' });
     expect(screen.queryAllByTestId('spargs-bar')).toHaveLength(0);
   });
