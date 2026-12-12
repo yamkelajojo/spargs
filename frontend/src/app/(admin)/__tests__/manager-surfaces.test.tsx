@@ -927,6 +927,16 @@ describe("StoreOrdersClient rider reassignment", () => {
     expect(screen.queryByRole("button", { name: "Reassign" })).toBeNull();
   });
 
+  it("does not offer reassignment once the order left the store", async () => {
+    // The backend only reassigns `preparing` orders and 409s otherwise, so an
+    // out-for-delivery row must not show a control that can only fail.
+    renderOrders([storeOrderRow({ rider: assignedRider, status: "out_for_delivery" })], [vusi]);
+
+    expect(await screen.findByText("#CS-2001")).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Reassign rider/i)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reassign" })).toBeNull();
+  });
+
   it("surfaces the API reason when a reassignment is refused", async () => {
     apiMocks.reassignOrder.mockRejectedValue(
       new (await import("@/lib/api")).ApiError("Rider unavailable", 422, {

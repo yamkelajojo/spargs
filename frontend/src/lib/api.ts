@@ -1,4 +1,4 @@
-import type { Category, Product, Store, Order, Rider, Special, CommunityPost, CareerListing, User, CartItem, Paginated, OrderPlacementResult, Banner, UserAddress, FulfilmentMethod, FuelBoard, PaymentIntentRecord } from '@/types'
+import type { Category, Product, Store, Order, Rider, RiderDetail, Special, CommunityPost, CareerListing, User, CartItem, Paginated, OrderPlacementResult, Banner, UserAddress, FulfilmentMethod, FuelBoard, PaymentIntentRecord } from '@/types'
 import type { MapLayerData } from '@/components/operations/MapLayerToggles'
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || '/api'
@@ -324,7 +324,14 @@ export const api = {
     const qs = params ? `?${new URLSearchParams(params)}` : ''
     return request<Paginated<Rider> | { data: Rider[] }>(`/admin/riders${qs}`)
   },
-  updateAdminRider: (id: number, data: Record<string, unknown>) => request<{ data: Rider }>(`/admin/riders/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  getAdminRider: (id: number, params?: Record<string, string>) => {
+    const qs = params ? `?${new URLSearchParams(params)}` : ''
+    return request<{ data: RiderDetail }>(`/admin/riders/${id}${qs}`)
+  },
+  updateAdminRider: (id: number, data: Record<string, unknown>) => request<{ data: Rider }>(`/admin/riders/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  approveAdminRider: (id: number) => request<{ data: Rider }>(`/admin/riders/${id}/approve`, { method: 'POST' }),
+  suspendAdminRider: (id: number) => request<{ data: Rider }>(`/admin/riders/${id}/suspend`, { method: 'POST' }),
+  unsuspendAdminRider: (id: number) => request<{ data: Rider }>(`/admin/riders/${id}/unsuspend`, { method: 'POST' }),
 
   getAdminCommunityPosts: (params?: Record<string, string>) => {
     const qs = params ? `?${new URLSearchParams(params)}` : ''

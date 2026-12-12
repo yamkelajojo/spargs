@@ -23,6 +23,7 @@ class Rider extends Model
             'xp' => 'integer',
             'level' => 'integer',
             'suspended_at' => 'datetime',
+            'approved_at' => 'datetime',
         ];
     }
 

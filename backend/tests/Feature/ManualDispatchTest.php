@@ -96,6 +96,7 @@ class ManualDispatchTest extends TestCase
             'is_available' => $available,
             'vehicle_type' => 'motorbike',
             'max_radius_km' => 50,
+            'approved_at' => now(),
         ]);
     }
 

@@ -492,7 +492,7 @@ export default function StoreOrdersClient() {
                           ))}
                         </div>
                       )}
-                      {order.rider ? (
+                      {order.rider && order.status === "preparing" ? (
                         <div className="flex items-center gap-1.5">
                           <label
                             className="sr-only"

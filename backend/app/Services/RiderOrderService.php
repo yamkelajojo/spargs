@@ -36,7 +36,7 @@ class RiderOrderService
 
     public function claim(Rider $rider, int $orderId): ?Order
     {
-        if (! $rider->is_available || $rider->suspended_at !== null) {
+        if (! $rider->is_available || $rider->suspended_at !== null || $rider->approved_at === null) {
             return null;
         }
 

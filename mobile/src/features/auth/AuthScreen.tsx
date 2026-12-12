@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, Text, TextInput, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -14,7 +14,7 @@ import { SpargsLoadingIndicator } from '../../components/brand/SpargsLoadingIndi
 import { FadeSlideIn } from '../../components/shared/FadeSlideIn';
 import { copy, formatString } from '../../lib/strings';
 import { ageInYears } from '../../lib/age';
-import { login, register, registerRider, syncCart } from '../../lib/apiClient';
+import { login, register, registerRider, fetchStores, syncCart } from '../../lib/apiClient';
 import { useSession } from '../../stores/session';
 import { useCart } from '../cart/store';
 import { serverCartItems } from '../cart/model';
@@ -66,12 +66,29 @@ export function AuthScreen() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [vehicle, setVehicle] = useState<'bike' | 'car'>('bike');
+  const [stores, setStores] = useState<Array<{ id: number; name: string }>>([]);
+  const [storeId, setStoreId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const { shake, animatedStyle } = useErrorShake();
 
   const isRider = mode === 'rider';
   const title = mode === 'signin' ? copy.auth.signIn : isRider ? copy.auth.registerAsRider : copy.auth.createAccount;
+
+  // Preferred store is optional: without it the rider waits unassigned until
+  // some store's manager picks them up. With it, only that store can approve.
+  useEffect(() => {
+    if (!isRider) return;
+    let cancelled = false;
+    fetchStores()
+      .then((list) => {
+        if (!cancelled) setStores(list.map((s) => ({ id: s.id, name: s.name })));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isRider]);
 
   const validate = (): string | null => {
     if (!EMAIL_RE.test(email)) return copy.auth.invalidEmail;
@@ -100,7 +117,7 @@ export function AuthScreen() {
     try {
       let res;
       if (mode === 'signin') res = await login(email.trim(), password);
-      else if (isRider) res = await registerRider({ name: name.trim(), email: email.trim(), password, phone: phone.trim() || undefined, vehicle_type: vehicle });
+      else if (isRider) res = await registerRider({ name: name.trim(), email: email.trim(), password, phone: phone.trim() || undefined, vehicle_type: vehicle, ...(storeId != null ? { store_id: storeId } : {}) });
       else res = await register(name.trim(), email.trim(), password, dateOfBirth.trim(), phone.trim() || undefined);
       const token = res.token ?? '';
       if (!token) {
@@ -204,6 +221,41 @@ export function AuthScreen() {
                     </TactilePressable>
                   );
                 })}
+              </View>
+            )}
+            {isRider && (
+              <View style={{ gap: 8, marginTop: 8 }}>
+                <Text style={{ color: theme.colors.text.secondary, fontSize: 11, fontWeight: '600', letterSpacing: 0.4, textTransform: 'uppercase' }}>
+                  Preferred store (optional)
+                </Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {([{ id: null, name: 'Any store' }, ...stores] as Array<{ id: number | null; name: string }>).map((s) => {
+                    const active = storeId === s.id;
+                    return (
+                      <TactilePressable
+                        key={s.id ?? 'any'}
+                        onPress={() => setStoreId(s.id)}
+                        haptic="selection"
+                        accessibilityState={{ selected: active }}
+                        style={{
+                          borderRadius: 999,
+                          paddingHorizontal: 14,
+                          paddingVertical: 9,
+                          backgroundColor: active ? theme.colors.text.primary : theme.colors.surface.primary,
+                          borderWidth: 1,
+                          borderColor: active ? theme.colors.text.primary : theme.colors.border.subtle,
+                        }}
+                      >
+                        <Text style={{ color: active ? theme.colors.text.inverse : theme.colors.text.secondary, fontWeight: '600', fontSize: 11 }}>
+                          {s.name}
+                        </Text>
+                      </TactilePressable>
+                    );
+                  })}
+                </View>
+                <Text style={{ color: theme.colors.text.tertiary, fontSize: 11, marginLeft: 4 }}>
+                  A store manager approves you before you can take deliveries.
+                </Text>
               </View>
             )}
           </Animated.View>

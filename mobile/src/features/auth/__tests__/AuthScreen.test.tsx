@@ -1,6 +1,6 @@
 import { render, fireEvent, screen, act } from '@testing-library/react-native';
 import { AuthScreen } from '../AuthScreen';
-import { login, register, registerRider } from '../../../lib/apiClient';
+import { login, register, registerRider, fetchStores } from '../../../lib/apiClient';
 import { useSession } from '../../../stores/session';
 import { copy } from '../../../lib/strings';
 import type { ApiAuthResponse } from '../../../lib/types';
@@ -9,6 +9,7 @@ jest.mock('../../../lib/apiClient', () => ({
   login: jest.fn(),
   register: jest.fn(),
   registerRider: jest.fn(),
+  fetchStores: jest.fn(),
 }));
 
 const mockNavigate = jest.fn();
@@ -52,6 +53,10 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockSignIn.mockClear();
   useSession.setState({ signIn: mockSignIn });
+  (fetchStores as jest.Mock).mockResolvedValue([
+    { id: 3, name: 'Durban Central', slug: 'durban-central' },
+    { id: 4, name: 'Musgrave', slug: 'musgrave' },
+  ]);
 });
 
 describe('AuthScreen', () => {
@@ -171,6 +176,16 @@ describe('AuthScreen', () => {
       vehicle_type: 'car',
     });
     expect(mockGoBack).toHaveBeenCalled();
+  });
+
+  it('registers a rider with a preferred store when one is picked', async () => {
+    (registerRider as jest.Mock).mockResolvedValue(authResponse);
+    await render(<AuthScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: copy.auth.registerAsRider }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Durban Central' }));
+    await fillRegister();
+    await fireEvent.press(screen.getByRole('button', { name: copy.auth.registerAsRider }));
+    expect(registerRider).toHaveBeenCalledWith(expect.objectContaining({ store_id: 3 }));
   });
 
   it.skip('disables the submit button while submitting', async () => {

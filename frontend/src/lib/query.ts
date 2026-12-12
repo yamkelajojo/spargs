@@ -579,23 +579,61 @@ export function useDeleteAdminUser() {
   })
 }
 
-export function useAdminRiders(options?: { enabled?: boolean }) {
+export function useAdminRiders(params?: Record<string, string>, options?: { enabled?: boolean }) {
   return useQuery({
-    queryKey: ['admin-riders'],
+    queryKey: ['admin-riders', stableKey(params)],
     queryFn: async () => {
-      const res = await api.getAdminRiders()
+      const res = await api.getAdminRiders(params)
       return normalizePaginated<Rider>(res as any)
     },
-    // /api/admin/riders is developer-only; without the gate every non-developer
-    // who lands on the page fires a request that can only 403.
     enabled: options?.enabled ?? true,
+  })
+}
+export function useAdminRider(id: number | null, historyPage = 1) {
+  return useQuery({
+    queryKey: ['admin-rider', id, historyPage],
+    queryFn: () => api.getAdminRider(id as number, historyPage > 1 ? { history_page: String(historyPage) } : undefined).then(r => r.data),
+    enabled: id != null,
   })
 }
 export function useUpdateAdminRider() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ id, ...data }: { id: number } & Record<string, unknown>) => api.updateAdminRider(id, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-riders'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-riders'] })
+      qc.invalidateQueries({ queryKey: ['admin-rider'] })
+    },
+  })
+}
+export function useApproveAdminRider() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api.approveAdminRider(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-riders'] })
+      qc.invalidateQueries({ queryKey: ['admin-rider'] })
+    },
+  })
+}
+export function useSuspendAdminRider() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api.suspendAdminRider(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-riders'] })
+      qc.invalidateQueries({ queryKey: ['admin-rider'] })
+    },
+  })
+}
+export function useUnsuspendAdminRider() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api.unsuspendAdminRider(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-riders'] })
+      qc.invalidateQueries({ queryKey: ['admin-rider'] })
+    },
   })
 }
 

@@ -39,7 +39,11 @@ class DispatchSuggestionServiceTest extends TestCase
 
     private function createRider(array $overrides = []): int
     {
-        return DB::table('riders')->insertGetId(array_merge([
+        $lat = $overrides['latitude'] ?? -29.8587;
+        $lng = $overrides['longitude'] ?? 31.0218;
+        unset($overrides['latitude'], $overrides['longitude']);
+
+        $riderId = DB::table('riders')->insertGetId(array_merge([
             'user_id' => DB::table('users')->insertGetId([
                 'name' => 'Rider',
                 'email' => uniqid('rider').'@test.com',
@@ -51,12 +55,21 @@ class DispatchSuggestionServiceTest extends TestCase
             ]),
             'store_id' => $this->storeId,
             'is_available' => true,
-            'latitude' => -29.8587,
-            'longitude' => 31.0218,
             'max_radius_km' => 10,
+            'approved_at' => now(),
             'created_at' => now(),
             'updated_at' => now(),
         ], $overrides));
+
+        DB::table('rider_locations')->insert([
+            'rider_id' => $riderId,
+            'latitude' => $lat,
+            'longitude' => $lng,
+            'accuracy' => 5,
+            'recorded_at' => now(),
+        ]);
+
+        return $riderId;
     }
 
     private function createOrder(array $overrides = []): int

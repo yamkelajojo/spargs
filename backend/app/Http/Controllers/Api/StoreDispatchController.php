@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Rider;
+use App\Services\AuditService;
 use App\Services\ManualDispatch;
 use App\Services\StoreContext;
 use Illuminate\Http\JsonResponse;
@@ -15,6 +16,7 @@ class StoreDispatchController extends Controller
     public function __construct(
         private ManualDispatch $manualDispatch,
         private StoreContext $storeContext,
+        private AuditService $audit,
     ) {}
 
     public function pending(Request $request): JsonResponse
@@ -34,6 +36,7 @@ class StoreDispatchController extends Controller
         $riders = Rider::where('store_id', $store->id)
             ->where('is_available', true)
             ->whereNull('suspended_at')
+            ->whereNotNull('approved_at')
             ->with('user:id,name,email,is_active')
             ->get()
             ->filter(fn (Rider $r) => $r->user && $r->user->is_active)
@@ -70,6 +73,8 @@ class StoreDispatchController extends Controller
             return response()->json(['message' => 'Order already claimed', 'reason' => 'order_already_claimed'], 409);
         }
 
+        $this->audit->logManualDispatch($request->user(), $order->id, $rider->id, ['store_id' => $store->id]);
+
         return response()->json(['data' => $result->order->fresh()->load('items', 'rider.user', 'store')]);
     }
 
@@ -83,11 +88,14 @@ class StoreDispatchController extends Controller
         $store = $this->storeContext->resolve($request->user(), $validated['store_id'] ?? null);
         $order = Order::where('id', $id)->where('store_id', $store->id)->firstOrFail();
 
+        $previousRiderId = $order->rider_id;
         $result = $this->manualDispatch->reassign($order, Rider::findOrFail($validated['rider_id']));
 
         if (is_array($result)) {
             return response()->json(['message' => 'Cannot reassign order', 'reason' => $result['reason']], 409);
         }
+
+        $this->audit->logOrderReassigned($request->user(), $order->id, (int) $validated['rider_id'], $previousRiderId);
 
         return response()->json(['data' => $result->load('items', 'rider.user', 'store')]);
     }

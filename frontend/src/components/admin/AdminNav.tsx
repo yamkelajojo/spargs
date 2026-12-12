@@ -69,7 +69,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'People',
     items: [
       { href: '/admin/users', label: 'Users', icon: UserCog, roles: ['developer'] },
-      { href: '/admin/riders', label: 'Riders', icon: Bike, roles: ['developer'] },
+      { href: '/admin/riders', label: 'Riders', icon: Bike, roles: OPS_ROLES },
     ],
   },
   {

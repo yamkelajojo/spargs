@@ -33,6 +33,10 @@ export function RiderHomeScreen() {
   const toast = useToast();
   const user = useSession((s) => s.user);
   const isAvailable = user?.rider?.is_available ?? false;
+  // Self-registered riders are pending until a store approves them. Read the
+  // column (always serialized) rather than a computed flag, and only when the
+  // key is actually present so older cached payloads are not misread.
+  const isPending = user?.rider != null && user.rider.approved_at === null;
   const [toggling, setToggling] = useState(false);
   const [claimingId, setClaimingId] = useState<number | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -58,6 +62,10 @@ export function RiderHomeScreen() {
   };
 
   const onToggle = async () => {
+    if (isPending) {
+      toast.show('Waiting for store approval before you can go online.');
+      return;
+    }
     setToggling(true);
     try {
       await toggleAvailability();
@@ -124,17 +132,28 @@ export function RiderHomeScreen() {
           </View>
         </FadeSlideIn>
 
+        <FadeSlideIn delay={90} distance={8}>
+          {isPending ? (
+            <View style={{ backgroundColor: '#FFFBEB', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#FDE68A', gap: 4 }}>
+              <Text style={{ color: '#92400E', fontSize: 12, fontWeight: '700' }}>Waiting for store approval</Text>
+              <Text style={{ color: '#92400E', fontSize: 11, lineHeight: 16 }}>
+                Your application is with your store manager. You can't take deliveries until they approve you.
+              </Text>
+            </View>
+          ) : null}
+        </FadeSlideIn>
+
         <FadeSlideIn delay={100} distance={10}>
           <TactilePressable
             onPress={onToggle}
             haptic="commit"
-            disabled={toggling}
+            disabled={toggling || isPending}
             style={{
               backgroundColor: isAvailable ? '#EF4444' : theme.colors.text.primary,
               borderRadius: 999,
               paddingVertical: 14,
               alignItems: 'center',
-              opacity: toggling ? 0.6 : 1,
+              opacity: toggling || isPending ? 0.6 : 1,
               shadowColor: isAvailable ? '#EF4444' : '#000',
               shadowOffset: { width: 0, height: 4 },
               shadowOpacity: 0.15,
@@ -188,6 +207,7 @@ export function RiderHomeScreen() {
         </View>
       </FadeSlideIn>
 
+      {!isPending && (
       <FadeSlideIn delay={240} distance={10}>
         <View style={{ marginTop: 24 }}>
           <SectionTitle title={copy.rider.availableOrders} count={available.length} />
@@ -215,6 +235,7 @@ export function RiderHomeScreen() {
           )}
         </View>
       </FadeSlideIn>
+      )}
     </ScrollView>
   );
 }

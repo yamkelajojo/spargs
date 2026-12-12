@@ -115,6 +115,16 @@ describe('RiderHomeScreen', () => {
     expect(screen.getByText('pending')).toBeTruthy();
   });
 
+  it('shows the pending-approval state and blocks going online', async () => {
+    useSession.setState({ user: { ...riderUser, rider: { ...riderUser.rider!, approved_at: null } } });
+
+    await render(<RiderHomeScreen />);
+
+    expect(screen.getByText('Waiting for store approval')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: copy.rider.goOnline }));
+    expect(toggleAvailability).not.toHaveBeenCalled();
+  });
+
   it('toggles availability, calls the API and flips the label', async () => {
     (toggleAvailability as jest.Mock).mockResolvedValue({ message: 'ok' });
     await render(<RiderHomeScreen />);

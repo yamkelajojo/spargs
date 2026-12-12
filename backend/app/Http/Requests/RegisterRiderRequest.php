@@ -18,6 +18,7 @@ class RegisterRiderRequest extends FormRequest
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
             'phone' => 'nullable|string|max:20',
+            'store_id' => 'nullable|integer|exists:stores,id',
             'vehicle_type' => 'nullable|string|in:motorbike,scooter,bicycle,bike,car',
             'banking_details' => 'nullable|array',
             'banking_details.bank' => 'nullable|string|max:100',

@@ -119,6 +119,16 @@ Route::post('/auth/email/verification-notification', [AuthController::class, 'se
         Route::post('/store/orders/{id}/reassign', [StoreDispatchController::class, 'reassign'])->middleware('throttle:20,1');
     });
 
+    // Rider roster (store staff manage their own store's riders; developer chain-wide)
+    Route::prefix('admin')->middleware('role:developer,store_manager,logistics_officer,store_owner')->group(function () {
+        Route::get('riders', [Admin\RiderController::class, 'index'])->middleware('throttle:30,1');
+        Route::get('riders/{id}', [Admin\RiderController::class, 'show'])->middleware('throttle:30,1');
+        Route::patch('riders/{id}', [Admin\RiderController::class, 'update'])->middleware('throttle:20,1');
+        Route::post('riders/{id}/approve', [Admin\RiderController::class, 'approve'])->middleware('throttle:20,1');
+        Route::post('riders/{id}/suspend', [Admin\RiderController::class, 'suspend'])->middleware('throttle:20,1');
+        Route::post('riders/{id}/unsuspend', [Admin\RiderController::class, 'unsuspend'])->middleware('throttle:20,1');
+    });
+
     // Staff management (Store Owner / Developer only)
     Route::middleware('role:store_owner,developer')->group(function () {
         Route::get('/store/staff', [StaffController::class, 'index'])->middleware('throttle:30,1');
@@ -134,7 +144,6 @@ Route::post('/auth/email/verification-notification', [AuthController::class, 'se
         Route::apiResource('community-posts', Admin\CommunityPostController::class)->middleware('throttle:30,1');
         Route::apiResource('careers', Admin\CareerController::class)->middleware('throttle:30,1');
         Route::apiResource('users', Admin\UserController::class)->only(['index', 'update', 'destroy'])->middleware('throttle:30,1');
-        Route::apiResource('riders', Admin\RiderController::class)->only(['index', 'update'])->middleware('throttle:30,1');
         Route::apiResource('stores', Admin\StoreController::class)->middleware('throttle:30,1');
         Route::get('messages', [Admin\MessageController::class, 'index'])->middleware('throttle:30,1');
         Route::get('messages/{id}', [Admin\MessageController::class, 'show'])->middleware('throttle:30,1');

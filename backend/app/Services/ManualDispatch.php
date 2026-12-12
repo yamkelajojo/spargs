@@ -162,7 +162,7 @@ class ManualDispatch
         // A deactivated rider account cannot call any rider endpoint
         // (EnsureUserIsActive 403s) — never hand orders to one. Mirrors the
         // auto-dispatch policy.
-        if (! $rider->is_available || $rider->suspended_at !== null) {
+        if (! $rider->is_available || $rider->suspended_at !== null || $rider->approved_at === null) {
             return false;
         }
 

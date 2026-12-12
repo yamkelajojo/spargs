@@ -72,6 +72,7 @@ class OrderPlacementTest extends TestCase
             'is_available' => true,
             'vehicle_type' => 'motorbike',
             'max_radius_km' => 50,
+            'approved_at' => now(),
         ]);
     }
 

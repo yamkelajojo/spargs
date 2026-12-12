@@ -159,8 +159,13 @@ export interface ApiUser {
   is_member?: boolean;
   rider?: {
     id: number;
+    store_id?: number | null;
     vehicle_type?: string | null;
     is_available: boolean;
+    is_approved?: boolean;
+    approved_at?: string | null;
+    is_suspended?: boolean;
+    suspended_at?: string | null;
     total_deliveries?: number;
     average_rating?: number | null;
     xp?: number;

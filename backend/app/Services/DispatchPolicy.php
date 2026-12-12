@@ -34,6 +34,8 @@ class DispatchPolicy
             ->where('is_available', true)
             ->where('max_radius_km', '>=', $distance)
             ->whereNull('suspended_at')
+            // Unapproved riders are pending a store's approval: never dispatch to them.
+            ->whereNotNull('approved_at')
             // A deactivated rider account cannot call any rider endpoint
             // (EnsureUserIsActive 403s) — never hand orders to one.
             ->whereHas('user', fn ($q) => $q->where('is_active', true))

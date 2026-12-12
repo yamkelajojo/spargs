@@ -93,6 +93,7 @@ class RiderSeeder extends Seeder
                 [
                     'store_id' => $data['store_id'],
                     'is_available' => true,
+                    'approved_at' => now(),
                     'vehicle_type' => $data['vehicle_type'],
                     'total_deliveries' => $data['total_deliveries'],
                     'average_rating' => $data['average_rating'],

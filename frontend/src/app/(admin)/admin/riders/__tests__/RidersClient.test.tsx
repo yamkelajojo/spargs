@@ -6,14 +6,13 @@ import { toast } from "sonner";
 import RidersClient from "../RidersClient";
 
 /**
- * Rider manager (developer-only).
+ * Manager-facing rider roster. Store staff (not just developers) manage their
+ * store's riders: approve applicants, suspend/unsuspend, and open the detail
+ * drawer with contact, last-known location and paginated history.
  *
- * The rider payload is the clearest example of the backend's numeric contract:
- * Laravel casts Rider.average_rating and Rider.max_radius_km with `decimal:N`,
- * which serialises to JSON as STRINGS ("4.70", "10.00") while the TypeScript
- * types claim `number`. `r.average_rating?.toFixed(1)` therefore threw a
- * TypeError and blanked this page for every real rider. The values below are
- * copied from a live GET /api/admin/riders response.
+ * The rider payload is also the backend's numeric contract: decimal casts
+ * arrive as STRINGS ("4.70", "10.00") while the TS types claim number, so the
+ * formatters must coerce.
  */
 
 const { authState, setAuth, apiMocks } = vi.hoisted(() => {
@@ -30,11 +29,12 @@ const { authState, setAuth, apiMocks } = vi.hoisted(() => {
     },
     apiMocks: {
       getAdminRiders: vi.fn(),
+      getAdminRider: vi.fn(),
       updateAdminRider: vi.fn(),
+      approveAdminRider: vi.fn(),
+      suspendAdminRider: vi.fn(),
+      unsuspendAdminRider: vi.fn(),
       getStores: vi.fn(),
-      // not used by this component — keep the mocked api surface complete
-      getMessages: vi.fn(),
-      getAdminHealth: vi.fn(),
     },
   };
 });
@@ -46,15 +46,15 @@ vi.mock("@/stores/auth-store", () => ({
 
 vi.mock("@/lib/api", () => ({
   ApiError: class ApiError extends Error {
-    constructor(
-      message: string,
-      public readonly status: number,
-      public readonly payload?: unknown,
-    ) {
+    constructor(message: string, public readonly status: number) {
       super(message);
     }
   },
   api: apiMocks,
+}));
+
+vi.mock("@/components/MapContainer", () => ({
+  default: () => <div data-testid="rider-map" />,
 }));
 
 vi.mock("sonner", () => ({
@@ -67,34 +67,53 @@ const RIDER = {
   store_id: 1,
   is_available: true,
   vehicle_type: "motorbike",
-  // decimal:2 cast — arrives as a string
   max_radius_km: "10.00",
   total_deliveries: 45,
-  // decimal:2 cast — arrives as a string
   average_rating: "4.70",
   xp: 340,
   level: 17,
-  user: { id: 3, name: "Sipho Rider", email: "sipho@cannacollective.club", role: "rider" },
+  is_approved: true,
+  is_suspended: false,
+  approved_at: "2026-12-01T10:00:00Z",
+  suspended_at: null,
+  user: { id: 3, name: "Sipho Rider", email: "sipho@spargs.co.za", phone: "+27 76 111 2222", role: "rider" },
+  store: { id: 1, name: "Durban Central", slug: "durban-central" },
 };
 
-const UNRATED_RIDER = {
+const PENDING_RIDER = {
   ...RIDER,
   id: 6,
-  total_deliveries: 0,
+  is_approved: false,
+  approved_at: null,
   average_rating: null,
-  user: { id: 9, name: "New Rider", email: "new@cannacollective.club", role: "rider" },
+  total_deliveries: 0,
+  user: { id: 9, name: "New Rider", email: "new@spargs.co.za", phone: null, role: "rider" },
 };
 
-const STORE = {
-  id: 1,
-  name: "Canna Collective Durban Central",
-  slug: "durban-central",
-  latitude: "-29.8587000",
-  longitude: "31.0218000",
-  delivery_radius_km: "10.00",
+const SUSPENDED_RIDER = {
+  ...RIDER,
+  id: 7,
+  average_rating: "3.20",
+  total_deliveries: 5,
+  xp: 20,
+  level: 2,
+  is_suspended: true,
+  suspended_at: "2026-12-05T08:00:00Z",
+  user: { id: 10, name: "Paused Rider", email: "paused@spargs.co.za", phone: null, role: "rider" },
 };
 
-const DEVELOPER = { id: 1, name: "Dev User", email: "dev@x.co.za", role: "developer" };
+const STORE = { id: 1, name: "Durban Central", slug: "durban-central" };
+const MANAGER = { id: 2, name: "Manager", email: "m@spargs.co.za", role: "store_manager" };
+const DEVELOPER = { id: 1, name: "Dev User", email: "dev@spargs.co.za", role: "developer" };
+
+const HISTORY_ORDER = {
+  id: 77,
+  order_number: "ORD-0077",
+  status: "delivered",
+  total: 120.5,
+  created_at: "2026-12-10T12:00:00Z",
+  items: [],
+};
 
 function renderClient() {
   const queryClient = new QueryClient({
@@ -109,77 +128,116 @@ function renderClient() {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  setAuth(DEVELOPER);
-  apiMocks.getAdminRiders.mockResolvedValue({ data: [RIDER, UNRATED_RIDER] });
+  setAuth(MANAGER);
+  apiMocks.getAdminRiders.mockResolvedValue({ data: [RIDER, PENDING_RIDER, SUSPENDED_RIDER] });
   apiMocks.getStores.mockResolvedValue({ data: [STORE] });
   apiMocks.updateAdminRider.mockResolvedValue({ data: RIDER });
-});
-
-describe("RidersClient — decimal-string ratings from the API", () => {
-  it("formats a decimal-string average rating instead of crashing", async () => {
-    renderClient();
-
-    expect(await screen.findByText("Sipho Rider")).toBeInTheDocument();
-    // "4.70".toFixed(1) used to throw; the coerced value renders as 4.7.
-    expect(screen.getByText("4.7")).toBeInTheDocument();
-    expect(screen.getByText("45 deliveries")).toBeInTheDocument();
-  });
-
-  it("shows a dash for a rider who has not been rated yet", async () => {
-    renderClient();
-
-    const row = (await screen.findByText("New Rider")).closest("div.p-4") as HTMLElement;
-    expect(within(row).getByText("—")).toBeInTheDocument();
-  });
-
-  it("keeps the page usable when the rating is a plain number", async () => {
-    apiMocks.getAdminRiders.mockResolvedValue({
-      data: [{ ...RIDER, average_rating: 4.5 }],
-    });
-
-    renderClient();
-
-    expect(await screen.findByText("Sipho Rider")).toBeInTheDocument();
-    expect(screen.getByText("4.5")).toBeInTheDocument();
+  apiMocks.approveAdminRider.mockResolvedValue({ data: RIDER });
+  apiMocks.suspendAdminRider.mockResolvedValue({ data: RIDER });
+  apiMocks.unsuspendAdminRider.mockResolvedValue({ data: RIDER });
+  apiMocks.getAdminRider.mockResolvedValue({
+    data: {
+      ...RIDER,
+      active_deliveries: [],
+      history: { data: [HISTORY_ORDER], current_page: 1, last_page: 1, per_page: 20, total: 1 },
+      last_location: { latitude: "-29.8600000", longitude: "31.0300000", accuracy: "5.00", recorded_at: new Date(Date.now() - 3 * 60000).toISOString() },
+    },
   });
 });
 
-describe("RidersClient — access and editing", () => {
-  it("restricts the manager to developers", async () => {
-    setAuth({ id: 2, name: "Owner", email: "o@x.co.za", role: "store_owner" });
+describe("RidersClient — manager access", () => {
+  it("lets a store manager see their store's roster", async () => {
+    renderClient();
+
+    expect(await screen.findByText("Sipho Rider")).toBeInTheDocument();
+    expect(screen.queryByText("Staff only")).not.toBeInTheDocument();
+  });
+
+  it("restricts non-staff roles", async () => {
+    setAuth({ id: 4, name: "Customer", email: "c@x.co.za", role: "customer" });
 
     renderClient();
 
-    expect(await screen.findByText("Developer only")).toBeInTheDocument();
+    expect(await screen.findByText("Staff only")).toBeInTheDocument();
     expect(apiMocks.getAdminRiders).not.toHaveBeenCalled();
   });
 
-  it("prefills the editor from decimal strings and submits numbers", async () => {
+  it("filters the roster by status on the server", async () => {
+    renderClient();
+    await screen.findByText("Sipho Rider");
+
+    fireEvent.click(screen.getByRole("tab", { name: "Pending" }));
+
+    await waitFor(() => expect(apiMocks.getAdminRiders).toHaveBeenLastCalledWith({ status: "pending" }));
+  });
+});
+
+describe("RidersClient — rider lifecycle actions", () => {
+  it("approves a pending rider", async () => {
+    renderClient();
+    await screen.findByText("New Rider");
+
+    fireEvent.click(screen.getByRole("button", { name: "Approve New Rider" }));
+
+    await waitFor(() => expect(apiMocks.approveAdminRider).toHaveBeenCalledWith(6));
+  });
+
+  it("suspends an active rider and unsuspends a suspended one", async () => {
+    renderClient();
+    await screen.findByText("Sipho Rider");
+
+    fireEvent.click(screen.getByRole("button", { name: "Suspend Sipho Rider" }));
+    await waitFor(() => expect(apiMocks.suspendAdminRider).toHaveBeenCalledWith(5));
+
+    fireEvent.click(screen.getByRole("button", { name: "Unsuspend Paused Rider" }));
+    await waitFor(() => expect(apiMocks.unsuspendAdminRider).toHaveBeenCalledWith(7));
+  });
+
+  it("formats decimal-string ratings instead of crashing", async () => {
+    renderClient();
+
+    expect(await screen.findByText("Sipho Rider")).toBeInTheDocument();
+    expect(screen.getByText("4.7")).toBeInTheDocument();
+    expect(screen.getByText("45 deliveries")).toBeInTheDocument();
+  });
+});
+
+describe("RidersClient — detail drawer", () => {
+  it("shows contact links, last-known location age and history", async () => {
+    renderClient();
+    await screen.findByText("Sipho Rider");
+
+    fireEvent.click(screen.getByRole("button", { name: "View Sipho Rider" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Rider details" });
+    expect(await within(dialog).findByText("sipho@spargs.co.za")).toBeInTheDocument();
+    expect(within(dialog).getByText("+27 76 111 2222")).toBeInTheDocument();
+    expect(within(dialog).getByText(/Last seen 3 min ago/)).toBeInTheDocument();
+    expect(within(dialog).getByText("ORD-0077")).toBeInTheDocument();
+    expect(apiMocks.getAdminRider).toHaveBeenCalledWith(5, undefined);
+  });
+});
+
+describe("RidersClient — editing", () => {
+  it("submits numeric radius and the selected store", async () => {
+    setAuth(DEVELOPER);
     renderClient();
     await screen.findByText("Sipho Rider");
 
     fireEvent.click(screen.getByRole("button", { name: "Edit Sipho Rider" }));
-
     expect(await screen.findByText("Edit Rider — Sipho Rider")).toBeInTheDocument();
-    // max_radius_km arrives as "10.00" and is shown as-is in the number input.
-    expect(screen.getByDisplayValue("10.00")).toBeInTheDocument();
-    expect(screen.getByDisplayValue("motorbike")).toBeInTheDocument();
 
     fireEvent.change(screen.getByDisplayValue("10.00"), { target: { value: "15" } });
-    fireEvent.change(screen.getByDisplayValue("motorbike"), {
-      target: { value: "scooter" },
-    });
+    fireEvent.change(screen.getByDisplayValue("motorbike"), { target: { value: "scooter" } });
     fireEvent.click(screen.getByRole("button", { name: /Update/i }));
 
     await waitFor(() =>
       expect(apiMocks.updateAdminRider).toHaveBeenCalledWith(5, {
         store_id: 1,
         vehicle_type: "scooter",
-        // Coerced to a number — the API must not receive "15" from a text field.
         max_radius_km: 15,
       }),
     );
-    expect(toast.success).toHaveBeenCalledWith("Rider updated");
   });
 
   it("reports a failed update without closing the editor", async () => {

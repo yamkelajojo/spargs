@@ -346,6 +346,7 @@ export async function registerRider(input: {
   password: string;
   phone?: string;
   vehicle_type?: string;
+  store_id?: number;
   banking_details?: Record<string, unknown>;
 }): Promise<ApiAuthResponse> {
   const api = await getApi();
@@ -602,10 +603,14 @@ export async function fetchRiderStats(): Promise<{ total_deliveries: number; ave
 export async function fetchRiderProfile(): Promise<{
   id: number;
   user_id: number;
-  store_id: number;
+  store_id: number | null;
   vehicle_type: string | null;
   license_plate: string | null;
   is_available: boolean;
+  is_approved: boolean;
+  approved_at: string | null;
+  is_suspended: boolean;
+  suspended_at: string | null;
   max_radius_km: number;
   banking_details: unknown;
   xp: number;

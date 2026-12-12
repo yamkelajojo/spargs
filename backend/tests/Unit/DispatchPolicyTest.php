@@ -80,6 +80,7 @@ class DispatchPolicyTest extends TestCase
             'xp' => 0,
             'level' => 1,
             'suspended_at' => $suspendedAt,
+            'approved_at' => now(),
         ]);
     }
 

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Rider;
 use App\Models\RiderLocation;
+use App\Services\AuditService;
 use App\Services\DispatchPolicy;
 use App\Services\RiderOrderService;
 use Illuminate\Http\JsonResponse;
@@ -18,8 +19,11 @@ class RiderController extends Controller
 
     private DispatchPolicy $dispatchPolicy;
 
-    public function __construct(RiderOrderService $riderOrderService, DispatchPolicy $dispatchPolicy)
-    {
+    public function __construct(
+        RiderOrderService $riderOrderService,
+        DispatchPolicy $dispatchPolicy,
+        private AuditService $audit,
+    ) {
         $this->riderOrderService = $riderOrderService;
         $this->dispatchPolicy = $dispatchPolicy;
     }
@@ -148,6 +152,12 @@ class RiderController extends Controller
         $rider->is_available = ! $rider->is_available;
         $rider->save();
 
+        if ($rider->is_available) {
+            $this->audit->logRiderAvailable($rider->user_id, $rider->id);
+        } else {
+            $this->audit->logRiderUnavailable($rider->user_id, $rider->id);
+        }
+
         return response()->json(['data' => $rider]);
     }
 
@@ -180,6 +190,10 @@ class RiderController extends Controller
                 'vehicle_type' => $rider->vehicle_type,
                 'license_plate' => $rider->license_plate,
                 'is_available' => $rider->is_available,
+                'is_approved' => $rider->approved_at !== null,
+                'approved_at' => $rider->approved_at,
+                'is_suspended' => $rider->suspended_at !== null,
+                'suspended_at' => $rider->suspended_at,
                 'max_radius_km' => $rider->max_radius_km,
                 'banking_details' => $rider->banking_details,
                 'xp' => $rider->xp,

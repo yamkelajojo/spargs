@@ -65,6 +65,7 @@ class AuthController extends Controller
         ]);
 
         $user->rider()->create([
+            'store_id' => $validated['store_id'] ?? null,
             'vehicle_type' => $validated['vehicle_type'] ?? null,
             'banking_details' => $validated['banking_details'] ?? null,
         ]);
