@@ -5,18 +5,17 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../theme';
 import { useCart } from '../features/cart/store';
-// REMOVED cartRules (replaced by Spargs service group logic)
+import { cartRules } from '../features/cart/model';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSharedValue } from 'react-native-reanimated';
 import Animated, { useAnimatedStyle, interpolate, Extrapolation } from 'react-native-reanimated';
 import { BlurView } from 'expo-blur';
 import { useReducedMotion } from '../components/shared/useReducedMotion';
-// Spargs Service Tabs
-import { HomeScreen } from '../features/home/HomeScreen'; // Groceries
-import { ExpressScreen } from '../features/express/ExpressScreen'; // Express
-import { NxibaScreen } from '../features/nxiba/NxibaScreen'; // Nxiba
-import { FuelScreen } from '../features/fuel/FuelScreen'; // Fuel (Petrol/Diesel/Paraffin)
-import { HomewareScreen } from '../features/homeware/HomewareScreen'; // Homeware
+import { HomeScreen } from '../features/home/HomeScreen';
+import { BrowseScreen } from '../features/catalog/BrowseScreen';
+import { FavoritesScreen } from '../features/favorites/FavoritesScreen';
+import { CartScreen } from '../features/cart/CartScreen';
+import { AccountScreen } from '../features/account/AccountScreen';
 import { AnimatedTabBar } from './AnimatedTabBar';
 import { TabScreenWrapper } from './TabScreenWrapper';
 import { haptic } from '../lib/haptics';
@@ -26,7 +25,12 @@ const TAB_COMPONENTS = [HomeScreen, BrowseScreen, FavoritesScreen, CartScreen, A
 const TAB_ORDER: (keyof CustomerTabParamList)[] = ['Home', 'Browse', 'Favorites', 'Cart', 'Account'];
 
 /**
- * CustomerTabs — the 5-tab pager for Spargs services.
+ * CustomerTabs — the 5-tab pager.
+ *
+ * The native PagerView does the swipe. The only shared values are
+ * scroll position/offset, fed solely to the tab bar's sliding indicator
+ * (UI-thread-only usage, never read from JS render). Tab content is a
+ * plain, static page — no entrance animations, no motion blur.
  */
 export function CustomerTabs() {
   const theme = useTheme();
@@ -153,7 +157,6 @@ export function CustomerTabs() {
         onTabPress={handleTabPress}
         cartCount={count}
         tabBarHeight={tabBarHeight}
-        labels={TAB_LABELS} // Pass labels for Spargs services
       />
     </View>
   );
