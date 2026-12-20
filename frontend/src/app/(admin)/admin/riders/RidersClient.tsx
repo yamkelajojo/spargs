@@ -113,7 +113,7 @@ export default function RidersClient() {
     })
   }
 
-  const filtered = runners.filter(r => {
+  const filtered = riders.filter(r => {
     if (!search.trim()) return true
     const q = search.toLowerCase()
     return (
