@@ -7,7 +7,6 @@ export type BrandState =
   | "nxiba"     // Clothing department: S morphs toward hanger motif
   | "sella"     // Liquor department: S morphs toward bottle motif
   | "fuel"      // Fuel station: S morphs toward drop motif
-  | "express"   // 24-hour: simplified minim for small sizes
   | "loading"   // Draw-on animation, bars pulse
   | "success"   // Checkmark morph + settle pop
   | "error";    // Desaturated, static
@@ -138,31 +137,6 @@ export const FUEL_COMMANDS: readonly PathCommand[] = [
 ];
 
 /**
- * 24-HOUR EXPRESS MINIM S (14 anchor commands — high-contrast small-size emblem)
- * Tighter compact proportions (x 52..228, y 10..140) with thicker stroke weight
- * so the Spargs mark stays crisp at 18px–24px mobile UI badges.
- *   A0 (218, 20) -> maps directly to Master S top-right (249, 12), shapeIndex: 0
- */
-export const EXPRESS_COMMANDS: readonly PathCommand[] = [
-  { type: "M", x: 218, y: 20 },
-  { type: "C", x1: 198, y1: 12, x2: 176, y2: 10, x: 148, y: 10 },
-  { type: "C", x1: 108, y1: 10, x2: 74, y2: 24, x: 64, y: 48 },
-  { type: "C", x1: 56, y1: 68, x2: 70, y2: 84, x: 104, y: 92 },
-  { type: "C", x1: 134, y1: 99, x2: 152, y2: 104, x: 150, y: 112 },
-  { type: "C", x1: 148, y1: 120, x2: 126, y2: 124, x: 96, y: 122 },
-  { type: "C", x1: 78, y1: 121, x2: 64, y2: 116, x: 54, y: 110 },
-  { type: "L", x: 48, y: 130 },
-  { type: "C", x1: 66, y1: 138, x2: 92, y2: 142, x: 124, y: 142 },
-  { type: "C", x1: 170, y1: 142, x2: 206, y2: 128, x: 214, y: 102 },
-  { type: "C", x1: 222, y1: 78, x2: 204, y2: 64, x: 166, y: 55 },
-  { type: "C", x1: 138, y1: 48, x2: 124, y2: 43, x: 126, y: 36 },
-  { type: "C", x1: 128, y1: 29, x2: 148, y2: 26, x: 172, y: 28 },
-  { type: "C", x1: 190, y1: 29, x2: 204, y2: 34, x: 214, y: 40 },
-  { type: "L", x: 226, y: 22 },
-  { type: "Z" },
-];
-
-/**
  * SUCCESS CHECKMARK RIBBON (14 anchor commands — geometric confirmation tick)
  * Optical zone: x 52..234, y 18..134.
  * Anchor mapping to Master S_SHAPE:
@@ -245,18 +219,6 @@ export const MORPH_TARGETS: Record<BrandState, MorphConfig> = {
     barsBehavior: "fade-20",
     barsTargetOpacity: 0.2,
   },
-  express: {
-    id: "express",
-    label: "24h Express",
-    department: "Spargs 24-Hour Express",
-    description: "High-legibility geometric Minim S with zero animation delay for compact sizes.",
-    commands: EXPRESS_COMMANDS,
-    path: commandsToSvgPath(EXPRESS_COMMANDS),
-    duration: 0,
-    ease: "none",
-    barsBehavior: "hidden",
-    barsTargetOpacity: 0,
-  },
   loading: {
     id: "loading",
     label: "Loading / Draw-On",
@@ -300,7 +262,6 @@ export const BRAND_STATE_LIST: readonly BrandState[] = [
   "nxiba",
   "sella",
   "fuel",
-  "express",
   "loading",
   "success",
   "error",
@@ -343,12 +304,6 @@ export const MORPH_CALIBRATION: Record<BrandState, MorphCalibration> = {
     map: "position",
     type: "rotational",
     notes: "Index 1 aligns the droplet apex with the S upper arch crest for vertical consolidation without spin.",
-  },
-  express: {
-    shapeIndex: 0,
-    map: "position",
-    type: "linear",
-    notes: "Direct 1:1 minim topology snap; linear mapping preserves the italic S spine cleanly.",
   },
   loading: {
     shapeIndex: 0,

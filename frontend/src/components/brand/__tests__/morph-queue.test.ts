@@ -18,10 +18,10 @@ describe('morph queue', () => {
     expect(first.start).toBeNull()
 
     const second = requestMorph(first.queue, 'fuel', true)
-    const third = requestMorph(second.queue, 'express', true)
+    const third = requestMorph(second.queue, 'fuel', true)
 
     // Only the newest request survives: no backlog of intermediate states.
-    expect(third.queue.queued).toBe('express')
+    expect(third.queue.queued).toBe('fuel')
     expect(third.start).toBeNull()
   })
 

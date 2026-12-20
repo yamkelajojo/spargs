@@ -5,7 +5,8 @@ import Animated, { FadeIn, ZoomInEasyDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme';
 import { DEPARTMENTS, useDepartment, type DepartmentId } from '../../stores/department';
-import { brandStateForDepartment } from '../../brand/departments';
+import { Ionicons } from '@expo/vector-icons';
+import { useTheme as useIconTheme } from '../../theme';
 import { SpargsLogo } from '../brand/SpargsLogo';
 import { TactilePressable } from './TactilePressable';
 import { useReducedMotion } from './useReducedMotion';
@@ -15,14 +16,9 @@ const PANEL_WIDTH = 56;
 
 /** The brand mark for a department: S, Sella bottle or Nxiba hanger. */
 function DepartmentMark({ id, size = 30 }: { id: DepartmentId; size?: number }) {
-  return (
-    <SpargsLogo
-      variant="monogram-mark"
-      state={brandStateForDepartment(id)}
-      size={size}
-      decorative
-    />
-  );
+  const theme = useIconTheme();
+  if (id === 'grocery') return <SpargsLogo variant="monogram-mark" state="idle" size={size} decorative />;
+  return <Ionicons name={id === 'sella' ? 'wine-outline' : 'shirt-outline'} size={size} color={theme.colors.text.primary} />;
 }
 
 /**

@@ -1,3 +1,5 @@
+'use client'
+
 import * as Phosphor from '@phosphor-icons/react'
 import type { Icon, IconProps, IconWeight } from '@phosphor-icons/react'
 import type { ComponentType } from 'react'

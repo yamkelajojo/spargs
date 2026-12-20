@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Api\AddressController;
+use App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Api\AnalyticsController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BannerController;
@@ -17,12 +17,13 @@ use App\Http\Controllers\Api\FulfillmentController;
 use App\Http\Controllers\Api\OperationsController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\PricingController;
 use App\Http\Controllers\Api\ProductCarouselController;
 use App\Http\Controllers\Api\ProductController;
-use App\Http\Controllers\Api\PromotionController;
-use App\Http\Controllers\Api\RecommendationController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\PromotionController;
 use App\Http\Controllers\Api\RecipeController;
+use App\Http\Controllers\Api\RecommendationController;
 use App\Http\Controllers\Api\RiderController;
 use App\Http\Controllers\Api\RoutingController;
 use App\Http\Controllers\Api\SpecialController;
@@ -36,6 +37,7 @@ use Laravel\Sanctum\Http\Controllers\CsrfCookieController;
 
 // Auth — throttle to prevent brute-force & spam
 Route::get('/sanctum/csrf-cookie', [CsrfCookieController::class, 'show'])->middleware('throttle:60,1');
+Route::get('/pricing', [PricingController::class, 'index'])->middleware('throttle:60,1');
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/auth/register/rider', [AuthController::class, 'registerRider'])->middleware('throttle:10,1');
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -46,7 +48,7 @@ Route::get('/auth/verify-email/{id}/{hash}', [AuthController::class, 'verifyEmai
     ->name('verification.verify');
 Route::post('/auth/email/verification-notification', [AuthController::class, 'sendEmailVerificationNotification'])->middleware('throttle:5,1');
 
-    Route::middleware(['auth:sanctum', 'active.user'])->group(function () {
+Route::middleware(['auth:sanctum', 'active.user'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('throttle:30,1');
     Route::get('/auth/user', [AuthController::class, 'user']);
     Route::post('/auth/refresh', [AuthController::class, 'refresh'])->middleware('throttle:30,1');
@@ -88,7 +90,8 @@ Route::post('/auth/email/verification-notification', [AuthController::class, 'se
     Route::post('/payments/{providerIntentId}/refund', [PaymentController::class, 'refund'])
         ->middleware(['role:developer,store_owner,store_manager', 'throttle:10,1']);
     // Favorites
-    Route::get('/favorites', [FavoriteController::class, 'index'])->middleware('throttle:30,1');    Route::post('/favorites', [FavoriteController::class, 'store'])->middleware('throttle:30,1');
+    Route::get('/favorites', [FavoriteController::class, 'index'])->middleware('throttle:30,1');
+    Route::post('/favorites', [FavoriteController::class, 'store'])->middleware('throttle:30,1');
     Route::delete('/favorites/{product}', [FavoriteController::class, 'destroy'])->middleware('throttle:30,1');
     Route::get('/favorites/{product}/check', [FavoriteController::class, 'check'])->middleware('throttle:30,1');
 
@@ -145,6 +148,8 @@ Route::post('/auth/email/verification-notification', [AuthController::class, 'se
         Route::apiResource('careers', Admin\CareerController::class)->middleware('throttle:30,1');
         Route::apiResource('users', Admin\UserController::class)->only(['index', 'update', 'destroy'])->middleware('throttle:30,1');
         Route::apiResource('stores', Admin\StoreController::class)->middleware('throttle:30,1');
+        Route::get('stores/{store}/fuel-prices', [Admin\FuelPriceController::class, 'index'])->middleware('throttle:30,1');
+        Route::put('stores/{store}/fuel-prices/{grade}', [Admin\FuelPriceController::class, 'update'])->where('grade', '[a-zA-Z0-9-]{1,30}')->middleware('throttle:30,1');
         Route::get('messages', [Admin\MessageController::class, 'index'])->middleware('throttle:30,1');
         Route::get('messages/{id}', [Admin\MessageController::class, 'show'])->middleware('throttle:30,1');
         Route::post('messages/{id}/reply', [Admin\MessageController::class, 'reply'])->middleware('throttle:20,1');

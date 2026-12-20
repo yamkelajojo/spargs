@@ -154,17 +154,7 @@ export function useStores() {
 export function useTrendingProducts() {
   return useQuery({
     queryKey: queryKeys.trendingProducts,
-    queryFn: async (): Promise<ProductVO[]> => {
-      try {
-        const data = await fetchTrendingProducts();
-        const mapped = (data ?? []).map(mapProduct);
-        if (mapped.length > 0) return mapped;
-      } catch {
-        // Fall back to featured products if carousel endpoint fails
-      }
-      const fallback = await fetchProducts({ featured: true });
-      return (fallback.data ?? []).map(mapProduct);
-    },
+    queryFn: async (): Promise<ProductVO[]> => (await fetchTrendingProducts() ?? []).map(mapProduct),
     staleTime: 120_000,
     retry: 2,
   });
@@ -173,17 +163,7 @@ export function useTrendingProducts() {
 export function usePopularProducts() {
   return useQuery({
     queryKey: queryKeys.popularProducts,
-    queryFn: async (): Promise<ProductVO[]> => {
-      try {
-        const data = await fetchPopularProducts();
-        const mapped = (data ?? []).map(mapProduct);
-        if (mapped.length > 0) return mapped;
-      } catch {
-        // Fall back to general products if carousel endpoint fails
-      }
-      const fallback = await fetchProducts({});
-      return (fallback.data ?? []).map(mapProduct);
-    },
+    queryFn: async (): Promise<ProductVO[]> => (await fetchPopularProducts() ?? []).map(mapProduct),
     staleTime: 120_000,
     retry: 2,
   });
@@ -192,17 +172,7 @@ export function usePopularProducts() {
 export function useNewArrivals() {
   return useQuery({
     queryKey: queryKeys.newArrivals,
-    queryFn: async (): Promise<ProductVO[]> => {
-      try {
-        const data = await fetchNewArrivals();
-        const mapped = (data ?? []).map(mapProduct);
-        if (mapped.length > 0) return mapped;
-      } catch {
-        // Fall back to general products if carousel endpoint fails
-      }
-      const fallback = await fetchProducts({});
-      return (fallback.data ?? []).map(mapProduct);
-    },
+    queryFn: async (): Promise<ProductVO[]> => (await fetchNewArrivals() ?? []).map(mapProduct),
     staleTime: 120_000,
     retry: 2,
   });

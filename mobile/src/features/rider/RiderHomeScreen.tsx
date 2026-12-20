@@ -37,6 +37,7 @@ export function RiderHomeScreen() {
   // column (always serialized) rather than a computed flag, and only when the
   // key is actually present so older cached payloads are not misread.
   const isPending = user?.rider != null && user.rider.approved_at === null;
+  const isSuspended = user?.rider?.suspended_at != null;
   const [toggling, setToggling] = useState(false);
   const [claimingId, setClaimingId] = useState<number | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -64,6 +65,10 @@ export function RiderHomeScreen() {
   const onToggle = async () => {
     if (isPending) {
       toast.show('Waiting for store approval before you can go online.');
+      return;
+    }
+    if (isSuspended) {
+      toast.show('Your rider account is suspended. Contact your store.');
       return;
     }
     setToggling(true);

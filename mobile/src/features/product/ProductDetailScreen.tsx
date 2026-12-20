@@ -373,6 +373,16 @@ export function ProductDetailScreen() {
             <PriceGauge priceCents={product.basePriceCents} salePriceCents={product.salePriceCents} unit={product.unit} />
           </FadeSlideIn>
 
+          {product.ageRestricted ? (
+            <FadeSlideIn delay={210} distance={8}>
+              <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: theme.colors.border.subtle }}>
+                <Text style={{ color: theme.colors.text.secondary, fontSize: 12, lineHeight: 16 }}>
+                  Strictly 18+. Checkout asks you to confirm your age; your ID may be checked on delivery.
+                </Text>
+              </View>
+            </FadeSlideIn>
+          ) : null}
+
           {showAvailabilityAlert && currentStore ? (
             <FadeSlideIn delay={220} distance={8}>
               <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: theme.colors.border.subtle, flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>

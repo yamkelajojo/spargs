@@ -54,8 +54,4 @@ describe('SpargsLogo', () => {
     expect(bars[0].getAttribute('opacity')).toBe('0.2')
   })
 
-  it('hides the bars entirely for the express state', () => {
-    const { container } = renderLogo({ state: 'express' })
-    expect(container.querySelectorAll('[data-spargs-bar]').length).toBe(0)
-  })
 })

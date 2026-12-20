@@ -91,6 +91,24 @@ describe('performCartSync', () => {
     expect(syncCart).toHaveBeenCalledTimes(1);
   });
 
+  it('only posts once when two callers race before the first resolves', async () => {
+    let resolveSync!: (value: { data: never[]; dropped: never[] }) => void;
+    const syncCart = jest.fn(
+      () => new Promise<{ data: never[]; dropped: never[] }>((resolve) => { resolveSync = resolve; }),
+    );
+    const hasSynced = { current: false };
+    const deps = {
+      syncCart,
+      getLocalCart: () => [line('1', 1)],
+      setCart: () => ({ items: [], droppedCount: 0 }),
+    };
+    const first = performCartSync(hasSynced, deps);
+    const second = performCartSync(hasSynced, deps);
+    resolveSync({ data: [], dropped: [] });
+    await Promise.all([first, second]);
+    expect(syncCart).toHaveBeenCalledTimes(1);
+  });
+
   it('surfaces dropped count via applyServerMerge', async () => {
     const local = [line('1', 1), line('2', 1)];
     const response = { data: [{ product_id: 2, quantity: 1, store_product_id: null }], dropped: [{ product_id: 1, reason: 'unavailable' }] };

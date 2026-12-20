@@ -27,6 +27,15 @@ function stableKey(params?: Record<string, string>): string {
   return JSON.stringify(Object.keys(params).sort().reduce((o, k) => ((o as Record<string,string>)[k] = params[k], o), {} as Record<string,string>))
 }
 
+/** Server-owned delivery pricing so the cart summary matches what is charged. */
+export function usePricing() {
+  return useQuery({
+    queryKey: ['pricing'],
+    queryFn: () => api.getPricing(),
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
 export function useTrendingProducts() {
   return useQuery({
     queryKey: ['products', 'trending'],

@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { fadeUpTight as fadeUp, staggerTight as stagger } from '@/lib/motion/variants'
 import Link from 'next/link'
 import type { Store as StoreType } from '@/types'
+import FuelPricesEditor from './FuelPricesEditor'
 
 function slugify(s: string) { return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') }
 
@@ -36,12 +37,16 @@ export default function StoresAdminClient() {
   const [lng, setLng] = useState('')
   const [radius, setRadius] = useState('8')
   const [isActive, setIsActive] = useState(true)
+  const [services, setServices] = useState<string[]>(['grocery'])
+  const [hours, setHours] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
 
   const openCreate = () => {
+    setServices(['grocery']); setHours({})
     setEditing(null); setName(''); setSlug(''); setAddress(''); setCity('Kokstad'); setProvince('KwaZulu-Natal'); setPostalCode(''); setPhone(''); setLat('-30.5472'); setLng('29.4244'); setRadius('8'); setIsActive(true); setFormError(null); setShowForm(true)
   }
   const openEdit = (s: StoreType) => {
+    setServices(s.services ?? ['grocery']); setHours(s.trading_hours ?? {})
     setEditing(s); setName(s.name); setSlug(s.slug); setAddress(s.address); setCity(s.city); setProvince((s as any).province ?? 'KwaZulu-Natal'); setPostalCode((s as any).postal_code ?? ''); setPhone(s.phone); setLat(String(s.latitude)); setLng(String(s.longitude)); setRadius(String(s.delivery_radius_km)); setIsActive(s.is_active); setFormError(null); setShowForm(true)
   }
 
@@ -67,6 +72,8 @@ export default function StoresAdminClient() {
       longitude,
       delivery_radius_km: Number(radius) || 8,
       is_active: isActive,
+      services,
+      trading_hours: hours,
     }
     if (editing) {
       updateMut.mutate({ id: editing.id, ...payload } as any, { onSuccess: () => { toast.success('Store updated'); setShowForm(false) }, onError: (e: any) => setFormError(e.message) })
@@ -120,6 +127,26 @@ export default function StoresAdminClient() {
                 <div className="grid grid-cols-3 gap-3"><input value={city} onChange={e => setCity(e.target.value)} placeholder="City *" className="border rounded-lg px-3 py-2 text-sm" /><input value={province} onChange={e => setProvince(e.target.value)} placeholder="Province" className="border rounded-lg px-3 py-2 text-sm" /><input value={postalCode} onChange={e => setPostalCode(e.target.value)} placeholder="Postal code" className="border rounded-lg px-3 py-2 text-sm" /></div>
                 <div className="grid grid-cols-3 gap-3"><input value={phone} onChange={e => setPhone(e.target.value)} placeholder="Phone *" className="border rounded-lg px-3 py-2 text-sm" /><input value={lat} onChange={e => setLat(e.target.value)} placeholder="Latitude" className="border rounded-lg px-3 py-2 text-sm" /><input value={lng} onChange={e => setLng(e.target.value)} placeholder="Longitude" className="border rounded-lg px-3 py-2 text-sm" /></div>
                 <div className="grid grid-cols-2 gap-3"><input value={radius} onChange={e => setRadius(e.target.value)} placeholder="Delivery radius km" type="number" className="border rounded-lg px-3 py-2 text-sm" /><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={isActive} onChange={e => setIsActive(e.target.checked)} /> Active</label></div>
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-semibold">Store services</legend>
+                  <div className="flex flex-wrap gap-3">
+                    {['grocery', 'nxiba', 'fuel'].map(service => (
+                      <label key={service} className="flex items-center gap-1 text-sm">
+                        <input type="checkbox" checked={services.includes(service)} onChange={e => setServices(old => e.target.checked ? [...old, service] : old.filter(s => s !== service))} />
+                        {service === 'nxiba' ? 'Nxiba' : service[0].toUpperCase() + service.slice(1)}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <fieldset className="space-y-1">
+                  <legend className="text-sm font-semibold">Trading hours</legend>
+                  {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map(day => (
+                    <label key={day} className="flex items-center justify-between gap-2 text-sm capitalize">
+                      {day}<input className="border rounded px-2 py-1" value={hours[day] ?? ''} placeholder="08:00-20:00 or 24 hours" onChange={e => setHours(old => ({ ...old, [day]: e.target.value }))} />
+                    </label>
+                  ))}
+                </fieldset>
+                {editing && services.includes('fuel') && <FuelPricesEditor key={editing.id} storeId={editing.id} />}
                 {formError && <p className="text-sm text-red-600">{formError}</p>}
                 <div className="flex justify-end gap-2"><button onClick={() => setShowForm(false)} className="px-4 py-2 text-sm">Cancel</button><button onClick={handleSave} className="px-4 py-2 bg-primary text-white rounded-lg text-sm flex items-center gap-2"><Save size={14} />{editing ? 'Update' : 'Create'}</button></div>
               </div>

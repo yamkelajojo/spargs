@@ -46,7 +46,7 @@ class MediaServiceTest extends TestCase
     public function test_a_missing_stored_path_falls_back_to_the_raster_placeholder(): void
     {
         $this->assertFalse($this->media->exists('products/nope/missing.webp'));
-        $this->assertSame('/products/product-placeholder.webp', $this->media->relative('products/nope/missing.webp'));
+        $this->assertSame('/products/product-placeholder-v2.webp', $this->media->relative('products/nope/missing.webp'));
 
         // Raster, never SVG: next/image rejects image/svg+xml by default, so
         // an SVG fallback would render as a blank card — the exact bug this
@@ -62,6 +62,12 @@ class MediaServiceTest extends TestCase
         $this->assertMatchesRegularExpression('/\.(webp|png|jpe?g)$/', MediaService::PRODUCT_PLACEHOLDER);
     }
 
+    public function test_legacy_placeholder_urls_use_the_current_artwork(): void
+    {
+        $this->assertSame('/products/product-placeholder-v2.webp', $this->media->relative('products/product-placeholder.webp'));
+        $this->assertSame('/products/product-placeholder-v2.webp', $this->media->relative('https://example.com/products/product-placeholder.png?old=1'));
+    }
+
     public function test_absolute_urls_pass_through_untouched(): void
     {
         $url = 'https://cdn.example.com/products/thing.webp';
@@ -72,8 +78,8 @@ class MediaServiceTest extends TestCase
 
     public function test_null_and_empty_paths_fall_back_rather_than_leaking_null(): void
     {
-        $this->assertSame('/products/product-placeholder.webp', $this->media->relative(null));
-        $this->assertSame('/products/product-placeholder.webp', $this->media->relative(''));
+        $this->assertSame('/products/product-placeholder-v2.webp', $this->media->relative(null));
+        $this->assertSame('/products/product-placeholder-v2.webp', $this->media->relative(''));
         $this->assertNull($this->media->relative(null, null));
     }
 
@@ -91,9 +97,9 @@ class MediaServiceTest extends TestCase
 
         // Catalogue payloads carry absolute URLs (the long-standing contract
         // every client already parses); assert on the verified tail.
-        $this->assertStringEndsWith('/products/product-placeholder.webp', $product->image);
+        $this->assertStringEndsWith('/products/product-placeholder-v2.webp', $product->image);
         $this->assertCount(1, $product->images);
-        $this->assertStringEndsWith('/products/product-placeholder.webp', $product->images[0]);
+        $this->assertStringEndsWith('/products/product-placeholder-v2.webp', $product->images[0]);
     }
 
     public function test_apply_to_product_maps_every_entry_of_the_images_array(): void
@@ -111,7 +117,7 @@ class MediaServiceTest extends TestCase
 
         $this->assertCount(2, $product->images);
         foreach ($product->images as $image) {
-            $this->assertStringEndsWith('/products/product-placeholder.webp', $image);
+            $this->assertStringEndsWith('/products/product-placeholder-v2.webp', $image);
         }
     }
 }

@@ -20,7 +20,7 @@ describe('DepartmentPill', () => {
     expect(screen.queryByLabelText('Shop Nxiba')).toBeNull();
   });
 
-  it('morphs open into a dropdown of all three departments', async () => {
+  it('morphs open into a dropdown of all four departments', async () => {
     await renderPill();
 
     await fireEvent.press(screen.getByLabelText('Department: Spargs. Change department'));

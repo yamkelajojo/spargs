@@ -21,6 +21,7 @@ import { RiderProfileScreen } from '../features/rider/RiderProfileScreen';
 import { RiderHistoryScreen } from '../features/rider/RiderHistoryScreen';
 import { RouteExplorerScreen } from '../features/route-explorer/RouteExplorerScreen';
 import { CustomerTabs } from './CustomerTabs';
+import { FuelScreen } from '../features/fuel/FuelScreen';
 import type { RootStackParamList } from './types';
 import { dark } from '../theme/colors';
 
@@ -43,10 +44,12 @@ export function RootNavigator() {
   const prevBranch = useRef<string | null>(null);
 
   useEffect(() => {
-    if (status !== 'boot' || bootSplashElapsed) return;
+    // Deliberately not keyed on `status`: a fast session restore must not
+    // cancel the floor timer, or the splash would never be dismissed.
+    if (bootSplashElapsed) return;
     const timer = setTimeout(() => setBootSplashElapsed(true), MIN_SPLASH_MS);
     return () => clearTimeout(timer);
-  }, [status, bootSplashElapsed]);
+  }, [bootSplashElapsed]);
 
   useEffect(() => {
     if (status === 'guest') {
@@ -133,6 +136,7 @@ export function RootNavigator() {
       ) : (
         <>
           <Stack.Screen name="Tabs" component={CustomerTabs} options={{ animation: 'fade', animationDuration: 260 }} />
+          <Stack.Screen name="Fuel" component={FuelScreen} />
           <Stack.Screen name="ProductDetail" component={ProductDetailScreen} />
           <Stack.Screen name="Search" component={SearchScreen} options={{ animation: 'fade_from_bottom', animationDuration: 280 }} />
           <Stack.Screen

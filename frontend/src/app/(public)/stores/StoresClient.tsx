@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import { motion } from 'motion/react'
 import StoreCard from '@/components/StoreCard'
-import MapContainer from '@/components/MapContainer'
+import MapContainer, { KOKSTAD_CENTER } from '@/components/MapContainer'
 import type { MapMarker } from '@/components/MapContainer'
 import { useStores } from '@/lib/query'
 import { escapeHtml } from '@/lib/escapeHtml'
@@ -22,16 +22,11 @@ export default function StoresClient() {
     [stores]
   )
 
-  const bounds = useMemo(
-    () => stores.map(s => [s.latitude, s.longitude] as [number, number]),
-    [stores]
-  )
-
   return (
     <>
-      <div className="max-w-7xl mx-auto px-4 py-8 min-h-[70vh]">
+      <div className="mx-auto max-w-6xl px-4 py-8">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="font-display text-2xl sm:text-4xl font-bold mb-2">Our Stores</h1>
+          <h2 className="font-display text-xl sm:text-2xl font-bold mb-2">Our stores</h2>
           <p className="text-gray-500 mb-8">Find your local Spargs in Kokstad and the Eastern Cape.</p>
         </motion.div>
 
@@ -42,10 +37,9 @@ export default function StoresClient() {
           className="h-[400px] rounded-xl overflow-hidden border border-white/5 mb-12"
         >
           <MapContainer
-            center={[stores[0]?.latitude ?? -30.5472, stores[0]?.longitude ?? 29.4244]}
-            zoom={11}
+            center={KOKSTAD_CENTER}
+            zoom={14}
             markers={markers}
-            fitBounds={bounds.length > 0 ? bounds : undefined}
           />
         </motion.div>}
 

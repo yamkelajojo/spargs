@@ -18,6 +18,7 @@ jest.mock('../../../lib/apiClient', () => ({
   syncCart: jest.fn(() => Promise.resolve({})),
   fetchStores: jest.fn(() => Promise.resolve([])),
   fetchAddresses: jest.fn(() => Promise.resolve([])),
+  fetchPricing: jest.fn(() => Promise.resolve({ delivery_fee: 0, delivery_fee_cents: 0, free_delivery_threshold: 350, free_delivery_threshold_cents: 35000 })),
 }));
 
 jest.mock('../../../lib/deliveryCoords', () => ({

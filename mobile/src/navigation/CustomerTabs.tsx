@@ -1,6 +1,8 @@
-import { useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { View, StyleSheet } from 'react-native';
 import PagerView from 'react-native-pager-view';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../theme';
 import { useCart } from '../features/cart/store';
 import { cartRules } from '../features/cart/model';
@@ -17,8 +19,10 @@ import { AccountScreen } from '../features/account/AccountScreen';
 import { AnimatedTabBar } from './AnimatedTabBar';
 import { TabScreenWrapper } from './TabScreenWrapper';
 import { haptic } from '../lib/haptics';
+import type { CustomerTabParamList, RootStackParamList } from './types';
 
 const TAB_COMPONENTS = [HomeScreen, BrowseScreen, FavoritesScreen, CartScreen, AccountScreen] as const;
+const TAB_ORDER: (keyof CustomerTabParamList)[] = ['Home', 'Browse', 'Favorites', 'Cart', 'Account'];
 
 /**
  * CustomerTabs — the 5-tab pager.
@@ -34,9 +38,35 @@ export function CustomerTabs() {
   const reduceMotion = useReducedMotion();
   const items = useCart((s) => s.items);
   const count = cartRules.totalQuantity(items);
+  const route = useRoute();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const pagerRef = useRef<PagerView>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  const requested = route.params as
+    | { screen?: keyof CustomerTabParamList; params?: { category?: string } }
+    | undefined;
+  const requestedScreen = requested?.screen;
+  const requestedCategory = requested?.params?.category;
+
+  // `navigate('Tabs', { screen, params })` and deep links (spargs://cart)
+  // address the pager through route params. Apply them to the pager, then
+  // flatten the nested params onto the route so the page (which shares this
+  // route) can read them, and clear the selector so it does not re-apply.
+  useEffect(() => {
+    if (!requestedScreen) return;
+    const index = TAB_ORDER.indexOf(requestedScreen);
+    if (index >= 0) {
+      pagerRef.current?.setPage(index);
+      setActiveIndex(index);
+    }
+    navigation.setParams({
+      screen: undefined,
+      params: undefined,
+      ...(requestedCategory ? { category: requestedCategory } : {}),
+    });
+  }, [requestedScreen, requestedCategory, navigation]);
 
   // Shared values for the tab bar indicator only — UI thread.
   const scrollPosition = useSharedValue(0);

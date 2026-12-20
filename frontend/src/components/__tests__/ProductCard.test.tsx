@@ -100,7 +100,7 @@ describe('ProductCard', () => {
     const img = container.querySelector('img')
     expect(img).toBeTruthy()
     const src = decodeURIComponent(img!.getAttribute('src') ?? '') + decodeURIComponent(img!.getAttribute('srcset') ?? '')
-    expect(src).toContain('product-placeholder.webp')
+    expect(src).toContain('product-placeholder-v2.webp')
     // Alt text stays the product name: a screen reader announces the product,
     // not the fact that our catalogue has a hole in it.
     expect(img!.getAttribute('alt')).toBe('Fresh Spinach')

@@ -118,7 +118,7 @@ class StoreOrderApiTest extends TestCase
         $this->actingAs($this->managerA)
             ->getJson('/api/store/inventory')
             ->assertStatus(200)
-            ->assertJsonPath('data.0.product.image', '/products/product-placeholder.webp');
+            ->assertJsonPath('data.0.product.image', '/products/product-placeholder-v2.webp');
     }
 
     private function makeInventoryProduct(string $image): void

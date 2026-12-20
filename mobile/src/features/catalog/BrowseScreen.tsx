@@ -100,6 +100,25 @@ export function BrowseScreen() {
     <View style={{ flex: 1, backgroundColor: theme.colors.background.primary }}>
       <ScreenHeader title="Browse" style={{ marginBottom: semanticSpacing.xs }} trailing={<DepartmentPill />} />
 
+      {department === 'sella' && (
+        <View
+          style={{
+            marginHorizontal: semanticSpacing.screenPadding,
+            marginBottom: semanticSpacing.xs,
+            paddingHorizontal: semanticSpacing.md,
+            paddingVertical: semanticSpacing.sm,
+            borderRadius: semanticRadius.card,
+            backgroundColor: theme.colors.surface.primary,
+            borderWidth: 1,
+            borderColor: theme.colors.border.subtle,
+          }}
+        >
+          <Text style={{ color: theme.colors.text.secondary, fontSize: 12, lineHeight: 16 }}>
+            Strictly 18+. Checkout asks you to confirm your age; your ID may be checked on delivery.
+          </Text>
+        </View>
+      )}
+
       {/* Sticky Search Bar */}
       <View
         style={{

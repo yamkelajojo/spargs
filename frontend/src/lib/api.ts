@@ -1,4 +1,4 @@
-import type { Category, Product, Store, Order, Rider, RiderDetail, Special, CommunityPost, CareerListing, User, CartItem, Paginated, OrderPlacementResult, Banner, UserAddress, FulfilmentMethod, FuelBoard, PaymentIntentRecord } from '@/types'
+import type { Category, Product, Store, Order, Rider, RiderDetail, Special, CommunityPost, CareerListing, User, CartItem, Paginated, OrderPlacementResult, Banner, UserAddress, FulfilmentMethod, FuelBoard, PaymentIntentRecord, PricingConfig } from '@/types'
 import type { MapLayerData } from '@/components/operations/MapLayerToggles'
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || '/api'
@@ -112,6 +112,7 @@ export const api = {
     request<{ data: Banner }>(`/admin/banners/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteBanner: (id: number) => request<{ message: string }>(`/admin/banners/${id}`, { method: 'DELETE' }),
   getStores: () => request<{ data: Store[] }>('/stores'),
+  getPricing: () => request<{ data: PricingConfig }>('/pricing').then(r => r.data),
   getStore: (slug: string) => request<{ data: Store }>(`/stores/${slug}`),
   /** Forecourt price board (grades + per-litre prices). Informational only. */
   getFuelPrices: (storeSlug?: string) => request<{ data: FuelBoard }>(`/fuel/prices${storeSlug ? `?store=${encodeURIComponent(storeSlug)}` : ''}`).then(r => r.data),
@@ -134,7 +135,7 @@ export const api = {
   // Customer
   getOrders: (params?: Record<string, string>) => request<{ data: Order[] }>(`/orders${params ? `?${new URLSearchParams(params)}` : ''}`),
   getOrder: (id: number) => request<{ data: Order }>(`/orders/${id}`).then(r => r.data),
-  placeOrder: (data: { items: { product_id: number; quantity: number }[]; fulfilment_method?: FulfilmentMethod; store_id?: number; delivery_address?: string; delivery_latitude?: number; delivery_longitude?: number; delivery_notes?: string; payment_method?: string; promotion_code?: string; idempotency_key?: string }) => request<OrderPlacementResult>('/orders', { method: 'POST', body: JSON.stringify(data) }),
+  placeOrder: (data: { items: { product_id: number; quantity: number }[]; fulfilment_method?: FulfilmentMethod; service?: 'grocery' | 'nxiba'; pickup_point?: 'store_counter'; store_id?: number; delivery_address?: string; delivery_latitude?: number; delivery_longitude?: number; delivery_notes?: string; payment_method?: string; promotion_code?: string; idempotency_key?: string; age_confirmed?: boolean }) => request<OrderPlacementResult>('/orders', { method: 'POST', body: JSON.stringify(data) }),
   validatePromotion: (data: { code: string; subtotal_cents: number }) =>
     request<{ valid: true; discount_type: 'percentage' | 'fixed'; discount_value: number; discount_cents: number; new_total_cents: number; code: string }>('/promotions/validate', { method: 'POST', body: JSON.stringify(data) }),
 
@@ -312,6 +313,9 @@ export const api = {
   createAdminStore: (data: Record<string, unknown>) => request<{ data: Store }>('/admin/stores', { method: 'POST', body: JSON.stringify(data) }),
   updateAdminStore: (id: number, data: Record<string, unknown>) => request<{ data: Store }>(`/admin/stores/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteAdminStore: (id: number) => request<{ message: string }>(`/admin/stores/${id}`, { method: 'DELETE' }),
+  getAdminFuelPrices: (id: number) => request<{ data: Array<{ grade: string; label: string; price_cents: number; is_active: boolean }> }>(`/admin/stores/${id}/fuel-prices`),
+  updateAdminFuelPrice: (id: number, grade: string, data: { label: string; price_cents: number; is_active: boolean }) =>
+    request(`/admin/stores/${id}/fuel-prices/${encodeURIComponent(grade)}`, { method: 'PUT', body: JSON.stringify(data) }),
 
   getAdminUsers: (params?: Record<string, string>) => {
     const qs = params ? `?${new URLSearchParams(params)}` : ''

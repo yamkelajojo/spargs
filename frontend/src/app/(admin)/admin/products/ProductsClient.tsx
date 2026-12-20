@@ -49,6 +49,9 @@ export default function ProductsClient() {
   const [allergens, setAllergens] = useState('')
   const [isFeatured, setIsFeatured] = useState(false)
   const [isActive, setIsActive] = useState(true)
+  const [department, setDepartment] = useState('grocery')
+  const [variantGroup, setVariantGroup] = useState('')
+  const [variantLabel, setVariantLabel] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
 
   const openCreate = () => {
@@ -67,6 +70,7 @@ export default function ProductsClient() {
     setAllergens('')
     setIsFeatured(false)
     setIsActive(true)
+    setDepartment('grocery'); setVariantGroup(''); setVariantLabel('')
     setFormError(null)
     setShowForm(true)
   }
@@ -87,6 +91,9 @@ export default function ProductsClient() {
     setAllergens(p.allergens ?? '')
     setIsFeatured(p.is_featured)
     setIsActive((p as any).is_active ?? true)
+    setDepartment(p.department ?? 'grocery')
+    setVariantGroup(p.variant_group ?? '')
+    setVariantLabel(p.variant_label ?? '')
     setFormError(null)
     setShowForm(true)
   }
@@ -117,6 +124,9 @@ export default function ProductsClient() {
       allergens: allergens.trim() || null,
       is_featured: isFeatured,
       is_active: isActive,
+      department,
+      variant_group: variantGroup.trim() || null,
+      variant_label: variantLabel.trim() || null,
     }
 
     if (editing) {
@@ -212,6 +222,15 @@ export default function ProductsClient() {
               <div className="p-6 space-y-4">
                 <input value={name} onChange={e => { setName(e.target.value); if (!editing) setSlug(slugify(e.target.value)) }} placeholder="Name *" className="w-full border rounded-lg px-3 py-2 text-sm" />
                 <input value={slug} onChange={e => setSlug(e.target.value)} placeholder="Slug *" className="w-full border rounded-lg px-3 py-2 text-sm" />
+                <Select ariaLabel="Department" value={department} onChange={setDepartment} options={[
+                  { value: 'grocery', label: 'Grocery' }, { value: 'nxiba', label: 'Nxiba' }, { value: 'sella', label: 'Sella' },
+                ]} />
+                {department === 'nxiba' && (
+                  <div className="grid grid-cols-2 gap-3">
+                    <input value={variantGroup} onChange={e => setVariantGroup(e.target.value)} placeholder="Style group" className="border rounded-lg px-3 py-2 text-sm" />
+                    <input value={variantLabel} onChange={e => setVariantLabel(e.target.value)} placeholder="Size / colour" className="border rounded-lg px-3 py-2 text-sm" />
+                  </div>
+                )}
                 <div className="grid grid-cols-2 gap-3">
                   <Select
                     ariaLabel="Category"

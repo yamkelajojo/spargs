@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import StoresClient from '../stores/StoresClient'
 import { motion } from 'motion/react'
 import { Send, MapPin, Phone, Mail, Loader2, CheckCircle } from '@/components/icons'
 import { api, ApiError } from '@/lib/api'
@@ -152,6 +153,7 @@ export default function ContactClient() {
           </motion.div>
         </div>
       </div>
+      <StoresClient />
     </>
   )
 }

@@ -19,7 +19,7 @@ class CommunityPostSeeder extends Seeder
 
         CommunityPost::firstOrCreate(['slug' => 'kokstad-store-grand-opening'], [
             'title' => 'Kokstad Store Grand Opening',
-            'content' => 'Our Kokstad hub is open: supermarket, 24-hour Express, fuel forecourt and Nxiba Clothing under one roof.',
+            'content' => 'Our Kokstad hub is open: supermarket, fuel forecourt and Nxiba Clothing under one roof.',
             'category' => 'gallery',
             'event_date' => '2026-05-01',
             'is_published' => true,

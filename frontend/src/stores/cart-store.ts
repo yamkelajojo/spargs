@@ -30,6 +30,7 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
+      clearCart: () => set({ items: [], ...computeDerived([]) }),
       ...computeDerived([]),
       addItem: (product, quantity = 1) => {
         const items = get().items
@@ -80,7 +81,6 @@ export const useCartStore = create<CartState>()(
         const next = get().items.map(i => i.product.id === productId ? { ...i, quantity: Math.min(Math.max(quantity, 1), 8) } : i)
         set({ ...computeDerived(next), items: next })
       },
-      clearCart: () => set({ items: [], ...computeDerived([]) }),
       syncToServer: async () => {
         const items = get().items
         const res = await api.syncCart(items.map(i => ({ product_id: i.product.id, quantity: i.quantity })))

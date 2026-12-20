@@ -12,7 +12,7 @@ import { ease } from '@/lib/motion/tokens'
 const SERVICES = [
   { icon: Fuel, title: 'Petrol & diesel', text: 'Unleaded 93 and 95, plus 50ppm and 500ppm diesel.' },
   { icon: Fuel, title: 'Paraffin', text: 'Illuminating paraffin sold by the litre at the forecourt.' },
-  { icon: ShoppingBasket, title: 'Convenience store', text: 'Express essentials while you fill up.' },
+  { icon: ShoppingBasket, title: 'Convenience store', text: 'everyday essentials while you fill up.' },
   { icon: CreditCard, title: 'Card & cash', text: 'Pay at the pump counter with card or cash.' },
 ]
 
@@ -26,14 +26,14 @@ export default function FuelClient() {
 
   return (
     <div>
-      <section className="bg-gradient-to-br from-powder via-white to-white">
+      <section className="border-b border-border bg-powder">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:py-16">
           <motion.div
             initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: ease.apple }}
           >
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-accent">
+            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
               <Fuel size={15} aria-hidden="true" /> Spargs Fuel
             </p>
             <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-midnight sm:text-4xl">
@@ -41,7 +41,7 @@ export default function FuelClient() {
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
               Petrol, diesel and paraffin in Kokstad. Prices are updated at the forecourt; fill up
-              and grab Express essentials on the way through.
+              and grab everyday essentials on the way through.
             </p>
           </motion.div>
         </div>
@@ -154,19 +154,13 @@ export default function FuelClient() {
               <div className="mt-4 h-48 overflow-hidden rounded-xl border border-border">
                 <MapContainer
                   center={store ? [Number(store.latitude) || -30.55, Number(store.longitude) || 29.42] : undefined}
-                  zoom={14}
+                  zoom={15}
                   markers={store ? [{ position: [Number(store.latitude) || -30.55, Number(store.longitude) || 29.42], tooltip: store.name }] : []}
                   className="h-full w-full"
                 />
               </div>
 
               <div className="mt-4 flex flex-wrap gap-2">
-                <Link
-                  href="/products"
-                  className="inline-flex items-center gap-2 rounded-button bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
-                >
-                  Shop Express items <ArrowRight size={15} />
-                </Link>
                 <Link
                   href="/stores/kokstad-fuel"
                   className="inline-flex items-center gap-2 rounded-button border border-border px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
@@ -179,7 +173,7 @@ export default function FuelClient() {
         )}
 
         <div className="mt-10">
-          <h2 className="font-display text-xl font-bold uppercase tracking-tight sm:text-2xl">At the pumps</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight text-midnight sm:text-2xl">At the pumps</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {SERVICES.map(({ icon: Icon, title, text }) => (
               <article key={title} className="rounded-card border border-border bg-white p-5 shadow-sm">
@@ -192,8 +186,7 @@ export default function FuelClient() {
         </div>
 
         <p className="mt-8 text-xs leading-relaxed text-gray-500">
-          Fuel is sold at the forecourt only; there is no fuel delivery or pre-payment online. Express
-          convenience items can be ordered for pickup at the pump through the normal checkout.
+          Fuel is sold at the forecourt only; there is no fuel delivery or pre-payment online.
         </p>
       </section>
     </div>

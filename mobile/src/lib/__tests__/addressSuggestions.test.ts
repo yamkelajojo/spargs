@@ -56,20 +56,14 @@ describe('addressSuggestions & synthetic road geometry (White-Box Coverage: Stat
       });
     });
 
-    it('resolves Kokstad keyword matches to the flagship delivery zone', () => {
-      expect(resolveAddressCoordinates('Kokstad, KwaZulu-Natal')).toEqual({
-        latitude: -30.5472,
-        longitude: 29.4244,
-      });
+    it('does not pin a city-only match to the CBD', () => {
+      expect(resolveAddressCoordinates('Kokstad, KwaZulu-Natal')).toBeNull();
       expect(resolveAddressCoordinates('Main Street, Durban')).toBeNull();
     });
 
     it('does not assign coordinates to an unknown address or borrow unrelated GPS', () => {
       expect(resolveAddressCoordinates('Unknown Place')).toBeNull();
-      expect(resolveAddressCoordinates('Unknown Place, Kokstad')).toEqual({
-        latitude: -30.5472,
-        longitude: 29.4244,
-      });
+      expect(resolveAddressCoordinates('Unknown Place, Kokstad')).toBeNull();
     });
   });
 
@@ -90,12 +84,12 @@ describe('addressSuggestions & synthetic road geometry (White-Box Coverage: Stat
       expect(res.longitude).toBe(31.014);
     });
 
-    it('snaps coordinates to the closest catalog address when GPS fix is outside South Africa bounds', () => {
+    it('keeps the real GPS fix when it is outside South Africa', () => {
       const res = reverseResolveAddress(51.5, -0.1);
-      expect(res.address).toBe(KOKSTAD_ADDRESS_CATALOG[0].address);
-      expect(res.label).toBe('Kokstad');
-      expect(res.latitude).toBeLessThan(-30.5);
-      expect(res.latitude).toBeGreaterThan(-30.6);
+      expect(res.address).toBe('Current location');
+      expect(res.label).toBe('Current location');
+      expect(res.latitude).toBe(51.5);
+      expect(res.longitude).toBe(-0.1);
     });
   });
 

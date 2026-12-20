@@ -34,10 +34,10 @@ describe('Primitive Tokens', () => {
       expect(brand.orangeDeep).toBe('#C2410C');
     });
 
-    it('has star/yellow tokens with accessible dark variant', () => {
-      expect(brand.star).toBe('#F37021');
-      expect(brand.starDark).toBe('#C2410C');
-      expect(brand.starSoft).toBe('#FDE8D8');
+    it('uses blue for star accents', () => {
+      expect(brand.star).toBe(brand.primary);
+      expect(brand.starDark).toBe(brand.primaryDark);
+      expect(brand.starSoft).toBe(brand.primaryLight);
     });
 
     it('has semantic status colors with accessible variants', () => {
@@ -64,44 +64,44 @@ describe('Primitive Tokens', () => {
 
   describe('neutral', () => {
     it('light theme warm neutrals adjusted for contrast', () => {
-      expect(neutral.warm50).toBe('#F2F2EF');
-      expect(neutral.warm100).toBe('#E8E8E4');
-      expect(neutral.warm200).toBe('#DEDEDA');
-      expect(neutral.warm300).toBe('#C9C9C5');
-      expect(neutral.warm400).toBe('#B1B1AD');
-      expect(neutral.warm500).toBe('#999995');
-      expect(neutral.warm600).toBe('#80807C');
-      expect(neutral.warm700).toBe('#686865');
-      expect(neutral.warm800).toBe('#555552');
-      expect(neutral.warm900).toBe('#3C3C39');
-      expect(neutral.warm950).toBe('#161614');
+      expect(neutral.warm50).toBe('#F8FAFC');
+      expect(neutral.warm100).toBe('#EDF4FB');
+      expect(neutral.warm200).toBe('#DDEAF6');
+      expect(neutral.warm300).toBe('#B9CDE0');
+      expect(neutral.warm400).toBe('#A8C5DF');
+      expect(neutral.warm500).toBe('#94A3B8');
+      expect(neutral.warm600).toBe('#64748B');
+      expect(neutral.warm700).toBe('#52647A');
+      expect(neutral.warm800).toBe('#33465C');
+      expect(neutral.warm900).toBe('#233A54');
+      expect(neutral.warm950).toBe('#0A1628');
     });
 
     it('dark theme warm neutrals adjusted for contrast', () => {
-      expect(neutral.dark950).toBe('#161614');
-      expect(neutral.dark900).toBe('#1B1B19');
-      expect(neutral.dark800).toBe('#222220');
-      expect(neutral.dark700).toBe('#2B2B28');
-      expect(neutral.dark600).toBe('#111110');
-      expect(neutral.dark500).toBe('#3C3C39');
-      expect(neutral.dark400).toBe('#555552');
-      expect(neutral.dark300).toBe('#72726E');
-      expect(neutral.dark200).toBe('#898985');
-      expect(neutral.dark100).toBe('#959493');
-      expect(neutral.dark50).toBe('#B8B7B1');
-      expect(neutral.dark0).toBe('#D6D5CE');
+      expect(neutral.dark950).toBe('#0A1628');
+      expect(neutral.dark900).toBe('#101F33');
+      expect(neutral.dark800).toBe('#17283F');
+      expect(neutral.dark700).toBe('#20344E');
+      expect(neutral.dark600).toBe('#07111F');
+      expect(neutral.dark500).toBe('#2B415D');
+      expect(neutral.dark400).toBe('#405773');
+      expect(neutral.dark300).toBe('#607995');
+      expect(neutral.dark200).toBe('#8299B3');
+      expect(neutral.dark100).toBe('#9DB1C7');
+      expect(neutral.dark50).toBe('#C4D3E3');
+      expect(neutral.dark0).toBe('#EDF4FB');
     });
 
     it('text hierarchy goes from warm ink to warm white', () => {
-      expect(neutral.warm950).toBe('#161614');
-      expect(neutral.warm900).toBe('#3C3C39');
-      expect(neutral.warm800).toBe('#555552');
-      expect(neutral.warm700).toBe('#686865');
+      expect(neutral.warm950).toBe('#0A1628');
+      expect(neutral.warm900).toBe('#233A54');
+      expect(neutral.warm800).toBe('#33465C');
+      expect(neutral.warm700).toBe('#52647A');
 
-      expect(neutral.dark0).toBe('#D6D5CE');
-      expect(neutral.dark50).toBe('#B8B7B1');
-      expect(neutral.dark100).toBe('#959493');
-      expect(neutral.dark200).toBe('#898985');
+      expect(neutral.dark0).toBe('#EDF4FB');
+      expect(neutral.dark50).toBe('#C4D3E3');
+      expect(neutral.dark100).toBe('#9DB1C7');
+      expect(neutral.dark200).toBe('#8299B3');
     });
 
     it('has pure white/black for specific uses only', () => {
@@ -138,19 +138,19 @@ describe('Semantic Tokens — Light Theme', () => {
     expect(light.text.brand).toBe('#0A1628');
   });
 
-  it('action.primary uses the brand yellow with charcoal text', () => {
-    expect(light.action.primary.background).toBe(brand.yellow);
-    expect(light.action.primary.foreground).toBe(brand.charcoal);
-    expect(light.action.primary.pressed).toBe('#D95A12');
+  it('action.primary uses Spargs blue with white text', () => {
+    expect(light.action.primary.background).toBe(brand.primary);
+    expect(light.action.primary.foreground).toBe(neutral.white);
+    expect(light.action.primary.pressed).toBe(brand.primaryDark);
     expect(light.action.primary.disabledBackground).toBe(neutral.warm500);
     expect(light.action.primary.disabledForeground).toBe(neutral.warm700);
   });
 
   it('action.secondary uses neutral surfaces with charcoal text', () => {
-    expect(light.action.secondary.background).toBe('#E8E8E4');
-    expect(light.action.secondary.foreground).toBe(brand.charcoal);
-    expect(light.action.secondary.border).toBe('#B1B1AD');
-    expect(light.action.secondary.pressedBackground).toBe('#DEDEDA');
+    expect(light.action.secondary.background).toBe('#EDF4FB');
+    expect(light.action.secondary.foreground).toBe(brand.primaryDark);
+    expect(light.action.secondary.border).toBe('#A8C5DF');
+    expect(light.action.secondary.pressedBackground).toBe('#DDEAF6');
   });
 
   it('action.destructive uses semantic error color', () => {

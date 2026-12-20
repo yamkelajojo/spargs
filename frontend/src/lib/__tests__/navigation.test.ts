@@ -3,17 +3,7 @@ import { departmentForPath, isNavLinkActive, navLinks } from "@/lib/navigation";
 
 describe("navLinks", () => {
   it("keeps the public header tabs in the requested order", () => {
-    expect(navLinks.map((link) => link.label)).toEqual([
-      "Home",
-      "Products",
-      "Nxiba",
-      "Sella",
-      "Fuel",
-      "Specials",
-      "Stores",
-      "About",
-      "Contact",
-    ]);
+    expect(navLinks.map((link) => link.label)).toEqual(["Home", "Product", "Sella", "Nxiba", "Special", "Contact"]);
   });
 });
 
@@ -26,7 +16,7 @@ describe("isNavLinkActive", () => {
 
   it("marks a section link active on its exact path", () => {
     expect(isNavLinkActive("/products", "/products")).toBe(true);
-    expect(isNavLinkActive("/about", "/about")).toBe(true);
+    expect(isNavLinkActive("/contact", "/contact")).toBe(true);
   });
 
   it("marks a section link active on nested paths beneath it", () => {
@@ -51,7 +41,6 @@ describe("departmentForPath", () => {
     expect(departmentForPath("/sella")).toBe("sella");
     expect(departmentForPath("/sella/carling-black-label")).toBe("sella");
     expect(departmentForPath("/fuel")).toBe("fuel");
-    expect(departmentForPath("/express/coffee")).toBe("express");
   });
 
   it("does not match a sibling route that merely shares a prefix", () => {

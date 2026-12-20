@@ -31,7 +31,7 @@ export interface ApiProduct {
   effective_price?: string | number | null;
   unit: string;
   category_id: number;
-  /** Retail vertical: grocery (default), nxiba, sella, express or fuel. */
+  /** Retail vertical: grocery (default), nxiba, sella or fuel. */
   department?: string | null;
   /** True for 18+ goods (Sella alcohol); checkout must confirm age. */
   age_restricted?: boolean;
@@ -86,6 +86,21 @@ export interface ApiStore {
   delivery_radius_km: number;
   trading_hours?: Record<string, string> | null;
   is_active?: boolean;
+  services?: string[] | null;
+}
+
+/** Public delivery pricing from GET /api/pricing. */
+export interface ApiPricingConfig {
+  delivery_fee: number;
+  delivery_fee_cents: number;
+  free_delivery_threshold: number;
+  free_delivery_threshold_cents: number;
+}
+
+export interface ApiFuelBoard {
+  store: ApiStore;
+  grades: Array<{ grade: string; label: string; price_cents: number; effective_at: string | null }>;
+  updated_at: string | null;
 }
 
 export interface ApiOrderItem {

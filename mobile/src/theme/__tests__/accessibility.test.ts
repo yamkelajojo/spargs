@@ -112,8 +112,8 @@ describe('Light Theme Contrast (WCAG AA)', () => {
   });
 
   describe('Star/Reward — non-text but visible', () => {
-    it('star (brand yellow) on dark surface ≥ 3:1', () => {
-      expect(getContrastRatio(brand.star, brand.charcoalDeep)).toBeGreaterThanOrEqual(3.0);
+    it('dark theme star on dark surface ≥ 3:1', () => {
+      expect(getContrastRatio(dark.status.star.primary, brand.charcoalDeep)).toBeGreaterThanOrEqual(3.0);
     });
   });
 });
@@ -172,8 +172,8 @@ describe('Dark Theme Contrast (WCAG AA)', () => {
   });
 
   describe('Actionable UI boundaries — must meet 3:1', () => {
-    it('focus border (brand.orangeFocus) on sunken surface ≥ 3:1', () => {
-      const ratio = getContrastRatio(brand.orangeFocus, dark.surface.sunken);
+    it('focus accent on sunken surface ≥ 3:1', () => {
+      const ratio = getContrastRatio(dark.accent.foreground, dark.surface.sunken);
       expect(ratio).toBeGreaterThanOrEqual(3.0);
     });
 
@@ -203,8 +203,8 @@ describe('Brand Color Contrast Verification', () => {
     expect(getContrastRatio(brand.charcoal, brand.orangeSoft)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('brand.star on white fails normal text', () => {
-    expect(getContrastRatio(brand.star, neutral.white)).toBeLessThan(4.5);
+  it('brand.star on white passes normal text', () => {
+    expect(getContrastRatio(brand.star, neutral.white)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('brand.starDark is legible as text on white', () => {

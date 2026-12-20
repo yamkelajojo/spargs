@@ -7,10 +7,9 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 import { ShoppingCart, User, LogOut } from '@/components/icons'
 import { useAuthStore } from '@/stores/auth-store'
 import { useCartStore } from '@/stores/cart-store'
-import { departmentForPath, navLinks } from '@/lib/navigation'
+import { navLinks } from '@/lib/navigation'
 import NavLink from '@/components/NavLink'
 import { SpargsLogo } from '@/components/brand/SpargsLogo'
-import { brandStateForDepartment } from '@/brand/departments'
 import AnimatedNumber from '@/components/AnimatedNumber'
 
 const cubic: [number, number, number, number] = [0.4, 0.01, 0.165, 0.99]
@@ -66,7 +65,6 @@ export default function Header() {
     if (href === pathname) setMenuOpen(false)
   }
 
-  const brandState = brandStateForDepartment(departmentForPath(pathname))
 
   const panelVariants = {
     closed: {
@@ -121,7 +119,7 @@ export default function Header() {
       <header className="sticky top-0 z-50 bg-surface/90 backdrop-blur-md border-b border-border/60">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-1.5 hover:opacity-90 transition-opacity">
-            <SpargsLogo variant="horizontal-compact" size={152} state={brandState} decorative />
+            <SpargsLogo variant="horizontal-compact" size={152} state="idle" decorative />
           </Link>
 
           <nav className="hidden lg:flex items-center gap-5 xl:gap-6">

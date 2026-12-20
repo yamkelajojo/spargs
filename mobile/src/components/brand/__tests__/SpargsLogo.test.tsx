@@ -39,8 +39,4 @@ describe('SpargsLogo', () => {
     expect(screen.getAllByTestId('spargs-bar')).toHaveLength(8);
   });
 
-  it('renders no motion lines for the express state', async () => {
-    await renderLogo({ state: 'express' });
-    expect(screen.queryAllByTestId('spargs-bar')).toHaveLength(0);
-  });
 });

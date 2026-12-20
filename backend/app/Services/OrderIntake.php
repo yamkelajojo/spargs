@@ -31,6 +31,8 @@ class OrderIntake
 
     private StockReservationService $reservations;
 
+    private RetailOrderService $retailOrders;
+
     public function __construct(
         PricingService $pricingService,
         OrderStateMachine $stateMachine,
@@ -39,6 +41,7 @@ class OrderIntake
         OrderCartPolicy $cartPolicy,
         StoreFulfillmentService $fulfillmentService,
         StockReservationService $reservations,
+        RetailOrderService $retailOrders,
     ) {
         $this->pricingService = $pricingService;
         $this->stateMachine = $stateMachine;
@@ -47,6 +50,7 @@ class OrderIntake
         $this->cartPolicy = $cartPolicy;
         $this->fulfillmentService = $fulfillmentService;
         $this->reservations = $reservations;
+        $this->retailOrders = $retailOrders;
     }
 
     public function place(array $validated, User $customer): OrderIntakeResult
@@ -85,6 +89,7 @@ class OrderIntake
                 $pid = (int) $item['product_id'];
                 $consolidated[$pid] = ($consolidated[$pid] ?? 0) + (int) $item['quantity'];
             }
+            $retail = $this->retailOrders->describe(array_keys($consolidated), $validated);
 
             // Resolve fulfilment before pricing: a store's specials only
             // apply at that store, so the price needs to know the store.
@@ -95,7 +100,7 @@ class OrderIntake
             } else {
                 $customerLat = (float) $validated['delivery_latitude'];
                 $customerLng = (float) $validated['delivery_longitude'];
-                $fulfillmentResult = $this->fulfillmentService->resolve($consolidated, $customerLat, $customerLng);
+                $fulfillmentResult = $this->fulfillmentService->resolve($consolidated, $customerLat, $customerLng, $retail['service']);
             }
 
             if (! $fulfillmentResult->success) {
@@ -103,6 +108,7 @@ class OrderIntake
             }
 
             $fulfillmentStore = $fulfillmentResult->store;
+            $this->retailOrders->checkStore($fulfillmentStore, $retail, $fulfilmentMethod);
 
             foreach ($consolidated as $productId => $quantity) {
                 $product = Product::with('specials')->findOrFail($productId);
@@ -112,8 +118,17 @@ class OrderIntake
                 if ($quantity > 8) {
                     throw new \InvalidArgumentException("Quantity for {$product->name} exceeds maximum of 8");
                 }
-                if ($product->age_restricted && empty($validated['age_confirmed'])) {
-                    throw new \InvalidArgumentException('Confirm you are 18 or older to order age-restricted items');
+                if ($product->age_restricted) {
+                    if (empty($validated['age_confirmed'])) {
+                        throw new \InvalidArgumentException('Confirm you are 18 or older to order age-restricted items');
+                    }
+                    // The confirmation flag is only the customer's assertion;
+                    // an account with a known date of birth must also be old
+                    // enough. Accounts without one are left to the assertion.
+                    $age = $customer->age();
+                    if ($age !== null && $age < 18) {
+                        throw new \InvalidArgumentException('Your account does not meet the minimum age for age-restricted items');
+                    }
                 }
                 $price = $this->pricingService->effectivePrice($product, $product->specials, $fulfillmentStore->id);
                 $total = $price * $quantity;
@@ -133,10 +148,14 @@ class OrderIntake
                 ];
             }
 
-            // The customer who collects pays no delivery fee.
+            // The customer who collects pays no delivery fee; delivering an
+            // order at or above the free-delivery threshold is free too. The
+            // same rule is advertised to clients by /api/pricing.
             $deliveryFee = $fulfilmentMethod === 'pickup'
                 ? 0.0
-                : (float) config('dispatch.delivery_fee', 0);
+                : ($subtotal >= (float) config('dispatch.free_delivery_threshold', 350)
+                    ? 0.0
+                    : (float) config('dispatch.delivery_fee', 0));
 
             // Redeem inside the placement transaction: a failure later in this
             // transaction rolls the used_count increment back too.
@@ -156,7 +175,7 @@ class OrderIntake
             do {
                 $orderNumber = 'CS-'.now()->format('Ymd').'-'.strtoupper(Str::random(4));
                 try {
-                    $order = DB::transaction(function () use ($orderNumber, $idempotencyKey, $customer, $fulfillmentStore, $validated, $subtotal, $deliveryFee, $discount, $total, $fulfilmentMethod, $promotion) {
+                    $order = DB::transaction(function () use ($orderNumber, $idempotencyKey, $customer, $fulfillmentStore, $validated, $subtotal, $deliveryFee, $discount, $total, $fulfilmentMethod, $promotion, $retail) {
                         return Order::create([
                             'order_number' => $orderNumber,
                             'idempotency_key' => $idempotencyKey ?: null,
@@ -168,6 +187,7 @@ class OrderIntake
                             'promotion_id' => $promotion?->id,
                             'promotion_code' => $promotion?->code,
                             'fulfilment_method' => $fulfilmentMethod,
+                            ...$retail,
                             'delivery_address' => $fulfilmentMethod === 'delivery' ? $validated['delivery_address'] : null,
                             'delivery_latitude' => $fulfilmentMethod === 'delivery' ? $validated['delivery_latitude'] : null,
                             'delivery_longitude' => $fulfilmentMethod === 'delivery' ? $validated['delivery_longitude'] : null,
@@ -224,7 +244,7 @@ class OrderIntake
             // Delivered closes the loop when the customer collects).
             if ($fulfilmentMethod === 'pickup') {
                 if ($this->cartPolicy->shouldClearAfterPlacement($dispatchedOrder)) {
-                    $customer->cartItems()->delete();
+                    $customer->cartItems()->whereIn('product_id', array_keys($consolidated))->delete();
                 }
 
                 return new OrderIntakeResult(
@@ -239,7 +259,7 @@ class OrderIntake
             $dispatchResult = $this->dispatchService->dispatch($dispatchedOrder);
 
             if ($this->cartPolicy->shouldClearAfterPlacement($dispatchedOrder)) {
-                $customer->cartItems()->delete();
+                $customer->cartItems()->whereIn('product_id', array_keys($consolidated))->delete();
             }
 
             if ($dispatchResult['status'] === 'retrying') {

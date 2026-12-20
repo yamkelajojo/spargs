@@ -11,8 +11,9 @@ import { DownloadTheApp } from '@/components/DownloadTheApp'
 import { CommunityBanner } from '@/components/CommunityBanner'
 import { BannerCarousel } from '@/components/BannerCarousel'
 import CategoryGrid from '@/components/CategoryGrid'
+import { ProductCarousel } from '@/components/ProductCarousel'
 import { categoryImages, spargsAisles } from '@/lib/category-images'
-import { useBanners, useCategories } from '@/lib/query'
+import { useBanners, useCategories, useTrendingProducts, usePopularProducts, useNewArrivals } from '@/lib/query'
 import { spring, ease } from '@/lib/motion/tokens'
 
 export default function HomePage() {
@@ -22,6 +23,9 @@ export default function HomePage() {
 
   const { data: banners = [], isLoading: bannersLoading } = useBanners()
   const { data: categories = [], isLoading: categoriesLoading } = useCategories()
+  const trending = useTrendingProducts()
+  const popular = usePopularProducts()
+  const arrivals = useNewArrivals()
   const liveAisles = categories.filter(category => Boolean(categoryImages[category.slug]))
   const aisles = liveAisles.length ? liveAisles : spargsAisles
 
@@ -79,7 +83,7 @@ export default function HomePage() {
                 >
                   <Link
                     href="/products"
-                    className="inline-flex items-center gap-2 bg-gray-900 text-white px-7 py-3.5 rounded-button font-semibold hover:bg-black transition-all shadow-[0_4px_12px_rgba(0,0,0,0.15),0_0_0_1px_rgba(0,0,0,0.05)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.2)] duration-200"
+                    className="inline-flex items-center gap-2 bg-primary text-white px-7 py-3.5 rounded-button font-semibold hover:bg-primary-dark transition-all shadow-sm duration-200"
                   >
                     Shop Now <ArrowRight size={18} strokeWidth={2.5} />
                   </Link>
@@ -93,7 +97,7 @@ export default function HomePage() {
                   whileTap={{ scale: 0.98 }}
                 >
                   <Link
-                    href="/stores"
+                    href="/contact"
                     className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-md border border-gray-200 text-gray-700 px-6 py-3.5 rounded-button font-semibold hover:bg-white hover:border-gray-300 transition-all shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)]"
                   >
                     <MapPin size={16} strokeWidth={2} />
@@ -116,8 +120,8 @@ export default function HomePage() {
                   <span className="font-medium">Picked with care</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-full bg-amber-50 border border-amber-100 flex items-center justify-center">
-                    <Star size={12} className="text-amber-600" strokeWidth={2.5} fill="currentColor" />
+                  <span className="w-5 h-5 rounded-full bg-powder border border-border flex items-center justify-center">
+                    <Star size={12} className="text-primary" strokeWidth={2.5} fill="currentColor" />
                   </span>
                   <span className="font-medium">Proudly serving Kokstad</span>
                 </span>
@@ -188,6 +192,14 @@ export default function HomePage() {
             )}
           </div>
         </motion.section>
+
+        {[{ title: 'Trending Now', query: trending }, { title: 'Most Bought', query: popular }, { title: 'New Arrivals', query: arrivals }].map(({ title, query }) =>
+          query.data?.length ? (
+            <div key={title} className="mx-auto max-w-7xl px-4">
+              <ProductCarousel title={title} products={query.data} href="/products" />
+            </div>
+          ) : null
+        )}
 
         <section className="max-w-7xl mx-auto px-4 py-16 sm:py-20">
           <motion.div initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 12, filter: 'blur(4px)' }} whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }} viewport={{ once: true }} transition={{ ease: ease.apple }} className="text-center max-w-[60ch] mx-auto mb-12">
@@ -281,13 +293,13 @@ function HeroBackground() {
         </motion.div>
       )}
 
-      <div className="absolute inset-0 bg-gradient-to-r from-white/88 via-white/34 to-[#FFF3E8]/5" />
-      <div className="absolute inset-0 bg-gradient-to-t from-white/38 via-transparent to-[#FFF5ED]/10" />
+      <div className="absolute inset-0 bg-gradient-to-r from-white/88 via-white/34 to-powder/10" />
+      <div className="absolute inset-0 bg-gradient-to-t from-white/38 via-transparent to-powder/10" />
 
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.3 }} className="absolute -top-32 right-0 w-[34rem] h-[34rem] rounded-full bg-primary/10 blur-3xl" />
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.5 }} className="absolute bottom-0 left-1/4 w-96 h-64 rounded-full bg-[#FFB27A]/10 blur-3xl" />
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.5 }} className="absolute bottom-0 left-1/4 w-96 h-64 rounded-full bg-primary/10 blur-3xl" />
 
-      <div className="absolute inset-0 bg-gradient-to-bl from-transparent via-transparent to-[#2A1608]/15" />
+      <div className="absolute inset-0 bg-gradient-to-bl from-transparent via-transparent to-midnight/15" />
       <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-[0.04]" />
     </div>
   )

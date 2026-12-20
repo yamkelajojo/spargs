@@ -47,8 +47,8 @@
 }
 
 .MapContainer .leaflet-control-zoom a:hover {
-  background: rgba(243, 112, 33, 0.15) !important;
-  color: #F37021 !important;
+  background: rgba(0, 70, 139, 0.15) !important;
+  color: #00468B !important;
 }
 
 .MapContainer .leaflet-control-zoom a:last-child {

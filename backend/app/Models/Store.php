@@ -20,8 +20,14 @@ class Store extends Model
             'longitude' => 'decimal:7',
             'delivery_radius_km' => 'decimal:2',
             'trading_hours' => 'array',
+            'services' => 'array',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function offersService(string $service): bool
+    {
+        return in_array($service, $this->services ?? ['grocery'], true);
     }
 
     public function owner(): BelongsTo

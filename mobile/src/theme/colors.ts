@@ -15,13 +15,13 @@
 // ============================================================================
 
 /**
- * Brand palette — Spargs navy, sunrise orange and neutral grey.
+ * Brand palette — Spargs blue, logo orange and neutral tones.
  * Mirrors `brand/tokens.ts`; regenerate with `npm run brand:sync`.
  */
 export const brand = {
   charcoal: '#0A1628',
   charcoalDeep: '#06101E',
-  yellow: '#F37021',
+  yellow: '#00468B',
   silver: '#D6D5CE',
   grey: '#959493',
   link: '#88C9F7',
@@ -29,21 +29,21 @@ export const brand = {
   // Legacy aliases: keep existing components compatible while removing green.
   forest: '#0A1628',
   forestStrong: '#06101E',
-  forestFocus: '#F37021',
+  forestFocus: '#00468B',
   forestSoft: '#1E3A5F',
   forestBright: '#16324F',
   forestDeep: '#06101E',
-  focus: '#F37021',
-  bronze: '#F37021',
-  bronzeStrong: '#C2410C',
-  bronzeSoft: '#FDE8D8',
+  focus: '#00468B',
+  bronze: '#00468B',
+  bronzeStrong: '#002B5C',
+  bronzeSoft: '#DDEAF6',
   ink: '#0A1628',
   canvas: '#F8FAFC',
   botanical: '#0A1628',
   moss: '#959493',
-  star: '#F37021',
-  starDark: '#C2410C',
-  starSoft: '#FDE8D8',
+  star: '#00468B',
+  starDark: '#002B5C',
+  starSoft: '#DDEAF6',
 
   success: '#2D6A4F',      // Success primary
   successSoft: '#E5F1EB',  // Success backgrounds
@@ -72,32 +72,32 @@ export const brand = {
 
 /** Neutral greys used for light and dark surfaces. */
 export const neutral = {
-  // Light theme neutrals (warm paper, not cream)
-  warm50: '#F2F2EF',
-  warm100: '#E8E8E4',
-  warm200: '#DEDEDA',
-  warm300: '#C9C9C5',
-  warm400: '#B1B1AD',
-  warm500: '#999995',
-  warm600: '#80807C',
-  warm700: '#686865',
-  warm800: '#555552',
-  warm900: '#3C3C39',
-  warm950: '#161614',
+  // Light theme neutrals
+  warm50: '#F8FAFC',
+  warm100: '#EDF4FB',
+  warm200: '#DDEAF6',
+  warm300: '#B9CDE0',
+  warm400: '#A8C5DF',
+  warm500: '#94A3B8',
+  warm600: '#64748B',
+  warm700: '#52647A',
+  warm800: '#33465C',
+  warm900: '#233A54',
+  warm950: '#0A1628',
 
-  // Dark theme neutrals (forest-tinted charcoal, not brown)
-  dark950: '#161614',
-  dark900: '#1B1B19',
-  dark800: '#222220',
-  dark700: '#2B2B28',
-  dark600: '#111110',
-  dark500: '#3C3C39',
-  dark400: '#555552',
-  dark300: '#72726E',
-  dark200: '#898985',
-  dark100: '#959493',
-  dark50: '#B8B7B1',
-  dark0: '#D6D5CE',
+  // Dark theme neutrals
+  dark950: '#0A1628',
+  dark900: '#101F33',
+  dark800: '#17283F',
+  dark700: '#20344E',
+  dark600: '#07111F',
+  dark500: '#2B415D',
+  dark400: '#405773',
+  dark300: '#607995',
+  dark200: '#8299B3',
+  dark100: '#9DB1C7',
+  dark50: '#C4D3E3',
+  dark0: '#EDF4FB',
 
   // Pure white/black for specific uses only
   white: '#FFFFFF',
@@ -112,8 +112,8 @@ export const neutral = {
 export const light = {
   // Backgrounds
   background: {
-    primary: neutral.warm50,     // #F6F2E9 — canvas
-    secondary: neutral.warm100,  // #F1ECE1 — secondary areas
+    primary: neutral.warm50,     // Canvas
+    secondary: neutral.warm100,  // Secondary areas
   },
 
   // Surfaces
@@ -143,17 +143,17 @@ export const light = {
   // Action / Interactive
   action: {
     primary: {
-      background: brand.yellow,
-      foreground: brand.charcoal,
-      pressed: '#D95A12',
+      background: brand.primary,
+      foreground: neutral.white,
+      pressed: brand.primaryDark,
       disabledBackground: neutral.warm500, // #BDB4A5
       disabledForeground: neutral.warm700, // #7A8472
     },
     secondary: {
-      background: '#E8E8E4',
-      foreground: brand.charcoal,
-      border: '#B1B1AD',
-      pressedBackground: '#DEDEDA',
+      background: '#EDF4FB',
+      foreground: brand.primaryDark,
+      border: '#A8C5DF',
+      pressedBackground: '#DDEAF6',
     },
     destructive: {
       background: brand.error,         // #B42318
@@ -180,18 +180,18 @@ export const light = {
       strong: brand.errorStrong,     // #8E1B12
     },
     star: {
-      primary: brand.star,           // #FBBF24
-      dark: brand.starDark,          // #925E00
-      soft: brand.starSoft,          // #FFF4CC
+      primary: brand.star,           // Blue accent
+      dark: brand.starDark,          // Dark blue
+      soft: brand.starSoft,          // Pale blue
     },
   },
 
-  // Brand accent (light keeps the sunrise orange)
+  // Interactive accents use Spargs blue. Orange belongs to the logo.
   accent: {
-    primary: brand.orange,
-    foreground: brand.orange,
-    soft: brand.orangeSoft,
-    onPrimary: brand.charcoal,
+    primary: brand.primary,
+    foreground: brand.primary,
+    soft: brand.primaryLight,
+    onPrimary: neutral.white,
   },
 
   // Overlay
@@ -269,10 +269,10 @@ export const dark = {
       disabledForeground: neutral.dark200, // #829287
     },
     secondary: {
-      background: '#2B2B28',
+      background: neutral.dark700,
       foreground: '#88C9F7',
-      border: '#555552',
-      pressedBackground: '#3C3C39',
+      border: neutral.dark400,
+      pressedBackground: neutral.dark500,
     },
     destructive: {
       background: brand.error,         // Brand error (6.6:1 on white)
@@ -392,8 +392,7 @@ export interface ColorPalette {
     star: { primary: string; dark: string; soft: string };
   };
   /**
-   * Brand accent. Orange in light mode; Spargs blue in dark mode
-   * (dark-mode decision: the accent is the existing brand blue, not a new tint).
+   * Spargs blue for interactive elements in both themes.
    */
   accent: { primary: string; foreground: string; soft: string; onPrimary: string };
   overlay: string;
@@ -434,15 +433,15 @@ export const palettes: Record<ThemeName, ColorPalette> = { light, dark };
 // ============================================================================
 
 /**
- * Hero gradient stops for the Home header. A subtle yellow glow fades into
+ * Hero gradient stops for the Home header. A subtle blue glow fades into
  * background.primary. The final stop MUST be background.primary so the
  * header blends seamlessly into the page.
  */
 export function heroGradient(name: ThemeName, backgroundPrimary: string): [string, string, string] {
   if (name === 'dark') {
-    return ['rgba(239,229,29,0.10)', 'rgba(239,229,29,0.025)', backgroundPrimary];
+    return ['rgba(0,70,139,0.22)', 'rgba(0,70,139,0.06)', backgroundPrimary];
   }
-  return ['rgba(239,229,29,0.12)', 'rgba(239,229,29,0.025)', backgroundPrimary];
+  return ['#DDEAF6', '#EDF4FB', backgroundPrimary];
 }
 
 // ============================================================================

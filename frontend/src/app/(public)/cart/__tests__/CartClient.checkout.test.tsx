@@ -12,7 +12,7 @@ import type { Product } from '@/types'
  * - Fulfilment toggle: delivery (saved-address prompt) vs store pickup.
  */
 
-const { ApiError, getAddressesMock, getStoresMock, createAddressMock, validatePromotionMock } = vi.hoisted(() => {
+const { ApiError, getAddressesMock, createAddressMock, validatePromotionMock, storesState } = vi.hoisted(() => {
   class ApiError extends Error {
     status: number
     payload: unknown
@@ -26,9 +26,10 @@ const { ApiError, getAddressesMock, getStoresMock, createAddressMock, validatePr
   return {
     ApiError,
     getAddressesMock: vi.fn(),
-    getStoresMock: vi.fn(),
     createAddressMock: vi.fn(),
     validatePromotionMock: vi.fn(),
+    // Mirrors the shared ['stores'] cache the component now reads from.
+    storesState: { current: [] as Array<Record<string, unknown>> },
   }
 })
 
@@ -37,7 +38,6 @@ vi.mock('@/lib/api', () => ({
   apiErrorReason: () => null,
   api: {
     getAddresses: (...args: unknown[]) => getAddressesMock(...args),
-    getStores: (...args: unknown[]) => getStoresMock(...args),
     createAddress: (...args: unknown[]) => createAddressMock(...args),
     validatePromotion: (...args: unknown[]) => validatePromotionMock(...args),
   },
@@ -60,6 +60,8 @@ vi.mock('motion/react', async () => {
 const mutateAsync = vi.fn()
 vi.mock('@/lib/query', () => ({
   usePlaceOrder: () => ({ mutateAsync, isPending: false }),
+  useStores: () => ({ data: storesState.current }),
+  usePricing: () => ({ data: { delivery_fee: 0, delivery_fee_cents: 0, free_delivery_threshold: 350, free_delivery_threshold_cents: 35000 } }),
 }))
 
 vi.mock('@/lib/delivery-coords', () => ({
@@ -137,10 +139,10 @@ beforeEach(() => {
   document.body.style.overflow = ''
   seedCart()
   getAddressesMock.mockResolvedValue({ data: [] })
-  getStoresMock.mockResolvedValue({ data: [
+  storesState.current = [
     { id: 3, name: 'Overport Store', address: '78 Phoenix Highway', is_active: true },
     { id: 5, name: 'Umhlanga Store', address: '12 Lagoon Drive', is_active: false },
-  ] })
+  ]
 })
 
 describe('CartClient guest checkout gate', () => {
@@ -216,6 +218,27 @@ describe('CartClient mobile row layout', () => {
 })
 
 describe('CartClient fulfilment (delivery vs pickup)', () => {
+  it('checks out Nxiba for collection and keeps the grocery basket', async () => {
+    authState.authenticated = true
+    storesState.current = [{ id: 3, name: 'Hub', is_active: true, services: ['grocery', 'nxiba'] }]
+    useCartStore.setState({ items: [
+      { product: product({ department: 'grocery' }), quantity: 1 },
+      { product: product({ id: 2, name: 'Tee', department: 'nxiba', stores: [
+        { id: 3, name: 'Hub', slug: 'hub', stock_quantity: 5, available_quantity: 5, is_available: true },
+      ] }), quantity: 1 },
+    ] } as never)
+    mutateAsync.mockResolvedValue({ data: { id: 4, order_number: 'TEST-4' }, dispatch: { status: 'pickup' } })
+    renderCart()
+    fireEvent.click(screen.getByRole('button', { name: 'Nxiba basket' }))
+    fireEvent.click(screen.getByRole('button', { name: /proceed to checkout/i }))
+    await screen.findByRole('group', { name: /fulfilment method/i })
+    fireEvent.click(screen.getByRole('button', { name: /place order/i }))
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({
+      items: [{ product_id: 2, quantity: 1 }], service: 'nxiba', fulfilment_method: 'pickup', store_id: 3,
+    })))
+    await waitFor(() => expect(useCartStore.getState().items.map(i => i.product.id)).toEqual([1]))
+  })
+
   it('prompts delivery customers with their saved addresses and uses the saved pin for the order', async () => {
     getAddressesMock.mockResolvedValue({ data: [
       { id: 7, label: 'Home', address: '12 Flint Road, Durban', latitude: -29.8123, longitude: 31.0099, is_default: true },
@@ -278,7 +301,7 @@ describe('CartClient fulfilment (delivery vs pickup)', () => {
   })
 
   it('pickup without a store choice is blocked with a message, not a request', async () => {
-    getStoresMock.mockResolvedValue({ data: [] })
+    storesState.current = []
 
     await openCheckout()
     fireEvent.click(screen.getByRole('button', { name: /pickup/i }))

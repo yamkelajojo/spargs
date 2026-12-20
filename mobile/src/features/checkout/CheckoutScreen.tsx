@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import { View, Text, TextInput, ScrollView, KeyboardAvoidingView, Platform, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Store, Lock, CheckCircle2, AlertCircle, MapPin, ShoppingBag, Check } from '../../components/shared/AppIcons';
@@ -13,9 +13,9 @@ import { useCart } from '../cart/store';
 import { cartRules } from '../cart/model';
 import { useAllProducts } from '../catalog/hooks';
 import { useSession } from '../../stores/session';
-import { placeOrder, validateFulfillment, validatePromotion, fetchStores, fetchAddresses, syncCart } from '../../lib/apiClient';
+import { placeOrder, validateFulfillment, validatePromotion, fetchStores, fetchAddresses, fetchPricing, syncCart, createCheckoutPaymentIntent, confirmCheckoutPayment } from '../../lib/apiClient';
 import { ApiError } from '../../lib/api';
-import type { ApiStore, ApiUserAddress } from '../../lib/types';
+import type { ApiPlaceOrderResponse, ApiStore, ApiUserAddress } from '../../lib/types';
 import { getDeliveryCoords } from '../../lib/deliveryCoords';
 import {
   searchAddressSuggestions,
@@ -44,7 +44,7 @@ import { canSubmit } from './model';
 import { trackCheckout } from '../../services/trackingService';
 import { useTopSafeArea } from '../../components/shared/ScreenHeader';
 
-type PaymentMethod = 'cash_on_delivery';
+type PaymentMethod = 'cash_on_delivery' | 'card';
 
 interface FulfillmentStoreInfo {
   id: number;
@@ -58,7 +58,17 @@ interface FulfillmentStoreInfo {
 export function CheckoutScreen() {
   const theme = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const items = useCart((s) => s.items);
+  const allItems = useCart((s) => s.items);
+  const removeCartItem = useCart((s) => s.remove);
+  const { data: catalogue = [], isLoading: catalogueLoading } = useAllProducts({});
+  const [selectedGroup, setSelectedGroup] = useState<'main' | 'nxiba'>('main');
+  const isNxiba = (id: string) => catalogue.find(p => p.id === Number(id))?.department === 'nxiba';
+  const hasNxiba = allItems.some(i => isNxiba(i.productId));
+  const hasMain = allItems.some(i => !isNxiba(i.productId));
+  const group = hasNxiba && !hasMain ? 'nxiba' : !hasNxiba ? 'main' : selectedGroup;
+  const items = useMemo(() => allItems.filter(i =>
+    (catalogue.find(p => p.id === Number(i.productId))?.department === 'nxiba') === (group === 'nxiba')
+  ), [allItems, catalogue, group]);
   const clearCart = useCart((s) => s.clear);
   const status = useSession((s) => s.status);
   const toast = useToast();
@@ -74,7 +84,9 @@ export function CheckoutScreen() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [locating, setLocating] = useState(false);
   const [notes, setNotes] = useState('');
-  const [paymentMethod] = useState<PaymentMethod>('cash_on_delivery');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash_on_delivery');
+  const [pendingCardOrder, setPendingCardOrder] = useState<ApiPlaceOrderResponse | null>(null);
+  const paymentKeyRef = useRef<string | null>(null);
   const [usedFallbackLocation, setUsedFallbackLocation] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,8 +99,19 @@ export function CheckoutScreen() {
   const [promoError, setPromoError] = useState<string | null>(null);
   const [promoLoading, setPromoLoading] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // One key per checkout attempt: a timeout retry or double tap must replay
+  // the order the API already created instead of placing a duplicate.
+  const checkoutKeyRef = useRef<string | null>(null);
+  const idempotencyKey = () =>
+    checkoutKeyRef.current ??
+    (checkoutKeyRef.current = `${Date.now()}-${Math.random().toString(36).slice(2)}-${items.length}`);
 
   const [fulfilment, setFulfilment] = useState<'delivery' | 'pickup'>('delivery');
+  // Server-owned delivery pricing; the constants stand in until it arrives.
+  const [deliveryPricing, setDeliveryPricing] = useState({
+    feeCents: EST_DELIVERY_FEE_CENTS,
+    thresholdCents: FREE_DELIVERY_THRESHOLD_CENTS,
+  });
   const [stores, setStores] = useState<ApiStore[]>([]);
   const [selectedStoreId, setSelectedStoreId] = useState<number | null>(null);
   const [savedAddresses, setSavedAddresses] = useState<ApiUserAddress[]>([]);
@@ -108,6 +131,17 @@ export function CheckoutScreen() {
       .catch(() => {
         if (!cancelled) setStores([]);
       });
+    void fetchPricing()
+      .then((pricing) => {
+        if (cancelled) return;
+        setDeliveryPricing({
+          feeCents: pricing.delivery_fee_cents,
+          thresholdCents: pricing.free_delivery_threshold_cents,
+        });
+      })
+      .catch(() => {
+        // Keep the build-time constants: a pricing hiccup must not block checkout.
+      });
     void fetchAddresses()
       .then((list) => {
         if (cancelled) return;
@@ -123,7 +157,25 @@ export function CheckoutScreen() {
     };
   }, []);
 
-  const isPickup = fulfilment === 'pickup';
+  useEffect(() => {
+    if (group === 'nxiba') setFulfilment('pickup');
+    else setFulfilment('delivery');
+  }, [group]);
+
+  const eligibleStores = group === 'nxiba' ? stores.filter(store =>
+    store.services?.includes('nxiba') && items.every(item =>
+      catalogue.find(p => p.id === Number(item.productId))?.stores.some(s =>
+        s.id === store.id && s.isAvailable && s.stockQuantity >= item.quantity
+      )
+    )
+  ) : stores;
+  useEffect(() => {
+    if (group === 'nxiba' && !eligibleStores.some(s => s.id === selectedStoreId)) {
+      setSelectedStoreId(eligibleStores[0]?.id ?? null);
+    }
+  }, [group, fulfilment, selectedStoreId, eligibleStores]);
+
+  const isPickup = fulfilment === 'pickup' || group === 'nxiba';
 
   // Price the cart in the context of the store that will actually fulfil it:
   // store-owned specials only apply at their own store, so pricing without a
@@ -137,8 +189,8 @@ export function CheckoutScreen() {
     (i) => products.find((p) => p.id === Number(i.productId))?.ageRestricted === true,
   );
   const agePayload = hasAgeRestricted ? { age_confirmed: ageConfirmed } : {};
-  const deliveryFeeCents = subtotal >= FREE_DELIVERY_THRESHOLD_CENTS ? 0 : EST_DELIVERY_FEE_CENTS;
-  const deliveryProgress = subtotal > 0 ? Math.min(subtotal / FREE_DELIVERY_THRESHOLD_CENTS, 1) : 0;
+  const deliveryFeeCents = subtotal >= deliveryPricing.thresholdCents ? 0 : deliveryPricing.feeCents;
+  const deliveryProgress = subtotal > 0 ? Math.min(subtotal / deliveryPricing.thresholdCents, 1) : 0;
   const discountCents = promo?.discountCents ?? 0;
   const total = Math.max(0, subtotal + (isPickup ? 0 : deliveryFeeCents) - discountCents);
 
@@ -168,7 +220,7 @@ export function CheckoutScreen() {
     }
   };
   const addressSuggestions: AddressSuggestion[] = showSuggestions ? searchAddressSuggestions(address, 5) : [];
-  const selectedStore = stores.find((x) => x.id === selectedStoreId) ?? null;
+  const selectedStore = eligibleStores.find((x) => x.id === selectedStoreId) ?? null;
   const usingSavedAddress = !isPickup && selectedAddressId !== 'new' && savedAddresses.some((a) => a.id === selectedAddressId);
   const activeSavedAddress = usingSavedAddress ? savedAddresses.find((a) => a.id === selectedAddressId) ?? null : null;
   const effectiveAddressForValidation = activeSavedAddress?.address ?? address;
@@ -179,7 +231,8 @@ export function CheckoutScreen() {
     ? canSubmit({
         itemCount: items.length,
         subtotalCents: subtotal,
-        address: selectedStoreId != null ? 'ok' : '',
+        address: '',
+        pickup: true,
         authenticated: status === 'authenticated',
         storeSelected: true,
         submitting,
@@ -196,7 +249,9 @@ export function CheckoutScreen() {
         validatingFulfillment,
         fulfillmentValid: fulfillmentStore != null && fulfillmentError == null,
       });
-  const canSubmitOrder = canSubmitBase && (!hasAgeRestricted || ageConfirmed);
+  const canSubmitOrder = pendingCardOrder != null
+    ? status === 'authenticated' && !submitting
+    : !catalogueLoading && canSubmitBase && (!hasAgeRestricted || ageConfirmed);
 
   useEffect(() => {
     if (items.length === 0 || fulfilment === 'pickup') {
@@ -271,7 +326,7 @@ export function CheckoutScreen() {
       cancelled = true;
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [items, address, selectedSuggestionCoords, fulfilment, usingSavedAddress, savedAddresses, selectedAddressId]);
+  }, [items, address, selectedSuggestionCoords, fulfilment, usingSavedAddress, savedAddresses, selectedAddressId ]);
 
   const submit = async () => {
     if (!canSubmitOrder) {
@@ -283,30 +338,34 @@ export function CheckoutScreen() {
       setError('Please sign in to place an order.');
       return;
     }
-    if (!isPickup && (fulfillmentError || !fulfillmentStore)) {
+    if (!pendingCardOrder && !isPickup && (fulfillmentError || !fulfillmentStore)) {
       setError('Cannot place order: fulfillment validation failed. Please check your address.');
       return;
     }
-    if (isPickup && selectedStoreId == null) {
+    if (!pendingCardOrder && isPickup && selectedStoreId == null) {
       setError('Please choose a store to collect from.');
       return;
     }
-    if (!isPickup && !usingSavedAddress && !pinForNewAddress) {
+    if (!pendingCardOrder && !isPickup && !usingSavedAddress && !pinForNewAddress) {
       setError('Choose a Kokstad suggestion or use your current location.');
       return;
     }
     setSubmitting(true);
     setError(null);
     try {
-      let res;
-      if (isPickup) {
+      let res = pendingCardOrder;
+      if (res) {
+        // A payment retry belongs to the existing order.
+      } else if (isPickup) {
         res = await placeOrder({
           items: items.map((i) => ({ product_id: Number(i.productId), quantity: i.quantity })),
           fulfilment_method: 'pickup',
+          ...(group === 'nxiba' ? { service: 'nxiba' as const } : {}),
           store_id: selectedStoreId!,
           delivery_notes: notes.trim() || undefined,
           payment_method: paymentMethod,
           promotion_code: promo?.code,
+          idempotency_key: idempotencyKey(),
           ...agePayload,
         });
       } else {
@@ -321,6 +380,7 @@ export function CheckoutScreen() {
             delivery_notes: notes.trim() || undefined,
             payment_method: paymentMethod,
             promotion_code: promo?.code,
+            idempotency_key: idempotencyKey(),
             ...agePayload,
           });
         } else {
@@ -333,13 +393,29 @@ export function CheckoutScreen() {
             delivery_notes: notes.trim() || undefined,
             payment_method: paymentMethod,
             promotion_code: promo?.code,
+            idempotency_key: idempotencyKey(),
             ...agePayload,
           });
         }
       }
+      if (paymentMethod === 'card') {
+        setPendingCardOrder(res);
+        paymentKeyRef.current ??= `mobile-pay-${res.data.id}-${Date.now()}`;
+        const intent = await createCheckoutPaymentIntent(res.data.id, paymentKeyRef.current);
+        const confirmation = await confirmCheckoutPayment(intent.data.provider_intent_id, intent.data.client_secret);
+        if (confirmation.data.status !== 'succeeded') {
+          paymentKeyRef.current = null;
+          setError(confirmation.data.last_error ?? 'Card payment could not be completed. Please retry.');
+          return;
+        }
+      }
+      setPendingCardOrder(null);
+      paymentKeyRef.current = null;
+      checkoutKeyRef.current = null;
       const shouldClear = res.dispatch?.status !== 'retrying' && res.dispatch?.status !== 'cancelled';
       if (shouldClear) {
-        clearCart();
+        if (items.length === allItems.length) clearCart();
+        else items.forEach(item => removeCartItem(item.productId, item.storeProductId));
         // Also clear the server-side cart so items don't reappear on next login/sync.
         // The server sums quantities on cart sync, so without this the same items
         // would be restored (and doubled) every time the user logs in.
@@ -403,9 +479,23 @@ export function CheckoutScreen() {
         </FadeSlideIn>
 
         <View style={{ paddingHorizontal: semanticSpacing.screenPadding, gap: 14 }}>
+          {hasMain && hasNxiba && (
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              {(['main', 'nxiba'] as const).map(g => (
+                <TactilePressable key={g} disabled={pendingCardOrder != null} onPress={() => setSelectedGroup(g)}
+                  accessibilityRole="radio" accessibilityState={{ checked: group === g }} haptic="selection"
+                  style={{ padding: 10, borderRadius: 12, backgroundColor: group === g ? theme.colors.surface.elevated : theme.colors.surface.primary }}>
+                  <Text style={{ color: theme.colors.text.primary }}>{g === 'main' ? 'Spargs basket' : 'Nxiba basket'}</Text>
+                </TactilePressable>
+              ))}
+            </View>
+          )}
+          {group === 'nxiba' && <Text style={{ color: theme.colors.text.secondary }}>Nxiba orders are collected from a store with all your selected items.</Text>}
           <FadeSlideIn delay={100} distance={10}>
             <View style={{ flexDirection: 'row', backgroundColor: theme.colors.surface.elevated, borderRadius: 999, padding: 3, gap: 3, borderWidth: 1, borderColor: theme.colors.border.subtle }}>
-              {([
+              {(group === 'nxiba' ? [
+                { key: 'pickup', label: 'Pickup', icon: ShoppingBag },
+              ] as const : [
                 { key: 'delivery', label: 'Deliver', icon: MapPin },
                 { key: 'pickup', label: 'Pickup', icon: ShoppingBag },
               ] as const).map((opt) => {
@@ -447,10 +537,10 @@ export function CheckoutScreen() {
             <FadeSlideIn delay={140} distance={10}>
               <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: semanticRadius.card, padding: 14, gap: 10, borderWidth: 1, borderColor: theme.colors.border.subtle, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8, elevation: 1 }}>
                 <Text style={{ fontWeight: fontWeight.bold, color: theme.colors.text.primary, letterSpacing: -0.2, fontSize: 13 }}>Collect from</Text>
-                {stores.length === 0 ? (
-                  <Text style={{ color: theme.colors.text.secondary, fontSize: 12, lineHeight: 16 }}>No stores are open for collection right now — please try delivery.</Text>
+                {eligibleStores.length === 0 ? (
+                  <Text style={{ color: theme.colors.text.secondary, fontSize: 12, lineHeight: 16 }}>No stores are available for this collection right now.</Text>
                 ) : (
-                  stores.map((storeOpt, idx) => {
+                  eligibleStores.map((storeOpt, idx) => {
                     const active = storeOpt.id === selectedStoreId;
                     return (
                       <CrashCascadeIn key={storeOpt.id} index={idx}>
@@ -722,13 +812,18 @@ export function CheckoutScreen() {
           <FadeSlideIn delay={240} distance={8}>
             <View style={{ gap: 8 }}>
               <Text style={{ fontWeight: '600', color: theme.colors.text.primary, fontSize: 11, letterSpacing: 0.5, textTransform: 'uppercase' }}>{copy.checkout.paymentMethod}</Text>
-              <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: 12, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: theme.colors.accent.primary, shadowColor: theme.colors.accent.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 6 }}>
-                <CheckCircle2 size={18} color={theme.colors.accent.foreground} strokeWidth={2.2} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ fontWeight: '600', color: theme.colors.text.primary, fontSize: 13 }}>{copy.checkout.cashOnDelivery}</Text>
-                  <Text style={{ color: theme.colors.text.secondary, fontSize: 11 }}>{copy.checkout.cashOnDeliveryNote}</Text>
-                </View>
-              </View>
+              {(['cash_on_delivery', 'card'] as const).map((method) => (
+                <TactilePressable key={method} haptic="selection" accessibilityRole="radio"
+                  accessibilityState={{ checked: paymentMethod === method, disabled: pendingCardOrder != null }}
+                  disabled={pendingCardOrder != null} onPress={() => setPaymentMethod(method)}
+                  style={{ backgroundColor: theme.colors.surface.primary, borderRadius: 12, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: paymentMethod === method ? theme.colors.accent.primary : theme.colors.border.subtle }}>
+                  {paymentMethod === method ? <CheckCircle2 size={18} color={theme.colors.accent.foreground} strokeWidth={2.2} /> : null}
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={{ fontWeight: '600', color: theme.colors.text.primary, fontSize: 13 }}>{method === 'card' ? 'Card (simulated)' : copy.checkout.cashOnDelivery}</Text>
+                    <Text style={{ color: theme.colors.text.secondary, fontSize: 11 }}>{method === 'card' ? 'Test payment only. No card details or charges.' : copy.checkout.cashOnDeliveryNote}</Text>
+                  </View>
+                </TactilePressable>
+              ))}
             </View>
           </FadeSlideIn>
 
@@ -788,10 +883,10 @@ export function CheckoutScreen() {
                     <Text style={{ color: theme.colors.text.tertiary, fontSize: 11 }}>
                       {deliveryProgress >= 1
                         ? '🎉 Free delivery unlocked!'
-                        : `Add ${formatZar(Math.max(0, FREE_DELIVERY_THRESHOLD_CENTS - subtotal))} for free delivery`}
+                        : `Add ${formatZar(Math.max(0, deliveryPricing.thresholdCents - subtotal))} for free delivery`}
                     </Text>
                     <Text style={{ color: theme.colors.text.tertiary, fontSize: 11 }}>
-                      {formatZar(subtotal)} / {formatZar(FREE_DELIVERY_THRESHOLD_CENTS)}
+                      {formatZar(subtotal)} / {formatZar(deliveryPricing.thresholdCents)}
                     </Text>
                   </View>
                 </View>
@@ -881,7 +976,7 @@ export function CheckoutScreen() {
               <SpargsLoadingIndicator size={16} decorative />
             )}
             <Text style={{ color: canSubmitOrder ? theme.colors.text.inverse : theme.colors.text.secondary, fontWeight: '700', fontSize: 12, letterSpacing: 0.3, textTransform: 'uppercase' }}>
-              {submitting ? copy.checkout.placingOrder : pricingLoading ? copy.checkout.placeOrder : `${copy.checkout.placeOrder} · ${formatZar(total)}`}
+              {submitting ? copy.checkout.placingOrder : pendingCardOrder ? 'Retry card payment' : pricingLoading ? copy.checkout.placeOrder : `${copy.checkout.placeOrder} · ${formatZar(total)}`}
             </Text>
           </View>
         </TactilePressable>

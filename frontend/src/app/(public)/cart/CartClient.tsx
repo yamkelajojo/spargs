@@ -10,7 +10,7 @@ import { useCartStore } from '@/stores/cart-store'
 import { useAuthStore } from '@/stores/auth-store'
 import AnimatedNumber from '@/components/AnimatedNumber'
 import AuthRequiredModal from '@/components/AuthRequiredModal'
-import { usePlaceOrder } from '@/lib/query'
+import { usePlaceOrder, usePricing, useStores } from '@/lib/query'
 import { api, ApiError } from '@/lib/api'
 import { getDeliveryCoords, type DeliveryCoords } from '@/lib/delivery-coords'
 import { searchAddressSuggestions, resolveAddressCoordinates, reverseResolveAddress, type AddressSuggestion } from '@/lib/address-suggestions'
@@ -23,7 +23,20 @@ import Select from '@/components/ui/select'
 
 export default function CartClient() {
   const queryClient = useQueryClient()
-  const { items, total, itemCount, removeItem, updateQuantity, decrementItem, addItem, clearCart, syncToServer } = useCartStore()
+  const { items: allItems, removeItem, updateQuantity, decrementItem, addItem, clearCart, syncToServer } = useCartStore()
+  const [selectedGroup, setSelectedGroup] = useState<'main' | 'nxiba'>('main')
+  const hasNxiba = allItems.some(i => i.product.department === 'nxiba')
+  const hasMain = allItems.some(i => i.product.department !== 'nxiba')
+  const group = hasNxiba && !hasMain ? 'nxiba' : !hasNxiba ? 'main' : selectedGroup
+  const items = allItems.filter(i => (i.product.department === 'nxiba') === (group === 'nxiba'))
+  const itemCount = items.reduce((n, i) => n + i.quantity, 0)
+  const total = items.reduce((n, i) => n + Number(i.product.effective_price ?? i.product.sale_price ?? i.product.price) * i.quantity, 0)
+  const clearPlacedItems = () => {
+    if (items.length === allItems.length) clearCart()
+    else {
+      items.forEach(i => removeItem(i.product.id))
+    }
+  }
   const isAuthenticated = useAuthStore(s => s.isAuthenticated)
   const [deliveryAddress, setDeliveryAddress] = useState('')
   const [showCheckoutForm, setShowCheckoutForm] = useState(false)
@@ -51,6 +64,7 @@ export default function CartClient() {
   const [paymentMethod, setPaymentMethod] = useState<'cash_on_delivery' | 'card'>('cash_on_delivery')
   const [card, setCard] = useState({ number: '', expiry: '', cvc: '', name: '' })
   const [paymentStage, setPaymentStage] = useState<'idle' | 'processing' | 'failed'>('idle')
+  const [ageConfirmed, setAgeConfirmed] = useState(false)
   const [promoInput, setPromoInput] = useState('')
   const [promo, setPromo] = useState<{ code: string; discountCents: number; subtotalCents: number } | null>(null)
   const [promoError, setPromoError] = useState('')
@@ -63,6 +77,8 @@ export default function CartClient() {
   // Reused across retries of the same card attempt, rotated after a decline.
   const cardIntentKeyRef = useRef('')
   const shouldReduce = useReducedMotion()
+
+  const hasAgeRestricted = items.some((i) => i.product.age_restricted === true)
 
   const addressSuggestions = useMemo(
     () => searchAddressSuggestions(deliveryAddress, 5),
@@ -94,13 +110,28 @@ export default function CartClient() {
     queryFn: api.getAddresses,
     enabled: showCheckoutForm && isAuthenticated,
   })
-  const { data: storesData } = useQuery({
-    queryKey: ['stores'],
-    queryFn: api.getStores,
-    enabled: showCheckoutForm && fulfilment === 'pickup',
-  })
+  // Shares the ['stores'] cache entry with every other screen: caching the
+  // raw envelope here while useStores caches Store[] corrupted the cache
+  // for whichever screen loaded second.
+  const { data: allStores } = useStores()
+  const { data: pricing } = usePricing()
   const savedAddresses: UserAddress[] = useMemo(() => addressesData?.data ?? [], [addressesData])
-  const stores: StoreType[] = useMemo(() => (storesData?.data ?? []).filter(s => s.is_active), [storesData])
+  const stores: StoreType[] = useMemo(() => (allStores ?? []).filter(s => s.is_active &&
+    (group !== 'nxiba' || (s.services?.includes('nxiba') && items.every(i =>
+      i.product.stores?.some(p => p.id === s.id && p.is_available && p.available_quantity >= i.quantity)
+    )))
+  ), [allStores, group, items, fulfilment])
+
+  useEffect(() => {
+    if (group === 'nxiba') {
+      setFulfilment('pickup')
+    }
+  }, [group])
+
+
+  useEffect(() => {
+    if (selectedStoreId !== '' && !stores.some(s => s.id === selectedStoreId)) setSelectedStoreId('')
+  }, [stores, selectedStoreId])
 
   // Auto-select once; afterwards the customer's own choice (including
   // "Enter a new address…") must never be overridden.
@@ -127,7 +158,7 @@ export default function CartClient() {
     setShowCheckoutForm(true)
   }
 
-  const useCurrentLocation = async () => {
+  const applyDeviceLocation = async () => {
     setPlaceError('')
     try {
       const fix = await getDeliveryCoords()
@@ -239,12 +270,19 @@ export default function CartClient() {
       }
     }
 
+    if (hasAgeRestricted && !ageConfirmed) {
+      setPlaceError('Confirm that you are 18 or older to order age-restricted items.')
+      return
+    }
+
     let payload: Parameters<typeof api.placeOrder>[0] = {
       items: items.map(i => ({ product_id: i.product.id, quantity: i.quantity })),
       fulfilment_method: fulfilment,
+      ...(group === 'nxiba' ? { service: 'nxiba' as const } : {}),
       payment_method: paymentMethod,
       idempotency_key: checkoutKeyRef.current || (checkoutKeyRef.current = newIdempotencyKey()),
     }
+    if (hasAgeRestricted) payload.age_confirmed = true
     if (promo) payload.promotion_code = promo.code
 
     if (fulfilment === 'pickup') {
@@ -298,7 +336,7 @@ export default function CartClient() {
         setPaymentStage('idle')
       }
 
-      clearCart()
+      clearPlacedItems()
       checkoutKeyRef.current = ''
       setPlacedOrder({
         ...receiptFor(result.data, paymentMethod === 'card' ? 'paid' : undefined),
@@ -338,7 +376,7 @@ export default function CartClient() {
         setPlaceError(confirmed.data.last_error ?? 'The card payment did not go through. Try again.')
         return
       }
-      clearCart()
+      clearPlacedItems()
       checkoutKeyRef.current = ''
       setPlacedOrder({
         ...receiptFor(pendingCardOrder.order, 'paid'),
@@ -354,8 +392,10 @@ export default function CartClient() {
   }
 
   const subtotal = total
-  const FREE_DELIVERY_THRESHOLD = 350
-  const STANDARD_DELIVERY_FEE = 35
+  // Server-owned pricing (GET /api/pricing) so the summary matches the total
+  // OrderIntake charges; constants are only a pre-fetch fallback.
+  const FREE_DELIVERY_THRESHOLD = (pricing?.free_delivery_threshold_cents ?? 35000) / 100
+  const STANDARD_DELIVERY_FEE = (pricing?.delivery_fee_cents ?? 0) / 100
   const deliveryFee: number = fulfilment === 'pickup' || subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : STANDARD_DELIVERY_FEE
   const deliveryProgress = Math.min(1, subtotal / FREE_DELIVERY_THRESHOLD)
   const discount = promo ? promo.discountCents / 100 : 0
@@ -437,6 +477,18 @@ export default function CartClient() {
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               <div className="lg:col-span-2">
+                {hasMain && hasNxiba && (
+                  <div role="group" aria-label="Shopping baskets" className="mb-3 flex gap-2">
+                    {(['main', 'nxiba'] as const).map(g => (
+                      <button key={g} type="button" disabled={pendingCardOrder != null} aria-pressed={group === g}
+                        onClick={() => { setSelectedGroup(g); setFulfilment(g === 'nxiba' ? 'pickup' : 'delivery'); setShowCheckoutForm(false); setPlaceError('') }}
+                        className={`rounded-full px-4 py-2 text-sm font-semibold ${group === g ? 'bg-primary text-white' : 'bg-gray-100 text-gray-700'}`}>
+                        {g === 'main' ? 'Spargs basket' : 'Nxiba basket'}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {group === 'nxiba' && <p className="mb-3 text-sm text-gray-600">Nxiba orders are collected from a store with all your selected items.</p>}
                 <motion.div
                   initial="hidden"
                   animate="visible"
@@ -628,7 +680,7 @@ export default function CartClient() {
                       )}
 
                       <div className="grid grid-cols-2 gap-1 p-1 bg-gray-100 rounded-full" role="group" aria-label="Fulfilment method">
-                        {(['delivery', 'pickup'] as const).map(method => (
+                        {(group === 'nxiba' ? ['pickup'] as const : ['delivery', 'pickup'] as const).map(method => (
                           <motion.button
                             key={method}
                             type="button"
@@ -714,7 +766,7 @@ export default function CartClient() {
                               />
                               <button
                                 type="button"
-                                onClick={() => void useCurrentLocation()}
+                                onClick={() => void applyDeviceLocation()}
                                 className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary-dark"
                               >
                                 <MapPin size={13} />
@@ -870,6 +922,18 @@ export default function CartClient() {
                         </p>
                       )}
 
+                      {hasAgeRestricted && (
+                        <label className="flex items-start gap-2 rounded-sm border border-amber-100 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
+                          <input
+                            type="checkbox"
+                            checked={ageConfirmed}
+                            onChange={(e) => setAgeConfirmed(e.target.checked)}
+                            className="mt-0.5 h-3.5 w-3.5 accent-gray-900"
+                          />
+                          <span>This order contains age-restricted items. I confirm I am 18 or older.</span>
+                        </label>
+                      )}
+
                       <div className="flex gap-2 pt-1">
                         <motion.button
                           type="button"
@@ -895,7 +959,7 @@ export default function CartClient() {
                         ) : (
                           <motion.button
                             type="submit"
-                            disabled={placeOrderMutation.isPending || paymentStage === 'processing'}
+                            disabled={placeOrderMutation.isPending || paymentStage === 'processing' || (hasAgeRestricted && !ageConfirmed)}
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.97 }}
                             transition={{ type: 'spring', ...spring.press }}

@@ -81,6 +81,15 @@ class RiderApprovalTest extends TestCase
         $this->assertSame('retrying', $order->fresh()->status->value);
     }
 
+    public function test_pending_rider_cannot_list_available_orders(): void
+    {
+        $this->createDispatchableOrder();
+
+        $this->actingAs($this->rider->user)
+            ->getJson('/api/rider/available-orders')
+            ->assertStatus(403);
+    }
+
     public function test_pending_rider_profile_reports_pending_approval(): void
     {
         $this->actingAs($this->rider->user)

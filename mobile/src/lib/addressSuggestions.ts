@@ -1,5 +1,3 @@
-import { KOKSTAD_COORDS } from './constants';
-
 export interface AddressSuggestion {
   id: string;
   label: string;
@@ -110,7 +108,9 @@ export function resolveAddressCoordinates(
     return { latitude: streetMatch.latitude, longitude: streetMatch.longitude };
   }
 
-  return { ...KOKSTAD_COORDS };
+  // Unknown street: fail closed instead of silently pinning the delivery to
+  // Kokstad CBD. Callers prompt for a suggestion or the device location.
+  return null;
 }
 
 export function reverseResolveAddress(
@@ -141,14 +141,16 @@ export function reverseResolveAddress(
     }
   }
 
-  if (inSouthAfricaBounds && !inKokstadBounds) {
+  if (!inKokstadBounds) {
+    // Never relabel a coordinate we cannot reverse geocode as a Kokstad
+    // street: keep the real fix and admit we only know "current location".
     return { address: 'Current location', label: 'Current location', latitude, longitude };
   }
 
   return {
     address: closest.address,
     label: closest.suburb || 'Home',
-    latitude: inSouthAfricaBounds ? latitude : closest.latitude,
-    longitude: inSouthAfricaBounds ? longitude : closest.longitude,
+    latitude,
+    longitude,
   };
 }

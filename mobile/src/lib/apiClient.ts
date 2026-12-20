@@ -3,7 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { storage, STORAGE_KEYS } from './storage';
 import { isOnline } from './networkStatus';
-import type { ApiAuthResponse, ApiCartSyncResponse, ApiCategory, ApiOrder, ApiPagination, ApiPlaceOrderResponse, ApiProduct, ApiRiderLocation, ApiRiderTrail, ApiStore, ApiUser, ApiFulfillmentValidateResponse, ApiNearestStoreResponse, ApiRouteResponse, ApiRouteGeometryResponse, ApiBanner, ApiFulfilmentMethod, ApiUserAddress, ApiAddressInput } from './types';
+import type { ApiAuthResponse, ApiCartSyncResponse, ApiCategory, ApiOrder, ApiPagination, ApiPlaceOrderResponse, ApiProduct, ApiRiderLocation, ApiRiderTrail, ApiStore, ApiUser, ApiFulfillmentValidateResponse, ApiNearestStoreResponse, ApiRouteResponse, ApiRouteGeometryResponse, ApiBanner, ApiFulfilmentMethod, ApiUserAddress, ApiAddressInput, ApiPricingConfig } from './types';
 import Constants from 'expo-constants';
 
 // Default fallback - user MUST configure this for their physical device
@@ -423,6 +423,18 @@ export async function fetchRelatedProducts(slug: string): Promise<ApiProduct[]> 
   return res.data;
 }
 
+export async function fetchPricing(): Promise<ApiPricingConfig> {
+  const api = await getApi();
+  const res = await api.get<{ data: ApiPricingConfig }>('/pricing', undefined, false);
+  return res.data;
+}
+
+export async function fetchFuelBoard(): Promise<import('./types').ApiFuelBoard> {
+  const api = await getApi();
+  const res = await api.get<{ data: import('./types').ApiFuelBoard }>('/fuel/prices', undefined, false);
+  return res.data;
+}
+
 export async function fetchStores(): Promise<ApiStore[]> {
   const api = await getApi();
   const res = await api.get<ApiStore[] | { data: ApiStore[] }>('/stores', undefined, false);
@@ -451,18 +463,32 @@ export async function fetchOrder(id: number | string): Promise<ApiOrder> {
 export async function placeOrder(input: {
   items: { product_id: number; quantity: number }[];
   fulfilment_method?: ApiFulfilmentMethod;
+  service?: 'grocery' | 'nxiba';
+  pickup_point?: 'store_counter';
   store_id?: number;
   delivery_address?: string;
   delivery_latitude?: number;
   delivery_longitude?: number;
   delivery_notes?: string;
-  payment_method?: 'cash_on_delivery';
+  payment_method?: 'cash_on_delivery' | 'card';
   promotion_code?: string;
   /** 18+ confirmation; required by the API for age-restricted (Sella) items. */
   age_confirmed?: boolean;
+  /** Reused across retries of one checkout attempt so the API replays, not duplicates. */
+  idempotency_key?: string;
 }): Promise<ApiPlaceOrderResponse> {
   const api = await getApi();
   return api.post<ApiPlaceOrderResponse>('/orders', input, true);
+}
+
+export async function createCheckoutPaymentIntent(orderId: number, key: string): Promise<{ data: { provider_intent_id: string; client_secret: string } }> {
+  const api = await getApi();
+  return api.post('/payments/intent', { order_id: orderId, idempotency_key: key }, true);
+}
+
+export async function confirmCheckoutPayment(intentId: string, clientSecret: string): Promise<{ data: { status: string; last_error?: string | null } }> {
+  const api = await getApi();
+  return api.post('/payments/confirm', { payment_intent_id: intentId, client_secret: clientSecret }, true);
 }
 
 export interface ApiPromotionQuote {
@@ -642,6 +668,7 @@ export interface FulfillmentValidateInput {
   items: { product_id: number; quantity: number }[];
   latitude: number;
   longitude: number;
+  service?: 'grocery';
 }
 
 export async function validateFulfillment(input: FulfillmentValidateInput): Promise<ApiFulfillmentValidateResponse> {

@@ -6,7 +6,6 @@ describe('brandStateForDepartment', () => {
   it('maps the retail departments onto their marks', () => {
     expect(brandStateForDepartment('nxiba')).toBe('nxiba')
     expect(brandStateForDepartment('fuel')).toBe('fuel')
-    expect(brandStateForDepartment('express')).toBe('express')
     expect(brandStateForDepartment('grocery')).toBe('idle')
   })
 

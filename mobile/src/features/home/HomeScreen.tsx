@@ -11,11 +11,9 @@ import { textStyle, fontWeight } from '../../theme/typography';
 import { semanticSpacing, semanticRadius } from '../../theme/spacing';
 import { useCategories, useSpecials, useTrendingProducts, usePopularProducts, useNewArrivals } from '../catalog/hooks';
 import { ProductCarousel } from '../../components/shared/ProductCarousel';
-import { ProductGrid } from '../../components/shared/ProductGrid';
 import { SectionHeader } from '../../components/shared/SectionHeader';
-import { CollectionPill } from '../../components/shared/CollectionPill';
+import { CategoryCard } from '../../components/shared/CategoryCard';
 import { TactilePressable } from '../../components/shared/TactilePressable';
-import { ProductCardSkeleton } from '../../components/shared/ProductCardSkeleton';
 import { FadeSlideIn } from '../../components/shared/FadeSlideIn';
 import { FadeEdgeScroll } from '../../components/shared/FadeEdgeScroll';
 import { useDeliveryStore } from '../../stores/deliveryStore';
@@ -152,19 +150,19 @@ export function HomeScreen() {
               <SpargsLogo variant="horizontal-compact" size={96} />
             </FadeSlideIn>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: semanticSpacing.xs }}>
-              {storeName ? (
-                <TactilePressable
-                  onPress={() => navigation.navigate('StorePicker')}
-                  haptic="selection"
-                  accessibilityRole="button"
-                  accessibilityLabel={`Delivery store: ${storeName}. Change store`}
-                  hitSlop={8}
-                >
-                  <Text numberOfLines={1} style={{ maxWidth: 72, color: theme.colors.text.tertiary, fontSize: 10, fontWeight: fontWeight.medium }}>
-                    {storeName}
-                  </Text>
-                </TactilePressable>
-              ) : null}
+              <TactilePressable
+                onPress={() => navigation.navigate('StorePicker')}
+                haptic="selection"
+                accessibilityRole="button"
+                accessibilityLabel={
+                  storeName ? `Delivery store: ${storeName}. Change store` : 'Choose your store'
+                }
+                hitSlop={8}
+              >
+                <Text numberOfLines={1} style={{ maxWidth: 72, color: theme.colors.text.tertiary, fontSize: 10, fontWeight: fontWeight.medium }}>
+                  {storeName ?? 'Choose store'}
+                </Text>
+              </TactilePressable>
               <DepartmentPill />
               <TactilePressable
                 onPress={() => navigation.navigate('Search')}
@@ -190,7 +188,7 @@ export function HomeScreen() {
       </LinearGradient>
 
       {/* Content Sections */}
-      {!trendingLoading && trending.length === 0 && specials.length === 0 && categories.length === 0 && banners.length === 0 ? (
+      {!trendingLoading && trending.length === 0 && popular.length === 0 && newArrivals.length === 0 && specials.length === 0 && categories.length === 0 && banners.length === 0 ? (
         /* Empty State */
         <FadeSlideIn delay={120} style={{ marginTop: semanticSpacing.md, paddingHorizontal: semanticSpacing.screenPadding }}>
           <EmptyState
@@ -213,7 +211,7 @@ export function HomeScreen() {
           <RecommendationsSection />
 
           {/* Best Deals — Sale Products Rail */}
-          {renderSection(2, (
+          {visibleSpecials.length > 0 && renderSection(2, (
             <ErrorBoundary fallback={<View style={{ marginTop: semanticSpacing.md, paddingHorizontal: semanticSpacing.screenPadding }}>
               <View style={{ backgroundColor: theme.colors.surface.elevated, borderRadius: semanticRadius.card, padding: 20, alignItems: 'center', borderWidth: 1, borderColor: theme.colors.border.subtle }}>
                 <Text style={{ color: theme.colors.text.secondary, fontSize: 13, fontWeight: '500' }}>Specials unavailable</Text>
@@ -250,7 +248,7 @@ export function HomeScreen() {
             </ErrorBoundary>
           ))}
 
-          {/* Categories — Horizontal Pills */}
+          {/* Categories */}
           {visibleCategories.length > 0 && renderSection(3, (
             <View style={{ marginTop: semanticSpacing.md }}>
               <SectionHeader title="Shop by category" icon={<Store size={16} color={theme.colors.accent.foreground} />} />
@@ -262,8 +260,8 @@ export function HomeScreen() {
               >
                 {visibleCategories.map((c, idx) => (
                   <FadeSlideIn key={c.id} delay={idx * 15} distance={6}>
-                    <CollectionPill
-                      label={c.name}
+                    <CategoryCard
+                      category={c}
                       onPress={() => navigation.navigate('Tabs', { screen: 'Browse', params: { category: c.slug } })}
                     />
                   </FadeSlideIn>
@@ -284,10 +282,10 @@ export function HomeScreen() {
             </View>
           ))}
 
-          {/* Popular — Product Rail */}
+          {/* Most Bought — Product Rail */}
           {visiblePopular.length > 0 && renderSection(5, (
             <View style={{ marginTop: semanticSpacing.md }}>
-              <SectionHeader title="Popular" icon={<Tag size={16} color={theme.colors.accent.foreground} />} />
+              <SectionHeader title="Most Bought" icon={<Tag size={16} color={theme.colors.accent.foreground} />} />
               <ProductCarousel
                 data={visiblePopular}
                 getStoreProductId={getStoreProductId}
@@ -296,7 +294,7 @@ export function HomeScreen() {
             </View>
           ))}
 
-          {/* New Arrivals — 2-Col Grid */}
+          {/* New Arrivals — Product Rail */}
           {visibleNewArrivals.length > 0 && renderSection(6, (
             <View style={{ marginTop: semanticSpacing.md }}>
               <SectionHeader
@@ -307,27 +305,21 @@ export function HomeScreen() {
                   </View>
                 }
               />
-              <ProductGrid
+              <ProductCarousel
                 data={visibleNewArrivals}
                 getStoreProductId={getStoreProductId}
                 source="home"
-                scrollEnabled={false}
               />
             </View>
           ))}
 
-          {/* Loading Shimmer for Trending */}
-          {trendingLoading && renderSection(7, (
-            <View style={{ marginTop: semanticSpacing.md }}>
-              <SectionHeader title="Trending Now" />
-              <View style={{ flexDirection: 'row', gap: semanticSpacing.inlineGap, paddingHorizontal: semanticSpacing.screenPadding }}>
-                <ProductCardSkeleton />
-                <ProductCardSkeleton />
-              </View>
-            </View>
-          ))}
         </>
       )}
+      <TactilePressable onPress={() => navigation.navigate('Fuel')} haptic="selection" accessibilityRole="button"
+        style={{ marginHorizontal: semanticSpacing.screenPadding, marginTop: 12, padding: 14, borderRadius: 12, backgroundColor: theme.colors.surface.primary }}>
+        <Text style={{ color: theme.colors.text.primary, fontWeight: '700' }}>Spargs Fuel</Text>
+        <Text style={{ color: theme.colors.text.secondary, fontSize: 12 }}>View forecourt prices and directions</Text>
+      </TactilePressable>
     </ScrollView>
   );
 }

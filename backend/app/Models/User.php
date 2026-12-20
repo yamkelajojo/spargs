@@ -22,6 +22,9 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
+        // A push token is a credential for sending notifications to the
+        // device; it has no business in API payloads about other users.
+        'push_token',
     ];
 
     /**

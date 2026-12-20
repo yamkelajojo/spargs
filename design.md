@@ -63,7 +63,7 @@ This file is an information reference describing the brand, design tokens, inter
 
 The root README describes Spargs as a family-owned, independent SPAR retailer across the Eastern Cape and KwaZulu-Natal. The repository contains a Laravel API, a Next.js web storefront, an Expo mobile application, a shared brand module and engineering documentation. The README calls the repository a phase-0 scaffold; the current tree also contains portions of later multi-service work, including Fuel and Nxiba web routes and corresponding backend/model work.
 
-The product specification, [2026-12-05-spargs-multiservice-design.md](./docs/superpowers/specs/2026-12-05-spargs-multiservice-design.md), is marked “Draft for approval.” It documents a Kokstad-first retail platform with Supermarket/Grocery, SPAR Express, Nxiba clothing and Fuel services, alongside store, rider, dispatch, account and administrative functions. The codebase includes shopper, rider and operations surfaces; the completeness of each feature varies.
+The product specification, [2026-12-05-spargs-multiservice-design.md](./docs/superpowers/specs/2026-12-05-spargs-multiservice-design.md), is marked “Draft for approval.” It documents a Kokstad-first retail platform with Supermarket/Grocery, Nxiba clothing and Fuel services, alongside store, rider, dispatch, account and administrative functions. The codebase includes shopper, rider and operations surfaces; the completeness of each feature varies.
 
 The intended product audiences named or implied by the repository are:
 
@@ -82,9 +82,8 @@ The multi-service specification describes the following service boundaries:
 | Service | Product meaning in the specification | Basket and fulfilment model recorded |
 |---|---|---|
 | Supermarket / Grocery | Core grocery catalogue | Main basket; delivery and pickup |
-| SPAR Express | Convenience range over the store’s shared stock, with hot food and essentials | Shares the main basket with Grocery; counter/pump pickup and store-enabled delivery |
 | Nxiba | Clothing department with size and colour variants | Separate basket; click-and-collect at the store that stocks the item |
-| Fuel | Forecourt information, fuel grades/prices and station details | No fuel basket; Express items can be ordered for pump collection |
+| Fuel | Forecourt information, fuel grades/prices and station details | No fuel basket or online fuel payment |
 | Homeware | Optional department for larger stores in the specification | Pickup in v1; not one of the four core Kokstad services |
 
 The specification describes per-store services, hours, prices, stock, delivery coverage and fulfilment. Kokstad is recorded as the intended active launch hub. Other named group stores are described as inactive until their service matrix and operational details are confirmed.
@@ -126,12 +125,11 @@ The logo state definitions in `brand/morphs.ts` are:
 | `idle` | Master S and six horizon bars in navy and orange |
 | `nxiba` | S morph target shaped as a clothing hanger; bars fade to 20% |
 | `fuel` | S morph target shaped as a droplet; bars fade to 20% |
-| `express` | Compact Express minim S with bars hidden and zero transition duration |
 | `loading` | Master S draw-on and sunrise-bar pulse |
 | `success` | Checkmark-shaped morph target and bars fading out |
 | `error` | Static master S with bars hidden |
 
-`brand/departments.ts` maps grocery/supermarket to `idle`, Nxiba/clothing/apparel to `nxiba`, Express/convenience to `express`, and Fuel/forecourt to `fuel`. Unrecognized department names resolve to `idle`.
+`brand/departments.ts` maps grocery/supermarket to `idle`, Nxiba/clothing/apparel to `nxiba`, and Fuel/forecourt to `fuel`. Unrecognized department names resolve to `idle`.
 
 The current web and mobile logo components both render the SVG paths from the shared brand module. Their default variants differ: web defaults to `horizontal-lockup`; native defaults to `monogram-mark`. Their text rendering and sizing logic also differ from the committed SVG lockups.
 
@@ -298,7 +296,7 @@ The current Next.js route tree contains these public surfaces:
 | `/fuel` | Fuel service page |
 | `/stores`, `/stores/[slug]` | Store list and store detail |
 | `/services` | Services page |
-| `/about`, `/about-contact`, `/contact`, `/careers` | Public information and contact surfaces |
+| `/contact`, `/careers` | Public information and contact surfaces |
 
 The current authentication routes include login, registration, rider registration, forgot password, reset password and email verification.
 
@@ -322,7 +320,7 @@ Native feature components currently present include:
 - Rider home, order detail, navigation/map, location gate, profile and history.
 - Route explorer and shared map components.
 
-The product specification describes additional mobile service entry points for Grocery, Express, Nxiba and Fuel. The current customer tab list remains Home/Browse/Favorites/Cart/Account; the separate Nxiba and Fuel service screens are not present in the current native navigation list.
+The product specification describes additional mobile service entry points for Grocery, Nxiba and Fuel. The current customer tab list remains Home/Browse/Favorites/Cart/Account; Nxiba is available through the department switcher and Fuel through the home screen.
 
 ### Administrative and operational layout
 
@@ -358,7 +356,7 @@ The web product card uses a resting shadow of `0 2px 8px rgba(0,0,0,0.04)` and a
 
 The mobile home uses the yellow-tinted three-stop gradient returned by `heroGradient()` in `mobile/src/theme/colors.ts`; the last stop is the theme’s primary background. Product cards use a neutral image background; product-card and navigation interactions include motion.
 
-The web app uses `motion/react`; the mobile app uses Reanimated. The native motion module defines named spring profiles, including gentle, standard, snappy, bouncy, Apple, press and entrance springs. It defines durations of 80ms, 150ms, 240ms, 380ms, 620ms and 280ms under named tokens. The logo morph definitions range from zero duration for Express/error to 0.6–0.8 seconds for success/service changes and 1.15 seconds for loading.
+The web app uses `motion/react`; the mobile app uses Reanimated. The native motion module defines named spring profiles, including gentle, standard, snappy, bouncy, Apple, press and entrance springs. It defines durations of 80ms, 150ms, 240ms, 380ms, 620ms and 280ms under named tokens. The logo morph definitions range from zero duration for error to 0.6–0.8 seconds for success/service changes and 1.15 seconds for loading.
 
 The web logo provider/gate includes reduced-motion and low-end signals. The native brand provider checks reduced motion; its current source sets `isLowEndDevice` to `false` and notes that the Expo setup has no reliable hardware-capability signal in this implementation.
 
@@ -372,7 +370,7 @@ The web logo provider/gate includes reduced-motion and low-end signals. The nati
 
 ### Logo geometry
 
-The S path is composed from SVG move, curve, line and close commands in `brand/geometry.ts`. The six horizon bars are rounded paths, each 6 units high, with widths ranging from 126 to 246 units in a 280 × 150 coordinate system. Nxiba hanger, Fuel droplet, Express minim and success checkmark target paths are defined in `brand/morphs.ts`.
+The S path is composed from SVG move, curve, line and close commands in `brand/geometry.ts`. The six horizon bars are rounded paths, each 6 units high, with widths ranging from 126 to 246 units in a 280 × 150 coordinate system. Nxiba hanger, Fuel droplet and success checkmark target paths are defined in `brand/morphs.ts`.
 
 ### Component surfaces
 
@@ -425,10 +423,9 @@ The route and component tree exposes these current shopper flows: onboarding and
 The product specification records these service-level flows:
 
 1. **Store selection:** a selected store is persisted per account/device and determines catalogue, stock, price, hours, services and fulfilment options. Kokstad is the intended launch store.
-2. **Grocery and Express order:** Grocery and Express products share the main basket. Checkout selects eligible delivery or pickup, validates a saved/selected/pinned address for delivery, calculates fees and totals, then confirms the order.
-3. **Express pump order:** Express items may be collected at the counter or, for a forecourt store, at the fuel pump. This remains an Express pickup order.
+2. **Grocery order:** Grocery products share the main basket. Checkout selects eligible delivery or pickup, validates a saved/selected/pinned address for delivery, calculates fees and totals, then confirms the order.
 4. **Nxiba collection:** Nxiba uses a separate catalogue and basket. Product variants include size/colour; the stocking store is the collection location. The specified v1 fulfilment is click-and-collect.
-5. **Fuel information:** Fuel provides station/grade/price information and directions. The pump-order entry adds Express items to the main basket; fuel itself is not an order line or rider dispatch item.
+5. **Fuel information:** Fuel provides station/grade/price information and directions. Fuel is not an order line or rider dispatch item.
 6. **Payment:** the documented v1 card gateway is simulated, with cash on delivery available where configured. The product spec describes confirmation, retry and refund states without live card charges.
 7. **Rider work:** riders receive store-scoped order assignments, use route/navigation surfaces, send location updates and progress order states.
 

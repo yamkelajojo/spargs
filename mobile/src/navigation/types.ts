@@ -1,13 +1,22 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { ApiDispatchOutcome } from '../lib/types';
 
+/**
+ * The pager-backed Tabs screen accepts a nested `screen`/`params` selector
+ * (used by `navigate('Tabs', { screen: 'Browse', params: { category } })`)
+ * plus a flattened `category` that the pager writes back onto the route so
+ * the shared page can read it.
+ */
+export type TabsParams = NavigatorScreenParams<CustomerTabParamList> & { category?: string };
+
 export type RootStackParamList = {
   Onboarding: undefined;
-  Tabs: NavigatorScreenParams<CustomerTabParamList> | undefined;
+  Tabs: TabsParams | undefined;
   ProductDetail: { slug: string; source?: 'direct' | 'feed' | 'home' | 'search' | 'recommendation' | 'saved' };
   Search: undefined;
   Auth: { intent?: 'checkout' | 'rider' } | undefined;
   StorePicker: undefined;
+  Fuel: undefined;
   Checkout: undefined;
   OrderPlaced: { orderId: number; dispatch?: ApiDispatchOutcome };
   OrderDetail: { orderId: number; fromNotification?: boolean };

@@ -18,6 +18,8 @@ class PlaceOrderRequest extends FormRequest
             'items.*.product_id' => 'required|exists:products,id',
             'items.*.quantity' => 'required|integer|min:1|max:8',
             'fulfilment_method' => 'nullable|in:delivery,pickup',
+            'service' => 'nullable|in:grocery,nxiba',
+            'pickup_point' => 'nullable|in:store_counter',
             // Delivery needs a destination for dispatch; pickup needs the
             // store the customer will collect from. The coordinates back the
             // address (checkout resolves the fulfilment store from them).

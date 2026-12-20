@@ -28,6 +28,9 @@ export function mediaOrigin(): string | null {
 
 export function resolveMediaUrl(src: string | null | undefined): string | null {
   if (!src) return null
+  if (/(?:^|\/)products\/product-placeholder(?:-v2)?\.(?:webp|png|svg)(?:[?#].*)?$/i.test(src)) {
+    src = '/products/product-placeholder-v2.webp'
+  }
 
   const origin = mediaOrigin()
   const path = (value: string): string => (value.startsWith('/') ? value : `/${value}`)

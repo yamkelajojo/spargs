@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Fuel is informational in v1: the forecourt publishes grades and per-litre
  * prices, but there is no fuel order model (pump convenience items are ordinary
- * Express pickup orders). Prices are stored in integer cents, matching the
+ * pickup orders). Prices are stored in integer cents, matching the
  * money contract used everywhere else in the API.
  */
 return new class extends Migration

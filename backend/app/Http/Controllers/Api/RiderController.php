@@ -36,9 +36,21 @@ class RiderController extends Controller
         return $rider;
     }
 
+    /**
+     * Self-registration is open, so a pending or suspended account could
+     * otherwise list every dispatchable order (with the customer PII inside).
+     * Claiming keeps its own service-side check, which answers 409.
+     */
+    private function assertCanWork(Rider $rider): void
+    {
+        abort_if($rider->approved_at === null, 403, 'Rider account is pending approval');
+        abort_if($rider->suspended_at !== null, 403, 'Rider account is suspended');
+    }
+
     public function availableOrders(Request $request): JsonResponse
     {
         $rider = $this->getRider($request);
+        $this->assertCanWork($rider);
 
         $orders = Order::whereIn('status', OrderStatus::dispatchable())
             ->whereNull('rider_id')

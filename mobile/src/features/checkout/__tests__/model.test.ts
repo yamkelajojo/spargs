@@ -37,6 +37,10 @@ describe('canSubmit', () => {
     expect(canSubmit({ ...valid, address: '  1 Main  ' })).toBe(false);
   });
 
+  it('skips the address gate for pickup orders', () => {
+    expect(canSubmit({ ...valid, pickup: true, address: '' })).toBe(true);
+  });
+
   it('requires an authenticated session', () => {
     expect(canSubmit({ ...valid, authenticated: false })).toBe(false);
   });

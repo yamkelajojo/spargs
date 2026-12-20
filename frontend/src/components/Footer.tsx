@@ -3,10 +3,9 @@ import { Mail, Phone } from '@/components/icons'
 import { SpargsLogo } from '@/components/brand/SpargsLogo'
 
 const links = [
-  { href: '/about', label: 'About Spargs' },
   { href: '/products', label: 'Shop groceries' },
   { href: '/specials', label: 'Specials' },
-  { href: '/stores', label: 'Find a store' },
+  { href: '/fuel', label: 'Fuel' },
   { href: '/contact', label: 'Contact' },
 ]
 
@@ -20,7 +19,7 @@ export default function Footer() {
           </Link>
           <p className="mt-1 text-[11px] font-semibold tracking-[0.15em] text-primary/70">SPARGS SUPERMARKET</p>
           <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-slate-600">
-            Serving Kokstad and the Eastern Cape with everyday groceries, 24-hour Express, Fuel Forecourt and Nxiba Clothing.
+            Serving Kokstad and the Eastern Cape with everyday groceries, Fuel Forecourt and Nxiba Clothing.
           </p>
           <nav aria-label="Footer" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-600">
             {links.map((link) => <Link key={link.href} href={link.href} className="transition-colors hover:text-primary">{link.label}</Link>)}

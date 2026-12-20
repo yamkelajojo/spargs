@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { ICON_SPECS, iconPaths } from '../generate-icons.mjs';
 
 test('declares every required icon output', () => {
@@ -12,6 +13,7 @@ test('declares every required icon output', () => {
     'frontend/public/apple-icon.png',
     'mobile/assets/icon.png',
     'mobile/assets/splash-icon.png',
+    'mobile/assets/splash-icon-dark.png',
     'mobile/assets/android-icon-foreground.png',
     'mobile/assets/android-icon-background.png',
     'mobile/assets/android-icon-monochrome.png',
@@ -31,4 +33,13 @@ test('uses the expected dimensions', () => {
   assert.equal(byPath['frontend/src/app/opengraph-image.png'].height, 630);
   assert.equal(byPath['mobile/assets/icon.png'].size, 1024);
   assert.equal(byPath['mobile/assets/android-icon-foreground.png'].size, 432);
+});
+
+test('browser favicon uses the current Spargs monogram', () => {
+  const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
+  const mark = read('../../brand/assets/spargs-monogram.svg').match(/<g>[\s\S]*<\/g>/)?.[0];
+  assert.ok(mark);
+  const favicon = read('../../frontend/public/spargs-mark-v2.svg');
+  assert.ok(favicon.includes(mark));
+  assert.equal(favicon, read('../../frontend/src/app/icon.svg'));
 });

@@ -26,15 +26,15 @@ import { SpargsLogo } from '@/components/brand/SpargsLogo'
  * warm-black hexes, and ink is the brand-correct colour anyway.
  */
 const app = {
-  background: '#F2F2EF',
-  surface: '#DEDEDA',
+  background: '#F8FAFC',
+  surface: '#DDEAF6',
   elevated: '#FFFFFF',
-  border: '#C9C9C5',
+  border: '#B9CDE0',
   text: '#0A1628',
-  textSecondary: '#3C3C39',
-  textTertiary: '#555552',
-  textDisabled: '#686865',
-  orange: '#F37021',
+  textSecondary: '#233A54',
+  textTertiary: '#33465C',
+  textDisabled: '#52647A',
+  primary: '#00468B',
   ink: '#0A1628',
 } as const
 
@@ -154,7 +154,7 @@ function AppHomeScreen() {
           style={{
             paddingTop: cq(41),
             paddingBottom: cq(6),
-            background: `linear-gradient(150deg, rgba(243,112,33,0.10) 0%, rgba(243,112,33,0.025) 45%, ${app.background} 100%)`,
+            background: `linear-gradient(150deg, rgba(0,70,139,0.10) 0%, rgba(0,70,139,0.025) 45%, ${app.background} 100%)`,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: `0 ${cq(12)}` }}>
@@ -200,8 +200,8 @@ function AppHomeScreen() {
             alignItems: 'flex-start',
           }}
         >
-          <span aria-hidden="true" style={{ position: 'absolute', right: cq(-18), top: cq(-18), width: cq(90), height: cq(90), borderRadius: '50%', background: 'radial-gradient(circle, rgba(243,112,33,0.55) 0%, rgba(243,112,33,0) 70%)' }} />
-          <span aria-hidden="true" style={{ position: 'absolute', right: cq(28), bottom: cq(-26), width: cq(72), height: cq(72), borderRadius: '50%', border: `${cq(10)} solid rgba(243,112,33,0.10)` }} />
+          <span aria-hidden="true" style={{ position: 'absolute', right: cq(-18), top: cq(-18), width: cq(90), height: cq(90), borderRadius: '50%', background: 'radial-gradient(circle, rgba(0,70,139,0.55) 0%, rgba(0,70,139,0) 70%)' }} />
+          <span aria-hidden="true" style={{ position: 'absolute', right: cq(28), bottom: cq(-26), width: cq(72), height: cq(72), borderRadius: '50%', border: `${cq(10)} solid rgba(0,70,139,0.10)` }} />
           <span style={{ position: 'relative', fontSize: cq(8.5), fontWeight: 500, letterSpacing: cq(0.3), color: 'rgba(255,255,255,0.85)' }}>KOKSTAD WEEKLY</span>
           <span style={{ position: 'relative', fontSize: cq(17), fontWeight: 700, lineHeight: 1.08, letterSpacing: cq(-0.3), color: '#fff' }}>
             Fresh deals,
@@ -211,7 +211,7 @@ function AppHomeScreen() {
           <span style={{ position: 'relative', marginTop: cq(4), borderRadius: 999, border: '1px solid rgba(255,255,255,0.20)', background: 'rgba(255,255,255,0.18)', padding: `${cq(3)} ${cq(9)}`, fontSize: cq(7.5), fontWeight: 600, color: '#fff' }}>Shop specials</span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'center', gap: cq(4), marginTop: cq(6) }}>
-          <span style={{ width: cq(15), height: cq(4.5), borderRadius: 999, background: app.orange }} />
+          <span style={{ width: cq(15), height: cq(4.5), borderRadius: 999, background: app.primary }} />
           <span style={{ width: cq(4.5), height: cq(4.5), borderRadius: 999, background: app.border, opacity: 0.45 }} />
           <span style={{ width: cq(4.5), height: cq(4.5), borderRadius: 999, background: app.border, opacity: 0.45 }} />
         </div>
@@ -219,8 +219,8 @@ function AppHomeScreen() {
         {/* Best Deals rail */}
         <AppSectionHeader
           title="Best Deals"
-          icon={<AppIcon icon={Tag} size={11} color={app.orange} />}
-          trailing={<span style={{ fontSize: cq(8), fontWeight: 600, color: app.orange }}>View all</span>}
+          icon={<AppIcon icon={Tag} size={11} color={app.primary} />}
+          trailing={<span style={{ fontSize: cq(8), fontWeight: 600, color: app.primary }}>View all</span>}
         />
         <div style={{ display: 'flex', gap: cq(6), padding: `0 ${cq(12)}`, overflow: 'hidden' }}>
           <AppProductCard
@@ -236,35 +236,24 @@ function AppHomeScreen() {
           />
         </div>
 
-        {/* Category pills */}
-        <AppSectionHeader title="Shop by category" icon={<AppIcon icon={Store} size={11} color={app.orange} />} />
-        <div style={{ display: 'flex', gap: cq(5), padding: `0 ${cq(12)}`, overflow: 'hidden' }}>
-          {['Fresh', 'Bakery', 'Pantry', 'Butchery', 'Household'].map((label, index) => (
-            <span
-              key={label}
-              style={{
-                flexShrink: 0,
-                height: cq(24),
-                borderRadius: 999,
-                padding: `0 ${cq(9)}`,
-                display: 'inline-flex',
-                alignItems: 'center',
-                fontSize: cq(8),
-                fontWeight: 600,
-                letterSpacing: cq(0.4),
-                textTransform: 'uppercase',
-                background: index === 0 ? app.text : app.surface,
-                color: index === 0 ? app.background : app.textSecondary,
-                border: `1px solid ${index === 0 ? app.text : app.border}`,
-              }}
-            >
+        {/* Category cards */}
+        <AppSectionHeader title="Shop by category" icon={<AppIcon icon={Store} size={11} color={app.primary} />} />
+        <div style={{ display: 'flex', gap: cq(6), padding: `0 ${cq(12)}`, overflow: 'hidden' }}>
+          {[
+            ['Fresh', '/images/products/fruits-vegetables/bananas-1-2kg.webp'],
+            ['Bakery', '/images/products/bakery/albany-superior-brown-bread-700g.webp'],
+            ['Pantry', '/images/products/pantry-staples/health-connection-wholefoods-almond-flour-300g.webp'],
+          ].map(([label, image]) => (
+            <div key={label} style={{ flexShrink: 0, width: cq(72), height: cq(96), borderRadius: cq(9), overflow: 'hidden',
+              background: `linear-gradient(to top, rgba(0,43,92,0.94), transparent 65%), url("${image}") center / cover`,
+              display: 'flex', alignItems: 'flex-end', padding: cq(6), color: '#FFFFFF', fontSize: cq(9), fontWeight: 700 }}>
               {label}
-            </span>
+            </div>
           ))}
         </div>
 
         {/* Trending rail peeking above the tab bar, exactly like a scrollable home */}
-        <AppSectionHeader title="Trending Now" icon={<AppIcon icon={Tag} size={11} color={app.orange} />} />
+        <AppSectionHeader title="Trending Now" icon={<AppIcon icon={Tag} size={11} color={app.primary} />} />
         <div style={{ display: 'flex', gap: cq(6), padding: `0 ${cq(12)}`, overflow: 'hidden' }}>
           <AppProductCard
             image="/images/products/bakery/sasko-premium-slices-white-bread-700g.webp"
@@ -412,7 +401,7 @@ function AppProductCard({ image, name, price, badge }: { image: string; name: st
           height: cq(23),
           minWidth: cq(52),
           borderRadius: 999,
-          background: app.orange,
+          background: app.primary,
           color: app.ink,
           fontSize: cq(8.5),
           fontWeight: 700,
@@ -445,12 +434,12 @@ function AppTabBar() {
         borderTop: `0.5px solid ${app.border}`,
       }}
     >
-      <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '20%', height: cq(2.5), borderRadius: cq(1.25), background: app.orange, boxShadow: `0 0 ${cq(6)} rgba(243,112,33,0.4)` }} />
+      <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '20%', height: cq(2.5), borderRadius: cq(1.25), background: app.primary, boxShadow: `0 0 ${cq(6)} rgba(0,70,139,0.4)` }} />
       <div style={{ display: 'flex', alignItems: 'center', height: cq(46) }}>
         {tabs.map(({ label, Icon, active, badge }) => (
           <span key={label} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: cq(2) }}>
             <span style={{ position: 'relative', display: 'inline-flex' }}>
-              <AppIcon icon={Icon} size={17} color={active ? app.orange : app.textDisabled} />
+              <AppIcon icon={Icon} size={17} color={active ? app.primary : app.textDisabled} />
               {badge ? (
                 <span
                   style={{
@@ -460,7 +449,7 @@ function AppTabBar() {
                     minWidth: cq(10),
                     height: cq(10),
                     borderRadius: 999,
-                    background: app.orange,
+                    background: app.primary,
                     color: app.ink,
                     fontSize: cq(6.5),
                     fontWeight: 700,
@@ -474,7 +463,7 @@ function AppTabBar() {
                 </span>
               ) : null}
             </span>
-            <span style={{ fontSize: cq(7.5), fontWeight: active ? 600 : 500, letterSpacing: cq(0.2), color: active ? app.orange : app.textDisabled }}>{label}</span>
+            <span style={{ fontSize: cq(7.5), fontWeight: active ? 600 : 500, letterSpacing: cq(0.2), color: active ? app.primary : app.textDisabled }}>{label}</span>
           </span>
         ))}
       </div>

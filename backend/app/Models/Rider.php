@@ -10,6 +10,12 @@ class Rider extends Model
 {
     protected $guarded = ['id'];
 
+    /**
+     * Payroll data must never ride along in order/dispatch payloads that are
+     * serialized to customers or store staff.
+     */
+    protected $hidden = ['banking_details'];
+
     protected function casts(): array
     {
         return [

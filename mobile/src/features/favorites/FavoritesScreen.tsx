@@ -2,6 +2,8 @@ import { useEffect, useMemo } from 'react';
 import { View, Text } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../../navigation/types';
 import { Heart, WifiOff, RefreshCw } from '../../components/shared/AppIcons';
 import { queryKeys } from '../../lib/queryKeys';
 import { fetchAllFavorites } from '../../lib/apiClient';
@@ -42,7 +44,7 @@ function toProductVO(raw: any): ProductVO | null {
  */
 export function FavoritesScreen() {
   const theme = useTheme();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const store = useDeliveryStore((s) => s.fulfillmentStore);
   const sessionStatus = useSession((s) => s.status);
   const favoriteIds = useFavoritesStore((s) => s.favorites);
@@ -159,7 +161,7 @@ export function FavoritesScreen() {
             caption="Tap the heart on any product to save it here — fresh picks every day"
             action={
               <TactilePressable
-                onPress={() => navigation.navigate('Browse' as never)}
+                onPress={() => navigation.navigate('Tabs', { screen: 'Browse' })}
                 haptic="commit"
                 style={{
                   backgroundColor: theme.colors.text.primary,

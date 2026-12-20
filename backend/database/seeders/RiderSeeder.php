@@ -37,7 +37,7 @@ class RiderSeeder extends Seeder
             [
                 'name' => 'Sipho Dlamini',
                 'email' => 'sipho@spargs.co.za',
-                'store_slug' => 'kokstad-express',
+                'store_slug' => 'kokstad',
                 'vehicle_type' => 'motorbike',
                 'total_deliveries' => 112,
                 'average_rating' => 4.9,
@@ -47,7 +47,7 @@ class RiderSeeder extends Seeder
             [
                 'name' => 'Zanele Khumalo',
                 'email' => 'zanele@spargs.co.za',
-                'store_slug' => 'kokstad-express',
+                'store_slug' => 'kokstad',
                 'vehicle_type' => 'motorbike',
                 'total_deliveries' => 67,
                 'average_rating' => 4.3,

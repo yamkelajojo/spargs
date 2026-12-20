@@ -18,8 +18,6 @@ const DEPARTMENT_BRAND_STATE: Record<string, BrandState> = {
   sella: "sella",
   liquor: "sella",
   alcohol: "sella",
-  express: "express",
-  convenience: "express",
   fuel: "fuel",
   forecourt: "fuel",
 };

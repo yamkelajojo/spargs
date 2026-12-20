@@ -191,7 +191,7 @@ describe('EmptyState & FavoritesScreen UI States and Transitions (White-Box)', (
     // State 1: Empty state
     expect(screen.getByText('No favorites yet')).toBeTruthy();
     await fireEvent.press(screen.getByText('Browse Products'));
-    expect(mockNavigate).toHaveBeenCalledWith('Browse');
+    expect(mockNavigate).toHaveBeenCalledWith('Tabs', { screen: 'Browse' });
 
     // Transition to State 2: 1 saved item (singular label)
     await act(async () => {

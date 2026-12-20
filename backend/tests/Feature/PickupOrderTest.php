@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\OrderStatus;
+use App\Enums\UserRole;
 use App\Jobs\RetryDispatch;
 use App\Models\Category;
 use App\Models\Order;
@@ -32,7 +33,7 @@ class PickupOrderTest extends TestCase
             'name' => 'Pickup Customer',
             'email' => 'pickup-customer@example.com',
             'password' => Hash::make('password123'),
-            'role' => \App\Enums\UserRole::Customer,
+            'role' => UserRole::Customer,
             'phone' => '+27 73 555 0100',
             'is_active' => true,
         ]);
@@ -61,7 +62,7 @@ class PickupOrderTest extends TestCase
             'name' => 'Pickup Rider',
             'email' => 'pickup-rider@example.com',
             'password' => Hash::make('password123'),
-            'role' => \App\Enums\UserRole::Rider,
+            'role' => UserRole::Rider,
             'phone' => '+27 76 555 0100',
             'is_active' => true,
         ]);
@@ -72,6 +73,7 @@ class PickupOrderTest extends TestCase
             'is_available' => true,
             'vehicle_type' => 'motorbike',
             'max_radius_km' => 50,
+            'approved_at' => now(),
         ]);
     }
 
@@ -196,7 +198,7 @@ class PickupOrderTest extends TestCase
             'name' => 'Pickup Store Owner',
             'email' => 'pickup-owner@example.com',
             'password' => Hash::make('password123'),
-            'role' => \App\Enums\UserRole::StoreOwner,
+            'role' => UserRole::StoreOwner,
             'phone' => '+27 31 203 9012',
             'is_active' => true,
         ]);
@@ -234,7 +236,7 @@ class PickupOrderTest extends TestCase
             'name' => 'Split Store Owner',
             'email' => 'split-owner@example.com',
             'password' => Hash::make('password123'),
-            'role' => \App\Enums\UserRole::StoreOwner,
+            'role' => UserRole::StoreOwner,
             'phone' => '+27 31 000 0001',
             'is_active' => true,
         ]);
@@ -300,7 +302,7 @@ class PickupOrderTest extends TestCase
             'name' => 'Pickup Owner',
             'email' => 'pickup-owner@example.com',
             'password' => Hash::make('password123'),
-            'role' => \App\Enums\UserRole::StoreOwner,
+            'role' => UserRole::StoreOwner,
             'is_active' => true,
         ]);
         Store::where('id', $store->id)->update(['owner_id' => $owner->id]);
@@ -336,7 +338,7 @@ class PickupOrderTest extends TestCase
             'name' => 'Stock Owner',
             'email' => 'stock-owner@example.com',
             'password' => Hash::make('password123'),
-            'role' => \App\Enums\UserRole::StoreOwner,
+            'role' => UserRole::StoreOwner,
             'is_active' => true,
         ]);
         $store->update(['owner_id' => $staff->id]);
@@ -376,7 +378,7 @@ class PickupOrderTest extends TestCase
             'name' => 'Cancel Owner',
             'email' => 'cancel-owner@example.com',
             'password' => Hash::make('password123'),
-            'role' => \App\Enums\UserRole::StoreOwner,
+            'role' => UserRole::StoreOwner,
             'is_active' => true,
         ]);
         $store->update(['owner_id' => $staff->id]);
@@ -406,7 +408,7 @@ class PickupOrderTest extends TestCase
             'name' => 'Pickup Owner 2',
             'email' => 'pickup-owner2@example.com',
             'password' => Hash::make('password123'),
-            'role' => \App\Enums\UserRole::StoreOwner,
+            'role' => UserRole::StoreOwner,
             'is_active' => true,
         ]);
         Store::where('id', $store->id)->update(['owner_id' => $owner->id]);

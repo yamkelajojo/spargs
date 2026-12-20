@@ -34,6 +34,9 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'category_id' => 'required|exists:categories,id',
+            'department' => 'sometimes|string|in:grocery,nxiba,sella',
+            'variant_group' => 'nullable|string|max:120',
+            'variant_label' => 'nullable|string|max:120',
             'name' => 'required|string|max:255',
             'slug' => 'required|string|max:255|unique:products',
             'description' => 'nullable|string',
@@ -72,6 +75,9 @@ class ProductController extends Controller
 
         $validated = $request->validate([
             'category_id' => 'exists:categories,id',
+            'department' => 'sometimes|string|in:grocery,nxiba,sella',
+            'variant_group' => 'nullable|string|max:120',
+            'variant_label' => 'nullable|string|max:120',
             'name' => 'string|max:255',
             'slug' => 'string|max:255|unique:products,slug,'.$id,
             'description' => 'nullable|string',

@@ -13,7 +13,8 @@ class StoreSeeder extends Seeder
         $stores = [
             'kokstad' => [
                 'name' => 'Spargs Kokstad',
-                'description' => 'Supermarket, Express, fuel forecourt and Nxiba Clothing in one Kokstad hub.',
+                'services' => ['grocery', 'nxiba'],
+                'description' => 'Supermarket, fuel forecourt and Nxiba Clothing in one Kokstad hub.',
                 'address' => 'Main Street, Kokstad',
                 'city' => 'Kokstad',
                 'province' => 'KwaZulu-Natal',
@@ -30,27 +31,9 @@ class StoreSeeder extends Seeder
                     'sunday' => '09:00-18:00',
                 ],
             ],
-            'kokstad-express' => [
-                'name' => 'Spargs Express Kokstad',
-                'description' => '24-hour convenience for early starts and late finishes.',
-                'address' => 'Hope Street, Kokstad',
-                'city' => 'Kokstad',
-                'province' => 'KwaZulu-Natal',
-                'postal_code' => '4700',
-                'latitude' => -30.5455,
-                'longitude' => 29.4260,
-                'trading_hours' => [
-                    'monday' => '24 hours',
-                    'tuesday' => '24 hours',
-                    'wednesday' => '24 hours',
-                    'thursday' => '24 hours',
-                    'friday' => '24 hours',
-                    'saturday' => '24 hours',
-                    'sunday' => '24 hours',
-                ],
-            ],
             'kokstad-fuel' => [
                 'name' => 'Spargs Fuel Kokstad',
+                'services' => ['fuel'],
                 'description' => 'Fuel forecourt and roadside convenience.',
                 'address' => 'Harding Road, Kokstad',
                 'city' => 'Kokstad',

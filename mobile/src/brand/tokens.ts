@@ -100,9 +100,9 @@ export const variantLabels: Record<SpargsVariant, string> = {
 
 /**
  * Section 10.1 Mandate — The Tone Map
- * Every async state across Groceries, Nxiba, Fuel, Express, and Cart derives its copy here.
+ * Every async state across Groceries, Nxiba, Fuel, and Cart derives its copy here.
  */
-export type RetailContextKey = "groceries" | "nxiba" | "fuel" | "express" | "cart" | "orders";
+export type RetailContextKey = "groceries" | "nxiba" | "fuel" | "cart" | "orders";
 
 export const toneMap = {
   loading: {
@@ -117,10 +117,6 @@ export const toneMap = {
     fuel: {
       title: "Connecting to Spargs Fuel…",
       subtitle: "Fetching today's forecourt prices and station details.",
-    },
-    express: {
-      title: "Loading 24h Express counter…",
-      subtitle: "Warming hot bakery & late-night essentials.",
     },
     cart: {
       title: "Verifying your Spargs basket…",
@@ -147,11 +143,6 @@ export const toneMap = {
       subtitle: "Check the forecourt board or try again soon.",
       cta: "Try again",
     },
-    express: {
-      title: "24h Express menu timed out.",
-      subtitle: "Our stores are open and trading as normal—try again.",
-      cta: "Retry Express",
-    },
     cart: {
       title: "Payment couldn't be verified just now.",
       subtitle: "Your cart is safe and you were not charged—try again.",
@@ -176,17 +167,12 @@ export const toneMap = {
     },
     fuel: {
       title: "No fuel prices published yet.",
-      subtitle: "Check the forecourt board or order Express items for the pump.",
-      cta: "Shop Express",
-    },
-    express: {
-      title: "No express items match that filter.",
-      subtitle: "View all 24-hour hot snacks, coffee, and essentials.",
-      cta: "Show All 24h Items",
+      subtitle: "Check the forecourt board for current prices.",
+      cta: "View Fuel",
     },
     cart: {
       title: "Your cart is empty. Let's fix that.",
-      subtitle: "Add fresh groceries, Nxiba apparel, or 24h Express items.",
+      subtitle: "Add groceries or Nxiba apparel.",
       cta: "Browse Specials",
     },
     orders: {
@@ -205,12 +191,8 @@ export const toneMap = {
       subtitle: "We'll notify you as soon as your parcel is ready for collection.",
     },
     fuel: {
-      title: "Express order ready for pump collection.",
-      subtitle: "Collect your order at the forecourt counter.",
-    },
-    express: {
-      title: "Done! Express order is at the counter.",
-      subtitle: "Swing by the 24-hour pickup window whenever you're ready.",
+      title: "Fuel information is available.",
+      subtitle: "Check the station details for directions.",
     },
     cart: {
       title: "Done! Your order is confirmed.",

@@ -51,7 +51,7 @@ export default function StoreDetailClient({ slug }: { slug: string }) {
         <div className="max-w-4xl mx-auto px-4 py-8 text-center">
           <p className="text-red-500 text-lg font-medium">{fetchError}</p>
           <p className="text-sm text-gray-400 mt-1">Give it another try in a moment.</p>
-          <Link href="/stores" className="text-primary hover:underline mt-4 inline-block">Back to stores</Link>
+          <Link href="/contact" className="text-primary hover:underline mt-4 inline-block">Back to contact</Link>
         </div>
       </>
     )
@@ -76,7 +76,7 @@ export default function StoreDetailClient({ slug }: { slug: string }) {
       <>
         <div className="max-w-4xl mx-auto px-4 py-8 text-center">
           <p className="text-gray-400 text-lg">Store not found.</p>
-          <Link href="/stores" className="text-primary hover:underline mt-4 inline-block">Back to stores</Link>
+          <Link href="/contact" className="text-primary hover:underline mt-4 inline-block">Back to contact</Link>
         </div>
       </>
     )
@@ -86,7 +86,7 @@ export default function StoreDetailClient({ slug }: { slug: string }) {
     <>
       <div className="max-w-4xl mx-auto px-4 py-16">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          <Link href="/stores" className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-primary mb-8 transition-colors">
+          <Link href="/contact" className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-primary mb-8 transition-colors">
             <ChevronLeft size={16} />
             All Stores
           </Link>
