@@ -44,6 +44,9 @@ export const TelkomLogo = logoImage('/images/logos/telkom-logo.png', 'Telkom', 3
 /** rain — black with white lowercase wordmark. */
 export const RainLogo = logoImage('/images/logos/rain-logo.png', 'rain', 500, 280)
 
+/** DStv — blue/white satellite wordmark on a wide banner. */
+export const DStvLogo = logoImage('/images/logos/DStv_2012_logo.svg.webp', 'DStv', 1920, 357)
+
 /** The service set shown in the carousel. */
 export const BRAND_LOGOS = [
   { name: 'MTN', id: 1, img: MTNLogo },
@@ -51,4 +54,5 @@ export const BRAND_LOGOS = [
   { name: 'Cell C', id: 3, img: CellCLogo },
   { name: 'Telkom', id: 4, img: TelkomLogo },
   { name: 'rain', id: 5, img: RainLogo },
+  { name: 'DStv', id: 6, img: DStvLogo },
 ] as const

@@ -11,6 +11,7 @@ import { DownloadTheApp } from '@/components/DownloadTheApp'
 import { CommunityBanner } from '@/components/CommunityBanner'
 import { BannerCarousel } from '@/components/BannerCarousel'
 import CategoryGrid from '@/components/CategoryGrid'
+import { CategoryGridSkeleton } from '@/components/Skeleton'
 import { ProductCarousel } from '@/components/ProductCarousel'
 import { categoryImages, spargsAisles } from '@/lib/category-images'
 import { useBanners, useCategories, useTrendingProducts, usePopularProducts, useNewArrivals } from '@/lib/query'
@@ -83,7 +84,7 @@ export default function HomePage() {
                 >
                   <Link
                     href="/products"
-                    className="inline-flex items-center gap-2 bg-primary text-white px-7 py-3.5 rounded-button font-semibold hover:bg-primary-dark transition-all shadow-sm duration-200"
+                    className="inline-flex items-center gap-2 bg-primary text-white px-7 py-3.5 rounded-button font-semibold hover:bg-primary-dark transition-all shadow-sm duration-200 border border-transparent"
                   >
                     Shop Now <ArrowRight size={18} strokeWidth={2.5} />
                   </Link>
@@ -182,11 +183,7 @@ export default function HomePage() {
               <Link href="/products" className="hidden shrink-0 text-sm font-semibold text-primary hover:text-primary-dark sm:inline-flex">Browse all products <span aria-hidden="true" className="ml-1">→</span></Link>
             </div>
             {categoriesLoading ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
-                {Array.from({ length: 10 }).map((_, i) => (
-                  <div key={i} className="h-20 rounded-card shimmer border border-gray-100" />
-                ))}
-              </div>
+              <CategoryGridSkeleton />
             ) : (
               <CategoryGrid categories={aisles} />
             )}
@@ -194,9 +191,9 @@ export default function HomePage() {
         </motion.section>
 
         {[{ title: 'Trending Now', query: trending }, { title: 'Most Bought', query: popular }, { title: 'New Arrivals', query: arrivals }].map(({ title, query }) =>
-          query.data?.length ? (
+          query.isLoading || query.data?.length ? (
             <div key={title} className="mx-auto max-w-7xl px-4">
-              <ProductCarousel title={title} products={query.data} href="/products" />
+              <ProductCarousel title={title} products={query.data ?? []} href="/products" queryResult={query} />
             </div>
           ) : null
         )}

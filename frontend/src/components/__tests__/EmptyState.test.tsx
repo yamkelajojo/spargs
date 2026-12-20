@@ -49,9 +49,8 @@ describe("EmptyState", () => {
   });
 
   it("draws the icon it is given", () => {
-    // Assert the contract (the caller's icon is rendered), not the icon
-    // library's DOM class: the kit moved from lucide to Phosphor and the
-    // old `svg.lucide-heart` selector outlived it.
+    // Assert the contract (the caller's icon is rendered), not a specific
+    // icon library's DOM class — selectors tied to an icon kit outlive it.
     const TestIcon: IconComponent = ({ size, className }) => (
       <svg data-testid="given-icon" width={size} height={size} className={className} />
     );
