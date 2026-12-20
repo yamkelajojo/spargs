@@ -81,7 +81,7 @@ class OrderController extends Controller
             return response()->json(['message' => 'Could not place order'], 500);
         }
 
-        $order = $result->order->load('rider.user', 'store');
+        $order = $result->order->load('items', 'rider.user', 'store');
 
         return response()->json([
             'data' => $order,

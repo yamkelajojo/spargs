@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { X, Trash2, ShoppingBag } from 'lucide-react'
+import { X, Trash2, ShoppingBag } from '@/components/icons'
 import Link from 'next/link'
 import SafeImage from '@/components/SafeImage'
 import { useCartStore } from '@/stores/cart-store'

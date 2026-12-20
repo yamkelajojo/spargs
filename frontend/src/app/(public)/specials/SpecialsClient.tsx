@@ -3,7 +3,7 @@
 import { motion } from 'motion/react'
 import Link from 'next/link'
 import SafeImage from '@/components/SafeImage'
-import { Calendar, Clock, Tag } from 'lucide-react'
+import { Calendar, Clock, Tag } from '@/components/icons'
 import ProductCard from '@/components/ProductCard'
 import { useSpecials } from '@/lib/query'
 import { fadeUp, stagger } from '@/lib/motion/variants'
@@ -57,7 +57,7 @@ export default function SpecialsClient() {
               return (
                 <motion.div key={special.id} variants={fadeUp}>
                   {special.banner_image && (
-                    <div className="relative aspect-[3/1] rounded-xl overflow-hidden mb-6">
+                    <div className="relative aspect-[16/9] sm:aspect-[3/1] rounded-xl overflow-hidden mb-6">
                       <SafeImage
                         src={special.banner_image}
                         alt={special.title}
@@ -65,7 +65,7 @@ export default function SpecialsClient() {
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 1200px"
                         className="object-cover"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-r from-black/50 to-transparent flex items-center p-8">
+                      <div className="absolute inset-0 bg-gradient-to-r from-black/50 to-transparent flex items-center p-4 sm:p-8">
                         <div>
                           <h2 className="font-display text-lg sm:text-2xl md:text-3xl font-bold text-white mb-2">
                             {special.title}
@@ -87,7 +87,7 @@ export default function SpecialsClient() {
                     </div>
                   )}
 
-                  <div className={`flex items-center gap-4 text-xs ${special.banner_image ? 'mb-6' : 'mb-4'}`}>
+                  <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 text-xs ${special.banner_image ? 'mb-6' : 'mb-4'}`}>
                     <div className="flex items-center gap-1.5 text-gray-400">
                       <Calendar size={14} />
                       <span>{formatDate(special.start_date)} — {formatDate(special.end_date)}</span>

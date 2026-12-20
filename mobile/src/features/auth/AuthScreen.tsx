@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, Text, TextInput, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -9,15 +9,16 @@ import { textStyle, fontWeight } from '../../theme/typography';
 import { semanticSpacing, semanticRadius } from '../../theme/spacing';
 import { TactilePressable } from '../../components/shared/TactilePressable';
 import { AnimatedError, useErrorShake } from '../../components/shared/AnimatedError';
-import { Logo } from '../../components/shared/Logo';
-import { CannaSpinner } from '../../components/shared/CannaSpinner';
+import { SpargsLogo } from '../../components/brand/SpargsLogo';
+import { SpargsLoadingIndicator } from '../../components/brand/SpargsLoadingIndicator';
 import { FadeSlideIn } from '../../components/shared/FadeSlideIn';
 import { copy, formatString } from '../../lib/strings';
 import { ageInYears } from '../../lib/age';
-import { login, register, registerRider, syncCart } from '../../lib/apiClient';
+import { login, register, registerRider, fetchStores, syncCart } from '../../lib/apiClient';
 import { useSession } from '../../stores/session';
 import { useCart } from '../cart/store';
-import { applyServerMerge } from '../cart/model';
+import { serverCartItems } from '../cart/model';
+import { getGlobalSyncRef, performCartSync } from '../../lib/cartSync';
 import { useToast } from '../../components/shared/GlassToast';
 import { queryClient, queryKeys } from '../../lib/queryKeys';
 import type { ApiUser } from '../../lib/types';
@@ -28,19 +29,20 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function syncDraftCartAfterAuth(role: ApiUser['role'], notifyDropped: (count: number) => void): Promise<void> {
   if (role !== 'customer') return;
-  const cart = useCart.getState();
-  // If the local cart is empty (e.g. after placing an order), clear the server
-  // cart too so items don't reappear on next login. The server sums quantities
-  // on sync, so restoring server items would resurrect an already-checked-out cart.
-  if (cart.items.length === 0) {
-    try { await syncCart([]); } catch {}
-    return;
-  }
   try {
-    const response = await syncCart(cart.items.map((i) => ({ product_id: Number(i.productId), quantity: i.quantity })));
-    const { items, droppedCount } = applyServerMerge(cart.items, response);
-    cart.mergeLocalOntoServer(items, response);
-    if (droppedCount > 0) notifyDropped(droppedCount);
+    // One guarded sync path (lib/cartSync) so a retry or a second auth event
+    // cannot merge the same draft twice. A cart already merged for this user
+    // is pulled, never re-posted (the server merge is additive).
+    const result = await performCartSync(getGlobalSyncRef(), {
+      syncCart,
+      getLocalCart: () => useCart.getState().items,
+      getUserId: () => useSession.getState().user?.id ?? null,
+      getMergedOwnerId: () => useCart.getState().mergedForUserId,
+      markMerged: (id) => useCart.getState().markMerged(id),
+      pullServerCart: (response) => useCart.getState().syncFromServer(serverCartItems(response)),
+      setCart: (items, response) => useCart.getState().mergeLocalOntoServer(items, response),
+    });
+    if (result && result.droppedCount > 0) notifyDropped(result.droppedCount);
   } catch {}
 }
 
@@ -64,12 +66,29 @@ export function AuthScreen() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [vehicle, setVehicle] = useState<'bike' | 'car'>('bike');
+  const [stores, setStores] = useState<Array<{ id: number; name: string }>>([]);
+  const [storeId, setStoreId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const { shake, animatedStyle } = useErrorShake();
 
   const isRider = mode === 'rider';
   const title = mode === 'signin' ? copy.auth.signIn : isRider ? copy.auth.registerAsRider : copy.auth.createAccount;
+
+  // Preferred store is optional: without it the rider waits unassigned until
+  // some store's manager picks them up. With it, only that store can approve.
+  useEffect(() => {
+    if (!isRider) return;
+    let cancelled = false;
+    fetchStores()
+      .then((list) => {
+        if (!cancelled) setStores(list.map((s) => ({ id: s.id, name: s.name })));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isRider]);
 
   const validate = (): string | null => {
     if (!EMAIL_RE.test(email)) return copy.auth.invalidEmail;
@@ -98,7 +117,7 @@ export function AuthScreen() {
     try {
       let res;
       if (mode === 'signin') res = await login(email.trim(), password);
-      else if (isRider) res = await registerRider({ name: name.trim(), email: email.trim(), password, phone: phone.trim() || undefined, vehicle_type: vehicle });
+      else if (isRider) res = await registerRider({ name: name.trim(), email: email.trim(), password, phone: phone.trim() || undefined, vehicle_type: vehicle, ...(storeId != null ? { store_id: storeId } : {}) });
       else res = await register(name.trim(), email.trim(), password, dateOfBirth.trim(), phone.trim() || undefined);
       const token = res.token ?? '';
       if (!token) {
@@ -136,7 +155,7 @@ export function AuthScreen() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: theme.colors.background.primary }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ padding: semanticSpacing.screenPadding, paddingTop: 64, gap: 16 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <FadeSlideIn delay={60} distance={12}>
-          <Logo variant="lockup" size={24} tone={theme.name} />
+          <SpargsLogo variant="horizontal-compact" size={96} />
         </FadeSlideIn>
 
         <FadeSlideIn delay={100} distance={10}>
@@ -204,6 +223,41 @@ export function AuthScreen() {
                 })}
               </View>
             )}
+            {isRider && (
+              <View style={{ gap: 8, marginTop: 8 }}>
+                <Text style={{ color: theme.colors.text.secondary, fontSize: 11, fontWeight: '600', letterSpacing: 0.4, textTransform: 'uppercase' }}>
+                  Preferred store (optional)
+                </Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {([{ id: null, name: 'Any store' }, ...stores] as Array<{ id: number | null; name: string }>).map((s) => {
+                    const active = storeId === s.id;
+                    return (
+                      <TactilePressable
+                        key={s.id ?? 'any'}
+                        onPress={() => setStoreId(s.id)}
+                        haptic="selection"
+                        accessibilityState={{ selected: active }}
+                        style={{
+                          borderRadius: 999,
+                          paddingHorizontal: 14,
+                          paddingVertical: 9,
+                          backgroundColor: active ? theme.colors.text.primary : theme.colors.surface.primary,
+                          borderWidth: 1,
+                          borderColor: active ? theme.colors.text.primary : theme.colors.border.subtle,
+                        }}
+                      >
+                        <Text style={{ color: active ? theme.colors.text.inverse : theme.colors.text.secondary, fontWeight: '600', fontSize: 11 }}>
+                          {s.name}
+                        </Text>
+                      </TactilePressable>
+                    );
+                  })}
+                </View>
+                <Text style={{ color: theme.colors.text.tertiary, fontSize: 11, marginLeft: 4 }}>
+                  A store manager approves you before you can take deliveries.
+                </Text>
+              </View>
+            )}
           </Animated.View>
         </FadeSlideIn>
 
@@ -230,9 +284,8 @@ export function AuthScreen() {
             }}
           >
             {submitting ? (
-              <CannaSpinner
+              <SpargsLoadingIndicator
                 size={18}
-                tone={theme.name === 'dark' ? 'dark' : 'light'}
                 label={
                   isRider
                     ? copy.auth.registeringRider
@@ -254,8 +307,8 @@ export function AuthScreen() {
             </TactilePressable>
 
             {mode === 'register' && (
-              <TactilePressable onPress={() => { setError(null); setMode('rider'); }} haptic="selection" style={{ alignItems: 'center', paddingVertical: 8, backgroundColor: brand.orange + '10', borderRadius: 12, borderWidth: 1, borderColor: brand.orange + '20' }}>
-                <Text style={{ color: brand.orange, fontWeight: '600', fontSize: 12 }}>{copy.auth.registerAsRider}</Text>
+              <TactilePressable onPress={() => { setError(null); setMode('rider'); }} haptic="selection" style={{ alignItems: 'center', paddingVertical: 8, backgroundColor: theme.colors.accent.soft, borderRadius: 12, borderWidth: 1, borderColor: theme.colors.accent.soft }}>
+                <Text style={{ color: theme.colors.accent.foreground, fontWeight: '600', fontSize: 12 }}>{copy.auth.registerAsRider}</Text>
               </TactilePressable>
             )}
 

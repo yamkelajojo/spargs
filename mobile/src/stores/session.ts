@@ -10,6 +10,7 @@ import {
 import { queryClient } from '../lib/queryKeys';
 import { BOOT_TIMEOUT_MS } from '../lib/constants';
 import { useFavoritesStore } from './favoritesStore';
+import { useCart } from '../features/cart/store';
 
 export type SessionStatus = 'boot' | 'authenticated' | 'guest';
 
@@ -64,7 +65,7 @@ export const useSession = create<SessionState>((set) => ({
           }
         } else {
           set({ status: 'authenticated', token, user: cached });
-          useFavoritesStore.getState().loadFavorites().catch(() => {});
+          useFavoritesStore.getState().loadFavorites(cached?.id ?? null).catch(() => {});
         }
       } else {
         set({ status: 'guest', token: null, user: null });
@@ -81,7 +82,7 @@ export const useSession = create<SessionState>((set) => ({
     await tokenStorage.set(token);
     await storage.set(STORAGE_KEYS.session, user);
     set({ status: 'authenticated', token, user });
-    useFavoritesStore.getState().loadFavorites().catch(() => {});
+    useFavoritesStore.getState().loadFavorites(user.id).catch(() => {});
     registerForPushNotifications();
   },
 
@@ -94,6 +95,9 @@ export const useSession = create<SessionState>((set) => ({
     try {
       getGlobalSyncRef().current = false;
     } catch {}
+    // The cart on this device mirrors the signed-out account: clear it so the
+    // next sign-in doesn't merge it into the server cart a second time.
+    useCart.getState().clear();
     useFavoritesStore.getState().clearFavorites().catch(() => {});
     // Clear all cached queries to prevent stale data leakage between sessions
     queryClient.clear();

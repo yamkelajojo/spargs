@@ -1,18 +1,23 @@
-// Spargs service navigation links (Phase 3)
-export const SERVICE_LINKS = [
-  { key: 'grocery', label: 'Groceries', href: '/products' },
-  { key: 'express', label: 'Express', href: '/express' },
-  { key: 'nxiba', label: 'Nxiba', href: '/nxiba' },
-  { key: 'fuel', label: 'Fuel', href: '/fuel' },
-  { key: 'homeware', label: 'Homeware', href: '/homeware' },
-]
-
-// Existing Canna/Spargs links (filtered in Header)
 export const navLinks = [
-  { href: '/products', label: 'Products' },
-  { href: '/stores', label: 'Stores' },
-  { href: '/specials', label: 'Specials' },
-  { href: '/recipes', label: 'Recipes' },
-  { href: '/careers', label: 'Careers' },
-  { href: '/contact', label: 'Contact' },
-]
+  { href: "/", label: "Home" },
+  { href: "/products", label: "Product" },
+  { href: "/sella", label: "Sella" },
+  { href: "/nxiba", label: "Nxiba" },
+  { href: "/specials", label: "Special" },
+  { href: "/contact", label: "Contact" },
+] as const;
+
+export function isNavLinkActive(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+const DEPARTMENT_ROUTES = [
+  { prefix: "/nxiba", department: "nxiba" },
+  { prefix: "/sella", department: "sella" },
+  { prefix: "/fuel", department: "fuel" },
+];
+
+export function departmentForPath(pathname: string): string | null {
+  return DEPARTMENT_ROUTES.find(({ prefix }) => pathname === prefix || pathname.startsWith(`${prefix}/`))?.department ?? null;
+}

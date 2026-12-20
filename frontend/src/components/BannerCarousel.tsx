@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "@/components/icons";
 
 interface Slide {
   title: string;
@@ -234,14 +234,14 @@ export function BannerCarousel({ banners }: BannerCarouselProps) {
           whileTap={{ scale: 0.9 }}
           onClick={() => setPaused((p) => !p)}
           aria-label={paused ? "Resume autoplay" : "Pause autoplay"}
-          className="w-8 h-8 rounded-full bg-black/20 backdrop-blur-md border border-white/10 flex items-center justify-center text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-white/50"
+          className="w-11 h-11 rounded-full bg-black/20 backdrop-blur-md border border-white/10 flex items-center justify-center text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-white/50"
         >
-          {paused ? <Play size={12} fill="white" /> : <Pause size={12} />}
+          {paused ? <Play size={14} fill="white" /> : <Pause size={14} />}
         </motion.button>
       </div>
 
       <div
-        className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2"
+        className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1 max-w-[calc(100%-6rem)] overflow-x-auto py-2"
         role="tablist"
         aria-label="Banner slides"
       >
@@ -255,17 +255,19 @@ export function BannerCarousel({ banners }: BannerCarouselProps) {
                 role="tab"
                 aria-selected={isActive}
                 aria-label={`Slide ${si + 1} of banner ${bi + 1}`}
-                animate={{
-                  scale: isActive ? 1.2 : 1,
-                  width: isActive ? 20 : 8,
-                }}
-                transition={{ type: "spring", stiffness: 500, damping: 25 }}
-                className={`h-2 rounded-full focus:outline-none focus:ring-2 focus:ring-white/50 ${
-                  isActive
-                    ? "bg-white shadow-[0_1px_4px_rgba(0,0,0,0.2)]"
-                    : "bg-white/40 hover:bg-white/60"
-                }`}
-              />
+                whileTap={{ scale: 0.9 }}
+                className="group flex items-center justify-center min-w-10 min-h-10 shrink-0 rounded-full focus:outline-none focus:ring-2 focus:ring-white/50"
+              >
+                <motion.span
+                  animate={{ width: isActive ? 20 : 8 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 25 }}
+                  className={`block h-2 rounded-full ${
+                    isActive
+                      ? "bg-white shadow-[0_1px_4px_rgba(0,0,0,0.2)]"
+                      : "bg-white/40 group-hover:bg-white/60"
+                  }`}
+                />
+              </motion.button>
             );
           }),
         )}

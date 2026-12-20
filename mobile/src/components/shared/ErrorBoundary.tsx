@@ -47,7 +47,7 @@ function ErrorFallback({ onRetry }: { onRetry: () => void }) {
       <Text style={styles.emoji}>😕</Text>
       <Text style={[styles.title, { color: theme.colors.text.primary }]}>Something went wrong</Text>
       <Text style={[styles.subtitle, { color: theme.colors.text.secondary }]}>Try again or restart the app</Text>
-      <TactilePressable onPress={onRetry} haptic="commit" style={styles.retryButton}>
+      <TactilePressable onPress={onRetry} haptic="commit" style={[styles.retryButton, { backgroundColor: theme.colors.action.primary.background }]}>
         <Text style={[styles.retryText, { color: theme.colors.action.primary.foreground }]}>Retry</Text>
       </TactilePressable>
     </View>
@@ -59,6 +59,6 @@ const styles = StyleSheet.create({
   emoji: { fontSize: 48, marginBottom: 12 },
   title: { fontSize: 18, fontWeight: '700', marginBottom: 4 },
   subtitle: { fontSize: 14, marginBottom: 20 },
-  retryButton: { backgroundColor: '#EFE51D', borderRadius: 999, paddingHorizontal: 24, paddingVertical: 12 },
+  retryButton: { borderRadius: 999, paddingHorizontal: 24, paddingVertical: 12 },
   retryText: { fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
 });

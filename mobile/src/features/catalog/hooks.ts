@@ -9,6 +9,7 @@ export interface CatalogParams {
   search?: string;
   storeId?: number | null;
   featured?: boolean;
+  department?: string;
 }
 
 export function useCategories() {
@@ -27,6 +28,7 @@ export function useProducts(params: CatalogParams & { enabled?: boolean }) {
         search: params.search,
         store_id: params.storeId ?? undefined,
         featured: params.featured ? true : undefined,
+        department: params.department,
       });
       return result.data.map(mapProduct);
     },
@@ -44,6 +46,7 @@ export function useInfiniteProducts(params: CatalogParams & { enabled?: boolean 
         search: params.search,
         store_id: params.storeId ?? undefined,
         featured: params.featured ? true : undefined,
+        department: params.department,
         page: pageParam,
         per_page: 20,
       });
@@ -67,6 +70,7 @@ export function useAllProducts(params: Omit<CatalogParams, 'featured'> & { enabl
         category: params.category,
         search: params.search,
         store_id: params.storeId ?? undefined,
+        department: params.department,
       });
       return result.map(mapProduct);
     },
@@ -150,17 +154,7 @@ export function useStores() {
 export function useTrendingProducts() {
   return useQuery({
     queryKey: queryKeys.trendingProducts,
-    queryFn: async (): Promise<ProductVO[]> => {
-      try {
-        const data = await fetchTrendingProducts();
-        const mapped = (data ?? []).map(mapProduct);
-        if (mapped.length > 0) return mapped;
-      } catch {
-        // Fall back to featured products if carousel endpoint fails
-      }
-      const fallback = await fetchProducts({ featured: true });
-      return (fallback.data ?? []).map(mapProduct);
-    },
+    queryFn: async (): Promise<ProductVO[]> => (await fetchTrendingProducts() ?? []).map(mapProduct),
     staleTime: 120_000,
     retry: 2,
   });
@@ -169,17 +163,7 @@ export function useTrendingProducts() {
 export function usePopularProducts() {
   return useQuery({
     queryKey: queryKeys.popularProducts,
-    queryFn: async (): Promise<ProductVO[]> => {
-      try {
-        const data = await fetchPopularProducts();
-        const mapped = (data ?? []).map(mapProduct);
-        if (mapped.length > 0) return mapped;
-      } catch {
-        // Fall back to general products if carousel endpoint fails
-      }
-      const fallback = await fetchProducts({});
-      return (fallback.data ?? []).map(mapProduct);
-    },
+    queryFn: async (): Promise<ProductVO[]> => (await fetchPopularProducts() ?? []).map(mapProduct),
     staleTime: 120_000,
     retry: 2,
   });
@@ -188,17 +172,7 @@ export function usePopularProducts() {
 export function useNewArrivals() {
   return useQuery({
     queryKey: queryKeys.newArrivals,
-    queryFn: async (): Promise<ProductVO[]> => {
-      try {
-        const data = await fetchNewArrivals();
-        const mapped = (data ?? []).map(mapProduct);
-        if (mapped.length > 0) return mapped;
-      } catch {
-        // Fall back to general products if carousel endpoint fails
-      }
-      const fallback = await fetchProducts({});
-      return (fallback.data ?? []).map(mapProduct);
-    },
+    queryFn: async (): Promise<ProductVO[]> => (await fetchNewArrivals() ?? []).map(mapProduct),
     staleTime: 120_000,
     retry: 2,
   });

@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Api\AddressController;
+use App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Api\AnalyticsController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BannerController;
@@ -12,15 +12,18 @@ use App\Http\Controllers\Api\CommunityPostController;
 use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\DispatchController;
 use App\Http\Controllers\Api\FavoriteController;
+use App\Http\Controllers\Api\FuelPriceController;
 use App\Http\Controllers\Api\FulfillmentController;
 use App\Http\Controllers\Api\OperationsController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\PricingController;
 use App\Http\Controllers\Api\ProductCarouselController;
 use App\Http\Controllers\Api\ProductController;
-use App\Http\Controllers\Api\PromotionController;
-use App\Http\Controllers\Api\RecommendationController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\PromotionController;
 use App\Http\Controllers\Api\RecipeController;
+use App\Http\Controllers\Api\RecommendationController;
 use App\Http\Controllers\Api\RiderController;
 use App\Http\Controllers\Api\RoutingController;
 use App\Http\Controllers\Api\SpecialController;
@@ -34,6 +37,7 @@ use Laravel\Sanctum\Http\Controllers\CsrfCookieController;
 
 // Auth — throttle to prevent brute-force & spam
 Route::get('/sanctum/csrf-cookie', [CsrfCookieController::class, 'show'])->middleware('throttle:60,1');
+Route::get('/pricing', [PricingController::class, 'index'])->middleware('throttle:60,1');
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/auth/register/rider', [AuthController::class, 'registerRider'])->middleware('throttle:10,1');
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -44,7 +48,7 @@ Route::get('/auth/verify-email/{id}/{hash}', [AuthController::class, 'verifyEmai
     ->name('verification.verify');
 Route::post('/auth/email/verification-notification', [AuthController::class, 'sendEmailVerificationNotification'])->middleware('throttle:5,1');
 
-    Route::middleware(['auth:sanctum', 'active.user'])->group(function () {
+Route::middleware(['auth:sanctum', 'active.user'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('throttle:30,1');
     Route::get('/auth/user', [AuthController::class, 'user']);
     Route::post('/auth/refresh', [AuthController::class, 'refresh'])->middleware('throttle:30,1');
@@ -79,6 +83,12 @@ Route::post('/auth/email/verification-notification', [AuthController::class, 'se
     Route::get('/cart', [CartController::class, 'show'])->middleware('throttle:30,1');
     Route::post('/cart/sync', [CartController::class, 'sync'])->middleware('throttle:30,1');
 
+    // Payments (Stripe-shaped; simulated driver in v1)
+    Route::post('/payments/intent', [PaymentController::class, 'createIntent'])->middleware('throttle:20,1');
+    Route::post('/payments/confirm', [PaymentController::class, 'confirm'])->middleware('throttle:20,1');
+    Route::get('/payments/{providerIntentId}', [PaymentController::class, 'show'])->middleware('throttle:30,1');
+    Route::post('/payments/{providerIntentId}/refund', [PaymentController::class, 'refund'])
+        ->middleware(['role:developer,store_owner,store_manager', 'throttle:10,1']);
     // Favorites
     Route::get('/favorites', [FavoriteController::class, 'index'])->middleware('throttle:30,1');
     Route::post('/favorites', [FavoriteController::class, 'store'])->middleware('throttle:30,1');
@@ -112,6 +122,16 @@ Route::post('/auth/email/verification-notification', [AuthController::class, 'se
         Route::post('/store/orders/{id}/reassign', [StoreDispatchController::class, 'reassign'])->middleware('throttle:20,1');
     });
 
+    // Rider roster (store staff manage their own store's riders; developer chain-wide)
+    Route::prefix('admin')->middleware('role:developer,store_manager,logistics_officer,store_owner')->group(function () {
+        Route::get('riders', [Admin\RiderController::class, 'index'])->middleware('throttle:30,1');
+        Route::get('riders/{id}', [Admin\RiderController::class, 'show'])->middleware('throttle:30,1');
+        Route::patch('riders/{id}', [Admin\RiderController::class, 'update'])->middleware('throttle:20,1');
+        Route::post('riders/{id}/approve', [Admin\RiderController::class, 'approve'])->middleware('throttle:20,1');
+        Route::post('riders/{id}/suspend', [Admin\RiderController::class, 'suspend'])->middleware('throttle:20,1');
+        Route::post('riders/{id}/unsuspend', [Admin\RiderController::class, 'unsuspend'])->middleware('throttle:20,1');
+    });
+
     // Staff management (Store Owner / Developer only)
     Route::middleware('role:store_owner,developer')->group(function () {
         Route::get('/store/staff', [StaffController::class, 'index'])->middleware('throttle:30,1');
@@ -127,8 +147,9 @@ Route::post('/auth/email/verification-notification', [AuthController::class, 'se
         Route::apiResource('community-posts', Admin\CommunityPostController::class)->middleware('throttle:30,1');
         Route::apiResource('careers', Admin\CareerController::class)->middleware('throttle:30,1');
         Route::apiResource('users', Admin\UserController::class)->only(['index', 'update', 'destroy'])->middleware('throttle:30,1');
-        Route::apiResource('riders', Admin\RiderController::class)->only(['index', 'update'])->middleware('throttle:30,1');
         Route::apiResource('stores', Admin\StoreController::class)->middleware('throttle:30,1');
+        Route::get('stores/{store}/fuel-prices', [Admin\FuelPriceController::class, 'index'])->middleware('throttle:30,1');
+        Route::put('stores/{store}/fuel-prices/{grade}', [Admin\FuelPriceController::class, 'update'])->where('grade', '[a-zA-Z0-9-]{1,30}')->middleware('throttle:30,1');
         Route::get('messages', [Admin\MessageController::class, 'index'])->middleware('throttle:30,1');
         Route::get('messages/{id}', [Admin\MessageController::class, 'show'])->middleware('throttle:30,1');
         Route::post('messages/{id}/reply', [Admin\MessageController::class, 'reply'])->middleware('throttle:20,1');
@@ -189,12 +210,17 @@ Route::get('/specials', [SpecialController::class, 'index']);
 Route::get('/specials/{slug}', [SpecialController::class, 'show']);
 Route::get('/stores', [StoreController::class, 'index']);
 Route::get('/stores/{slug}', [StoreController::class, 'show']);
+// Forecourt information: grades + per-litre prices (no fuel orders in v1).
+Route::get('/fuel/prices', [FuelPriceController::class, 'index']);
 Route::get('/recipes', [RecipeController::class, 'index']);
 Route::get('/recipes/{slug}', [RecipeController::class, 'show']);
 Route::get('/community-posts', [CommunityPostController::class, 'index']);
 Route::get('/careers', [CareerController::class, 'index']);
 Route::get('/banners', [BannerController::class, 'index']);
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:10,1');
+// Stripe webhook receiver: signature verification and reconciliation are
+// wired but disabled until the real Stripe driver is enabled.
+Route::post('/payments/webhook', [PaymentController::class, 'webhook'])->middleware('throttle:60,1');
 
 // Fulfillment (public - no auth required for validation)
 Route::post('/fulfillment/validate', [FulfillmentController::class, 'validate'])->middleware('throttle:30,1');

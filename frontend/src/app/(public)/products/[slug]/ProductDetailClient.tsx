@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'motion/react'
-import { ShoppingCart, ChevronLeft, Tag, Package } from 'lucide-react'
+import { ShoppingCart, ChevronLeft, Tag, Package } from '@/components/icons'
 import Link from 'next/link'
 import SafeImage from '@/components/SafeImage'
 import { useCartStore } from '@/stores/cart-store'
@@ -144,6 +144,31 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
               {product.name}
             </h1>
             <p className="text-sm text-gray-500 mb-4">{product.unit}</p>
+
+            {product.variants && product.variants.length > 1 && (
+              <div className="mb-6">
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Choose an option</p>
+                <div className="flex flex-wrap gap-2">
+                  {product.variants.map((variant) => {
+                    const isCurrent = variant.slug === product.slug
+                    return (
+                      <Link
+                        key={variant.id}
+                        href={`/products/${variant.slug}`}
+                        aria-current={isCurrent ? 'page' : undefined}
+                        className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                          isCurrent
+                            ? 'border-gray-900 bg-gray-900 text-white'
+                            : 'border-gray-200 bg-white text-gray-700 hover:border-gray-400'
+                        } ${variant.in_stock || isCurrent ? '' : 'opacity-50'}`}
+                      >
+                        {variant.variant_label ?? variant.name}
+                      </Link>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
 
             <div className="flex items-baseline gap-3 mb-6">
               <span className="font-bold text-3xl text-gray-900">{formatZar(price)}</span>

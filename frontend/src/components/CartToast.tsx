@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check } from 'lucide-react'
+import { Check } from '@/components/icons'
 import Link from 'next/link'
 import { onCartAdded, type CartAddedEvent } from '@/lib/cart-events'
 
@@ -42,7 +42,7 @@ export default function CartToast() {
             animate={{ y: 0, opacity: 1, x: '-50%' }}
             exit={{ y: 40, opacity: 0, x: '-50%' }}
             transition={{ duration: 0.2 }}
-            className="fixed bottom-6 left-1/2 z-[60] flex items-center gap-3 bg-gray-900 text-white pl-3 pr-2 py-2 rounded-lg shadow-lg text-sm whitespace-nowrap max-w-[calc(100vw-2rem)]"
+            className="fixed bottom-20 sm:bottom-6 left-1/2 z-[60] flex items-center gap-3 bg-gray-900 text-white pl-3 pr-2 py-2 rounded-lg shadow-lg text-sm whitespace-nowrap max-w-[calc(100vw-2rem)]"
           >
             <span className="flex items-center justify-center w-6 h-6 rounded-full bg-success text-white shrink-0" aria-hidden="true">
               <Check size={14} strokeWidth={2.5} />

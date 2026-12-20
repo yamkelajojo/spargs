@@ -519,7 +519,7 @@ test('tone map has no fuel prepayment language', () => {
 
 test('all seven brand states have morph targets', () => {
   const morphs = source('brand/morphs.ts');
-  for (const state of ['idle', 'nxiba', 'fuel', 'express', 'loading', 'success', 'error']) {
+  for (const state of ['idle', 'nxiba', 'fuel', 'loading', 'success', 'error']) {
     assert.match(morphs, new RegExp(`\\b${state}\\s*:`), `missing ${state}`);
   }
 });
@@ -552,7 +552,7 @@ Create `brand/tokens.ts` from `spargs-logo-library-two/src/brand/tokens.ts` with
 - Keep `brandTokens.colors` with these exact keys and double-quoted hex values (the CSS generator regex depends on them): `primary`, `midnight`, `orange`, `orangeHighlight`, `paper`, `powder`, `paleBlue`, `mist`, `darkSurface`, `success`, `warning` (new, `"#B45309"`), and `error`, plus the library's `white`, `ink`, `disabled`, and `successBright`.
 - Keep `SpargsTheme`, `SpargsVariant`, `themeColors`, `variantLabels`.
 - Remove `brandTokens.glass`, `brandTokens.pbr`, `brandTokens.safeZones`, `GLASS_MATERIAL_PRESETS`, `GlassMaterialPreset`, and `GlassPresetConfig` (3D/glass studio is out of scope).
-- Keep `RetailContextKey` and `toneMap`, but rewrite the `fuel` entries so fuel is information plus Express pump collection, never prepayment. For example:
+- Keep `RetailContextKey` and `toneMap`, but rewrite the `fuel` entries so fuel provides information only, never prepayment. For example:
 ```ts
 fuel: {
   title: "Connecting to Spargs Fuel…",
@@ -563,18 +563,18 @@ and for `empty`:
 ```ts
 fuel: {
   title: "No fuel prices published yet.",
-  subtitle: "Check the forecourt board or order Express items for the pump.",
-  cta: "Shop Express",
+  subtitle: "Check the forecourt board for current prices.",
+  cta: "View Fuel",
 },
 ```
-- Success fuel copy must not claim a pump was authorised; use "Express order ready for pump collection."
+- Success fuel copy must not claim a pump was authorised; use "Fuel prices are available."
 
 - [ ] **Step 6: Create the canonical morph map**
 
 Create `brand/morphs.ts` by porting `spargs-logo-library-two/src/brand/morphTargets.ts`:
-- Export `BrandState` with exactly `idle | nxiba | fuel | express | loading | success | error`.
+- Export `BrandState` with exactly `idle | nxiba | sella | fuel | loading | success | error`.
 - Export `MorphConfig` with `id`, `label`, `department`, `description`, `commands`, `path`, `barsBehavior`, `barsTargetOpacity`, `duration`, `ease`.
-- Export `MORPH_TARGETS: Record<BrandState, MorphConfig>` using the library's `NXIBA_COMMANDS`, `FUEL_COMMANDS`, `EXPRESS_COMMANDS`, `SUCCESS_COMMANDS` and the master `S_SHAPE`.
+- Export `MORPH_TARGETS: Record<BrandState, MorphConfig>` using the library's `NXIBA_COMMANDS`, `FUEL_COMMANDS`, `SUCCESS_COMMANDS` and the master `S_SHAPE`.
 - Drop the `GlassMaterialPreset` import from the source file.
 - Drop `geometry3DKey`, `glassPreset`, `supports3D`, `anchorCount`, `shapeIndex`, `map`, `type`, `timelineLabel`.
 - Add:
@@ -878,7 +878,7 @@ import Header from '@/components/Header'
 
 export const metadata: Metadata = {
   title: { default: 'Spargs', template: '%s · Spargs' },
-  description: 'Groceries, 24-hour SPAR Express, Nxiba clothing and Spargs Fuel from your local Eastern Cape and KZN stores.',
+  description: 'Groceries, Nxiba clothing and Spargs Fuel from your local Eastern Cape and KZN stores.',
 }
 ```
 Remove the Handlee/Fraunces imports and their `className` variables. Body stays `font-sans ${inter.variable} bg-surface text-foreground`.
@@ -2177,7 +2177,7 @@ Apply these rules across the files above:
 - Store placeholders (Berea/Umbilo/Phoenix): rename to `Spargs Berea`, `Spargs Umbilo`, `Spargs Phoenix`. These remain placeholder locations until the Kokstad store seed lands in Phase 2.
 - Cannabis/membership copy on About, About Contact, Products, Services, Home, Recipes, Footer and AuthRequiredModal: replace with neutral Spargs retail copy, for example:
   - About: "Spargs is a family-owned SPAR retailer serving communities across the Eastern Cape and KZN."
-  - Products: "Browse groceries, household essentials, Nxiba clothing and 24-hour Express favourites."
+  - Products: "Browse groceries, household essentials, Nxiba clothing and daily favourites."
   - Services: "Shop in store, order for delivery, or collect from your nearest Spargs."
   - Auth modal: "Create a free Spargs account or sign in to place your order."
 - Admin/console labels: `Canna Collective` → `Spargs`; `CANNA COLLECTIVE OPS` → `SPARGS OPS`.
@@ -2346,7 +2346,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Spargs',
     short_name: 'Spargs',
-    description: 'Groceries, 24-hour SPAR Express, Nxiba clothing and Spargs Fuel.',
+    description: 'Groceries, Nxiba clothing and Spargs Fuel.',
     start_url: '/',
     display: 'standalone',
     background_color: '#F8FAFC',

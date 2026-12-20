@@ -23,6 +23,7 @@ use App\Services\OrderIntake;
 use App\Services\OrderStateMachine;
 use App\Services\PricingService;
 use App\Services\RiderOrderService;
+use App\Services\StockReservationService;
 use App\Services\StoreFulfillmentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
@@ -49,9 +50,10 @@ class StockManagementTest extends TestCase
         Config::set('dispatch.max_fallback_stores', 10);
 
         $this->riderOrderService = new RiderOrderService(
-            new OrderStateMachine,
+            new OrderStateMachine(new StockReservationService),
             new GamificationService,
-            new OrderClaim(new OrderStateMachine),
+            new OrderClaim(new OrderStateMachine(new StockReservationService), new StockReservationService),
+            new StockReservationService,
         );
 
         $this->customer = User::create([
@@ -370,7 +372,7 @@ class StockManagementTest extends TestCase
         $order = $this->createOrderWithItems(3, 50);
         $rider = $order->rider;
 
-        (new OrderStateMachine)->transition($order, OrderStatus::Cancelled);
+        (new OrderStateMachine(new StockReservationService))->transition($order, OrderStatus::Cancelled);
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Cannot mark items as bought');
@@ -423,7 +425,7 @@ class StockManagementTest extends TestCase
 
         $order = $this->createOrderWithItems(3, 50);
 
-        $stateMachine = new OrderStateMachine;
+        $stateMachine = new OrderStateMachine(new StockReservationService);
         $stateMachine->transition($order, OrderStatus::Cancelled);
 
         $this->storeProduct->refresh();
@@ -434,7 +436,7 @@ class StockManagementTest extends TestCase
     {
         $order = $this->createOrderWithItems(3, 50);
 
-        $stateMachine = new OrderStateMachine;
+        $stateMachine = new OrderStateMachine(new StockReservationService);
         $stateMachine->transition($order, OrderStatus::Cancelled);
 
         $this->storeProduct->refresh();
@@ -455,7 +457,7 @@ class StockManagementTest extends TestCase
         Order::where('id', $order->id)->update(['status' => OrderStatus::Delivered->value]);
 
         try {
-            (new OrderStateMachine)->transition($stale, OrderStatus::Cancelled);
+            (new OrderStateMachine(new StockReservationService))->transition($stale, OrderStatus::Cancelled);
             $this->fail('Expected a concurrent-status InvalidArgumentException');
         } catch (\InvalidArgumentException $e) {
             $this->assertStringContainsString('status changed concurrently', $e->getMessage());
@@ -474,7 +476,7 @@ class StockManagementTest extends TestCase
 
         $order = $this->createOrderWithItems(5, 50);
 
-        $stateMachine = new OrderStateMachine;
+        $stateMachine = new OrderStateMachine(new StockReservationService);
         $stateMachine->transition($order, OrderStatus::Cancelled);
 
         $this->storeProduct->refresh();
@@ -492,7 +494,7 @@ class StockManagementTest extends TestCase
         $this->riderOrderService->markItemsBought($rider, $order->id);
 
         // bought: reserved 7-3=4; cancelling must not release the item again
-        (new OrderStateMachine)->transition($order, OrderStatus::Cancelled);
+        (new OrderStateMachine(new StockReservationService))->transition($order, OrderStatus::Cancelled);
 
         $this->storeProduct->refresh();
         $this->assertSame(4, $this->storeProduct->reserved_quantity);
@@ -510,7 +512,7 @@ class StockManagementTest extends TestCase
         // released by the state machine, not leaked forever.
         $order->status = OrderStatus::OutForDelivery;
         $order->save();
-        (new OrderStateMachine)->transition($order, OrderStatus::Delivered);
+        (new OrderStateMachine(new StockReservationService))->transition($order, OrderStatus::Delivered);
 
         $this->storeProduct->refresh();
         $this->assertSame(0, $this->storeProduct->reserved_quantity);
@@ -524,11 +526,12 @@ class StockManagementTest extends TestCase
 
         $intake = new OrderIntake(
             new PricingService,
-            new OrderStateMachine,
-            new DispatchService(new OrderStateMachine, new DispatchPolicy, new OrderClaim(new OrderStateMachine)),
+            new OrderStateMachine(new StockReservationService),
+            new DispatchService(new OrderStateMachine(new StockReservationService), new DispatchPolicy, new OrderClaim(new OrderStateMachine(new StockReservationService), new StockReservationService)),
             new DispatchPolicy,
             new OrderCartPolicy,
             new StoreFulfillmentService(new DispatchPolicy),
+            new StockReservationService,
         );
 
         $validated = [
@@ -638,11 +641,12 @@ class StockManagementTest extends TestCase
 
         $intake = new OrderIntake(
             new PricingService,
-            new OrderStateMachine,
-            new DispatchService(new OrderStateMachine, new DispatchPolicy, new OrderClaim(new OrderStateMachine)),
+            new OrderStateMachine(new StockReservationService),
+            new DispatchService(new OrderStateMachine(new StockReservationService), new DispatchPolicy, new OrderClaim(new OrderStateMachine(new StockReservationService), new StockReservationService)),
             new DispatchPolicy,
             new OrderCartPolicy,
             new StoreFulfillmentService(new DispatchPolicy),
+            new StockReservationService,
         );
 
         $validated = [

@@ -30,7 +30,7 @@ use App\Models\Product;
 class MediaService
 {
     /** Raster fallback for product imagery. Kept next to the products it stands in for. */
-    public const PRODUCT_PLACEHOLDER = 'products/product-placeholder.webp';
+    public const PRODUCT_PLACEHOLDER = 'products/product-placeholder-v2.webp';
 
     /**
      * Does this stored path resolve to a real file under public/?
@@ -58,6 +58,10 @@ class MediaService
      */
     public function relative(?string $path, ?string $fallback = self::PRODUCT_PLACEHOLDER): ?string
     {
+        // Previously stored placeholder URLs must also use the current artwork.
+        if ($path !== null && preg_match('~(?:^|/)products/product-placeholder(?:-v2)?\.(?:webp|png|svg)(?:[?#].*)?$~i', $path)) {
+            $path = self::PRODUCT_PLACEHOLDER;
+        }
         $candidate = $path;
 
         if ($candidate === null || $candidate === '' || ! $this->exists($candidate)) {

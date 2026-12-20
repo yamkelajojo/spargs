@@ -6,6 +6,8 @@ return [
     'max_fallback_stores' => env('DISPATCH_MAX_FALLBACK', 3),
     'max_attempts' => env('DISPATCH_MAX_ATTEMPTS', 5),
     'delivery_fee' => env('DISPATCH_DELIVERY_FEE', 0),
+    // Orders at or above this subtotal (rands) ship free.
+    'free_delivery_threshold' => env('DISPATCH_FREE_DELIVERY_THRESHOLD', 350),
     'delivery_fee_cents' => env('DISPATCH_DELIVERY_FEE_CENTS', 0),
     // How many active (confirmed/preparing/out_for_delivery) orders one rider
     // may hold at once. 1 = one basket per trip; 0 or negative = unlimited.

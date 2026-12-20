@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\OrderStatus;
+use App\Enums\UserRole;
 use App\Jobs\RetryDispatch;
 use App\Models\Category;
 use App\Models\Order;
@@ -32,7 +33,7 @@ class PickupOrderTest extends TestCase
             'name' => 'Pickup Customer',
             'email' => 'pickup-customer@example.com',
             'password' => Hash::make('password123'),
-            'role' => \App\Enums\UserRole::Customer,
+            'role' => UserRole::Customer,
             'phone' => '+27 73 555 0100',
             'is_active' => true,
         ]);
@@ -61,7 +62,7 @@ class PickupOrderTest extends TestCase
             'name' => 'Pickup Rider',
             'email' => 'pickup-rider@example.com',
             'password' => Hash::make('password123'),
-            'role' => \App\Enums\UserRole::Rider,
+            'role' => UserRole::Rider,
             'phone' => '+27 76 555 0100',
             'is_active' => true,
         ]);
@@ -72,6 +73,7 @@ class PickupOrderTest extends TestCase
             'is_available' => true,
             'vehicle_type' => 'motorbike',
             'max_radius_km' => 50,
+            'approved_at' => now(),
         ]);
     }
 
@@ -196,7 +198,7 @@ class PickupOrderTest extends TestCase
             'name' => 'Pickup Store Owner',
             'email' => 'pickup-owner@example.com',
             'password' => Hash::make('password123'),
-            'role' => \App\Enums\UserRole::StoreOwner,
+            'role' => UserRole::StoreOwner,
             'phone' => '+27 31 203 9012',
             'is_active' => true,
         ]);
@@ -234,7 +236,7 @@ class PickupOrderTest extends TestCase
             'name' => 'Split Store Owner',
             'email' => 'split-owner@example.com',
             'password' => Hash::make('password123'),
-            'role' => \App\Enums\UserRole::StoreOwner,
+            'role' => UserRole::StoreOwner,
             'phone' => '+27 31 000 0001',
             'is_active' => true,
         ]);
@@ -300,7 +302,7 @@ class PickupOrderTest extends TestCase
             'name' => 'Pickup Owner',
             'email' => 'pickup-owner@example.com',
             'password' => Hash::make('password123'),
-            'role' => \App\Enums\UserRole::StoreOwner,
+            'role' => UserRole::StoreOwner,
             'is_active' => true,
         ]);
         Store::where('id', $store->id)->update(['owner_id' => $owner->id]);
@@ -324,6 +326,78 @@ class PickupOrderTest extends TestCase
         $this->assertNull($order->fresh()->rider_id);
     }
 
+    public function test_pickup_stock_is_held_at_placement_and_consumed_on_collection(): void
+    {
+        Queue::fake();
+
+        $store = $this->makeStore();
+        $product = $this->makeProduct();
+        $this->stockAt($store, $product, 5);
+        $customer = $this->makeCustomer();
+        $staff = User::create([
+            'name' => 'Stock Owner',
+            'email' => 'stock-owner@example.com',
+            'password' => Hash::make('password123'),
+            'role' => UserRole::StoreOwner,
+            'is_active' => true,
+        ]);
+        $store->update(['owner_id' => $staff->id]);
+
+        $orderId = $this->actingAs($customer)->postJson('/api/orders', [
+            'items' => [['product_id' => $product->id, 'quantity' => 3]],
+            'fulfilment_method' => 'pickup',
+            'store_id' => $store->id,
+        ])->assertStatus(201)->json('data.id');
+
+        $stock = StoreProduct::where('store_id', $store->id)->where('product_id', $product->id)->first();
+        $this->assertSame(3, $stock->reserved_quantity, 'pickup placement must hold the units');
+        $this->assertSame(5, $stock->stock_quantity);
+        $this->assertNotNull(Order::find($orderId)->items()->first()->store_product_id);
+
+        foreach (['preparing', 'ready', 'delivered'] as $status) {
+            $this->actingAs($staff)
+                ->patchJson("/api/store/orders/{$orderId}/status", ['status' => $status])
+                ->assertStatus(200);
+        }
+
+        $stock->refresh();
+        $this->assertSame(0, $stock->reserved_quantity, 'collection releases the hold');
+        $this->assertSame(2, $stock->stock_quantity, 'collection is the sale');
+        $this->assertNotNull(Order::find($orderId)->items()->first()->bought_at);
+    }
+
+    public function test_cancelling_a_pickup_order_releases_the_held_stock(): void
+    {
+        Queue::fake();
+
+        $store = $this->makeStore();
+        $product = $this->makeProduct();
+        $this->stockAt($store, $product, 5);
+        $customer = $this->makeCustomer();
+        $staff = User::create([
+            'name' => 'Cancel Owner',
+            'email' => 'cancel-owner@example.com',
+            'password' => Hash::make('password123'),
+            'role' => UserRole::StoreOwner,
+            'is_active' => true,
+        ]);
+        $store->update(['owner_id' => $staff->id]);
+
+        $orderId = $this->actingAs($customer)->postJson('/api/orders', [
+            'items' => [['product_id' => $product->id, 'quantity' => 2]],
+            'fulfilment_method' => 'pickup',
+            'store_id' => $store->id,
+        ])->assertStatus(201)->json('data.id');
+
+        $this->actingAs($staff)
+            ->patchJson("/api/store/orders/{$orderId}/status", ['status' => 'cancelled'])
+            ->assertStatus(200);
+
+        $stock = StoreProduct::where('store_id', $store->id)->where('product_id', $product->id)->first();
+        $this->assertSame(0, $stock->reserved_quantity);
+        $this->assertSame(5, $stock->stock_quantity, 'cancelling must not consume stock');
+    }
+
     public function test_pickup_orders_do_not_appear_in_the_store_dispatch_queue(): void
     {
         $store = $this->makeStore();
@@ -334,7 +408,7 @@ class PickupOrderTest extends TestCase
             'name' => 'Pickup Owner 2',
             'email' => 'pickup-owner2@example.com',
             'password' => Hash::make('password123'),
-            'role' => \App\Enums\UserRole::StoreOwner,
+            'role' => UserRole::StoreOwner,
             'is_active' => true,
         ]);
         Store::where('id', $store->id)->update(['owner_id' => $owner->id]);

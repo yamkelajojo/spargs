@@ -14,8 +14,8 @@ import { getApiBaseUrl, markDelivered } from '../../../lib/apiClient';
 import { queryKeys } from '../../../lib/queryKeys';
 import { RiderNavigationScreen } from '../RiderNavigationScreen';
 
-jest.mock('../durbanOfflineMap', () => ({
-  getDurbanOfflineMapStyle: jest.fn(() => Promise.resolve('test://offline-style')),
+jest.mock('../offlineMap', () => ({
+  getOfflineMapStyle: jest.fn(() => Promise.resolve('test://offline-style')),
 }));
 
 const mockGoBack = jest.fn();

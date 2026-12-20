@@ -1,6 +1,8 @@
-import { useEffect, useState, useRef } from 'react';
-import { View, Text, TextInput, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
-import { Store, Lock, CheckCircle2, AlertCircle, MapPin, ShoppingBag } from '../../components/shared/FeatherIcons';
+import { useEffect, useState, useRef, useMemo } from 'react';
+import { View, Text, TextInput, ScrollView, KeyboardAvoidingView, Platform, Linking } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Store, Lock, CheckCircle2, AlertCircle, MapPin, ShoppingBag, Check } from '../../components/shared/AppIcons';
+import { SpargsLogo } from '../../components/brand/SpargsLogo';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../../theme';
@@ -11,19 +13,19 @@ import { useCart } from '../cart/store';
 import { cartRules } from '../cart/model';
 import { useAllProducts } from '../catalog/hooks';
 import { useSession } from '../../stores/session';
-import { placeOrder, validateFulfillment, fetchStores, fetchAddresses, syncCart } from '../../lib/apiClient';
+import { placeOrder, validateFulfillment, validatePromotion, fetchStores, fetchAddresses, fetchPricing, syncCart, createCheckoutPaymentIntent, confirmCheckoutPayment } from '../../lib/apiClient';
 import { ApiError } from '../../lib/api';
-import type { ApiStore, ApiUserAddress } from '../../lib/types';
+import type { ApiPlaceOrderResponse, ApiStore, ApiUserAddress } from '../../lib/types';
 import { getDeliveryCoords } from '../../lib/deliveryCoords';
 import {
   searchAddressSuggestions,
   resolveAddressCoordinates,
+  reverseResolveAddress,
   type AddressSuggestion,
 } from '../../lib/addressSuggestions';
-import { LOCAL_STORES, findNearestLocalStore } from '../../lib/localStores';
 import { formatZar } from '../../lib/currency';
 import { TactilePressable } from '../../components/shared/TactilePressable';
-import { CannaSpinner } from '../../components/shared/CannaSpinner';
+import { SpargsLoadingIndicator } from '../../components/brand/SpargsLoadingIndicator';
 import { EmptyState } from '../../components/shared/EmptyState';
 import { FadeSlideIn } from '../../components/shared/FadeSlideIn';
 import { CrashCascadeIn } from '../../components/shared/CrashCascadeIn';
@@ -42,7 +44,7 @@ import { canSubmit } from './model';
 import { trackCheckout } from '../../services/trackingService';
 import { useTopSafeArea } from '../../components/shared/ScreenHeader';
 
-type PaymentMethod = 'cash_on_delivery';
+type PaymentMethod = 'cash_on_delivery' | 'card';
 
 interface FulfillmentStoreInfo {
   id: number;
@@ -56,26 +58,60 @@ interface FulfillmentStoreInfo {
 export function CheckoutScreen() {
   const theme = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const items = useCart((s) => s.items);
+  const allItems = useCart((s) => s.items);
+  const removeCartItem = useCart((s) => s.remove);
+  const { data: catalogue = [], isLoading: catalogueLoading } = useAllProducts({});
+  const [selectedGroup, setSelectedGroup] = useState<'main' | 'nxiba'>('main');
+  const isNxiba = (id: string) => catalogue.find(p => p.id === Number(id))?.department === 'nxiba';
+  const hasNxiba = allItems.some(i => isNxiba(i.productId));
+  const hasMain = allItems.some(i => !isNxiba(i.productId));
+  const group = hasNxiba && !hasMain ? 'nxiba' : !hasNxiba ? 'main' : selectedGroup;
+  const items = useMemo(() => allItems.filter(i =>
+    (catalogue.find(p => p.id === Number(i.productId))?.department === 'nxiba') === (group === 'nxiba')
+  ), [allItems, catalogue, group]);
   const clearCart = useCart((s) => s.clear);
   const status = useSession((s) => s.status);
   const toast = useToast();
   const topInset = useTopSafeArea(semanticSpacing.sm);
+  const insets = useSafeAreaInsets();
+  // Checkout opens as a modal. On iOS that is a page sheet which already starts
+  // below the status bar, so adding the full safe-area inset would leave a big
+  // empty band at the top; Android modals are full-screen and do need it.
+  const sheetTopInset = Platform.OS === 'ios' ? semanticSpacing.sm : topInset;
 
   const [address, setAddress] = useState('');
   const [selectedSuggestionCoords, setSelectedSuggestionCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [notes, setNotes] = useState('');
-  const [paymentMethod] = useState<PaymentMethod>('cash_on_delivery');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash_on_delivery');
+  const [pendingCardOrder, setPendingCardOrder] = useState<ApiPlaceOrderResponse | null>(null);
+  const paymentKeyRef = useRef<string | null>(null);
   const [usedFallbackLocation, setUsedFallbackLocation] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fulfillmentStore, setFulfillmentStore] = useState<FulfillmentStoreInfo | null>(null);
   const [fulfillmentError, setFulfillmentError] = useState<string | null>(null);
   const [validatingFulfillment, setValidatingFulfillment] = useState(false);
+  const [promoInput, setPromoInput] = useState('');
+  const [promo, setPromo] = useState<{ code: string; discountCents: number; subtotalCents: number } | null>(null);
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [promoLoading, setPromoLoading] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // One key per checkout attempt: a timeout retry or double tap must replay
+  // the order the API already created instead of placing a duplicate.
+  const checkoutKeyRef = useRef<string | null>(null);
+  const idempotencyKey = () =>
+    checkoutKeyRef.current ??
+    (checkoutKeyRef.current = `${Date.now()}-${Math.random().toString(36).slice(2)}-${items.length}`);
 
   const [fulfilment, setFulfilment] = useState<'delivery' | 'pickup'>('delivery');
+  // Server-owned delivery pricing; the constants stand in until it arrives.
+  const [deliveryPricing, setDeliveryPricing] = useState({
+    feeCents: EST_DELIVERY_FEE_CENTS,
+    thresholdCents: FREE_DELIVERY_THRESHOLD_CENTS,
+  });
   const [stores, setStores] = useState<ApiStore[]>([]);
   const [selectedStoreId, setSelectedStoreId] = useState<number | null>(null);
   const [savedAddresses, setSavedAddresses] = useState<ApiUserAddress[]>([]);
@@ -87,21 +123,24 @@ export function CheckoutScreen() {
       .then((all) => {
         if (cancelled) return;
         const active = all.filter((x) => x.is_active);
-        // Merge API stores with local fallback stores so customers outside
-        // Durban can still select a fulfillment location.
-        const merged = [...active, ...LOCAL_STORES];
-        // Deduplicate by slug (local stores may overlap with API stores).
-        const seen = new Set<string>();
-        const unique = merged.filter((s) => {
-          if (seen.has(s.slug)) return false;
-          seen.add(s.slug);
-          return true;
-        });
-        setStores(unique);
-        setSelectedStoreId((current) => current ?? unique[0]?.id ?? null);
+        // The backend is the only source of fulfilment stores: a bundled
+        // fallback catalog would hand out IDs the API cannot resolve.
+        setStores(active);
+        setSelectedStoreId((current) => current ?? active[0]?.id ?? null);
       })
       .catch(() => {
         if (!cancelled) setStores([]);
+      });
+    void fetchPricing()
+      .then((pricing) => {
+        if (cancelled) return;
+        setDeliveryPricing({
+          feeCents: pricing.delivery_fee_cents,
+          thresholdCents: pricing.free_delivery_threshold_cents,
+        });
+      })
+      .catch(() => {
+        // Keep the build-time constants: a pricing hiccup must not block checkout.
       });
     void fetchAddresses()
       .then((list) => {
@@ -119,36 +158,81 @@ export function CheckoutScreen() {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    void getDeliveryCoords()
-      .then((coords) => {
-        if (!cancelled) setUsedFallbackLocation(coords.usedFallback);
-      })
-      .catch(() => {
-        if (!cancelled) setUsedFallbackLocation(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    if (group === 'nxiba') setFulfilment('pickup');
+    else setFulfilment('delivery');
+  }, [group]);
 
-  const { data: products = [] } = useAllProducts({ storeId: undefined });
+  const eligibleStores = group === 'nxiba' ? stores.filter(store =>
+    store.services?.includes('nxiba') && items.every(item =>
+      catalogue.find(p => p.id === Number(item.productId))?.stores.some(s =>
+        s.id === store.id && s.isAvailable && s.stockQuantity >= item.quantity
+      )
+    )
+  ) : stores;
+  useEffect(() => {
+    if (group === 'nxiba' && !eligibleStores.some(s => s.id === selectedStoreId)) {
+      setSelectedStoreId(eligibleStores[0]?.id ?? null);
+    }
+  }, [group, fulfilment, selectedStoreId, eligibleStores]);
+
+  const isPickup = fulfilment === 'pickup' || group === 'nxiba';
+
+  // Price the cart in the context of the store that will actually fulfil it:
+  // store-owned specials only apply at their own store, so pricing without a
+  // store could advertise a deal the placed order will not get.
+  const pricingStoreId = isPickup ? selectedStoreId : fulfillmentStore?.id ?? null;
+  const { data: products = [], isLoading: pricingLoading } = useAllProducts({ storeId: pricingStoreId ?? undefined });
   const priceOf = (id: string) => products.find((p) => p.id === Number(id))?.effectivePriceCents ?? 0;
   const subtotal = cartRules.subtotalCents(items, priceOf);
-  const deliveryFeeCents = subtotal >= FREE_DELIVERY_THRESHOLD_CENTS ? 0 : EST_DELIVERY_FEE_CENTS;
-  const deliveryProgress = subtotal > 0 ? Math.min(subtotal / FREE_DELIVERY_THRESHOLD_CENTS, 1) : 0;
-  const total = subtotal + deliveryFeeCents;
+  // Sella alcohol is 18+: checkout must confirm age, and the API re-checks.
+  const hasAgeRestricted = items.some(
+    (i) => products.find((p) => p.id === Number(i.productId))?.ageRestricted === true,
+  );
+  const agePayload = hasAgeRestricted ? { age_confirmed: ageConfirmed } : {};
+  const deliveryFeeCents = subtotal >= deliveryPricing.thresholdCents ? 0 : deliveryPricing.feeCents;
+  const deliveryProgress = subtotal > 0 ? Math.min(subtotal / deliveryPricing.thresholdCents, 1) : 0;
+  const discountCents = promo?.discountCents ?? 0;
+  const total = Math.max(0, subtotal + (isPickup ? 0 : deliveryFeeCents) - discountCents);
+
+  // A quote is only valid for the subtotal it was computed against; editing the
+  // cart invalidates it rather than showing a discount the order will not get.
+  useEffect(() => {
+    if (promo && promo.subtotalCents !== subtotal) setPromo(null);
+  }, [promo, subtotal]);
+
+  const applyPromotion = async () => {
+    const code = promoInput.trim();
+    if (!code) return;
+    setPromoLoading(true);
+    setPromoError(null);
+    try {
+      const quote = await validatePromotion({ code, subtotal_cents: subtotal });
+      setPromo({ code: quote.code, discountCents: quote.discount_cents, subtotalCents: subtotal });
+      setPromoInput('');
+      haptic.success();
+    } catch (e) {
+      setPromo(null);
+      const reason = e instanceof ApiError ? (e.payload as { error?: string } | null)?.error : null;
+      setPromoError(reason ?? (e instanceof Error ? e.message : 'Could not apply that code.'));
+      haptic.warning();
+    } finally {
+      setPromoLoading(false);
+    }
+  };
   const addressSuggestions: AddressSuggestion[] = showSuggestions ? searchAddressSuggestions(address, 5) : [];
-  const selectedStore = stores.find((x) => x.id === selectedStoreId) ?? null;
-  const isPickup = fulfilment === 'pickup';
+  const selectedStore = eligibleStores.find((x) => x.id === selectedStoreId) ?? null;
   const usingSavedAddress = !isPickup && selectedAddressId !== 'new' && savedAddresses.some((a) => a.id === selectedAddressId);
   const activeSavedAddress = usingSavedAddress ? savedAddresses.find((a) => a.id === selectedAddressId) ?? null : null;
   const effectiveAddressForValidation = activeSavedAddress?.address ?? address;
-  const canSubmitOrder = isPickup
+  const pinForNewAddress = isPickup || usingSavedAddress
+    ? null
+    : selectedSuggestionCoords ?? resolveAddressCoordinates(address);
+  const canSubmitBase = isPickup
     ? canSubmit({
         itemCount: items.length,
         subtotalCents: subtotal,
-        address: selectedStoreId != null ? 'ok' : '',
+        address: '',
+        pickup: true,
         authenticated: status === 'authenticated',
         storeSelected: true,
         submitting,
@@ -165,6 +249,9 @@ export function CheckoutScreen() {
         validatingFulfillment,
         fulfillmentValid: fulfillmentStore != null && fulfillmentError == null,
       });
+  const canSubmitOrder = pendingCardOrder != null
+    ? status === 'authenticated' && !submitting
+    : !catalogueLoading && canSubmitBase && (!hasAgeRestricted || ageConfirmed);
 
   useEffect(() => {
     if (items.length === 0 || fulfilment === 'pickup') {
@@ -187,12 +274,13 @@ export function CheckoutScreen() {
             coords = selectedSuggestionCoords;
           }
           if (!coords) {
-            const gps = await getDeliveryCoords();
-            if (gps.usedFallback && address.trim().length > 0) {
-              coords = resolveAddressCoordinates(address);
-            } else {
-              coords = { latitude: gps.latitude, longitude: gps.longitude };
+            const resolved = resolveAddressCoordinates(address);
+            if (!resolved) {
+              setFulfillmentStore(null);
+              setFulfillmentError('Choose a Kokstad suggestion or use your current location.');
+              return;
             }
+            coords = resolved;
           }
           if (cancelled) return;
           const result = await validateFulfillment({
@@ -211,23 +299,8 @@ export function CheckoutScreen() {
                 delivery_radius_km: result.store.delivery_radius_km,
               });
             } else {
-              // Local fallback: check against bundled store catalog when the
-              // backend doesn't know about stores outside Durban.
-              const local = findNearestLocalStore(coords.latitude, coords.longitude);
-              if (local && local.store.latitude != null && local.store.longitude != null) {
-                setFulfillmentStore({
-                  id: local.store.id,
-                  name: local.store.name,
-                  slug: local.store.slug,
-                  latitude: local.store.latitude,
-                  longitude: local.store.longitude,
-                  delivery_radius_km: local.store.delivery_radius_km,
-                });
-                setFulfillmentError(null);
-              } else {
-                setFulfillmentStore(null);
-                setFulfillmentError(result.reason || 'Cannot fulfill order from any store');
-              }
+              setFulfillmentStore(null);
+              setFulfillmentError(result.reason || 'Cannot fulfill order from any store');
             }
           }
         } catch (error) {
@@ -253,7 +326,7 @@ export function CheckoutScreen() {
       cancelled = true;
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [items, address, selectedSuggestionCoords, fulfilment, usingSavedAddress, savedAddresses, selectedAddressId]);
+  }, [items, address, selectedSuggestionCoords, fulfilment, usingSavedAddress, savedAddresses, selectedAddressId ]);
 
   const submit = async () => {
     if (!canSubmitOrder) {
@@ -265,25 +338,35 @@ export function CheckoutScreen() {
       setError('Please sign in to place an order.');
       return;
     }
-    if (!isPickup && (fulfillmentError || !fulfillmentStore)) {
+    if (!pendingCardOrder && !isPickup && (fulfillmentError || !fulfillmentStore)) {
       setError('Cannot place order: fulfillment validation failed. Please check your address.');
       return;
     }
-    if (isPickup && selectedStoreId == null) {
+    if (!pendingCardOrder && isPickup && selectedStoreId == null) {
       setError('Please choose a store to collect from.');
+      return;
+    }
+    if (!pendingCardOrder && !isPickup && !usingSavedAddress && !pinForNewAddress) {
+      setError('Choose a Kokstad suggestion or use your current location.');
       return;
     }
     setSubmitting(true);
     setError(null);
     try {
-      let res;
-      if (isPickup) {
+      let res = pendingCardOrder;
+      if (res) {
+        // A payment retry belongs to the existing order.
+      } else if (isPickup) {
         res = await placeOrder({
           items: items.map((i) => ({ product_id: Number(i.productId), quantity: i.quantity })),
           fulfilment_method: 'pickup',
+          ...(group === 'nxiba' ? { service: 'nxiba' as const } : {}),
           store_id: selectedStoreId!,
           delivery_notes: notes.trim() || undefined,
           payment_method: paymentMethod,
+          promotion_code: promo?.code,
+          idempotency_key: idempotencyKey(),
+          ...agePayload,
         });
       } else {
         const saved = savedAddresses.find((a) => a.id === selectedAddressId);
@@ -296,40 +379,43 @@ export function CheckoutScreen() {
             delivery_longitude: Number(saved.longitude),
             delivery_notes: notes.trim() || undefined,
             payment_method: paymentMethod,
+            promotion_code: promo?.code,
+            idempotency_key: idempotencyKey(),
+            ...agePayload,
           });
         } else {
-          let finalLat: number;
-          let finalLng: number;
-          if (selectedSuggestionCoords) {
-            finalLat = selectedSuggestionCoords.latitude;
-            finalLng = selectedSuggestionCoords.longitude;
-            setUsedFallbackLocation(false);
-          } else {
-            const coords = await getDeliveryCoords();
-            setUsedFallbackLocation(coords.usedFallback);
-            if (coords.usedFallback && address.trim().length > 0) {
-              const resolved = resolveAddressCoordinates(address);
-              finalLat = resolved.latitude;
-              finalLng = resolved.longitude;
-            } else {
-              finalLat = coords.latitude;
-              finalLng = coords.longitude;
-            }
-          }
           res = await placeOrder({
             items: items.map((i) => ({ product_id: Number(i.productId), quantity: i.quantity })),
             fulfilment_method: 'delivery',
             delivery_address: address.trim(),
-            delivery_latitude: finalLat,
-            delivery_longitude: finalLng,
+            delivery_latitude: pinForNewAddress!.latitude,
+            delivery_longitude: pinForNewAddress!.longitude,
             delivery_notes: notes.trim() || undefined,
             payment_method: paymentMethod,
+            promotion_code: promo?.code,
+            idempotency_key: idempotencyKey(),
+            ...agePayload,
           });
         }
       }
+      if (paymentMethod === 'card') {
+        setPendingCardOrder(res);
+        paymentKeyRef.current ??= `mobile-pay-${res.data.id}-${Date.now()}`;
+        const intent = await createCheckoutPaymentIntent(res.data.id, paymentKeyRef.current);
+        const confirmation = await confirmCheckoutPayment(intent.data.provider_intent_id, intent.data.client_secret);
+        if (confirmation.data.status !== 'succeeded') {
+          paymentKeyRef.current = null;
+          setError(confirmation.data.last_error ?? 'Card payment could not be completed. Please retry.');
+          return;
+        }
+      }
+      setPendingCardOrder(null);
+      paymentKeyRef.current = null;
+      checkoutKeyRef.current = null;
       const shouldClear = res.dispatch?.status !== 'retrying' && res.dispatch?.status !== 'cancelled';
       if (shouldClear) {
-        clearCart();
+        if (items.length === allItems.length) clearCart();
+        else items.forEach(item => removeCartItem(item.productId, item.storeProductId));
         // Also clear the server-side cart so items don't reappear on next login/sync.
         // The server sums quantities on cart sync, so without this the same items
         // would be restored (and doubled) every time the user logs in.
@@ -348,6 +434,23 @@ export function CheckoutScreen() {
     }
   };
 
+  const useCurrentLocation = async () => {
+    setLocating(true);
+    setError(null);
+    try {
+      const fix = await getDeliveryCoords();
+      const resolved = reverseResolveAddress(fix.latitude, fix.longitude);
+      setAddress(resolved.address);
+      setSelectedSuggestionCoords({ latitude: resolved.latitude, longitude: resolved.longitude });
+      setUsedFallbackLocation(fix.usedFallback);
+      setShowSuggestions(false);
+    } catch {
+      setError('Could not get your location. Choose a Kokstad suggestion instead.');
+    } finally {
+      setLocating(false);
+    }
+  };
+
   const row = (label: string, value: string, strong = false) => (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
       <Text style={{ color: theme.colors.text.secondary, fontSize: 13 }}>{label}</Text>
@@ -357,7 +460,7 @@ export function CheckoutScreen() {
 
   if (items.length === 0) {
     return (
-      <View style={{ flex: 1, backgroundColor: theme.colors.background.primary, paddingTop: topInset }}>
+      <View style={{ flex: 1, backgroundColor: theme.colors.background.primary, paddingTop: sheetTopInset }}>
         <FadeSlideIn delay={60} distance={12}>
           <Text style={{ paddingHorizontal: semanticSpacing.screenPadding, fontSize: 28, fontWeight: '800', letterSpacing: -0.5, color: theme.colors.text.primary }}>{copy.checkout.title}</Text>
         </FadeSlideIn>
@@ -370,15 +473,29 @@ export function CheckoutScreen() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: theme.colors.background.primary }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ paddingBottom: 160 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <FadeSlideIn delay={60} distance={12}>
-          <View style={{ paddingTop: topInset, paddingHorizontal: semanticSpacing.screenPadding, paddingBottom: 12 }}>
+          <View style={{ paddingTop: sheetTopInset, paddingHorizontal: semanticSpacing.screenPadding, paddingBottom: 12 }}>
             <Text style={{ fontSize: 28, fontWeight: '800', letterSpacing: -0.5, color: theme.colors.text.primary }}>{copy.checkout.title}</Text>
           </View>
         </FadeSlideIn>
 
         <View style={{ paddingHorizontal: semanticSpacing.screenPadding, gap: 14 }}>
+          {hasMain && hasNxiba && (
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              {(['main', 'nxiba'] as const).map(g => (
+                <TactilePressable key={g} disabled={pendingCardOrder != null} onPress={() => setSelectedGroup(g)}
+                  accessibilityRole="radio" accessibilityState={{ checked: group === g }} haptic="selection"
+                  style={{ padding: 10, borderRadius: 12, backgroundColor: group === g ? theme.colors.surface.elevated : theme.colors.surface.primary }}>
+                  <Text style={{ color: theme.colors.text.primary }}>{g === 'main' ? 'Spargs basket' : 'Nxiba basket'}</Text>
+                </TactilePressable>
+              ))}
+            </View>
+          )}
+          {group === 'nxiba' && <Text style={{ color: theme.colors.text.secondary }}>Nxiba orders are collected from a store with all your selected items.</Text>}
           <FadeSlideIn delay={100} distance={10}>
             <View style={{ flexDirection: 'row', backgroundColor: theme.colors.surface.elevated, borderRadius: 999, padding: 3, gap: 3, borderWidth: 1, borderColor: theme.colors.border.subtle }}>
-              {([
+              {(group === 'nxiba' ? [
+                { key: 'pickup', label: 'Pickup', icon: ShoppingBag },
+              ] as const : [
                 { key: 'delivery', label: 'Deliver', icon: MapPin },
                 { key: 'pickup', label: 'Pickup', icon: ShoppingBag },
               ] as const).map((opt) => {
@@ -408,7 +525,7 @@ export function CheckoutScreen() {
                       shadowRadius: 3,
                     }}
                   >
-                    <Icon size={14} color={active ? brand.orange : theme.colors.text.secondary} strokeWidth={active ? 2.2 : 1.8} />
+                    <Icon size={14} color={active ? theme.colors.accent.foreground : theme.colors.text.secondary} strokeWidth={active ? 2.2 : 1.8} />
                     <Text style={{ fontWeight: active ? fontWeight.bold : fontWeight.semibold, fontSize: 12, letterSpacing: 0.2, color: active ? theme.colors.text.primary : theme.colors.text.secondary }}>{opt.label}</Text>
                   </TactilePressable>
                 );
@@ -420,10 +537,10 @@ export function CheckoutScreen() {
             <FadeSlideIn delay={140} distance={10}>
               <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: semanticRadius.card, padding: 14, gap: 10, borderWidth: 1, borderColor: theme.colors.border.subtle, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8, elevation: 1 }}>
                 <Text style={{ fontWeight: fontWeight.bold, color: theme.colors.text.primary, letterSpacing: -0.2, fontSize: 13 }}>Collect from</Text>
-                {stores.length === 0 ? (
-                  <Text style={{ color: theme.colors.text.secondary, fontSize: 12, lineHeight: 16 }}>No stores are open for collection right now — please try delivery.</Text>
+                {eligibleStores.length === 0 ? (
+                  <Text style={{ color: theme.colors.text.secondary, fontSize: 12, lineHeight: 16 }}>No stores are available for this collection right now.</Text>
                 ) : (
-                  stores.map((storeOpt, idx) => {
+                  eligibleStores.map((storeOpt, idx) => {
                     const active = storeOpt.id === selectedStoreId;
                     return (
                       <CrashCascadeIn key={storeOpt.id} index={idx}>
@@ -439,11 +556,11 @@ export function CheckoutScreen() {
                             padding: 12,
                             borderRadius: 12,
                             borderWidth: 1,
-                            borderColor: active ? brand.orange : theme.colors.border.subtle,
-                            backgroundColor: active ? brand.orange + '08' : theme.colors.surface.primary,
+                            borderColor: active ? theme.colors.accent.primary : theme.colors.border.subtle,
+                            backgroundColor: active ? theme.colors.accent.soft : theme.colors.surface.primary,
                           }}
                         >
-                          {active ? <CheckCircle2 size={16} color={brand.orange} strokeWidth={2.2} /> : <Store size={16} color={theme.colors.text.secondary} />}
+                          {active ? <CheckCircle2 size={16} color={theme.colors.accent.foreground} strokeWidth={2.2} /> : <Store size={16} color={theme.colors.text.secondary} />}
                           <View style={{ flex: 1 }}>
                             <Text style={{ fontWeight: fontWeight.semibold, color: theme.colors.text.primary, fontSize: 13, letterSpacing: -0.1 }}>{storeOpt.name}</Text>
                             <Text style={{ color: theme.colors.text.secondary, fontSize: 11, marginTop: 2 }}>{storeOpt.address}</Text>
@@ -483,8 +600,8 @@ export function CheckoutScreen() {
             <FadeSlideIn delay={160} distance={8}>
               <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: semanticRadius.card, padding: 14, gap: 8, borderWidth: 1, borderColor: theme.colors.border.subtle, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 4 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: brand.orange + '15', alignItems: 'center', justifyContent: 'center' }}>
-                    <MapPin size={12} color={brand.orange} strokeWidth={2.2} />
+                  <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: theme.colors.accent.soft, alignItems: 'center', justifyContent: 'center' }}>
+                    <MapPin size={12} color={theme.colors.accent.foreground} strokeWidth={2.2} />
                   </View>
                   <Text style={{ color: theme.colors.text.secondary, fontSize: 12, flex: 1, lineHeight: 16 }}>
                     Fulfilled from <Text style={{ fontWeight: '700', color: theme.colors.text.primary }}>{fulfillmentStore.name}</Text>
@@ -514,11 +631,11 @@ export function CheckoutScreen() {
                           padding: 12,
                           borderRadius: 12,
                           borderWidth: 1,
-                          borderColor: active ? brand.orange : theme.colors.border.subtle,
-                          backgroundColor: active ? brand.orange + '08' : 'transparent',
+                          borderColor: active ? theme.colors.accent.primary : theme.colors.border.subtle,
+                          backgroundColor: active ? theme.colors.accent.soft : 'transparent',
                         }}
                       >
-                        {active ? <CheckCircle2 size={16} color={brand.orange} /> : <MapPin size={16} color={theme.colors.text.secondary} />}
+                        {active ? <CheckCircle2 size={16} color={theme.colors.accent.foreground} /> : <MapPin size={16} color={theme.colors.text.secondary} />}
                         <View style={{ flex: 1 }}>
                           <Text style={{ fontWeight: '600', color: theme.colors.text.primary, fontSize: 12 }}>{savedOpt.label}{savedOpt.is_default ? ' · Default' : ''}</Text>
                           <Text numberOfLines={1} style={{ color: theme.colors.text.secondary, fontSize: 11, marginTop: 2 }}>{savedOpt.address}</Text>
@@ -539,10 +656,10 @@ export function CheckoutScreen() {
                     padding: 12,
                     borderRadius: 12,
                     borderWidth: 1,
-                    borderColor: selectedAddressId === 'new' ? brand.orange : theme.colors.border.subtle,
+                    borderColor: selectedAddressId === 'new' ? theme.colors.accent.primary : theme.colors.border.subtle,
                   }}
                 >
-                  <MapPin size={16} color={selectedAddressId === 'new' ? brand.orange : theme.colors.text.secondary} />
+                  <MapPin size={16} color={selectedAddressId === 'new' ? theme.colors.accent.foreground : theme.colors.text.secondary} />
                   <Text style={{ fontWeight: '600', color: theme.colors.text.primary, fontSize: 12 }}>Enter a new address</Text>
                 </TactilePressable>
               </View>
@@ -576,6 +693,23 @@ export function CheckoutScreen() {
                   textAlignVertical: 'top',
                 }}
               />
+              <TactilePressable
+                onPress={() => void useCurrentLocation()}
+                disabled={locating}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                  alignSelf: 'flex-start',
+                  paddingVertical: 6,
+                  opacity: locating ? 0.6 : 1,
+                }}
+              >
+                <MapPin size={14} color={theme.colors.accent.foreground} />
+                <Text style={{ color: theme.colors.accent.foreground, fontWeight: '600', fontSize: 11 }}>
+                  {locating ? 'Locating…' : 'Use my current location'}
+                </Text>
+              </TactilePressable>
               {showSuggestions && addressSuggestions.length > 0 && (
                 <View
                   style={{
@@ -623,7 +757,7 @@ export function CheckoutScreen() {
                         borderTopColor: theme.colors.border.subtle,
                       }}
                     >
-                      <MapPin size={14} color={brand.orange} />
+                      <MapPin size={14} color={theme.colors.accent.foreground} />
                       <View style={{ flex: 1 }}>
                         <Text style={{ fontSize: 12, fontWeight: '600', color: theme.colors.text.primary }}>
                           {suggestion.label}
@@ -634,6 +768,16 @@ export function CheckoutScreen() {
                       </View>
                     </TactilePressable>
                   ))}
+                  <Text
+                    style={{
+                      paddingHorizontal: 12,
+                      paddingVertical: 8,
+                      fontSize: 10,
+                      color: theme.colors.text.tertiary,
+                    }}
+                  >
+                    Map data <Text accessibilityRole="link" onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')} style={{ textDecorationLine: 'underline' }}>© OpenStreetMap contributors</Text>, ODbL 1.0
+                  </Text>
                 </View>
               )}
             </View>
@@ -668,34 +812,69 @@ export function CheckoutScreen() {
           <FadeSlideIn delay={240} distance={8}>
             <View style={{ gap: 8 }}>
               <Text style={{ fontWeight: '600', color: theme.colors.text.primary, fontSize: 11, letterSpacing: 0.5, textTransform: 'uppercase' }}>{copy.checkout.paymentMethod}</Text>
-              <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: 12, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: brand.orange, shadowColor: brand.orange, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 6 }}>
-                <CheckCircle2 size={18} color={brand.orange} strokeWidth={2.2} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ fontWeight: '600', color: theme.colors.text.primary, fontSize: 13 }}>{copy.checkout.cashOnDelivery}</Text>
-                  <Text style={{ color: theme.colors.text.secondary, fontSize: 11 }}>{copy.checkout.cashOnDeliveryNote}</Text>
-                </View>
-              </View>
+              {(['cash_on_delivery', 'card'] as const).map((method) => (
+                <TactilePressable key={method} haptic="selection" accessibilityRole="radio"
+                  accessibilityState={{ checked: paymentMethod === method, disabled: pendingCardOrder != null }}
+                  disabled={pendingCardOrder != null} onPress={() => setPaymentMethod(method)}
+                  style={{ backgroundColor: theme.colors.surface.primary, borderRadius: 12, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: paymentMethod === method ? theme.colors.accent.primary : theme.colors.border.subtle }}>
+                  {paymentMethod === method ? <CheckCircle2 size={18} color={theme.colors.accent.foreground} strokeWidth={2.2} /> : null}
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={{ fontWeight: '600', color: theme.colors.text.primary, fontSize: 13 }}>{method === 'card' ? 'Card (simulated)' : copy.checkout.cashOnDelivery}</Text>
+                    <Text style={{ color: theme.colors.text.secondary, fontSize: 11 }}>{method === 'card' ? 'Test payment only. No card details or charges.' : copy.checkout.cashOnDeliveryNote}</Text>
+                  </View>
+                </TactilePressable>
+              ))}
             </View>
           </FadeSlideIn>
+
+          {hasAgeRestricted && (
+            <FadeSlideIn delay={250} distance={8}>
+              <TactilePressable
+                haptic="selection"
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: ageConfirmed }}
+                accessibilityLabel="Confirm you are 18 or older"
+                onPress={() => setAgeConfirmed((v) => !v)}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 10,
+                  backgroundColor: theme.colors.surface.primary,
+                  borderRadius: 12,
+                  padding: 14,
+                  borderWidth: 1,
+                  borderColor: ageConfirmed ? theme.colors.accent.primary : theme.colors.border.subtle,
+                }}
+              >
+                <View style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: ageConfirmed ? theme.colors.accent.primary : theme.colors.border.default, backgroundColor: ageConfirmed ? theme.colors.accent.primary : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                  {ageConfirmed ? <Check size={13} color={theme.colors.accent.onPrimary} /> : null}
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={{ color: theme.colors.text.primary, fontSize: 13, fontWeight: '600' }}>I am 18 or older</Text>
+                  <Text style={{ color: theme.colors.text.secondary, fontSize: 11, lineHeight: 15 }}>Sella items are age-restricted. Your ID may be checked on delivery.</Text>
+                </View>
+              </TactilePressable>
+            </FadeSlideIn>
+          )}
 
           <FadeSlideIn delay={260} distance={10}>
             <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: semanticRadius.card, padding: 14, gap: 10, borderWidth: 1, borderColor: theme.colors.border.subtle }}>
               <Text style={{ fontWeight: '700', color: theme.colors.text.primary, fontSize: 13, letterSpacing: -0.2 }}>{copy.checkout.summary}</Text>
-              {row(`${cartRules.totalQuantity(items)} items`, formatZar(subtotal))}
+              {row(`${cartRules.totalQuantity(items)} items`, pricingLoading ? '…' : formatZar(subtotal))}
               {isPickup
                 ? row('Pickup', 'Free')
                 : row(
                     copy.checkout.estimatedDelivery,
-                    deliveryFeeCents === 0 ? 'Free' : formatZar(deliveryFeeCents),
+                    pricingLoading ? '…' : deliveryFeeCents === 0 ? 'Free' : formatZar(deliveryFeeCents),
                   )}
-              {!isPickup && subtotal > 0 && (
+              {!isPickup && !pricingLoading && subtotal > 0 && (
                 <View style={{ gap: 4, paddingTop: 2 }}>
                   <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.colors.border.subtle, overflow: 'hidden' }}>
                     <View
                       style={{
                         width: `${deliveryProgress * 100}%`,
                         height: '100%',
-                        backgroundColor: deliveryProgress >= 1 ? brand.success : brand.orange,
+                        backgroundColor: deliveryProgress >= 1 ? brand.success : theme.colors.accent.primary,
                         borderRadius: 2,
                       }}
                     />
@@ -704,16 +883,48 @@ export function CheckoutScreen() {
                     <Text style={{ color: theme.colors.text.tertiary, fontSize: 11 }}>
                       {deliveryProgress >= 1
                         ? '🎉 Free delivery unlocked!'
-                        : `Add ${formatZar(Math.max(0, FREE_DELIVERY_THRESHOLD_CENTS - subtotal))} for free delivery`}
+                        : `Add ${formatZar(Math.max(0, deliveryPricing.thresholdCents - subtotal))} for free delivery`}
                     </Text>
                     <Text style={{ color: theme.colors.text.tertiary, fontSize: 11 }}>
-                      {formatZar(subtotal)} / {formatZar(FREE_DELIVERY_THRESHOLD_CENTS)}
+                      {formatZar(subtotal)} / {formatZar(deliveryPricing.thresholdCents)}
                     </Text>
                   </View>
                 </View>
               )}
               <View style={{ height: 1, backgroundColor: theme.colors.border.subtle, marginVertical: 2 }} />
-              {row(copy.checkout.total, formatZar(isPickup ? subtotal : total), true)}
+              {promo ? (
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text style={{ color: brand.success, fontSize: 12, fontWeight: '600' }}>{`Code ${promo.code}`}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Text style={{ color: brand.success, fontSize: 12, fontWeight: '600' }}>{`-${formatZar(promo.discountCents)}`}</Text>
+                    <TactilePressable onPress={() => setPromo(null)} haptic="selection" accessibilityLabel="Remove promotion code">
+                      <Text style={{ color: theme.colors.text.tertiary, fontSize: 15 }}>×</Text>
+                    </TactilePressable>
+                  </View>
+                </View>
+              ) : (
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <TextInput
+                    value={promoInput}
+                    onChangeText={setPromoInput}
+                    placeholder="Promo code"
+                    autoCapitalize="characters"
+                    autoCorrect={false}
+                    style={{ flex: 1, borderWidth: 1, borderColor: theme.colors.border.subtle, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 12, color: theme.colors.text.primary, backgroundColor: theme.colors.background.primary }}
+                  />
+                  <TactilePressable
+                    onPress={applyPromotion}
+                    haptic="commit"
+                    disabled={promoLoading || promoInput.trim().length === 0}
+                    style={{ backgroundColor: theme.colors.text.primary, borderRadius: 8, paddingHorizontal: 14, justifyContent: 'center', opacity: promoLoading || promoInput.trim().length === 0 ? 0.5 : 1 }}
+                  >
+                    <Text style={{ color: theme.colors.text.inverse, fontSize: 11, fontWeight: '700', textTransform: 'uppercase' }}>{promoLoading ? '…' : 'Apply'}</Text>
+                  </TactilePressable>
+                </View>
+              )}
+              {promoError ? <Text style={{ color: brand.error, fontSize: 11 }}>{promoError}</Text> : null}
+              <View style={{ height: 1, backgroundColor: theme.colors.border.subtle, marginVertical: 2 }} />
+              {row(copy.checkout.total, pricingLoading ? '…' : formatZar(total), true)}
             </View>
           </FadeSlideIn>
 
@@ -733,15 +944,16 @@ export function CheckoutScreen() {
 
           {error != null && (
             <FadeSlideIn delay={0} distance={6}>
-              <View style={{ backgroundColor: '#FEF2F2', borderRadius: 10, padding: 12, borderWidth: 1, borderColor: '#FECACA' }}>
-                <Text style={{ color: '#DC2626', fontSize: 12, lineHeight: 16 }}>{error}</Text>
+              <View style={{ backgroundColor: '#FEF2F2', borderRadius: 10, padding: 12, borderWidth: 1, borderColor: '#FECACA', flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <SpargsLogo variant="monogram-mark" size={24} state="error" decorative />
+                <Text style={{ color: '#DC2626', fontSize: 12, lineHeight: 16, flex: 1 }}>{error}</Text>
               </View>
             </FadeSlideIn>
           )}
         </View>
       </ScrollView>
 
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: semanticSpacing.screenPadding, borderTopWidth: 1, borderTopColor: theme.colors.border.subtle, backgroundColor: theme.colors.background.primary, gap: 8, shadowColor: '#000', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 8 }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: semanticSpacing.screenPadding, paddingBottom: Math.max(insets.bottom, semanticSpacing.screenPadding), borderTopWidth: 1, borderTopColor: theme.colors.border.subtle, backgroundColor: theme.colors.background.primary, gap: 8, shadowColor: '#000', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 8 }}>
         <TactilePressable
           onPress={submit}
           haptic="commit"
@@ -761,18 +973,14 @@ export function CheckoutScreen() {
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             {submitting && (
-              <CannaSpinner
-                size={16}
-                tone={theme.name === 'dark' ? 'dark' : 'light'}
-                decorative
-              />
+              <SpargsLoadingIndicator size={16} decorative />
             )}
             <Text style={{ color: canSubmitOrder ? theme.colors.text.inverse : theme.colors.text.secondary, fontWeight: '700', fontSize: 12, letterSpacing: 0.3, textTransform: 'uppercase' }}>
-              {submitting ? copy.checkout.placingOrder : `${copy.checkout.placeOrder} · ${formatZar(isPickup ? subtotal : total)}`}
+              {submitting ? copy.checkout.placingOrder : pendingCardOrder ? 'Retry card payment' : pricingLoading ? copy.checkout.placeOrder : `${copy.checkout.placeOrder} · ${formatZar(total)}`}
             </Text>
           </View>
         </TactilePressable>
-        {subtotal < MIN_ORDER_CENTS && (
+        {!pricingLoading && subtotal < MIN_ORDER_CENTS && (
           <Text style={{ textAlign: 'center', color: '#DC2626', fontSize: 10, lineHeight: 12 }}>{formatString(copy.cart.minOrder, { minCents: formatZar(MIN_ORDER_CENTS) })}</Text>
         )}
       </View>

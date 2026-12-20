@@ -82,6 +82,38 @@ class AuditService
         ));
     }
 
+    public function logOrderReassigned(User|int $user, int $orderId, int $riderId, ?int $fromRiderId = null, array $extra = []): ?AuditLog
+    {
+        return $this->log($user, 'reassigned', 'order', $orderId, array_merge(
+            ['rider_id' => $riderId],
+            $fromRiderId !== null ? ['from_rider_id' => $fromRiderId] : [],
+            $extra
+        ));
+    }
+
+    public function logRiderApproved(User|int $user, int $riderId, array $extra = []): ?AuditLog
+    {
+        return $this->log($user, 'approved', 'rider', $riderId, $extra);
+    }
+
+    public function logRiderSuspended(User|int $user, int $riderId, array $extra = []): ?AuditLog
+    {
+        return $this->log($user, 'suspended', 'rider', $riderId, $extra);
+    }
+
+    public function logRiderUnsuspended(User|int $user, int $riderId, array $extra = []): ?AuditLog
+    {
+        return $this->log($user, 'unsuspended', 'rider', $riderId, $extra);
+    }
+
+    public function logRiderStoreAssigned(User|int $user, int $riderId, int $storeId, array $extra = []): ?AuditLog
+    {
+        return $this->log($user, 'store_assigned', 'rider', $riderId, array_merge(
+            ['store_id' => $storeId],
+            $extra
+        ));
+    }
+
     public function forEntity(string $entityType, int $entityId, int $limit = 50): Collection
     {
         return AuditLog::where('entity_type', $entityType)

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import SafeImage from '@/components/SafeImage';
 import { motion } from 'motion/react';
-import { MapPin, Phone, Clock, ArrowRight } from 'lucide-react';
+import { MapPin, Phone, Clock, ArrowRight } from '@/components/icons';
 
 export default function StoreCard({ store }: { store: any }) {
   return (
@@ -11,10 +11,10 @@ export default function StoreCard({ store }: { store: any }) {
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      className="bg-white rounded-xl border border-yellow-100 overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+      className="bg-white rounded-xl border border-border overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer"
     >
       {store.image && (
-        <div className="relative aspect-[2/1] bg-yellow-50">
+        <div className="relative aspect-[2/1] bg-powder">
           <SafeImage
             src={store.image}
             alt={store.name}
@@ -25,21 +25,21 @@ export default function StoreCard({ store }: { store: any }) {
         </div>
       )}
       <div className="p-5">
-        <h3 className="font-display text-base sm:text-lg font-semibold mb-2 text-yellow-800">
+        <h3 className="font-display text-base sm:text-lg font-semibold mb-2 text-midnight">
           {store.name}
         </h3>
         <div className="flex flex-col gap-2 text-sm text-gray-600">
           <div className="flex items-center gap-2">
-            <MapPin size={14} className="text-yellow-500" />
+            <MapPin size={14} className="text-primary" />
             <span>{store.address}, {store.city}</span>
           </div>
           <div className="flex items-center gap-2">
-            <Phone size={14} className="text-yellow-500" />
+            <Phone size={14} className="text-primary" />
             <span>{store.phone}</span>
           </div>
           {store.delivery_radius_km && (
             <div className="flex items-center gap-2">
-              <Clock size={14} className="text-yellow-500" />
+              <Clock size={14} className="text-primary" />
               <span>{store.delivery_radius_km}km delivery radius</span>
             </div>
           )}
@@ -47,7 +47,7 @@ export default function StoreCard({ store }: { store: any }) {
         <div className="mt-4">
           <Link
             href={`/stores/${store.slug}`}
-            className="inline-flex items-center gap-2 text-sm font-medium text-yellow-500 hover:text-yellow-400 transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary-dark transition-colors"
           >
             <ArrowRight className="size-4 mr-1" /> View details
           </Link>

@@ -7,39 +7,57 @@ use Illuminate\Support\Collection;
 
 class PricingService
 {
-    public function effectivePrice(Product $product, ?Collection $specials = null): float
+    /**
+     * One pricing rule: the shopper pays the lowest applicable price among
+     * the base price, the product's own sale price, and any active special.
+     * Two discount mechanisms must never compete — a product-level sale
+     * cannot shadow a cheaper collection special.
+     *
+     * Store scoping is the default: a special owned by a store only applies
+     * when that store is the context. Without a store context only chain-wide
+     * specials (store_id null) apply, because a store's deal is not a price
+     * anyone can claim elsewhere.
+     *
+     * @param  int|null  $storeId  The store the shopper is buying from.
+     */
+    public function effectivePrice(Product $product, ?Collection $specials = null, ?int $storeId = null): float
     {
+        $prices = [(float) $product->price];
+
         if ($product->sale_price !== null) {
-            return min((float) $product->price, (float) $product->sale_price);
+            $prices[] = (float) $product->sale_price;
         }
 
         if ($specials !== null && $specials->isNotEmpty()) {
             $now = now();
-            $specialPrices = $specials
-                ->filter(function ($s) use ($now) {
-                    // Only consider active specials within date range if those attributes exist
-                    if (isset($s->is_active) && ! $s->is_active) {
-                        return false;
-                    }
-                    if (isset($s->start_date) && $s->start_date && $now->lt($s->start_date)) {
-                        return false;
-                    }
-                    if (isset($s->end_date) && $s->end_date && $now->gt($s->end_date)) {
-                        return false;
-                    }
-                    if ($s instanceof Product) {
-                        return $s->sale_price !== null;
-                    }
 
-                    return isset($s->pivot, $s->pivot->special_price) && $s->pivot->special_price !== null;
-                })
-                ->map(fn ($s) => (float) ($s instanceof Product ? $s->sale_price : $s->pivot->special_price));
+            foreach ($specials as $special) {
+                $specialStoreId = $special->store_id ?? null;
+                if ($specialStoreId !== null && (int) $specialStoreId !== $storeId) {
+                    continue;
+                }
 
-            if ($specialPrices->isNotEmpty()) {
-                return min((float) $product->price, (float) $specialPrices->min());
+                // Only consider active specials within their date window.
+                if (isset($special->is_active) && ! $special->is_active) {
+                    continue;
+                }
+                if (isset($special->start_date) && $special->start_date && $now->lt($special->start_date)) {
+                    continue;
+                }
+                if (isset($special->end_date) && $special->end_date && $now->gt($special->end_date)) {
+                    continue;
+                }
+
+                $price = $special instanceof Product
+                    ? $special->sale_price
+                    : ($special->pivot->special_price ?? null);
+
+                if ($price !== null) {
+                    $prices[] = (float) $price;
+                }
             }
         }
 
-        return (float) $product->price;
+        return min($prices);
     }
 }

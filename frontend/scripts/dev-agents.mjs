@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Parallel development agents for Spargs.
+ * Parallel development agents for Canna Collective.
  *
  * Runs three dedicated agents CONCURRENTLY (not sequentially) and reports a
  * combined summary:

@@ -8,14 +8,14 @@ use Illuminate\Support\Facades\DB;
 class RiderDeliverySeeder extends Seeder
 {
     private const DISTRICTS = [
-        'Durban Central' => ['lat' => -29.8587, 'lng' => 31.0218],
-        'Umhlanga' => ['lat' => -29.7284, 'lng' => 31.0781],
-        'Pinetown' => ['lat' => -29.8193, 'lng' => 30.8732],
-        'Westville' => ['lat' => -29.8397, 'lng' => 30.9249],
-        'Berea' => ['lat' => -29.8455, 'lng' => 30.9900],
-        'Morningside' => ['lat' => -29.8300, 'lng' => 31.0100],
-        'Florida Road' => ['lat' => -29.8280, 'lng' => 31.0180],
-        'Windermere' => ['lat' => -29.8350, 'lng' => 31.0050],
+        'Kokstad Central' => ['lat' => -30.5472, 'lng' => 29.4244],
+        'Bhongweni' => ['lat' => -30.5360, 'lng' => 29.4130],
+        'Horseshoe' => ['lat' => -30.5580, 'lng' => 29.4350],
+        'Mount Currie' => ['lat' => -30.5530, 'lng' => 29.4090],
+        'Extension 7' => ['lat' => -30.5390, 'lng' => 29.4300],
+        'Kokstad North' => ['lat' => -30.5320, 'lng' => 29.4220],
+        'Kokstad South' => ['lat' => -30.5620, 'lng' => 29.4260],
+        'Kokstad East' => ['lat' => -30.5450, 'lng' => 29.4380],
     ];
 
     public function run(): void

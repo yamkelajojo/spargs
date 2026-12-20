@@ -8,6 +8,18 @@ export interface ApiCategory {
   sort_order: number;
 }
 
+export interface ApiProductVariant {
+  id: number;
+  name: string;
+  slug: string;
+  variant_label: string | null;
+  unit: string;
+  price: string | number;
+  effective_price: string | number | null;
+  image: string | null;
+  in_stock: boolean;
+}
+
 export interface ApiProduct {
   id: number;
   slug: string;
@@ -19,6 +31,12 @@ export interface ApiProduct {
   effective_price?: string | number | null;
   unit: string;
   category_id: number;
+  /** Retail vertical: grocery (default), nxiba, sella or fuel. */
+  department?: string | null;
+  /** True for 18+ goods (Sella alcohol); checkout must confirm age. */
+  age_restricted?: boolean;
+  /** Sibling SKUs of the same style, appended by the product detail endpoint. */
+  variants?: ApiProductVariant[] | null;
   tags: string[] | null;
   cannabinoid_profile?: 'thc' | 'cbd' | 'mixed' | 'unknown' | null;
   mg_per_serving?: string | number | null;
@@ -68,6 +86,21 @@ export interface ApiStore {
   delivery_radius_km: number;
   trading_hours?: Record<string, string> | null;
   is_active?: boolean;
+  services?: string[] | null;
+}
+
+/** Public delivery pricing from GET /api/pricing. */
+export interface ApiPricingConfig {
+  delivery_fee: number;
+  delivery_fee_cents: number;
+  free_delivery_threshold: number;
+  free_delivery_threshold_cents: number;
+}
+
+export interface ApiFuelBoard {
+  store: ApiStore;
+  grades: Array<{ grade: string; label: string; price_cents: number; effective_at: string | null }>;
+  updated_at: string | null;
 }
 
 export interface ApiOrderItem {
@@ -141,8 +174,13 @@ export interface ApiUser {
   is_member?: boolean;
   rider?: {
     id: number;
+    store_id?: number | null;
     vehicle_type?: string | null;
     is_available: boolean;
+    is_approved?: boolean;
+    approved_at?: string | null;
+    is_suspended?: boolean;
+    suspended_at?: string | null;
     total_deliveries?: number;
     average_rating?: number | null;
     xp?: number;

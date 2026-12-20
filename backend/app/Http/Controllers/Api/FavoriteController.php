@@ -19,17 +19,22 @@ class FavoriteController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        $perPage = $request->has('per_page')
+            ? max(1, min((int) $request->query('per_page'), 100))
+            : 20;
+
         $favorites = ProductFavorite::where('customer_id', $request->user()->id)
             ->with(['product.category', 'product.specials', 'product.storeProducts.store'])
             ->orderByDesc('created_at')
-            ->paginate(20);
+            ->paginate($perPage);
 
         // Same verified-media, pricing, and store-availability contract as every other catalogue surface.
-        $favorites->getCollection()->each(function ($favorite): void {
+        $storeId = $request->filled('store_id') ? (int) $request->query('store_id') : null;
+        $favorites->getCollection()->each(function ($favorite) use ($storeId): void {
             $product = $favorite->product;
             if ($product !== null) {
                 $this->media->applyToProduct($product);
-                $product->effective_price = $this->pricingService->effectivePrice($product, $product->specials ?? collect());
+                $product->effective_price = $this->pricingService->effectivePrice($product, $product->specials ?? collect(), $storeId);
                 $storeProducts = $product->relationLoaded('storeProducts') ? $product->storeProducts : collect();
                 $product->stores = $storeProducts
                     ->filter(fn ($sp) => $sp->store && $sp->store->is_active)

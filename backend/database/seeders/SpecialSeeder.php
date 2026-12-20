@@ -13,33 +13,20 @@ class SpecialSeeder extends Seeder
     {
         $now = Carbon::now();
 
-        // The launch special covers the new Canna Collective members' range at
-        // member prices. Grocery specials (Winter Warmers, Braai Season, …)
-        // are retired along with the grocery catalogue.
+        // The launch special anchors the storefront banner while the Spargs
+        // catalogue is being loaded. Product links are attached when matching
+        // active products exist (none are seeded yet).
         $storeId = \App\Models\Store::query()->min('id');
 
         $specialData = [
-            'title' => "Founder's Drop",
-            'slug' => 'founders-drop',
-            'description' => "The Canna Collective members' range at launch prices — cannabis edibles, drinks and oils for registered members only.",
+            'title' => 'Spargs Launch',
+            'slug' => 'spargs-launch',
+            'description' => 'Everyday grocery essentials at launch prices across the Spargs range.',
             'start_date' => $now->copy()->subDays(7),
             'end_date' => $now->copy()->addDays(60),
             'is_active' => true,
             'sort_order' => 1,
-            'products' => [
-                'Cannalicious Choc Chip Cookies' => 120.00,
-                'Cannalicious Choc Chip Cookies 20mg' => 80.00,
-                'Cannalicious Spicy Pecan Cookies' => 120.00,
-                'Sodaze Watermelon Gummies' => 90.00,
-                'Sodaze Tropical Gummies' => 180.00,
-                'Sodaze Berry Haze Soda' => 180.00,
-                'Sodaze Blueberry Lemonade Soda' => 180.00,
-                'Sodaze Cherry Pop Soda' => 180.00,
-                'Sodaze Lemon Meringue Soda' => 180.00,
-                'Sodaze Orange Cream Soda' => 180.00,
-                'Sodaze Tropical Punch Soda' => 180.00,
-                'Taste of Cannabis RELAX CBD Oil' => 380.00,
-            ],
+            'products' => [],
         ];
 
         $products = $specialData['products'];

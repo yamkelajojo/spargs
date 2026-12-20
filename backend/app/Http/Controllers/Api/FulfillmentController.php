@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Services\DispatchPolicy;
 use App\Services\StoreFulfillmentService;
+use App\Services\RetailOrderService;
+use InvalidArgumentException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -12,6 +14,7 @@ class FulfillmentController extends Controller
 {
     public function __construct(
         private StoreFulfillmentService $fulfillmentService,
+        private RetailOrderService $retailOrders,
     ) {}
 
     /**
@@ -28,13 +31,26 @@ class FulfillmentController extends Controller
             'items.*.quantity' => 'required|integer|min:1|max:8',
             'latitude' => 'required|numeric|between:-90,90',
             'longitude' => 'required|numeric|between:-180,180',
+            'service' => 'nullable|in:grocery',
         ]);
 
         $result = $this->fulfillmentService->resolve(
             $validated['items'],
             (float) $validated['latitude'],
             (float) $validated['longitude'],
+            $validated['service'] ?? null,
         );
+
+        if ($result->success && isset($validated['service'])) {
+            try {
+                $this->retailOrders->checkStore($result->store, ['service' => $validated['service'], 'pickup_point' => null], 'delivery');
+            } catch (InvalidArgumentException $e) {
+                return response()->json([
+                    'success' => false, 'store' => null, 'eligible_stores' => [],
+                    'unfulfillable_items' => [], 'reason' => $e->getMessage(),
+                ], 422);
+            }
+        }
 
         $status = $result->success ? 200 : 422;
 

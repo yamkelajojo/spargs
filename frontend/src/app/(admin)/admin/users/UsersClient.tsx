@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { Search, AlertCircle, Users, Edit3, Trash2, Shield, X, Save } from 'lucide-react'
+import { Search, AlertCircle, Users, Edit3, Trash2, Shield, X, Save } from '@/components/icons'
 import { useAdminUsers, useUpdateAdminUser, useDeleteAdminUser } from '@/lib/query'
 import { useAuthStore } from '@/stores/auth-store'
 import { toast } from 'sonner'

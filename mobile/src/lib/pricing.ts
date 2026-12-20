@@ -5,14 +5,16 @@ export interface PriceInput {
 }
 
 /**
- * Applies the Canna Collective pricing cascade:
- * product-level `sale_price` → collection special → base price.
+ * One pricing rule: the cheapest applicable price wins among the base price,
+ * the product-level sale price and the collection special. No discount
+ * mechanism shadows a better one, and a mistyped price never overcharges.
  * Mirrors the backend PricingService::effectivePrice rule.
  */
 export function effectivePriceCents(input: PriceInput): number {
-  if (input.salePriceCents != null) return input.salePriceCents;
-  if (input.collectionSalePriceCents != null) return input.collectionSalePriceCents;
-  return input.basePriceCents;
+  const prices = [input.basePriceCents];
+  if (input.salePriceCents != null) prices.push(input.salePriceCents);
+  if (input.collectionSalePriceCents != null) prices.push(input.collectionSalePriceCents);
+  return Math.min(...prices);
 }
 
 /**

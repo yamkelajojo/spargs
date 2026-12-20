@@ -22,7 +22,7 @@ class GpxService
         $writer->startDocument('1.0', 'UTF-8');
         $writer->startElement('gpx');
         $writer->writeAttribute('version', '1.1');
-        $writer->writeAttribute('creator', 'CannaCollective');
+        $writer->writeAttribute('creator', 'Spargs');
         $writer->writeAttribute('xmlns', 'http://www.topografix.com/GPX/1/1');
 
         $writer->startElement('metadata');

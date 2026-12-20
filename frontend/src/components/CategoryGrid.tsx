@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import SafeImage from '@/components/SafeImage'
 import type { Category } from '@/types'
 import { categoryImages } from '@/lib/category-images'
-import { spring, ease } from '@/lib/motion/tokens'
+import { spring } from '@/lib/motion/tokens'
 
 interface Props {
   categories: Array<Category & { image?: string | null }>
@@ -23,7 +23,7 @@ export default function CategoryGrid({ categories }: Props) {
         hidden: {},
         visible: { transition: { staggerChildren: 0.04, delayChildren: 0.05 } },
       }}
-      className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:gap-5 xl:grid-cols-5"
+      className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:gap-4 xl:grid-cols-6"
     >
       {categories.map((cat, idx) => {
         const image = cat.image || categoryImages[cat.slug] || null
@@ -39,34 +39,34 @@ export default function CategoryGrid({ categories }: Props) {
           >
             <Link
               href={`/products?category=${cat.slug}`}
-              className="group block rounded-card border border-border/80 bg-white p-2.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-lg"
+              className="group block rounded-card bg-midnight p-3 ring-1 ring-primary/15 shadow-sm hover:shadow-lg transition-all duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              <div className="relative aspect-[4/3] overflow-hidden rounded-button bg-powder">
-                <div className="absolute inset-0 z-10 bg-gradient-to-t from-midnight/25 via-transparent to-white/10" />
+              <div className="relative aspect-[3/4] overflow-hidden rounded-button bg-white/[0.04] border border-white/5">
+                <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent pointer-events-none z-10" />
                 {image ? (
                   <SafeImage
                     src={image}
                     alt=""
                     fill
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
-                    className="object-contain p-3 opacity-95 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+                    className="object-cover opacity-90 group-hover:opacity-100 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.08]"
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center">
                     {cat.icon ? (
                       <span className="text-4xl">{cat.icon}</span>
                     ) : (
-                      <span className="font-medium text-sm text-midnight/60">{cat.name}</span>
+                      <span className="font-medium text-sm text-white/40">{cat.name}</span>
                     )}
                   </div>
                 )}
               </div>
 
-              <div className="px-1 pb-1 pt-2.5">
-                <p className="truncate text-sm font-semibold leading-5 tracking-tight text-foreground transition-colors group-hover:text-primary">
+              <div className="px-1 pb-1 pt-3">
+                <p className="truncate font-semibold text-[14px] leading-5 text-white tracking-tight">
                   {cat.name}
                 </p>
-                <p className="mt-0.5 text-xs font-medium text-slate-500">Shop this aisle <span aria-hidden="true">→</span></p>
+                <p className="text-[11px] text-white/40 mt-0.5 font-medium">Explore →</p>
               </div>
             </Link>
           </motion.div>

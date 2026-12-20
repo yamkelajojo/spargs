@@ -12,7 +12,7 @@ class RoleMiddleware
     {
         $user = $request->user();
 
-        if (! $user || ! in_array($user->role?->value, $roles, true)) {
+        if (! $user || ! $user->hasAnyRole(...$roles)) {
             abort(403, 'Unauthorized role.');
         }
 

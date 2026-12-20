@@ -7,10 +7,12 @@ import Animated, {
   interpolate,
 } from 'react-native-reanimated';
 import type { PressableProps, StyleProp, ViewStyle } from 'react-native';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { useReducedMotion } from './useReducedMotion';
 import { haptic } from '../../lib/haptics';
 import { PRESS_IN_SPRING, PRESS_OUT_SPRING, CARD_PRESS_IN_SPRING, CARD_PRESS_OUT_SPRING } from '../../theme/motion';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 type Variant = 'default' | 'compact' | 'card' | 'assertive';
 
@@ -59,6 +61,7 @@ export function TactilePressable({
   onPressIn: externalPressIn,
   onPressOut: externalPressOut,
   accessibilityRole = 'button',
+  hitSlop,
   ...rest
 }: TactilePressableProps) {
   const reduceMotion = useReducedMotion();
@@ -114,39 +117,31 @@ export function TactilePressable({
     externalPressOut?.(e);
   };
 
-  const flatStyle = style ? StyleSheet.flatten(style) : undefined;
-  const shouldStretch =
-    variant === 'card' ||
-    flatStyle?.width === '100%' ||
-    typeof flatStyle?.width === 'number' ||
-    flatStyle?.alignSelf === 'stretch' ||
-    flatStyle?.justifyContent === 'space-between' ||
-    (typeof flatStyle?.flex === 'number' && flatStyle.flex > 0);
-
+  // The pressable itself owns the caller's style (padding, width, background)
+  // so the touch target is exactly the visible element. Previously the style
+  // sat on a wrapper and the inner Pressable only covered its content, which
+  // left most of every button untappable.
   return (
-    <Animated.View
-      style={[styles.base, variantStyle[variant], animatedStyle, style]}
+    <AnimatedPressable
+      {...rest}
+      style={[
+        styles.base,
+        variantStyle[variant],
+        variant === 'card'
+          ? styles.cardLayout
+          : styles.inlineLayout,
+        animatedStyle,
+        style,
+      ]}
+      accessibilityRole={accessibilityRole}
+      hitSlop={hitSlop ?? { top: 8, bottom: 8, left: 8, right: 8 }}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      onPress={disabled ? undefined : onPress}
+      disabled={disabled}
     >
-      <Pressable
-        {...rest}
-        style={{
-          width: shouldStretch ? '100%' : undefined,
-          flexDirection: flatStyle?.flexDirection ?? 'column',
-          alignItems:
-            variant === 'card' ? 'stretch' : (flatStyle?.alignItems ?? 'center'),
-          justifyContent: flatStyle?.justifyContent ?? 'center',
-          gap: flatStyle?.gap ?? 0,
-        }}
-        accessibilityRole={accessibilityRole}
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        onPress={disabled ? undefined : onPress}
-        disabled={disabled}
-      >
-        {children}
-      </Pressable>
-    </Animated.View>
+      {children}
+    </AnimatedPressable>
   );
 }
 
@@ -160,5 +155,14 @@ const variantStyle: Record<Variant, StyleProp<ViewStyle>> = {
 const styles = StyleSheet.create({
   base: {
     justifyContent: 'center',
+  },
+  cardLayout: {
+    width: '100%',
+    flexDirection: 'column',
+    alignItems: 'stretch',
+  },
+  inlineLayout: {
+    flexDirection: 'column',
+    alignItems: 'center',
   },
 });

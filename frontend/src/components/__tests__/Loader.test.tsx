@@ -7,9 +7,9 @@ import { Loader } from '../Loader'
  */
 
 describe('Loader', () => {
-  it('renders the six horizon bars', () => {
+  it('renders the motion lines', () => {
     const { container } = render(<Loader />)
-    expect(container.querySelectorAll('.spargs-bar-pulse')).toHaveLength(6)
+    expect(container.querySelectorAll('.spargs-bar-pulse')).toHaveLength(8)
   })
 
   it('announces loading once through the wrapper status region', () => {
@@ -24,5 +24,12 @@ describe('Loader', () => {
   it('uses the Spargs orange accent', () => {
     const { container } = render(<Loader />)
     expect(container.querySelector('.spargs-bar-pulse')?.className).toContain('bg-accent')
+  })
+
+  it('switches to light bars on dark surfaces', () => {
+    const { container } = render(<Loader tone="light" />)
+    const bar = container.querySelector('.spargs-bar-pulse')
+    expect(bar?.className).toContain('bg-white')
+    expect(bar?.className).not.toContain('bg-accent')
   })
 })

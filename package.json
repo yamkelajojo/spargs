@@ -17,7 +17,10 @@
     "test:web": "cd frontend && npm test",
     "test:mobile": "cd mobile && npm test",
     "brand:sync": "node scripts/sync-brand.mjs",
+    "brand:assets": "node scripts/generate-brand-assets.mjs",
     "brand:check": "node scripts/sync-brand.mjs --check",
+    "icons:sync": "node scripts/generate-icons.mjs",
+    "products:art": "node scripts/generate-product-art.mjs",
     "build": "cd frontend && npm run build",
     "typecheck": "node scripts/test-all.mjs --typecheck"
   }

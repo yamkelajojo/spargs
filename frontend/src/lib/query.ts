@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
-import type { Category, Product, Store, Order, Rider, Special, Recipe, CommunityPost, CareerListing, User, CartItem, Banner, Paginated } from '@/types'
+import type { Category, Product, Store, Order, Rider, Special, CommunityPost, CareerListing, User, CartItem, Banner, Paginated } from '@/types'
 
 /**
  * Why this file has a single normalizePaginated helper:
@@ -25,6 +25,15 @@ function normalizePaginated<T>(res: unknown): T[] {
 function stableKey(params?: Record<string, string>): string {
   if (!params || Object.keys(params).length === 0) return ''
   return JSON.stringify(Object.keys(params).sort().reduce((o, k) => ((o as Record<string,string>)[k] = params[k], o), {} as Record<string,string>))
+}
+
+/** Server-owned delivery pricing so the cart summary matches what is charged. */
+export function usePricing() {
+  return useQuery({
+    queryKey: ['pricing'],
+    queryFn: () => api.getPricing(),
+    staleTime: 5 * 60 * 1000,
+  })
 }
 
 export function useTrendingProducts() {
@@ -152,18 +161,10 @@ export function useStore(slug: string) {
   })
 }
 
-export function useRecipes() {
+export function useFuelPrices(storeSlug?: string) {
   return useQuery({
-    queryKey: ['recipes'],
-    queryFn: () => api.getRecipes().then(r => r.data),
-  })
-}
-
-export function useRecipe(slug: string) {
-  return useQuery({
-    queryKey: ['recipe', slug],
-    queryFn: () => api.getRecipe(slug),
-    enabled: !!slug,
+    queryKey: ['fuel-prices', storeSlug ?? 'kokstad-fuel'],
+    queryFn: () => api.getFuelPrices(storeSlug),
   })
 }
 
@@ -587,56 +588,64 @@ export function useDeleteAdminUser() {
   })
 }
 
-export function useAdminRiders(options?: { enabled?: boolean }) {
+export function useAdminRiders(params?: Record<string, string>, options?: { enabled?: boolean }) {
   return useQuery({
-    queryKey: ['admin-riders'],
+    queryKey: ['admin-riders', stableKey(params)],
     queryFn: async () => {
-      const res = await api.getAdminRiders()
+      const res = await api.getAdminRiders(params)
       return normalizePaginated<Rider>(res as any)
     },
-    // /api/admin/riders is developer-only; without the gate every non-developer
-    // who lands on the page fires a request that can only 403.
     enabled: options?.enabled ?? true,
+  })
+}
+export function useAdminRider(id: number | null, historyPage = 1) {
+  return useQuery({
+    queryKey: ['admin-rider', id, historyPage],
+    queryFn: () => api.getAdminRider(id as number, historyPage > 1 ? { history_page: String(historyPage) } : undefined).then(r => r.data),
+    enabled: id != null,
   })
 }
 export function useUpdateAdminRider() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ id, ...data }: { id: number } & Record<string, unknown>) => api.updateAdminRider(id, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-riders'] }),
-  })
-}
-
-export function useAdminRecipes() {
-  return useQuery({
-    queryKey: ['admin-recipes'],
-    queryFn: async () => {
-      const res = await api.getAdminRecipes()
-      return normalizePaginated<Recipe>(res as any)
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-riders'] })
+      qc.invalidateQueries({ queryKey: ['admin-rider'] })
     },
   })
 }
-export function useCreateAdminRecipe() {
+export function useApproveAdminRider() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (data: Record<string, unknown>) => api.createAdminRecipe(data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-recipes'] }),
+    mutationFn: (id: number) => api.approveAdminRider(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-riders'] })
+      qc.invalidateQueries({ queryKey: ['admin-rider'] })
+    },
   })
 }
-export function useUpdateAdminRecipe() {
+export function useSuspendAdminRider() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, ...data }: { id: number } & Record<string, unknown>) => api.updateAdminRecipe(id, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-recipes'] }),
+    mutationFn: (id: number) => api.suspendAdminRider(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-riders'] })
+      qc.invalidateQueries({ queryKey: ['admin-rider'] })
+    },
   })
 }
-export function useDeleteAdminRecipe() {
+export function useUnsuspendAdminRider() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (id: number) => api.deleteAdminRecipe(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-recipes'] }),
+    mutationFn: (id: number) => api.unsuspendAdminRider(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-riders'] })
+      qc.invalidateQueries({ queryKey: ['admin-rider'] })
+    },
   })
 }
+
 
 export function useAdminCommunityPosts(options?: { enabled?: boolean }) {
   return useQuery({

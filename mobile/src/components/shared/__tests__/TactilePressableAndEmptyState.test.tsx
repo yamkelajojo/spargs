@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 import { render, screen, fireEvent, act } from '@testing-library/react-native';
-import { Heart } from '../FeatherIcons';
+import { Heart } from '../AppIcons';
 import { TactilePressable } from '../TactilePressable';
 import { EmptyState } from '../EmptyState';
 import { FavoritesScreen } from '../../../features/favorites/FavoritesScreen';
@@ -191,7 +191,7 @@ describe('EmptyState & FavoritesScreen UI States and Transitions (White-Box)', (
     // State 1: Empty state
     expect(screen.getByText('No favorites yet')).toBeTruthy();
     await fireEvent.press(screen.getByText('Browse Products'));
-    expect(mockNavigate).toHaveBeenCalledWith('Browse');
+    expect(mockNavigate).toHaveBeenCalledWith('Tabs', { screen: 'Browse' });
 
     // Transition to State 2: 1 saved item (singular label)
     await act(async () => {

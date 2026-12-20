@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { useColorScheme } from 'react-native';
+import { Appearance } from 'react-native';
 import { storage, STORAGE_KEYS } from '../lib/storage';
 import type { ThemeName } from '../theme/colors';
 
@@ -12,7 +12,11 @@ interface ThemePreferenceState {
   setPreference: (preference: ThemePreference) => Promise<void>;
 }
 
-function resolveTheme(
+export function isThemePreference(value: unknown): value is ThemePreference {
+  return value === 'system' || value === 'light' || value === 'dark';
+}
+
+export function resolveTheme(
   preference: ThemePreference,
   systemScheme: string | null | undefined,
 ): ThemeName {
@@ -23,18 +27,29 @@ function resolveTheme(
 }
 
 export const useThemePreference = create<ThemePreferenceState>((set, get) => ({
-  preference: 'dark',
-  resolved: 'dark',
+  // Follow the device by default; the shopper can pin a theme in Account → Appearance.
+  preference: 'system',
+  resolved: resolveTheme('system', Appearance.getColorScheme()),
 
   async init() {
+    // Clear any per-app night-mode override persisted by a previous run so
+    // 'system' resolves against the real OS scheme. A pinned preference is
+    // re-applied by the App effect right after.
+    Appearance.setColorScheme('auto');
     const saved = await storage.get<ThemePreference>(STORAGE_KEYS.themePreference);
-    if (saved && (saved === 'light' || saved === 'dark' || saved === 'system')) {
-      set({ preference: saved });
-    }
+    const preference = isThemePreference(saved) ? saved : get().preference;
+    set({ preference, resolved: resolveTheme(preference, Appearance.getColorScheme()) });
+
+    // 'system' must keep following the OS while the app is running.
+    Appearance.addChangeListener(({ colorScheme }) => {
+      if (get().preference === 'system') {
+        set({ resolved: resolveTheme('system', colorScheme) });
+      }
+    });
   },
 
-  async setPreference(preference: ThemePreference) {
+  async setPreference(preference) {
     await storage.set(STORAGE_KEYS.themePreference, preference);
-    set({ preference });
+    set({ preference, resolved: resolveTheme(preference, Appearance.getColorScheme()) });
   },
 }));

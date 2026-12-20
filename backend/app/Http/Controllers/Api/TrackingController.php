@@ -22,9 +22,14 @@ class TrackingController extends Controller
 
     public function view(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'product_id' => 'nullable|integer',
+            'duration_ms' => 'nullable|integer|min:0|max:86400000',
+        ]);
+
         $this->tracking->capture('long_view', [
-            'product_id' => $request->input('product_id'),
-            'duration_ms' => $request->input('duration_ms'),
+            'product_id' => $validated['product_id'] ?? null,
+            'duration_ms' => $validated['duration_ms'] ?? null,
         ]);
 
         return response()->json(['status' => 'captured']);
@@ -32,8 +37,12 @@ class TrackingController extends Controller
 
     public function search(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'query' => 'nullable|string|max:255',
+        ]);
+
         $this->tracking->capture('search', [
-            'query' => $request->input('query'),
+            'query' => $validated['query'] ?? null,
         ]);
 
         return response()->json(['status' => 'captured']);
@@ -41,8 +50,12 @@ class TrackingController extends Controller
 
     public function contact(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'product_id' => 'nullable|integer',
+        ]);
+
         $this->tracking->capture('contact', [
-            'product_id' => $request->input('product_id'),
+            'product_id' => $validated['product_id'] ?? null,
         ]);
 
         return response()->json(['status' => 'captured']);

@@ -2,9 +2,11 @@ import { useEffect, useMemo } from 'react';
 import { View, Text } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigation } from '@react-navigation/native';
-import { Heart, WifiOff, RefreshCw } from '../../components/shared/FeatherIcons';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../../navigation/types';
+import { Heart, WifiOff, RefreshCw } from '../../components/shared/AppIcons';
 import { queryKeys } from '../../lib/queryKeys';
-import { fetchFavorites } from '../../lib/apiClient';
+import { fetchAllFavorites } from '../../lib/apiClient';
 import { ProductGrid } from '../../components/shared/ProductGrid';
 import { ProductCardSkeleton } from '../../components/shared/ProductCardSkeleton';
 import { EmptyState } from '../../components/shared/EmptyState';
@@ -42,17 +44,17 @@ function toProductVO(raw: any): ProductVO | null {
  */
 export function FavoritesScreen() {
   const theme = useTheme();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const store = useDeliveryStore((s) => s.fulfillmentStore);
   const sessionStatus = useSession((s) => s.status);
   const favoriteIds = useFavoritesStore((s) => s.favorites);
   const favoriteProducts = useFavoritesStore((s) => s.favoriteProducts);
   const favoritesLoaded = useFavoritesStore((s) => s.loaded);
-  const syncFromProducts = useFavoritesStore((s) => s.syncFromProducts);
+  const syncFromServer = useFavoritesStore((s) => s.syncFromServer);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: queryKeys.favorites,
-    queryFn: () => fetchFavorites(),
+    queryFn: () => fetchAllFavorites(),
     enabled: sessionStatus === 'authenticated',
   });
 
@@ -68,10 +70,12 @@ export function FavoritesScreen() {
   }, [data]);
 
   useEffect(() => {
-    if (serverProducts.length > 0) {
-      syncFromProducts(serverProducts);
+    // Even an empty list must sync: it means every favorite was removed
+    // elsewhere, and an additive merge would keep showing them forever.
+    if (data !== undefined) {
+      syncFromServer(serverProducts);
     }
-  }, [serverProducts, syncFromProducts]);
+  }, [data, serverProducts, syncFromServer]);
 
   const products = useMemo<ProductVO[]>(() => {
     const byId = new Map<number, ProductVO>();
@@ -157,7 +161,7 @@ export function FavoritesScreen() {
             caption="Tap the heart on any product to save it here — fresh picks every day"
             action={
               <TactilePressable
-                onPress={() => navigation.navigate('Browse' as never)}
+                onPress={() => navigation.navigate('Tabs', { screen: 'Browse' })}
                 haptic="commit"
                 style={{
                   backgroundColor: theme.colors.text.primary,
@@ -188,7 +192,7 @@ export function FavoritesScreen() {
       <ScreenHeader title="Favorites" />
       <FadeSlideIn delay={80} distance={8}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: semanticSpacing.screenPadding, marginBottom: semanticSpacing.xs }}>
-          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: brand.orange }} />
+          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.accent.primary }} />
           <Text style={{ ...textStyle.caption, color: theme.colors.text.secondary, fontSize: 11, letterSpacing: 0.2 }}>
             {products.length} saved {products.length === 1 ? 'item' : 'items'}
           </Text>

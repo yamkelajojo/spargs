@@ -34,9 +34,9 @@ class RegisterRequest extends FormRequest
                         return; // the `date` rule already reports invalid input
                     }
 
-                    // REMOVED: if ($age < 18) { $fail('You must be at least 18 years old to join Canna Collective.'); }
-                    // Spargs allows registration for all ages (family-owned retail).
-                    // Age verification is only relevant for specific restricted items (none in v1 Spargs).
+                    if ($age < 18) {
+                        $fail('You must be at least 18 years old to join Spargs.');
+                    }
                 },
             ],
         ];

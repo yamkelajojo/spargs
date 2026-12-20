@@ -99,6 +99,6 @@ describe('Rider Full Flow: Home → Toggle → Stats → Claim → Deliver', () 
     (useQueryClient as jest.Mock).mockReturnValue({ invalidateQueries: mockInvalidate });
 
     await render(React.createElement(RiderOrderDetailScreen));
-    expect(await screen.findByText('Delivered ✓')).toBeTruthy();
+    expect((await screen.findAllByText('Delivered')).length).toBeGreaterThan(0);
   });
 });

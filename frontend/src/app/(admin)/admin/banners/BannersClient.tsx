@@ -13,7 +13,7 @@ import {
   Save,
   Loader2,
   Sparkles,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   useAdminBanners,
   useCreateBanner,
@@ -37,7 +37,7 @@ import Select from "@/components/ui/select";
 import DatePicker from "@/components/ui/date-picker";
 import ColorPicker from "@/components/ui/color-picker";
 import Tooltip from "@/components/ui/tooltip";
-import type { Banner, BannerSlide } from "@/types";
+import { hasRole, type Banner, type BannerSlide } from "@/types";
 import { formatDate } from '@/lib/dates'
 
 const EMPTY_SLIDE: BannerSlide = {
@@ -464,7 +464,7 @@ export default function BannersClient() {
   // Banner routes are role:developer,store_owner,store_manager — the (admin)
   // layout also admits logistics officers to /admin/*, so gate here rather
   // than rendering a page whose every API call 403s.
-  const canManage = !!user && BANNER_ROLES.includes(user.role);
+  const canManage = hasRole(user, BANNER_ROLES);
 
   const {
     data: banners = [],

@@ -17,6 +17,9 @@
  */
 export function mediaUrl(src: string | null | undefined): string {
   if (!src) return ''
+  if (/(?:^|\/)products\/product-placeholder(?:-v2)?\.(?:webp|png|svg)(?:[?#].*)?$/i.test(src)) {
+    return '/brand/product-placeholder-v2.webp'
+  }
 
   // Already same-origin relative (or a data: URL) — leave untouched.
   if (!/^https?:\/\//i.test(src)) return src

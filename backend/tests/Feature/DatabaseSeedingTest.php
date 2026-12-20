@@ -27,18 +27,18 @@ class DatabaseSeedingTest extends TestCase
         $this->artisan('db:seed')->assertSuccessful();
 
         // Customer app.
-        $customer = User::where('email', 'john@example.com')->first();
+        $customer = User::where('email', env('DEMO_CUSTOMER_EMAIL') ?: 'customer@spargs.co.za')->first();
         $this->assertNotNull($customer);
         $this->assertSame(UserRole::Customer, $customer->role);
         $this->assertTrue(Hash::check('password', $customer->password));
 
         // Admin console.
-        $developer = User::where('email', 'dev@cannacollective.club')->first();
+        $developer = User::where('email', env('DEVELOPER_EMAIL') ?: 'dev@spargs.co.za')->first();
         $this->assertNotNull($developer);
         $this->assertSame(UserRole::Developer, $developer->role);
 
         // Store operations console: a manager linked to a real store.
-        $manager = User::where('email', 'manager@cannacollective.club')->first();
+        $manager = User::where('email', 'manager@spargs.co.za')->first();
         $this->assertNotNull($manager, 'Seeded store manager missing — ops console unreachable via demo logins');
         $this->assertSame(UserRole::StoreManager, $manager->role);
 
@@ -48,18 +48,18 @@ class DatabaseSeedingTest extends TestCase
         $this->assertSame('store_manager', $staff->role->value);
 
         // Store owner: resolves its Store via stores.owner_id.
-        $owner = User::where('email', 'owner@cannacollective.club')->first();
+        $owner = User::where('email', 'owner@spargs.co.za')->first();
         $this->assertNotNull($owner);
         $this->assertSame(UserRole::StoreOwner, $owner->role);
         $this->assertTrue(Hash::check('password', $owner->password));
         $this->assertSame(
-            Store::where('slug', 'rosebank')->first()?->id,
+            Store::where('slug', 'kokstad')->first()?->id,
             $owner->store?->id,
             'Demo owner must own the flagship store'
         );
 
         // Logistics officer: resolves a Store via StoreStaff, like the manager.
-        $logistics = User::where('email', 'logistics@cannacollective.club')->first();
+        $logistics = User::where('email', 'logistics@spargs.co.za')->first();
         $this->assertNotNull($logistics);
         $this->assertSame(UserRole::LogisticsOfficer, $logistics->role);
         $logisticsStaff = StoreStaff::where('user_id', $logistics->id)->first();
@@ -68,7 +68,7 @@ class DatabaseSeedingTest extends TestCase
         $this->assertSame('logistics_officer', $logisticsStaff->role->value);
 
         // Mock shopper for the customer app.
-        $mock = User::where('email', 'mock@cannacollective.club')->first();
+        $mock = User::where('email', 'mock@spargs.co.za')->first();
         $this->assertNotNull($mock);
         $this->assertSame(UserRole::Customer, $mock->role);
         $this->assertTrue(Hash::check('password', $mock->password));
@@ -84,15 +84,15 @@ class DatabaseSeedingTest extends TestCase
         $this->artisan('db:seed')->assertSuccessful();
         $this->artisan('db:seed')->assertSuccessful();
 
-        $this->assertSame(1, User::where('email', 'john@example.com')->count());
-        $this->assertSame(1, User::where('email', 'dev@cannacollective.club')->count());
-        $this->assertSame(1, User::where('email', 'manager@cannacollective.club')->count());
-        $this->assertSame(1, User::where('email', 'owner@cannacollective.club')->count());
-        $this->assertSame(1, User::where('email', 'logistics@cannacollective.club')->count());
-        $this->assertSame(1, User::where('email', 'mock@cannacollective.club')->count());
+        $this->assertSame(1, User::where('email', env('DEMO_CUSTOMER_EMAIL') ?: 'customer@spargs.co.za')->count());
+        $this->assertSame(1, User::where('email', env('DEVELOPER_EMAIL') ?: 'dev@spargs.co.za')->count());
+        $this->assertSame(1, User::where('email', 'manager@spargs.co.za')->count());
+        $this->assertSame(1, User::where('email', 'owner@spargs.co.za')->count());
+        $this->assertSame(1, User::where('email', 'logistics@spargs.co.za')->count());
+        $this->assertSame(1, User::where('email', 'mock@spargs.co.za')->count());
 
-        $owner = User::where('email', 'owner@cannacollective.club')->first();
-        $flagship = Store::where('slug', 'rosebank')->first();
+        $owner = User::where('email', 'owner@spargs.co.za')->first();
+        $flagship = Store::where('slug', 'kokstad')->first();
         $this->assertNotNull($owner);
         $this->assertNotNull($flagship);
         $this->assertSame(

@@ -82,23 +82,29 @@ describe('HomeScreen with a stocked catalogue', () => {
   it('renders the sections and their content', async () => {
     mockCatalog.categories = [{ id: 1, name: 'Fresh', slug: 'fresh' }];
     mockCatalog.products = [product];
+    mockCatalog.specials = [product];
 
     await renderHome();
 
     expect(screen.getByText('Best Deals')).toBeTruthy();
     expect(screen.getByText('Shop by category')).toBeTruthy();
     expect(screen.getByText('Trending Now')).toBeTruthy();
+    expect(screen.getByText('Most Bought')).toBeTruthy();
+    expect(screen.getByText('New Arrivals')).toBeTruthy();
     expect(screen.getAllByText('Spinach').length).toBeGreaterThan(0);
     expect(screen.queryByText('The shelves are being stocked')).toBeNull();
   });
 
-  it('keeps the specials empty state when only specials are missing', async () => {
+  it('hides specials when they are missing', async () => {
     mockCatalog.categories = [{ id: 1, name: 'Fresh', slug: 'fresh' }];
 
     await renderHome();
 
     expect(screen.getByText('Shop by category')).toBeTruthy();
-    expect(screen.getByText('No specials right now — new deals land every week.')).toBeTruthy();
+    expect(screen.queryByText('Best Deals')).toBeNull();
+    expect(screen.queryByText('Trending Now')).toBeNull();
+    expect(screen.queryByText('Most Bought')).toBeNull();
+    expect(screen.queryByText('New Arrivals')).toBeNull();
     expect(screen.queryByText('The shelves are being stocked')).toBeNull();
   });
 });

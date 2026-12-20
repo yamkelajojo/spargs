@@ -78,7 +78,7 @@ describe("RiderRegisterClient — submission", () => {
     // The dummy record is obviously fake, not a placeholder someone could
     // mistake for real money data.
     expect(payload.banking_details).toEqual({
-      bank: "Canna Collective Prototype Bank",
+      bank: "Spargs Prototype Bank",
       account_number: expect.stringMatching(/^\d{10}$/),
       branch_code: "PROTOTYPE-000000",
       account_type: "savings",

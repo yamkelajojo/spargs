@@ -25,6 +25,7 @@ class Product extends Model
             'tags' => 'array',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
+            'age_restricted' => 'boolean',
             'sort_order' => 'integer',
             'department' => 'string', // grocery|nxiba|fuel|homeware
             'express_available' => 'boolean',

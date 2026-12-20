@@ -63,6 +63,9 @@ export function toLatLng(value: NumericLatLng | null | undefined): { lat: number
   const lat = toOptionalNumber(value.lat);
   const lng = toOptionalNumber(value.lng);
   if (lat == null || lng == null) return null;
+  // MapLibre rejects out-of-range coordinates with a native exception, so
+  // treat them as "no position" instead of handing them to the map.
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
   return { lat, lng };
 }
 

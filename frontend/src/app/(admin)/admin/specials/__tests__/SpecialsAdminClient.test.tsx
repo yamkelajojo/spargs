@@ -341,6 +341,48 @@ describe("create", () => {
     );
   });
 
+  it("retries a failed product sync by updating the sale it already created", async () => {
+    setAuth(OWNER);
+    apiMocks.syncSaleProducts
+      .mockRejectedValueOnce(new Error("Network down"))
+      .mockResolvedValueOnce({ data: { ...SALE, id: 2, products: [] } });
+    renderWithProviders(<SpecialsClientUnderTest />);
+    fireEvent.click(await screen.findByRole("button", { name: "New sale" }));
+    await screen.findByRole("heading", { name: "New sale" });
+
+    fireEvent.change(screen.getByLabelText("Title *"), {
+      target: { value: "Autumn Sale" },
+    });
+    fireEvent.change(screen.getByLabelText("Start date *"), {
+      target: { value: "2026-10-01" },
+    });
+    fireEvent.change(screen.getByLabelText("End date *"), {
+      target: { value: "2026-10-07" },
+    });
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "Include Spring Mix in the sale" }),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Create sale" }));
+
+    // The sale itself was persisted; only the product sync failed.
+    expect(
+      await screen.findByText(/sale was saved, but its products could not be updated/i),
+    ).toBeInTheDocument();
+    expect(apiMocks.createAdminSpecial).toHaveBeenCalledTimes(1);
+
+    // Retry updates that sale instead of creating a second one.
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(apiMocks.syncSaleProducts).toHaveBeenCalledTimes(2),
+    );
+    expect(apiMocks.updateAdminSpecial).toHaveBeenCalledWith(
+      2,
+      expect.objectContaining({ title: "Autumn Sale" }),
+    );
+    expect(apiMocks.createAdminSpecial).toHaveBeenCalledTimes(1);
+  });
+
   it("links a banner to the sale with the sale page as CTA", async () => {
     setAuth(OWNER);
     renderWithProviders(<SpecialsClientUnderTest />);

@@ -7,7 +7,7 @@ import Animated, {
   withSequence,
   Easing,
 } from 'react-native-reanimated';
-import { Heart } from './FeatherIcons';
+import { Heart } from './AppIcons';
 import * as Haptics from 'expo-haptics';
 import { useFavoritesStore } from '../../stores/favoritesStore';
 import type { ProductVO } from '../../lib/product';

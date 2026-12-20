@@ -33,17 +33,24 @@ export const useAuthStore = create<AuthState>()(
       login: async (email, password) => {
         await api.getCsrfCookie()
         const res = await api.login({ email, password })
-        set({ user: res.user, isAuthenticated: true })
+        // A slow in-flight checkAuth must not overwrite this fresh session.
+        checkAuthVersion++
+        checkAuthInFlight = null
+        set({ user: res.user, isAuthenticated: true, isLoading: false })
       },
       register: async (data) => {
         await api.getCsrfCookie()
         const res = await api.register(data)
-        set({ user: res.user, isAuthenticated: true })
+        checkAuthVersion++
+        checkAuthInFlight = null
+        set({ user: res.user, isAuthenticated: true, isLoading: false })
       },
       registerRider: async (data) => {
         await api.getCsrfCookie()
         const res = await api.registerRider(data)
-        set({ user: res.user, isAuthenticated: true })
+        checkAuthVersion++
+        checkAuthInFlight = null
+        set({ user: res.user, isAuthenticated: true, isLoading: false })
       },
       logout: async () => {
         // Cancel any in-flight checkAuth so it doesn't overwrite cleared state

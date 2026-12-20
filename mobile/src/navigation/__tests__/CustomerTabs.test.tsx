@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react-native';
+import { render, screen, waitFor } from '@testing-library/react-native';
 import { CustomerTabs } from '../CustomerTabs';
 import { TAB_ORDER } from '../tabTransitions';
 
@@ -76,6 +76,7 @@ jest.mock('../../theme', () => ({
   useTheme: () => ({
     name: 'light',
     colors: {
+      accent: { primary: '#00468B', onPrimary: '#fff', foreground: '#88C9F7' },
       background: { primary: '#fff' },
       surface: { elevated: '#fff', primary: '#fff' },
       border: { subtle: '#eee' },
@@ -88,7 +89,50 @@ jest.mock('../../lib/haptics', () => ({
   haptic: { selection: jest.fn() },
 }));
 
+const mockSetParams = jest.fn();
+let mockRouteParams: { screen?: string; params?: { category?: string } } | undefined;
+
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  useNavigation: () => ({ setParams: mockSetParams }),
+  useRoute: () => ({ params: mockRouteParams }),
+}));
+
 describe('CustomerTabs', () => {
+  beforeEach(() => {
+    mockSetParams.mockClear();
+    mockRouteParams = undefined;
+  });
+
+  it('defines tabs in correct order matching TAB_ORDER', () => {
+    expect(TAB_ORDER).toEqual(['Home', 'Browse', 'Favorites', 'Cart', 'Account']);
+  });
+
+  it('applies a requested screen to the pager and clears the selector', async () => {
+    mockRouteParams = { screen: 'Cart' };
+    render(<CustomerTabs />);
+
+    await waitFor(() =>
+      expect(mockSetParams).toHaveBeenCalledWith({
+        screen: undefined,
+        params: undefined,
+      }),
+    );
+  });
+
+  it('flattens a nested category onto the route', async () => {
+    mockRouteParams = { screen: 'Browse', params: { category: 'fresh' } };
+    render(<CustomerTabs />);
+
+    await waitFor(() =>
+      expect(mockSetParams).toHaveBeenCalledWith({
+        screen: undefined,
+        params: undefined,
+        category: 'fresh',
+      }),
+    );
+  });
+
   it('defines tabs in correct order matching TAB_ORDER', () => {
     expect(TAB_ORDER).toEqual(['Home', 'Browse', 'Favorites', 'Cart', 'Account']);
   });

@@ -240,7 +240,7 @@ import {
   CheckCircle,
   XCircle,
   ShoppingBag,
-} from 'lucide-react'
+} from '@/components/icons'
 
 export const statusConfig: Record<string, { color: string; bg: string; icon: typeof ClockIcon; label: string }> = {
   // Labels come from lib/labels so the customer register is defined once and

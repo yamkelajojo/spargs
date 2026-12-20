@@ -7,13 +7,17 @@ use App\Enums\OrderStatus;
 use App\Events\OrderStatusChanged;
 use App\Models\Order;
 use App\Models\OrderActivityLog;
-use App\Models\StoreProduct;
+use App\Models\Promotion;
+use App\Models\PromotionRedemption;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class OrderStateMachine
 {
     private static array $transitions = [];
+
+    public function __construct(private StockReservationService $reservations) {}
 
     private static function map(): array
     {
@@ -114,14 +118,22 @@ class OrderStateMachine
         $order->syncOriginalAttribute('status');
         $order->syncOriginalAttribute('updated_at');
 
-        // Release reserved inventory for items never bought (reclaim reservations).
+        // Release or consume reserved inventory for items never bought.
         // Runs on cancellation AND delivery so reservations can never leak:
         //  - Cancelled: unbought items go back to the sellable pool; bought
         //    items keep their (already released) state.
-        //  - Delivered: any item that somehow reached delivery without being
-        //    marked bought releases its reservation here.
+        //  - Delivered: a pickup order collects its held stock; any delivery
+        //    item that somehow reached delivery unbought releases its hold.
         if (in_array($to, [OrderStatus::Cancelled, OrderStatus::Delivered], true)) {
-            $this->releaseRemainingReservations($order);
+            if ($to === OrderStatus::Delivered && $order->fulfilment_method === 'pickup') {
+                DB::transaction(fn () => $this->reservations->consume($order));
+            } else {
+                $this->reservations->release($order);
+            }
+        }
+
+        if ($to === OrderStatus::Cancelled) {
+            $this->releasePromotionRedemption($order);
         }
 
         OrderStatusChanged::dispatch($order, $from->value, $to->value);
@@ -140,25 +152,28 @@ class OrderStateMachine
     }
 
     /**
-     * Release reservations for order items that were never bought.
-     * Bought items already had their reservation released at buy time, so
-     * releasing them again here would corrupt accounting for other orders.
+     * Cancelling an order gives its promotion use back. used_count only moves
+     * with redemption rows, so an abandoned checkout can never burn a use and
+     * a cancelled order never leaves one consumed.
      */
-    private function releaseRemainingReservations(Order $order): void
+    private function releasePromotionRedemption(Order $order): void
     {
-        foreach ($order->items as $item) {
-            if ($item->bought_at !== null) {
-                continue;
+        DB::transaction(function () use ($order) {
+            $redemption = PromotionRedemption::where('order_id', $order->id)
+                ->whereNull('released_at')
+                ->lockForUpdate()
+                ->first();
+
+            if ($redemption === null) {
+                return;
             }
 
-            $storeProductId = $item->store_product_id;
-            if ($storeProductId) {
-                $sp = StoreProduct::where('id', $storeProductId)->lockForUpdate()->first();
-                if ($sp) {
-                    $sp->reserved_quantity = max(0, ($sp->reserved_quantity ?? 0) - $item->quantity);
-                    $sp->save();
-                }
-            }
-        }
+            Promotion::where('id', $redemption->promotion_id)
+                ->where('used_count', '>', 0)
+                ->decrement('used_count');
+
+            $redemption->released_at = now();
+            $redemption->save();
+        });
     }
 }

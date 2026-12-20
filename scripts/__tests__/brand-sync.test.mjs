@@ -22,7 +22,7 @@ test('tone map has no fuel prepayment language', () => {
 
 test('all seven brand states have morph targets', () => {
   const morphs = source('brand/morphs.ts');
-  for (const state of ['idle', 'nxiba', 'fuel', 'express', 'loading', 'success', 'error']) {
+  for (const state of ['idle', 'nxiba', 'fuel', 'loading', 'success', 'error']) {
     assert.match(morphs, new RegExp(`\\b${state}\\s*:`), `missing ${state}`);
   }
 });

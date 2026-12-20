@@ -25,6 +25,7 @@ jest.mock('../../../lib/storage', () => ({
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate }),
+  useIsFocused: () => true,
 }));
 
 const customer: ApiUser = {

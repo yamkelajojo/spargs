@@ -60,6 +60,10 @@ class DispatchSuggestionServiceTest extends TestCase
     {
         static $num = 0;
         $num++;
+        $lat = $overrides['latitude'] ?? -29.86;
+        $lng = $overrides['longitude'] ?? 31.01;
+        unset($overrides['latitude'], $overrides['longitude']);
+
         $userId = DB::table('users')->insertGetId([
             'name' => 'Rider '.$num,
             'email' => 'rider'.$num.'@example.com',
@@ -69,21 +73,35 @@ class DispatchSuggestionServiceTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        return DB::table('riders')->insertGetId(array_merge([
+        $riderId = DB::table('riders')->insertGetId(array_merge([
             'user_id' => $userId,
             'store_id' => $storeId,
             'vehicle_type' => 'Motorbike',
             'is_available' => true,
             'max_radius_km' => 15.00,
-            'latitude' => -29.86,
-            'longitude' => 31.01,
             'total_deliveries' => 0,
             'average_rating' => 5.00,
             'xp' => 0,
             'level' => 1,
+            'approved_at' => now(),
             'created_at' => now(),
             'updated_at' => now(),
         ], $overrides));
+
+        $this->createLocation($riderId, $lat, $lng);
+
+        return $riderId;
+    }
+
+    private function createLocation(int $riderId, float $lat, float $lng, ?\DateTimeInterface $recordedAt = null): int
+    {
+        return DB::table('rider_locations')->insertGetId([
+            'rider_id' => $riderId,
+            'latitude' => $lat,
+            'longitude' => $lng,
+            'accuracy' => 5,
+            'recorded_at' => $recordedAt ?? now(),
+        ]);
     }
 
     private function createOrder(int $customerId, int $storeId, array $overrides = []): int
@@ -186,6 +204,50 @@ class DispatchSuggestionServiceTest extends TestCase
         $this->assertNotNull($suggestion->nearest_rider);
         $this->assertNotEmpty($suggestion->alternative_riders);
         $this->assertLessThanOrEqual(3, count($suggestion->alternative_riders));
+    }
+
+    public function test_uses_latest_location_ping_not_an_older_one(): void
+    {
+        $storeId = $this->createStore();
+        $customerId = $this->createCustomer($storeId);
+        $orderId = $this->createOrder($customerId, $storeId);
+
+        $riderId = $this->createRider($storeId);
+        DB::table('rider_locations')->where('rider_id', $riderId)->delete();
+        $this->createLocation($riderId, -29.871, 31.031, now()->subMinutes(20)); // near, stale
+        $this->createLocation($riderId, -29.90, 31.08, now()->subMinutes(1)); // farther, fresh
+
+        $suggestion = $this->service->getSuggestion($orderId);
+
+        $this->assertNotNull($suggestion->nearest_rider);
+        $this->assertGreaterThan(3000, $suggestion->nearest_rider->distance_meters);
+    }
+
+    public function test_ignores_stale_location_pings(): void
+    {
+        $storeId = $this->createStore();
+        $customerId = $this->createCustomer($storeId);
+        $orderId = $this->createOrder($customerId, $storeId);
+
+        $riderId = $this->createRider($storeId);
+        DB::table('rider_locations')->where('rider_id', $riderId)->update(['recorded_at' => now()->subMinutes(16)]);
+
+        $suggestion = $this->service->getSuggestion($orderId);
+
+        $this->assertNull($suggestion->nearest_rider);
+    }
+
+    public function test_pending_rider_is_not_suggested(): void
+    {
+        $storeId = $this->createStore();
+        $customerId = $this->createCustomer($storeId);
+        $orderId = $this->createOrder($customerId, $storeId);
+
+        $this->createRider($storeId, ['approved_at' => null]);
+
+        $suggestion = $this->service->getSuggestion($orderId);
+
+        $this->assertNull($suggestion->nearest_rider);
     }
 
     public function test_returns_order_details(): void

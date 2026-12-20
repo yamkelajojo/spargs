@@ -41,6 +41,39 @@ interface ProductCardProps {
 }
 
 /**
+ * Card title without the trailing size/volume the unit caption already shows.
+ * "Carling Black Label - 440ml can" + unit "440ml can" reads as
+ * "Carling Black Label" over "R 27.99 / 440ml can"; keeping the size in both
+ * places wrapped titles onto two lines and pushed them under the add row.
+ * A leading multiplier survives as "-pack": "6 x 440ml can" -> "6-pack".
+ */
+export function productDisplayName(name: string, unit?: string | null): string {
+  const title = (name ?? '').trim();
+  const u = (unit ?? '').trim();
+  if (!title || !u) return title;
+
+  const size = u.match(/^\d+(?:[.,]\d+)?\s*[a-z]*/i)?.[0]?.trim() ?? '';
+  const candidates = size && size.toLowerCase() !== u.toLowerCase() ? [u, size] : [u];
+
+  const lower = title.toLowerCase();
+  for (const candidate of candidates) {
+    const idx = lower.lastIndexOf(candidate.toLowerCase());
+    if (idx <= 0) continue;
+    // A bare word unit ("ml", "pack") must be a standalone token, not the tail
+    // of a number ("48ml" matching "ml").
+    if (/^[a-z]+$/i.test(candidate) && !/[\s\-–—·]/.test(title[idx - 1])) continue;
+
+    let short = title.slice(0, idx).replace(/[\s\-–—·,]+$/, '');
+    const multi = short.match(/^(.*?)[\s\-–—·]*(\d+)\s*[x×]$/i);
+    if (multi && multi[1].trim()) {
+      short = `${multi[1].replace(/[\s\-–—·]+$/, '')} ${multi[2]}-pack`;
+    }
+    if (short.trim()) return short.trim();
+  }
+  return title;
+}
+
+/**
  * 2-col grid product card: angled image on a backdrop circle, % off ribbon,
  * price, and an inline add/stepper. The single most valuable commerce pattern.
  */
@@ -176,7 +209,7 @@ export function ProductCard({ product, storeProductId = null, style, onRequestSu
         <View style={{ gap: 2, flex: 1, justifyContent: 'flex-start' }}>
           <View style={{ height: 40, justifyContent: 'flex-start' }}>
             <Text numberOfLines={2} style={{ ...textStyle.title, lineHeight: 19, color: theme.colors.text.primary }}>
-              {product.name}
+              {productDisplayName(product.name, product.unit)}
             </Text>
           </View>
           {onRequestSummary ? (
@@ -211,12 +244,12 @@ export function ProductCard({ product, storeProductId = null, style, onRequestSu
               hitSlop={4}
               style={{ alignSelf: 'flex-start' }}
             >
-              <Text style={{ ...textStyle.caption, color: theme.colors.text.secondary }}>
+              <Text numberOfLines={1} style={{ ...textStyle.caption, color: theme.colors.text.secondary }}>
                 {formatZar(product.effectivePriceCents)} / {product.unit}
               </Text>
             </Pressable>
           ) : (
-            <Text style={{ ...textStyle.caption, color: theme.colors.text.secondary }}>
+            <Text numberOfLines={1} style={{ ...textStyle.caption, color: theme.colors.text.secondary }}>
               {formatZar(product.effectivePriceCents)} / {product.unit}
             </Text>
           )}
@@ -232,7 +265,7 @@ export function ProductCard({ product, storeProductId = null, style, onRequestSu
                 accessibilityRole="button"
                 accessibilityLabel={`Add ${product.name} to cart`}
                 style={{
-                  backgroundColor: brand.orange,
+                  backgroundColor: theme.colors.accent.primary,
                   borderRadius: semanticRadius.buttonPill,
                   height: 30,
                   paddingHorizontal: 12,
@@ -241,7 +274,7 @@ export function ProductCard({ product, storeProductId = null, style, onRequestSu
                   justifyContent: 'center',
                 }}
               >
-                <Text style={{ color: brand.charcoal, fontWeight: fontWeight.bold, textTransform: 'uppercase', fontSize: 11, letterSpacing: 0.3 }}>
+                <Text style={{ color: theme.colors.accent.onPrimary, fontWeight: fontWeight.bold, textTransform: 'uppercase', fontSize: 11, letterSpacing: 0.3 }}>
                   Add +
                 </Text>
               </TactilePressable>

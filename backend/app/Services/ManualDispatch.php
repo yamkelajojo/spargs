@@ -37,7 +37,7 @@ class ManualDispatch
         $latDelta = $radiusKm / 111.0;
         $lngDelta = $radiusKm / (111.0 * max(cos(deg2rad((float) $store->latitude)), 0.01));
 
-        return Order::whereIn('status', [OrderStatus::Confirmed, OrderStatus::Retrying])
+        return Order::whereIn('status', OrderStatus::dispatchable())
             ->whereNull('rider_id')
             ->whereNotNull('delivery_latitude')
             ->whereNotNull('delivery_longitude')
@@ -59,7 +59,7 @@ class ManualDispatch
 
     public function dispatchToRider(Order $order, Rider $rider, Store $contextStore): ClaimResult|array
     {
-        if ($order->rider_id !== null || ! in_array($order->status, [OrderStatus::Confirmed, OrderStatus::Retrying], true)) {
+        if ($order->rider_id !== null || ! in_array($order->status, OrderStatus::dispatchable(), true)) {
             return ['reason' => 'order_not_claimable'];
         }
 
@@ -162,7 +162,7 @@ class ManualDispatch
         // A deactivated rider account cannot call any rider endpoint
         // (EnsureUserIsActive 403s) — never hand orders to one. Mirrors the
         // auto-dispatch policy.
-        if (! $rider->is_available || $rider->suspended_at !== null) {
+        if (! $rider->is_available || $rider->suspended_at !== null || $rider->approved_at === null) {
             return false;
         }
 

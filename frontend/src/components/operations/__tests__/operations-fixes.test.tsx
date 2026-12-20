@@ -7,19 +7,24 @@ import EventItem from '@/components/operations/EventItem'
 import type { FeedEvent } from '@/types'
 
 // ---- Leaflet shim: capture layer lifecycle without a real map ----
+const leaflet = vi.hoisted(() => ({
+  layerGroup: vi.fn(),
+  circle: vi.fn(),
+  circleMarker: vi.fn(),
+}))
+
+vi.mock('leaflet', () => ({ default: leaflet }))
+
 function makeMapStub() {
   const addedTo: unknown[] = []
   const layer = {
     addTo: vi.fn((m: unknown) => { addedTo.push(m); return layer }),
   }
-  const L = {
-    layerGroup: vi.fn(() => layer),
-    circle: vi.fn(() => ({ addTo: vi.fn() })),
-    circleMarker: vi.fn(() => ({ addTo: vi.fn() })),
-  }
-  ;(window as unknown as { L: unknown }).L = L
+  leaflet.layerGroup.mockReturnValue(layer)
+  leaflet.circle.mockReturnValue({ addTo: vi.fn() })
+  leaflet.circleMarker.mockReturnValue({ addTo: vi.fn() })
   const map = { addLayer: vi.fn(), removeLayer: vi.fn() }
-  return { map, L, addedTo }
+  return { map, L: leaflet, addedTo }
 }
 
 const SAMPLE_DATA: MapLayerData = {
@@ -30,7 +35,7 @@ const SAMPLE_DATA: MapLayerData = {
 
 describe('MapLayerToggles — late-data sync', () => {
   beforeEach(() => {
-    delete (window as unknown as { L?: unknown }).L
+    vi.clearAllMocks()
   })
 
   it('activating a layer before data exists renders it once data arrives', async () => {

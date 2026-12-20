@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
-import { MapPin, Store } from "lucide-react";
+import { MapPin, Store } from "@/components/icons";
 import { fadeUp } from "@/lib/motion/variants";
 
 export function CommunityBanner() {
@@ -33,7 +33,7 @@ export function CommunityBanner() {
               Serving Kokstad and the Eastern Cape with the groceries, convenience and everyday services your household needs.
             </p>
             <Link
-              href="/stores"
+              href="/contact"
               className="inline-flex items-center gap-2 mt-8 bg-primary text-white px-6 py-3 rounded-lg font-medium hover:bg-primary-dark transition-colors"
             >
               Explore Spargs <span aria-hidden="true">→</span>

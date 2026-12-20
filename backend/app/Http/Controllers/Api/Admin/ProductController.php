@@ -44,18 +44,81 @@ class ProductController extends Controller
     // Spargs Multi-Service: Store-specific stock/price override management
     public function updateStoreProduct(Request $request, int $productId, int $storeId): JsonResponse
     {
-        $product = Product::findOrFail($productId);
-        $storeProduct = $product->storeProducts()->firstOrCreate(
-            ['store_id' => $storeId],
-            ['price_override' => null, 'stock' => 0, 'reserved' => 0, 'is_active' => true]
-        );
+        $validated = $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'department' => 'sometimes|string|in:grocery,nxiba,sella',
+            'variant_group' => 'nullable|string|max:120',
+            'variant_label' => 'nullable|string|max:120',
+            'name' => 'required|string|max:255',
+            'slug' => 'required|string|max:255|unique:products',
+            'description' => 'nullable|string',
+            'image' => 'nullable|string|max:255',
+            'unit' => 'required|string|max:50',
+            'price' => 'required|numeric|min:0',
+            // A sale price above the regular price would raise what
+            // customers pay — reject at the boundary (PricingService also
+            // clamps defensively).
+            'sale_price' => 'nullable|numeric|min:0|lte:price',
+            'tags' => 'nullable|array',
+            'cannabinoid_profile' => 'nullable|in:thc,cbd,mixed,unknown',
+            'mg_per_serving' => 'nullable|numeric|min:0|max:100000',
+            'servings_per_pack' => 'nullable|integer|min:1|max:10000',
+            'ingredients' => 'nullable|string|max:10000',
+            'allergens' => 'nullable|string|max:5000',
+            'is_featured' => 'boolean',
+            'is_active' => 'boolean',
+        ]);
+
+        $product = Product::create($validated);
+
+        return response()->json(['data' => $product], 201);
+    }
+
+    public function show(int $id): JsonResponse
+    {
+        $product = Product::with('category', 'specials')->findOrFail($id);
+
+        return response()->json(['data' => $product]);
+    }
+
+    public function update(Request $request, int $id): JsonResponse
+    {
+        $product = Product::findOrFail($id);
 
         $validated = $request->validate([
-            'price_override' => 'nullable|numeric|min:0',
-            'stock' => 'required|integer|min:0',
-            'reserved' => 'required|integer|min:0',
-            'is_active' => 'required|boolean',
-            'variant_id' => 'nullable|integer', // Spargs Nxiba/Variant support
+            'category_id' => 'exists:categories,id',
+            'department' => 'sometimes|string|in:grocery,nxiba,sella',
+            'variant_group' => 'nullable|string|max:120',
+            'variant_label' => 'nullable|string|max:120',
+            'name' => 'string|max:255',
+            'slug' => 'string|max:255|unique:products,slug,'.$id,
+            'description' => 'nullable|string',
+            'image' => 'nullable|string|max:255',
+            'unit' => 'string|max:50',
+            'price' => 'numeric|min:0',
+            // Cross-field guard: sale_price may not exceed the resulting
+            // regular price (request value or the stored one on partial
+            // updates).
+            'sale_price' => [
+                'nullable', 'numeric', 'min:0',
+                function (string $attribute, mixed $value, \Closure $fail) use ($request, $product): void {
+                    if ($value === null) {
+                        return;
+                    }
+                    $price = $request->input('price') ?? $product->price;
+                    if ($price !== null && (float) $value > (float) $price) {
+                        $fail('The sale price may not be higher than the regular price.');
+                    }
+                },
+            ],
+            'tags' => 'nullable|array',
+            'cannabinoid_profile' => 'nullable|in:thc,cbd,mixed,unknown',
+            'mg_per_serving' => 'nullable|numeric|min:0|max:100000',
+            'servings_per_pack' => 'nullable|integer|min:1|max:10000',
+            'ingredients' => 'nullable|string|max:10000',
+            'allergens' => 'nullable|string|max:5000',
+            'is_featured' => 'boolean',
+            'is_active' => 'boolean',
         ]);
 
         $storeProduct->update($validated);

@@ -1,6 +1,6 @@
 'use client'
 
-import { Search } from 'lucide-react'
+import { Search } from '@/components/icons'
 
 /** The one admin search field (icon + placeholder + focus ring). */
 interface SearchInputProps {

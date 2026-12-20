@@ -6,26 +6,9 @@ jest.mock('../../lib/apiClient', () => ({
   fetchOrderRiderLocation: jest.fn().mockResolvedValue(null),
 }));
 
-jest.mock('react-native-maps', () => {
-  const React = require('react');
-  function MockMapView(props: any) {
-    return React.createElement('MapView', props, props.children);
-  }
-  MockMapView.prototype.fitToCoordinates = jest.fn();
-  function MockMarker(props: any) {
-    return React.createElement('Marker', props, props.children);
-  }
-  function MockPolyline() {
-    return null;
-  }
-  return {
-    __esModule: true,
-    default: MockMapView,
-    Marker: MockMarker,
-    Polyline: MockPolyline,
-    PROVIDER_DEFAULT: 'default',
-  };
-});
+jest.mock('@react-navigation/native', () => ({
+  useIsFocused: () => true,
+}));
 
 jest.mock('react-native-reanimated', () => {
   const React = require('react');
@@ -62,7 +45,7 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
-jest.mock('../shared/FeatherIcons', () => {
+jest.mock('../shared/AppIcons', () => {
   const React = require('react');
   function MockIcon(props: any) {
     return React.createElement('Icon', props);

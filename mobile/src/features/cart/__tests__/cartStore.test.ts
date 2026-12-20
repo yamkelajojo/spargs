@@ -1,10 +1,17 @@
 import { useCart } from '../store';
+import { STORAGE_KEYS } from '../../../lib/storage';
 
 const lineOf = (productId: string) =>
   useCart.getState().items.find((i) => i.productId === productId);
 
 beforeEach(() => {
   useCart.setState({ items: [] });
+});
+
+describe('persistence', () => {
+  it('persists under the shared cart storage key', () => {
+    expect(useCart.persist.getOptions().name).toBe(STORAGE_KEYS.cart);
+  });
 });
 
 describe('add', () => {

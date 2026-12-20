@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import MapView, { Marker, Polyline, PROVIDER_DEFAULT } from 'react-native-maps';
+import { useIsFocused } from '@react-navigation/native';
+import { SpargsMap, type SpargsMapLine, type SpargsMapMarker } from './SpargsMap';
 import { StorePin } from './StorePin';
 import { useQuery } from '@tanstack/react-query';
-import { Navigation, Clock, MapPin, WifiOff, Hourglass } from './FeatherIcons';
+import { Navigation, Clock, MapPin, WifiOff, Hourglass } from './AppIcons';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -21,12 +22,10 @@ import { semanticSpacing, semanticRadius } from '../../theme/spacing';
 import { springs } from '../../theme/motion';
 import { fetchOrderRiderLocation, fetchOrderRiderTrail, fetchRouteGeometry } from '../../lib/apiClient';
 import { queryKeys } from '../../lib/queryKeys';
-import { decodePolyline, computeBoundingRegion, type LatLng } from '../../lib/polyline';
+import { decodePolyline, type LatLng } from '../../lib/polyline';
 import { toLatLng, formatNumeric, type Numeric } from '../../lib/numbers';
 import { formatTime } from '../../lib/formatters';
 import { useReducedMotion } from './useReducedMotion';
-
-const DURBAN_CBD: LatLng = { lat: -29.8587, lng: 31.0218 };
 
 const LOCATION_POLL_MS = 5_000;
 const STALE_THRESHOLD_MS = 90_000;
@@ -38,7 +37,7 @@ interface LiveDeliveryMapProps {
   /**
    * Coordinates, distance and duration come from the API as Laravel
    * `decimal:N` casts — i.e. strings like "-29.8350000". They are coerced to
-   * numbers before reaching react-native-maps, whose native side reads doubles.
+   * numbers before reaching the map, whose native side reads doubles.
    */
   storeLat?: Numeric;
   storeLng?: Numeric;
@@ -69,8 +68,11 @@ export function LiveDeliveryMap({
 }: LiveDeliveryMapProps) {
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
-  const mapRef = useRef<MapView>(null);
-  const [hasFitted, setHasFitted] = useState(false);
+  // React Navigation keeps covered screens mounted, so polling must pause
+  // while another screen is on top — otherwise tracking keeps hitting the API
+  // (and the rider keeps moving) behind the user's back.
+  const isFocused = useIsFocused();
+  const isTracking = isFocused && orderStatus === 'out_for_delivery';
 
   // Normalise the two fixed endpoints once. Everything downstream (geometry
   // fetch, bounding region, markers, polylines) uses these numeric pairs, so a
@@ -89,18 +91,18 @@ export function LiveDeliveryMap({
     return rawDeliveryPoint;
   }, [rawDeliveryPoint?.lat, rawDeliveryPoint?.lng, storePoint?.lat, storePoint?.lng]);
 
-  // Poll rider location — stop when screen loses focus
+  // Poll rider location — stop when the screen loses focus
   const { data: riderLocation } = useQuery({
     queryKey: [...queryKeys.order(orderId), 'rider-location'],
     queryFn: () => fetchOrderRiderLocation(orderId),
-    refetchInterval: orderStatus === 'out_for_delivery' ? LOCATION_POLL_MS : false,
+    refetchInterval: isTracking ? LOCATION_POLL_MS : false,
     refetchIntervalInBackground: false,
   });
 
   const { data: riderTrail } = useQuery({
     queryKey: [...queryKeys.order(orderId), 'rider-trail'],
     queryFn: () => fetchOrderRiderTrail(orderId),
-    refetchInterval: orderStatus === 'out_for_delivery' ? LOCATION_POLL_MS : false,
+    refetchInterval: isTracking ? LOCATION_POLL_MS : false,
     refetchIntervalInBackground: false,
     enabled: orderStatus === 'out_for_delivery' || orderStatus === 'delivered',
   });
@@ -125,13 +127,24 @@ export function LiveDeliveryMap({
   const effectiveDistanceKm = distanceKm ?? fetchedRoute?.distance_km
   const effectiveDurationMinutes = durationMinutes ?? fetchedRoute?.duration_minutes
 
-  // Compute staleness from recorded_at
-  const isStale = useMemo(() => {
-    if (!riderLocation?.recorded_at) return false;
-    return Date.now() - new Date(riderLocation.recorded_at).getTime() > STALE_THRESHOLD_MS;
-  }, [riderLocation]);
-
+  // Compute staleness from recorded_at. `Date.now()` alone would freeze the
+  // verdict at render time, so a clock ticks while tracking is live and the
+  // badge flips to STALE when the rider stops reporting.
   const hasRider = riderLocation != null;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!isTracking) return;
+    const timer = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(timer);
+  }, [isTracking]);
+
+  const isStale = useMemo(() => {
+    const recordedAt = riderLocation?.recorded_at;
+    if (!recordedAt) return false;
+    const recordedMs = new Date(recordedAt).getTime();
+    if (!Number.isFinite(recordedMs)) return false;
+    return now - recordedMs > STALE_THRESHOLD_MS;
+  }, [riderLocation, now]);
 
   // Animated rider marker
   const riderOpacity = useSharedValue(riderLocation ? 1 : 0);
@@ -149,6 +162,16 @@ export function LiveDeliveryMap({
       }
     }
   }, [riderLocation, reducedMotion]);
+
+  // Cancel marker animations on unmount; reanimated keeps them scheduled
+  // otherwise, which leaks work into the next screen that reuses the values.
+  useEffect(
+    () => () => {
+      cancelAnimation(riderOpacity);
+      cancelAnimation(riderScale);
+    },
+    [riderOpacity, riderScale],
+  );
 
   // Pulse animation when rider is live and not stale
   useEffect(() => {
@@ -188,52 +211,84 @@ export function LiveDeliveryMap({
   const trailPoints = useMemo<LatLng[]>(() => {
     if (riderTrail?.geometry) {
       try {
-        return decodePolyline(riderTrail.geometry, riderTrail.geometry_precision);
-      } catch {
+        const decoded = decodePolyline(riderTrail.geometry, riderTrail.geometry_precision);
+        const finite = decoded.filter(
+          (point) => Number.isFinite(point.lat) && Number.isFinite(point.lng),
+        );
         // Keep the sampled GPS trace visible if the matched shape is invalid.
+        if (finite.length > 1) return finite;
+      } catch {
+        // Fall through to the raw sampled points below.
       }
     }
-    return (riderTrail?.points ?? []).map((point) => ({ lat: point.latitude, lng: point.longitude }));
+    return (riderTrail?.points ?? [])
+      .map((point) => toLatLng({ lat: point.latitude, lng: point.longitude }))
+      .filter((point): point is LatLng => point != null);
   }, [riderTrail]);
 
   // The rider's live position is polled from the API, so it carries the same
   // decimal-string coordinates; normalise it the same way.
   const riderPoint = toLatLng({ lat: riderLocation?.latitude, lng: riderLocation?.longitude });
 
-  // All points for bounding region
-  const allPoints = useMemo<LatLng[]>(() => {
-    const pts: LatLng[] = [];
-    if (storePoint) pts.push(storePoint);
-    if (deliveryPoint) pts.push(deliveryPoint);
-    if (riderPoint) pts.push(riderPoint);
-    pts.push(...routePoints);
-    pts.push(...trailPoints);
-    return pts;
-  }, [storePoint, deliveryPoint, riderPoint, routePoints, trailPoints]);
-
-  const region = useMemo(() => {
-    if (allPoints.length >= 2) return computeBoundingRegion(allPoints);
-    if (allPoints.length === 1) {
-      return { latitude: allPoints[0].lat, longitude: allPoints[0].lng, latitudeDelta: 0.02, longitudeDelta: 0.02 };
-    }
-    return { latitude: DURBAN_CBD.lat, longitude: DURBAN_CBD.lng, latitudeDelta: 0.1, longitudeDelta: 0.1 };
-  }, [allPoints]);
-
-  // Fit map to show all markers after first rider location arrives
-  useEffect(() => {
-    if (!hasFitted && allPoints.length >= 2 && mapRef.current) {
-      const timeout = setTimeout(() => {
-        mapRef.current?.fitToCoordinates(
-          allPoints.map((p) => ({ latitude: p.lat, longitude: p.lng })),
-          { edgePadding: { top: 60, right: 60, bottom: 60, left: 60 }, animated: true },
-        );
-        setHasFitted(true);
-      }, 500);
-      return () => clearTimeout(timeout);
-    }
-  }, [allPoints, hasFitted]);
-
   const hasCoords = storePoint != null && deliveryPoint != null;
+
+  const markers: SpargsMapMarker[] = [
+    {
+      id: 'store',
+      point: storePoint!,
+      anchor: 'bottom',
+      children: <StorePin size={30} />,
+    },
+    {
+      id: 'delivery',
+      point: deliveryPoint!,
+      anchor: 'center',
+      children: (
+        <View style={[styles.markerDot, { backgroundColor: brand.success }]}>
+          <View style={[styles.markerInner, { backgroundColor: '#fff' }]} />
+        </View>
+      ),
+    },
+    ...(hasRider && riderPoint
+      ? [
+          {
+            id: 'rider',
+            point: riderPoint,
+            anchor: 'center' as const,
+            children: (
+              <Animated.View style={[styles.riderMarker, animatedRiderStyle as any]}>
+                <Animated.View style={[styles.riderPulse, animatedPulseStyle as any]} />
+                <View style={[styles.riderDot, { backgroundColor: isStale ? brand.warning : theme.colors.accent.primary }]}>
+                  <Navigation size={14} color="#fff" style={{ transform: [{ rotate: '45deg' }] }} />
+                </View>
+              </Animated.View>
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  const lines: SpargsMapLine[] = [
+    ...(routePoints.length > 1
+      ? [{ id: 'route', points: routePoints, color: brand.primary, width: 4 }]
+      : []),
+    ...(trailPoints.length > 1
+      ? [{ id: 'trail', points: trailPoints, color: theme.colors.accent.foreground, width: 3 }]
+      : []),
+    // Straight-line fallback until real route geometry is available.
+    ...(routePoints.length === 0 && hasCoords
+      ? [
+          {
+            id: 'direct',
+            points: [storePoint!, ...(hasRider && riderPoint ? [riderPoint] : []), deliveryPoint!],
+            color: brand.primary,
+            width: 2,
+            dashed: true,
+          },
+        ]
+      : []),
+  ];
+
   const isPreparing = orderStatus === 'confirmed' || orderStatus === 'preparing';
   const isWaitingForRider = isPreparing && !hasRider;
 
@@ -242,7 +297,7 @@ export function LiveDeliveryMap({
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <Navigation size={18} color={brand.orange} />
+          <Navigation size={18} color={theme.colors.accent.foreground} />
           <Text style={[textStyle.body, { fontWeight: weights.bold, color: theme.colors.text.primary }]}>
             {isWaitingForRider ? 'Preparing Order' : 'Live Tracking'}
           </Text>
@@ -271,88 +326,7 @@ export function LiveDeliveryMap({
       {/* Map */}
       <View style={[styles.mapContainer, { height: mapHeight }]}>
         {hasCoords ? (
-          <MapView
-            ref={mapRef}
-            provider={PROVIDER_DEFAULT}
-            style={styles.map}
-            initialRegion={region}
-            showsUserLocation={false}
-            showsMyLocationButton={false}
-            toolbarEnabled={false}
-            cacheEnabled
-          >
-            {/* Store marker */}
-            <Marker
-              coordinate={{ latitude: storePoint!.lat, longitude: storePoint!.lng }}
-              anchor={{ x: 0.5, y: 1 }}
-              accessibilityLabel={`${storeName} store`}
-            >
-              <StorePin size={30} />
-            </Marker>
-
-            {/* Delivery marker */}
-            <Marker
-              coordinate={{ latitude: deliveryPoint!.lat, longitude: deliveryPoint!.lng }}
-              anchor={{ x: 0.5, y: 0.5 }}
-              accessibilityLabel={`Delivery: ${deliveryAddress || 'address'}`}
-            >
-              <View style={[styles.markerDot, { backgroundColor: brand.success }]}>
-                <View style={[styles.markerInner, { backgroundColor: '#fff' }]} />
-              </View>
-            </Marker>
-
-            {/* Rider marker — animated */}
-            {hasRider && riderPoint && (
-              <Marker
-                coordinate={{
-                  latitude: riderPoint.lat,
-                  longitude: riderPoint.lng,
-                }}
-                anchor={{ x: 0.5, y: 0.5 }}
-                accessibilityLabel={`Rider location: ${riderName || 'rider'}`}
-              >
-                <Animated.View style={[styles.riderMarker, animatedRiderStyle as any]}>
-                  <Animated.View style={[styles.riderPulse, animatedPulseStyle as any]} />
-                  <View style={[styles.riderDot, isStale && { backgroundColor: brand.warning }]}>
-                    <Navigation size={14} color="#fff" style={{ transform: [{ rotate: '45deg' }] }} />
-                  </View>
-                </Animated.View>
-              </Marker>
-            )}
-
-            {/* Route polyline */}
-            {routePoints.length > 1 && (
-              <Polyline
-                coordinates={routePoints.map((p) => ({ latitude: p.lat, longitude: p.lng }))}
-                strokeColor={brand.primary}
-                strokeWidth={4}
-              />
-            )}
-
-            {trailPoints.length > 1 && (
-              <Polyline
-                coordinates={trailPoints.map((p) => ({ latitude: p.lat, longitude: p.lng }))}
-                strokeColor={brand.orange}
-                strokeWidth={3}
-              />
-            )}
-
-            {/* Straight-line fallback */}
-            {routePoints.length === 0 && hasCoords && (
-              <Polyline
-                coordinates={[
-                  { latitude: storePoint!.lat, longitude: storePoint!.lng },
-                  ...(hasRider && riderPoint
-                    ? [{ latitude: riderPoint.lat, longitude: riderPoint.lng }]
-                    : []),
-                  { latitude: deliveryPoint!.lat, longitude: deliveryPoint!.lng },
-                ]}
-                strokeColor={brand.primary}
-                strokeWidth={2}
-                lineDashPattern={[8, 4]}
-              />
-            )}
-          </MapView>
+          <SpargsMap style={styles.map} padding={60} markers={markers} lines={lines} />
         ) : (
           <View style={[styles.map, styles.mapFallback]}>
             <MapPin size={32} color={theme.colors.text.tertiary} />
@@ -374,7 +348,7 @@ export function LiveDeliveryMap({
           )}
           {effectiveDurationMinutes != null && (
             <View style={[styles.metricChip, { backgroundColor: 'rgba(0,0,0,0.75)' }]}>
-              <Clock size={12} color={brand.orange} />
+              <Clock size={12} color={theme.colors.accent.foreground} />
               <Text style={[textStyle.micro, { color: '#fff', fontWeight: weights.semibold }]}>
                 {effectiveDurationMinutes} min
               </Text>
@@ -388,7 +362,7 @@ export function LiveDeliveryMap({
         {/* Waiting for rider overlay */}
         {isWaitingForRider && hasCoords && (
           <View style={[styles.waitingOverlay, { backgroundColor: theme.colors.surface.elevated }]}>
-            <Hourglass size={16} color={brand.orange} />
+            <Hourglass size={16} color={theme.colors.accent.foreground} />
             <Text style={[textStyle.bodySmall, { color: theme.colors.text.secondary, flex: 1 }]}>
               Preparing your order — a rider will be assigned shortly
             </Text>
@@ -407,7 +381,7 @@ export function LiveDeliveryMap({
         {riderName && (
           <View style={styles.infoBoxCenter}>
             <Text style={[textStyle.caption, { color: theme.colors.text.tertiary }]}>Rider</Text>
-            <Text style={[textStyle.bodySmall, { fontWeight: weights.semibold, color: brand.orange }]} numberOfLines={1}>
+            <Text style={[textStyle.bodySmall, { fontWeight: weights.semibold, color: theme.colors.accent.foreground }]} numberOfLines={1}>
               {riderName}
             </Text>
           </View>
@@ -421,9 +395,9 @@ export function LiveDeliveryMap({
       </View>
 
       {/* Last updated */}
-      {hasRider && riderLocation!.recorded_at && (
+      {hasRider && riderLocation?.recorded_at && (
         <Text style={[textStyle.micro, { color: theme.colors.text.tertiary, textAlign: 'center', paddingBottom: semanticSpacing.xs }]}>
-          Updated {formatTime(riderLocation!.recorded_at)}
+          Updated {formatTime(riderLocation.recorded_at)}
         </Text>
       )}
     </View>
@@ -500,7 +474,6 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: brand.orange,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,

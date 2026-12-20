@@ -41,12 +41,13 @@ jest.mock('../../../lib/haptics', () => {
 });
 
 jest.mock('../../../features/onboarding/hooks/useOnboardingSlideMotion', () => ({
-  useOnboardingSlideMotion: () => ({
+  useOnboardingPagerMotion: () => ({
+    pagerOffsetX: { value: 0 },
+    activeIndex: { value: 0 },
     bindPagerScroll: jest.fn(),
     activateSlide: jest.fn(),
-    getSlideStyles: () => ({ imageStyle: {}, badgeStyle: {}, titleStyle: {}, subtitleStyle: {} }),
-    getProgressStyles: () => ({ activeIndex: { value: 0 }, slideCount: 3 }),
   }),
+  useOnboardingSlideStyles: () => ({ imageStyle: {}, badgeStyle: {}, titleStyle: {}, subtitleStyle: {} }),
 }));
 
 // react-native-pager-view reaches for a native module at import time; the

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View, Text, ScrollView, Pressable, Alert, TextInput, Platform } from 'react-native';
-import { Check, RefreshCw, Star } from '../../components/shared/FeatherIcons';
+import { Check, RefreshCw, Star } from '../../components/shared/AppIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../../theme';
@@ -20,7 +20,7 @@ import { saveAndShareGpx } from '../../lib/gpxFile';
 import { apiErrorReason } from '../../lib/api';
 import { queryKeys } from '../../lib/queryKeys';
 import { formatZar } from '../../lib/currency';
-import { formatDate } from '../../lib/formatters';
+import { formatDate, formatDateTime } from '../../lib/formatters';
 import { TactilePressable } from '../../components/shared/TactilePressable';
 import { SkeletonCard } from '../../components/shared/SkeletonCard';
 import { haptic } from '../../lib/haptics';
@@ -29,6 +29,7 @@ import { copy } from '../../lib/strings';
 import { useCart } from '../cart/store';
 import { POLL_BASE_MS, POLL_MAX_MS } from '../../lib/constants';
 import { LiveDeliveryMap } from '../../components/shared/LiveDeliveryMap';
+import { SpargsLogo } from '../../components/brand/SpargsLogo';
 import type { RootStackParamList } from '../../navigation/types';
 import {
   STATUS_STEPS,
@@ -190,7 +191,10 @@ export function OrderDetailScreen() {
           <FadeSlideIn delay={100} distance={10}>
             <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: semanticRadius.card, padding: semanticSpacing.md, gap: 14, borderWidth: 1, borderColor: theme.colors.border.subtle, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8, elevation: 1 }}>
               {cancelled ? (
-                <Text style={[textStyle.body, { color: brand.error, fontWeight: fontWeight.bold, textAlign: 'center' }]}>{copy.orders.cancelled}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                  <SpargsLogo variant="monogram-mark" size={22} state="error" decorative />
+                  <Text style={[textStyle.body, { color: brand.error, fontWeight: fontWeight.bold }]}>{copy.orders.cancelled}</Text>
+                </View>
               ) : (
                 STATUS_STEPS.map((step, i) => {
                   const done = i <= statusIndex;
@@ -202,10 +206,10 @@ export function OrderDetailScreen() {
                             width: 24,
                             height: 24,
                             borderRadius: 12,
-                            backgroundColor: done ? brand.orange : theme.colors.border.subtle,
+                            backgroundColor: done ? theme.colors.accent.primary : theme.colors.border.subtle,
                             alignItems: 'center',
                             justifyContent: 'center',
-                            shadowColor: done ? brand.orange : 'transparent',
+                            shadowColor: done ? theme.colors.accent.primary : 'transparent',
                             shadowOffset: { width: 0, height: 2 },
                             shadowOpacity: done ? 0.25 : 0,
                             shadowRadius: 4,
@@ -230,6 +234,12 @@ export function OrderDetailScreen() {
                   );
                 })
               )}
+              {!cancelled && order.status === 'delivered' ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <SpargsLogo variant="monogram-mark" size={22} state="success" decorative />
+                  <Text style={[textStyle.body, { color: brand.success, fontWeight: fontWeight.bold }]}>{copy.orders.orderUpdates.delivered}</Text>
+                </View>
+              ) : null}
             </View>
           </FadeSlideIn>
 
@@ -318,7 +328,7 @@ export function OrderDetailScreen() {
                           {statusText}
                         </Text>
                         <Text style={[textStyle.caption, { color: theme.colors.text.tertiary }]}>
-                          {new Date(log.created_at).toLocaleString()}
+                          {formatDateTime(log.created_at)}
                         </Text>
                       </View>
                     </FadeSlideIn>
@@ -452,7 +462,7 @@ function ReviewCard({ orderId, onDone }: { orderId: number; onDone: () => void }
         haptic="commit"
         disabled={rating === 0 || submitting}
         accessibilityRole="button"
-        style={{ backgroundColor: rating > 0 ? brand.orange : theme.colors.border.subtle, borderRadius: semanticRadius.buttonPill, opacity: rating > 0 ? 1 : 0.6, shadowColor: rating > 0 ? brand.orange : 'transparent', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 6 }}
+        style={{ backgroundColor: rating > 0 ? theme.colors.accent.primary : theme.colors.border.subtle, borderRadius: semanticRadius.buttonPill, opacity: rating > 0 ? 1 : 0.6, shadowColor: rating > 0 ? theme.colors.accent.primary : 'transparent', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 6 }}
       >
         <Text style={[textStyle.buttonPrimary, { color: rating > 0 ? theme.colors.text.inverse : theme.colors.text.secondary, textAlign: 'center', fontWeight: fontWeight.bold, textTransform: 'uppercase', letterSpacing: 0.3 }]}>
           {submitting ? '\u2026' : copy.review.cta}

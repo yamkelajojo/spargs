@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Calendar, Heart } from "lucide-react";
+import { Calendar, Heart } from "@/components/icons";
 import SafeImage from "@/components/SafeImage";
 import { useCommunityPosts } from "@/lib/query";
 import { fadeUp } from "@/lib/motion/variants";
@@ -36,7 +36,7 @@ export default function CommunitySection() {
           Our Community
         </h2>
         <p className="text-gray-500 mb-8">
-          See how Canna Collective connects with the community.
+          See how Spargs connects with the community.
         </p>
       </motion.div>
 

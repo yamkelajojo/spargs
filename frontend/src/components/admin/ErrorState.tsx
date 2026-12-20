@@ -2,7 +2,7 @@
  * Standard error state: what failed + a retry. Replaces per-screen
  * hand-rolled error banners so every failed fetch reads the same.
  */
-import { AlertCircle, RotateCw } from 'lucide-react'
+import { AlertCircle, RotateCw } from '@/components/icons'
 
 interface ErrorStateProps {
   message?: string

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { motion } from 'motion/react'
-import { Mail, Lock, User, Phone, Bike, Loader2 } from 'lucide-react'
+import { Mail, Lock, User, Phone, Bike, Loader2 } from '@/components/icons'
 import PasswordField from '@/components/PasswordField'
 import Select from '@/components/ui/select'
 import { createPrototypeBankingDetails } from '@/lib/prototype-banking'
@@ -74,7 +74,7 @@ export default function RiderRegisterClient() {
       <main className="max-w-lg mx-auto px-4 py-16">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="font-display text-3xl font-bold mb-2 text-center">Become a Rider</h1>
-          <p className="text-gray-500 text-center mb-8">Register to deliver groceries with Canna Collective.</p>
+          <p className="text-gray-500 text-center mb-8">Register to deliver groceries with Spargs.</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (

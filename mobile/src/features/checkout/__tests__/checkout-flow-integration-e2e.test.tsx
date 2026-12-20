@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
 import { CheckoutScreen } from '../CheckoutScreen';
-import { placeOrder, validateFulfillment } from '../../../lib/apiClient';
+import { placeOrder, validateFulfillment, createCheckoutPaymentIntent, confirmCheckoutPayment, fetchStores } from '../../../lib/apiClient';
 import { getDeliveryCoords } from '../../../lib/deliveryCoords';
 import type { ProductVO } from '../../../lib/product';
 import { useCart } from '../../cart/store';
@@ -12,10 +12,13 @@ import type { ApiStore, ApiUser } from '../../../lib/types';
 
 jest.mock('../../../lib/apiClient', () => ({
   placeOrder: jest.fn(),
+  createCheckoutPaymentIntent: jest.fn(),
+  confirmCheckoutPayment: jest.fn(),
   validateFulfillment: jest.fn(),
   syncCart: jest.fn(() => Promise.resolve({})),
   fetchStores: jest.fn(() => Promise.resolve([])),
   fetchAddresses: jest.fn(() => Promise.resolve([])),
+  fetchPricing: jest.fn(() => Promise.resolve({ delivery_fee: 0, delivery_fee_cents: 0, free_delivery_threshold: 350, free_delivery_threshold_cents: 35000 })),
 }));
 
 jest.mock('../../../lib/deliveryCoords', () => ({
@@ -72,12 +75,46 @@ beforeEach(() => {
 });
 
 describe('Checkout flow integration', () => {
+  it('checks out Nxiba separately for collection and keeps the grocery basket', async () => {
+    const clothing = { ...product(2, 5000), department: 'nxiba',
+      stores: [{ id: 3, storeProductId: 12, name: 'Hub', slug: 'hub', stockQuantity: 8, isAvailable: true }] };
+    mockUseAllProducts.mockReturnValue({ data: [product(1, 3000), clothing], isLoading: false });
+    (fetchStores as jest.Mock).mockResolvedValueOnce([{ ...testStore, is_active: true, services: ['grocery', 'nxiba'] }]);
+    (placeOrder as jest.Mock).mockResolvedValue({ data: { id: 22 }, dispatch: { status: 'pickup' } });
+    useCart.setState({ items: [{ productId: '1', quantity: 1 }, { productId: '2', quantity: 1 }] });
+    await renderScreen();
+    await fireEvent.press(screen.getByText('Nxiba basket'));
+    await waitForButtonEnabled();
+    await fireEvent.press(placeOrderButton());
+    await waitFor(() => expect(placeOrder).toHaveBeenCalledWith(expect.objectContaining({
+      items: [{ product_id: 2, quantity: 1 }], service: 'nxiba', fulfilment_method: 'pickup', store_id: 3,
+    })));
+    await waitFor(() => expect(useCart.getState().items).toEqual([{ productId: '1', quantity: 1 }]));
+  });
+  it('retries payment on the existing order after a payment failure', async () => {
+    useCart.setState({ items: [{ productId: '1', storeProductId: 11, quantity: 2 }] });
+    (placeOrder as jest.Mock).mockResolvedValue({ data: { id: 21 }, dispatch: { status: 'assigned' } });
+    (createCheckoutPaymentIntent as jest.Mock).mockResolvedValue({ data: { provider_intent_id: 'pi_test', client_secret: 'test' } });
+    (confirmCheckoutPayment as jest.Mock).mockRejectedValueOnce(new Error('Connection lost'))
+      .mockResolvedValueOnce({ data: { status: 'succeeded' } });
+    await renderScreen();
+    await fireEvent.changeText(screen.getByPlaceholderText(copy.checkout.deliveryAddressPlaceholder), 'Main Street, Kokstad, 4700');
+    await waitForButtonEnabled();
+    await fireEvent.press(screen.getByText('Card (simulated)'));
+    await fireEvent.press(placeOrderButton());
+    await waitFor(() => expect(screen.getByText('Retry card payment')).toBeTruthy());
+    await fireEvent.press(screen.getByText('Retry card payment'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalled());
+    expect(placeOrder).toHaveBeenCalledTimes(1);
+    expect(createCheckoutPaymentIntent).toHaveBeenCalledTimes(2);
+    expect((createCheckoutPaymentIntent as jest.Mock).mock.calls[0][1]).toBe((createCheckoutPaymentIntent as jest.Mock).mock.calls[1][1]);
+  });
   it('validates fulfillment and enables submit when address is valid', async () => {
     useCart.setState({ items: [{ productId: '1', storeProductId: 11, quantity: 2 }] });
     await renderScreen();
     await fireEvent.changeText(
       screen.getByPlaceholderText(copy.checkout.deliveryAddressPlaceholder),
-      '12 Berea Road',
+      'Main Street, Kokstad, 4700',
     );
     await waitForButtonEnabled();
     expect(placeOrderButton().props.accessibilityState.disabled).toBe(false);
@@ -94,7 +131,7 @@ describe('Checkout flow integration', () => {
     await renderScreen();
     await fireEvent.changeText(
       screen.getByPlaceholderText(copy.checkout.deliveryAddressPlaceholder),
-      '12 Berea Road',
+      'Main Street, Kokstad, 4700',
     );
     await waitForButtonEnabled();
     await fireEvent.press(placeOrderButton());
@@ -113,7 +150,7 @@ describe('Checkout flow integration', () => {
     await renderScreen();
     await fireEvent.changeText(
       screen.getByPlaceholderText(copy.checkout.deliveryAddressPlaceholder),
-      '12 Berea Road',
+      'Main Street, Kokstad, 4700',
     );
     await waitForButtonEnabled();
     await fireEvent.press(placeOrderButton());
@@ -129,7 +166,7 @@ describe('Checkout flow integration', () => {
     await renderScreen();
     await fireEvent.changeText(
       screen.getByPlaceholderText(copy.checkout.deliveryAddressPlaceholder),
-      '12 Berea Road',
+      'Main Street, Kokstad, 4700',
     );
     await waitForButtonEnabled();
     await fireEvent.press(placeOrderButton());
@@ -146,7 +183,7 @@ describe('Checkout flow integration', () => {
     await renderScreen();
     await fireEvent.changeText(
       screen.getByPlaceholderText(copy.checkout.deliveryAddressPlaceholder),
-      '12 Berea Road',
+      'Main Street, Kokstad, 4700',
     );
     await waitForButtonEnabled();
     await fireEvent.press(placeOrderButton());

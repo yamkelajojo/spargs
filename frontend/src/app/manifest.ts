@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Spargs',
     short_name: 'Spargs',
-    description: 'Groceries, 24-hour SPAR Express, Nxiba clothing and Spargs Fuel.',
+    description: 'Groceries, Nxiba clothing and Spargs Fuel.',
     start_url: '/',
     display: 'standalone',
     background_color: '#F8FAFC',

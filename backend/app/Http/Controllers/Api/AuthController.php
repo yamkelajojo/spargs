@@ -10,8 +10,8 @@ use App\Http\Requests\RegisterRiderRequest;
 use App\Models\User;
 use App\Services\MembershipService;
 use Illuminate\Auth\Events\PasswordReset;
-use Illuminate\Auth\Events\Verified;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -65,6 +65,7 @@ class AuthController extends Controller
         ]);
 
         $user->rider()->create([
+            'store_id' => $validated['store_id'] ?? null,
             'vehicle_type' => $validated['vehicle_type'] ?? null,
             'banking_details' => $validated['banking_details'] ?? null,
         ]);
@@ -100,7 +101,7 @@ class AuthController extends Controller
             $request->session()->regenerate();
         }
 
-        return response()->json(['user' => $user->load(['rider', 'store']), 'token' => $user->createToken('mobile')->plainTextToken]);
+        return response()->json(['user' => $user->load(['rider', 'store', 'storeStaff.store']), 'token' => $user->createToken('mobile')->plainTextToken]);
     }
 
     public function logout(Request $request): JsonResponse
@@ -108,7 +109,9 @@ class AuthController extends Controller
         $user = $request->user();
         if ($user) {
             $token = $user->currentAccessToken();
-            if ($token) {
+            // Session (cookie) auth yields a TransientToken, which has no
+            // delete(); revoking real personal access tokens is enough there.
+            if ($token && method_exists($token, 'delete')) {
                 $token->delete();
             } else {
                 if (! $request->hasSession() || $request->bearerToken()) {
@@ -140,7 +143,7 @@ class AuthController extends Controller
         // Rotate: the presented token is retired so a leaked refresh response
         // can't extend an old token's life indefinitely.
         $current = $user->currentAccessToken();
-        if ($current) {
+        if ($current && method_exists($current, 'delete')) {
             $current->delete();
         }
 
@@ -159,7 +162,7 @@ class AuthController extends Controller
             $request->only('email')
         );
 
-        return response()->json(['message' => "If that email address is registered, a password reset link has been sent."]);
+        return response()->json(['message' => 'If that email address is registered, a password reset link has been sent.']);
     }
 
     public function resetPassword(Request $request): JsonResponse

@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import "./MapContainer.css";
 import { getTileProvider, tileLayerOptions } from "@/lib/mapTiles";
+import { S_PATH, BAR_PATHS } from "@/brand/geometry";
+import { brandTokens } from "@/brand/tokens";
 
 export interface MapMarker {
   position: [number, number];
@@ -20,32 +22,45 @@ export interface MapContainerProps {
   fitBounds?: [number, number][];
 }
 
-const DURBAN_CENTER: [number, number] = [-29.825, 31.0];
+export const KOKSTAD_CENTER: [number, number] = [-30.5472, 29.4244];
 const DEFAULT_ZOOM = 12.5;
 
 /**
- * Locator-badge navy from the Canna Collective store-locator mark (the dark disc
- * behind the star) — shared with the mobile StorePin so both platforms
- * render the identical pin.
+ * Laravel serializes `decimal` columns as strings (stores.latitude is
+ * "-30.5472000"), and Leaflet only rejects them at render time. Coerce at this
+ * boundary so every map surface gets its pins and bounds.
  */
-export const PIN_BADGE_NAVY = "#262D3A";
+function toLatLng(point: readonly (number | string | null | undefined)[]): [number, number] | null {
+  if (!Array.isArray(point) || point.length < 2) return null;
+  const rawLat = point[0];
+  const rawLng = point[1];
+  // Number(null) and Number('') are 0, which would plot missing coordinates
+  // in the Gulf of Guinea instead of skipping the pin.
+  if (rawLat == null || rawLng == null || String(rawLat).trim() === '' || String(rawLng).trim() === '') return null;
+  const latitude = Number(rawLat);
+  const longitude = Number(rawLng);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return null;
+  return [latitude, longitude];
+}
 
 /**
- * Canna Collective-branded store pin: the brand-orange teardrop with the navy
- * locator badge and white star mark, replacing Leaflet's default blue
- * marker on every map surface.
+ * Spargs-branded store pin: navy teardrop, white locator disc, and the Spargs
+ * S over sunrise-orange horizon bars. Replaces Leaflet's default blue marker
+ * on every map surface. Geometry and colours come from the canonical brand
+ * module so `brand:check` can detect drift.
  */
-function cannacollectivePinIcon(L: any) {
+function spargsPinIcon(L: any) {
   return L.divIcon({
-    className: "cannacollective-map-pin",
+    className: "spargs-map-pin",
     html: `
-      <svg width="30" height="40" viewBox="0 0 36 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Canna Collective store location">
+      <svg width="30" height="40" viewBox="0 0 36 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spargs store location">
         <path d="M18 1C8.6 1 1 8.6 1 18c0 5.5 3.2 11.6 6.4 16.4 3.3 5 6.9 9 8.9 11 .9.9 2.5.9 3.4 0 2-2 5.6-6 8.9-11C31.8 29.6 35 23.5 35 18 35 8.6 27.4 1 18 1z"
-          fill="#00468B" stroke="#ffffff" stroke-width="2"/>
-        <circle cx="18" cy="17" r="9.5" fill="${PIN_BADGE_NAVY}"/>
-        <g transform="translate(12.85, 11.55) scale(0.43)">
-          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
-            fill="#ffffff"/>
+          fill="${brandTokens.colors.primary}" stroke="${brandTokens.colors.white}" stroke-width="2"/>
+        <circle cx="18" cy="17" r="10.5" fill="${brandTokens.colors.white}"/>
+        <g transform="translate(10.5 12.98) scale(0.0536)">
+          ${BAR_PATHS.map((d) => `<path d="${d}" fill="${brandTokens.colors.orange}" opacity="0.55"/>`).join("")}
+          <path d="${S_PATH}" fill="${brandTokens.colors.primary}"/>
         </g>
       </svg>`,
     iconSize: [30, 40],
@@ -56,7 +71,7 @@ function cannacollectivePinIcon(L: any) {
 }
 
 export default function MapContainer({
-  center = DURBAN_CENTER,
+  center = KOKSTAD_CENTER,
   zoom = DEFAULT_ZOOM,
   markers = [],
   className = "",
@@ -76,6 +91,10 @@ export default function MapContainer({
   // Set when the component unmounts while the leaflet chunk is still being
   // imported — the pending init must not attach a map to a detached element.
   const disposedRef = useRef(false);
+  // The last bounds/view we asked Leaflet to show, so repeated polling data
+  // does not re-fit over the user's pan.
+  const fittedRef = useRef<string | null>(null);
+  const lastViewRef = useRef<string | null>(null);
   // True when map tiles cannot be fetched (offline / blocked hosts): the map
   // would otherwise be a silent black rectangle with no explanation.
   const [tilesUnavailable, setTilesUnavailable] = useState(false);
@@ -192,21 +211,32 @@ export default function MapContainer({
     const map = mapInstance.current;
     if (!L || !map) return;
 
-    markersRef.current.forEach((m) => {
-      try {
-        map.removeLayer(m);
-      } catch {}
-    });
-    markersRef.current = [];
+    const valid = markers
+      .map(({ position, popup, tooltip }) => ({ latLng: toLatLng(position), popup, tooltip }))
+      .filter((marker): marker is { latLng: [number, number]; popup: string | undefined; tooltip: string | undefined } => marker.latLng !== null);
 
-    markers.forEach(({ position, popup, tooltip }) => {
-      if (!Array.isArray(position) || position.length < 2 || !Number.isFinite(position[0]) || !Number.isFinite(position[1])) {
-        return;
-      }
+    // Same pin count: move the existing markers instead of recreating them,
+    // so an open popup survives the 5s rider poll.
+    const reuse = markersRef.current.length === valid.length;
+    if (!reuse) {
+      markersRef.current.forEach((m) => {
+        try {
+          map.removeLayer(m);
+        } catch {}
+      });
+      markersRef.current = [];
+    }
+
+    valid.forEach(({ latLng, popup, tooltip }, index) => {
       try {
-        const marker = L.marker(position, { icon: cannacollectivePinIcon(L) }).addTo(
-          map,
-        );
+        if (reuse) {
+          const marker = markersRef.current[index];
+          marker.setLatLng(latLng);
+          if (popup) marker.getPopup() ? marker.setPopupContent(popup) : marker.bindPopup(popup);
+          if (tooltip) marker.getTooltip() ? marker.setTooltipContent(tooltip) : marker.bindTooltip(tooltip);
+          return;
+        }
+        const marker = L.marker(latLng, { icon: spargsPinIcon(L) }).addTo(map);
         if (popup) marker.bindPopup(popup);
         if (tooltip) marker.bindTooltip(tooltip);
         markersRef.current.push(marker);
@@ -217,29 +247,64 @@ export default function MapContainer({
   useEffect(() => {
     const map = mapInstance.current;
     if (!map || !fitBounds || fitBounds.length === 0) return;
+    const validBounds = fitBounds
+      .map((pt) => toLatLng(pt))
+      .filter((pt): pt is [number, number] => pt !== null);
+    if (validBounds.length === 0) return;
+
+    // The tracking map recomputes its points on every poll. Refitting only
+    // when the request changes (and only when the points left the current
+    // viewport) keeps the map from yanking itself back while the user pans.
+    const key = validBounds.map(([lat, lng]) => `${lat},${lng}`).join(';');
+    if (fittedRef.current === key) return;
+    fittedRef.current = key;
+
     try {
-      const validBounds = fitBounds.filter(
-        (pt) => Array.isArray(pt) && pt.length >= 2 && Number.isFinite(pt[0]) && Number.isFinite(pt[1]),
-      );
-      if (validBounds.length > 0) {
-        map.fitBounds(validBounds, { padding: [50, 50] });
+      if (validBounds.length === 1) {
+        map.setView(validBounds[0], Math.max(map.getZoom(), 15));
+        return;
       }
+      const bounds = leafletRef.current?.latLngBounds(validBounds);
+      if (bounds && map.getBounds().contains(bounds)) return;
+      map.fitBounds(validBounds, { padding: [50, 50] });
     } catch {}
   }, [fitBounds, mapReady]);
+
+  // `center`/`zoom` are also live props: a store's coordinates often arrive
+  // after mount (Fuel, Stores). Track the last requested view so a re-render
+  // with an identical (newly allocated) tuple does not snap the map back
+  // after the user pans.
+  useEffect(() => {
+    const map = mapInstance.current;
+    if (!map || !mapReady) return;
+    const latLng = toLatLng(center);
+    if (!latLng) return;
+    const key = `${latLng[0]},${latLng[1]},${zoom}`;
+    if (lastViewRef.current === key) return;
+    lastViewRef.current = key;
+    try {
+      map.setView(latLng, zoom);
+    } catch {}
+  }, [center, zoom, mapReady]);
 
   useEffect(() => {
     const container = mapRef.current;
     const map = mapInstance.current;
     if (!container || !map) return;
 
+    // Frames are tracked so unmount cancels them instead of letting a
+    // callback run against a removed map outside the try/catch.
+    const frames = new Set<number>();
     const refreshMap = () => {
-      try {
-        requestAnimationFrame(() => {
+      const frame = requestAnimationFrame(() => {
+        frames.delete(frame);
+        try {
           map.invalidateSize({ pan: false, animate: false });
-        });
-      } catch {
-        // Ignore map teardown races during unmount.
-      }
+        } catch {
+          // Ignore map teardown races during unmount.
+        }
+      });
+      frames.add(frame);
     };
 
     refreshMap();
@@ -253,6 +318,8 @@ export default function MapContainer({
     window.addEventListener("resize", refreshMap);
 
     return () => {
+      frames.forEach((frame) => cancelAnimationFrame(frame));
+      frames.clear();
       resizeObserver?.disconnect();
       window.removeEventListener("resize", refreshMap);
     };

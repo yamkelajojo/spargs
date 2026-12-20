@@ -18,7 +18,7 @@ class Order extends Model
      * app) price in cents; emitting derived ints keeps the DB decimal-canonical
      * while the JSON contract carries exact, float-free money.
      */
-    protected $appends = ['subtotal_cents', 'delivery_fee_cents', 'total_cents'];
+    protected $appends = ['subtotal_cents', 'delivery_fee_cents', 'discount_cents', 'total_cents'];
 
     public function getSubtotalCentsAttribute(): int
     {
@@ -28,6 +28,11 @@ class Order extends Model
     public function getDeliveryFeeCentsAttribute(): int
     {
         return (int) round(((float) $this->delivery_fee) * 100);
+    }
+
+    public function getDiscountCentsAttribute(): int
+    {
+        return (int) round(((float) $this->discount) * 100);
     }
 
     public function getTotalCentsAttribute(): int
@@ -44,6 +49,7 @@ class Order extends Model
             'delivery_longitude' => 'decimal:7',
             'subtotal' => 'decimal:2',
             'delivery_fee' => 'decimal:2',
+            'discount' => 'decimal:2',
             'total' => 'decimal:2',
             'rider_rating' => 'integer',
             'customer_confirmed_at' => 'datetime',
@@ -83,5 +89,20 @@ class Order extends Model
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
+    }
+
+    public function paymentIntents(): HasMany
+    {
+        return $this->hasMany(PaymentIntent::class);
+    }
+
+    public function promotion(): BelongsTo
+    {
+        return $this->belongsTo(Promotion::class);
+    }
+
+    public function promotionRedemption(): HasOne
+    {
+        return $this->hasOne(PromotionRedemption::class);
     }
 }

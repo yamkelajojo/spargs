@@ -12,7 +12,7 @@ import type { Product } from '@/types'
  * - Fulfilment toggle: delivery (saved-address prompt) vs store pickup.
  */
 
-const { ApiError, getAddressesMock, getStoresMock, createAddressMock } = vi.hoisted(() => {
+const { ApiError, getAddressesMock, createAddressMock, validatePromotionMock, storesState } = vi.hoisted(() => {
   class ApiError extends Error {
     status: number
     payload: unknown
@@ -26,8 +26,10 @@ const { ApiError, getAddressesMock, getStoresMock, createAddressMock } = vi.hois
   return {
     ApiError,
     getAddressesMock: vi.fn(),
-    getStoresMock: vi.fn(),
     createAddressMock: vi.fn(),
+    validatePromotionMock: vi.fn(),
+    // Mirrors the shared ['stores'] cache the component now reads from.
+    storesState: { current: [] as Array<Record<string, unknown>> },
   }
 })
 
@@ -36,8 +38,8 @@ vi.mock('@/lib/api', () => ({
   apiErrorReason: () => null,
   api: {
     getAddresses: (...args: unknown[]) => getAddressesMock(...args),
-    getStores: (...args: unknown[]) => getStoresMock(...args),
     createAddress: (...args: unknown[]) => createAddressMock(...args),
+    validatePromotion: (...args: unknown[]) => validatePromotionMock(...args),
   },
 }))
 
@@ -58,6 +60,8 @@ vi.mock('motion/react', async () => {
 const mutateAsync = vi.fn()
 vi.mock('@/lib/query', () => ({
   usePlaceOrder: () => ({ mutateAsync, isPending: false }),
+  useStores: () => ({ data: storesState.current }),
+  usePricing: () => ({ data: { delivery_fee: 0, delivery_fee_cents: 0, free_delivery_threshold: 350, free_delivery_threshold_cents: 35000 } }),
 }))
 
 vi.mock('@/lib/delivery-coords', () => ({
@@ -135,10 +139,10 @@ beforeEach(() => {
   document.body.style.overflow = ''
   seedCart()
   getAddressesMock.mockResolvedValue({ data: [] })
-  getStoresMock.mockResolvedValue({ data: [
+  storesState.current = [
     { id: 3, name: 'Overport Store', address: '78 Phoenix Highway', is_active: true },
     { id: 5, name: 'Umhlanga Store', address: '12 Lagoon Drive', is_active: false },
-  ] })
+  ]
 })
 
 describe('CartClient guest checkout gate', () => {
@@ -150,9 +154,9 @@ describe('CartClient guest checkout gate', () => {
     expect(await screen.findByText('Sign in to check out')).toBeTruthy()
     expect(screen.getByText(/browsing as a guest/i)).toBeTruthy()
     // App download mention (user request)
-    expect(screen.getByText(/get the canna collective app/i)).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'App Store' })).toHaveAttribute('href', 'https://apps.apple.com/app/cannacollective')
-    expect(screen.getByRole('link', { name: 'Google Play' })).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=com.cannacollective')
+    expect(screen.getByText(/get the spargs app/i)).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'App Store' })).toHaveAttribute('href', 'https://apps.apple.com/app/spargs')
+    expect(screen.getByRole('link', { name: 'Google Play' })).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=za.co.spargs.mobile')
     // Sign-in link returns to the cart afterwards
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/auth/login?redirect=%2Fcart')
   })
@@ -170,7 +174,7 @@ describe('CartClient guest checkout gate', () => {
 
     await openCheckout()
     const address = await screen.findByLabelText(/delivery address/i)
-    fireEvent.change(address, { target: { value: '12 Umgeni Rd, Durban' } })
+    fireEvent.change(address, { target: { value: 'Main Street, Kokstad, 4700' } })
     fireEvent.click(screen.getByRole('button', { name: /place order/i }))
 
     await waitFor(() => expect(screen.findByText('Sign in to check out')).toBeTruthy())
@@ -214,6 +218,27 @@ describe('CartClient mobile row layout', () => {
 })
 
 describe('CartClient fulfilment (delivery vs pickup)', () => {
+  it('checks out Nxiba for collection and keeps the grocery basket', async () => {
+    authState.authenticated = true
+    storesState.current = [{ id: 3, name: 'Hub', is_active: true, services: ['grocery', 'nxiba'] }]
+    useCartStore.setState({ items: [
+      { product: product({ department: 'grocery' }), quantity: 1 },
+      { product: product({ id: 2, name: 'Tee', department: 'nxiba', stores: [
+        { id: 3, name: 'Hub', slug: 'hub', stock_quantity: 5, available_quantity: 5, is_available: true },
+      ] }), quantity: 1 },
+    ] } as never)
+    mutateAsync.mockResolvedValue({ data: { id: 4, order_number: 'TEST-4' }, dispatch: { status: 'pickup' } })
+    renderCart()
+    fireEvent.click(screen.getByRole('button', { name: 'Nxiba basket' }))
+    fireEvent.click(screen.getByRole('button', { name: /proceed to checkout/i }))
+    await screen.findByRole('group', { name: /fulfilment method/i })
+    fireEvent.click(screen.getByRole('button', { name: /place order/i }))
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({
+      items: [{ product_id: 2, quantity: 1 }], service: 'nxiba', fulfilment_method: 'pickup', store_id: 3,
+    })))
+    await waitFor(() => expect(useCartStore.getState().items.map(i => i.product.id)).toEqual([1]))
+  })
+
   it('prompts delivery customers with their saved addresses and uses the saved pin for the order', async () => {
     getAddressesMock.mockResolvedValue({ data: [
       { id: 7, label: 'Home', address: '12 Flint Road, Durban', latitude: -29.8123, longitude: 31.0099, is_default: true },
@@ -276,7 +301,7 @@ describe('CartClient fulfilment (delivery vs pickup)', () => {
   })
 
   it('pickup without a store choice is blocked with a message, not a request', async () => {
-    getStoresMock.mockResolvedValue({ data: [] })
+    storesState.current = []
 
     await openCheckout()
     fireEvent.click(screen.getByRole('button', { name: /pickup/i }))
@@ -295,7 +320,7 @@ describe('CartClient fulfilment (delivery vs pickup)', () => {
 
     await openCheckout()
     const address = await screen.findByLabelText(/delivery address/i)
-    fireEvent.change(address, { target: { value: '12 Umgeni Rd, Durban' } })
+    fireEvent.change(address, { target: { value: 'Main Street, Kokstad, 4700' } })
     fireEvent.click(screen.getByRole('button', { name: /place order/i }))
 
     await waitFor(() => expect(mutateAsync).toHaveBeenCalled())
@@ -311,21 +336,94 @@ describe('CartClient fulfilment (delivery vs pickup)', () => {
 
     await openCheckout()
 
-    // Choose "Enter a new address…" in the picker (single saved address case:
-    // none saved → the textarea shows immediately).
-    fireEvent.change(screen.getByLabelText(/delivery address/i), { target: { value: '9 New Street, Durban' } })
+    const address = screen.getByLabelText(/delivery address/i)
+    fireEvent.change(address, { target: { value: 'Main Street, Kokstad, 4700' } })
+    fireEvent.mouseDown(screen.getByRole('button', { name: /Main Street, Kokstad, 4700/ }))
     fireEvent.click(screen.getByRole('checkbox', { name: /save this address for next time/i }))
     fireEvent.change(screen.getByLabelText(/address label/i), { target: { value: 'Home' } })
     fireEvent.click(screen.getByRole('button', { name: /place order/i }))
 
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({
-      delivery_address: '9 New Street, Durban',
-      delivery_latitude: -29.85,
+      delivery_address: 'Main Street, Kokstad, 4700',
+      delivery_latitude: -30.5480759,
+      delivery_longitude: 29.4247842,
     })))
     await waitFor(() => expect(createAddressMock).toHaveBeenCalledWith(expect.objectContaining({
       label: 'Home',
-      address: '9 New Street, Durban',
+      address: 'Main Street, Kokstad, 4700',
       is_default: true,
     })))
+  })
+
+  it('does not submit an unrecognized typed address without an explicit location pin', async () => {
+    await openCheckout()
+    fireEvent.change(screen.getByLabelText(/delivery address/i), {
+      target: { value: '12 Umgeni Road, Durban' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /place order/i }))
+
+    expect(await screen.findByText(/choose a kokstad suggestion or use your current location/i)).toBeTruthy()
+    expect(mutateAsync).not.toHaveBeenCalled()
+  })
+
+  it('uses the exact coordinates when the customer explicitly selects current location', async () => {
+    mutateAsync.mockResolvedValue({
+      data: { id: 5, order_number: 'CS-5', payment_status: 'pending' },
+      dispatch: { status: 'assigned' },
+    })
+    await openCheckout()
+    fireEvent.click(screen.getByRole('button', { name: /use my current location/i }))
+    await waitFor(() => {
+      expect(screen.getByLabelText(/delivery address/i)).toHaveValue('Current location')
+    })
+    fireEvent.click(screen.getByRole('button', { name: /place order/i }))
+
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({
+      delivery_address: 'Current location',
+      delivery_latitude: -29.85,
+      delivery_longitude: 31.02,
+    })))
+  })
+})
+
+describe('CartClient promotion code', () => {
+  it('quotes the code, shows the discount and sends it with the order', async () => {
+    validatePromotionMock.mockResolvedValue({
+      valid: true,
+      discount_type: 'fixed',
+      discount_value: 10,
+      discount_cents: 1000,
+      new_total_cents: 6998,
+      code: 'SAVE10',
+    })
+    mutateAsync.mockResolvedValue({
+      data: { id: 6, order_number: 'CS-6', payment_status: 'pending' },
+      dispatch: { status: 'assigned' },
+    })
+
+    await openCheckout()
+    fireEvent.change(screen.getByLabelText(/promo code/i), { target: { value: 'save10' } })
+    fireEvent.click(screen.getByRole('button', { name: /apply/i }))
+
+    expect(await screen.findByText('Code SAVE10')).toBeTruthy()
+    expect(validatePromotionMock).toHaveBeenCalledWith({ code: 'save10', subtotal_cents: 7998 })
+    expect(screen.getByText('−R 10.00')).toBeTruthy()
+
+    fireEvent.change(screen.getByLabelText(/delivery address/i), { target: { value: 'Main Street, Kokstad, 4700' } })
+    fireEvent.click(screen.getByRole('button', { name: /place order/i }))
+
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({
+      promotion_code: 'SAVE10',
+    })))
+  })
+
+  it('shows the server reason when the code is rejected', async () => {
+    validatePromotionMock.mockRejectedValue(new ApiError('Minimum order amount not met', 422, { error: 'Minimum order amount not met' }))
+
+    await openCheckout()
+    fireEvent.change(screen.getByLabelText(/promo code/i), { target: { value: 'BIG' } })
+    fireEvent.click(screen.getByRole('button', { name: /apply/i }))
+
+    expect(await screen.findByText('Minimum order amount not met')).toBeTruthy()
   })
 })

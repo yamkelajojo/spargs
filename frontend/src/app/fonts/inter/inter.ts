@@ -4,10 +4,14 @@ import localFont from "next/font/local"
 // next/font/google fetches from Google at build time and fails offline.
 export const inter = localFont({
   src: [
+    { path: "./files/inter-latin-100-normal.woff2", weight: "100", style: "normal" },
+    { path: "./files/inter-latin-200-normal.woff2", weight: "200", style: "normal" },
+    { path: "./files/inter-latin-300-normal.woff2", weight: "300", style: "normal" },
     { path: "./files/inter-latin-400-normal.woff2", weight: "400", style: "normal" },
     { path: "./files/inter-latin-500-normal.woff2", weight: "500", style: "normal" },
     { path: "./files/inter-latin-600-normal.woff2", weight: "600", style: "normal" },
     { path: "./files/inter-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./files/inter-latin-800-normal.woff2", weight: "800", style: "normal" },
   ],
   display: "swap",
   variable: "--font-inter",

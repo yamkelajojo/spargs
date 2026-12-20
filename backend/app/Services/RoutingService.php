@@ -117,7 +117,7 @@ class RoutingService
             'lon' => (float) $point['longitude'],
         ], $points);
 
-        $response = Http::timeout(8)->connectTimeout(2)->post(rtrim($this->valhallaBaseUrl, '/').'/trace_route', [
+        $response = Http::timeout(10)->connectTimeout(5)->retry(2, 300)->post(rtrim($this->valhallaBaseUrl, '/').'/trace_route', [
             'shape' => $shape,
             'costing' => 'auto',
             'shape_match' => 'map_snap',
@@ -180,7 +180,7 @@ class RoutingService
     /** Fetch a road route from a self-hosted Valhalla instance. */
     private function fetchFromValhalla(float $fromLat, float $fromLng, float $toLat, float $toLng): RouteResult
     {
-        $response = Http::timeout(8)->connectTimeout(2)->post(rtrim($this->valhallaBaseUrl, '/').'/route', [
+        $response = Http::timeout(10)->connectTimeout(5)->retry(2, 300)->post(rtrim($this->valhallaBaseUrl, '/').'/route', [
             'locations' => [
                 ['lat' => $fromLat, 'lon' => $fromLng],
                 ['lat' => $toLat, 'lon' => $toLng],

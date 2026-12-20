@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from '@/lib/motion'
 import { spring } from '@/lib/motion/tokens'
-import { X, Navigation, Clock, User, ChevronRight } from 'lucide-react'
+import { X, Navigation, Clock, User, ChevronRight } from '@/components/icons'
 import { api, ApiError } from '@/lib/api'
 import { formatZar } from '@/lib/money'
 import Tooltip from '@/components/ui/tooltip'

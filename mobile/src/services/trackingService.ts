@@ -12,7 +12,7 @@
 
 import { getApiBaseUrl, tokenStorage } from '../lib/apiClient';
 
-type EventSource = 'home' | 'feed' | 'search' | 'recommendation' | 'saved' | 'direct';
+export type EventSource = 'home' | 'feed' | 'search' | 'recommendation' | 'saved' | 'direct';
 
 /**
  * Internal: send a request, swallow errors.

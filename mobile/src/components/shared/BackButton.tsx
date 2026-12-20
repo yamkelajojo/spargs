@@ -1,4 +1,4 @@
-import { ChevronLeft, X } from './FeatherIcons';
+import { ChevronLeft, X } from './AppIcons';
 import { useTheme } from '../../theme';
 import { semanticSpacing, semanticRadius, hitTarget } from '../../theme/spacing';
 import { TactilePressable } from './TactilePressable';

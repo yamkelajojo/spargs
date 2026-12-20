@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/stores/auth-store'
+import { hasRole } from '@/types'
 import { Loader } from '@/components/Loader'
 
 type StaffRole = 'store_owner' | 'store_manager' | 'logistics_officer' | 'developer'
@@ -35,11 +36,11 @@ export function AuthGuard({ requiredRole, staffRoles, redirectTo = '/auth/login'
       router.replace(redirectTo)
       return
     }
-    if (requiredRole && user?.role !== requiredRole) {
+    if (requiredRole && !hasRole(user, requiredRole)) {
       router.replace('/')
       return
     }
-    if (staffRoles && user && !staffRoles.includes(user.role as StaffRole)) {
+    if (staffRoles && !hasRole(user, staffRoles)) {
       router.replace('/')
     }
   }, [isLoading, isAuthenticated, requiredRole, staffRoles, user, router, redirectTo])
@@ -53,11 +54,11 @@ export function AuthGuard({ requiredRole, staffRoles, redirectTo = '/auth/login'
     )
   }
 
-  if (requiredRole && user?.role !== requiredRole) {
+  if (requiredRole && !hasRole(user, requiredRole)) {
     return null
   }
 
-  if (staffRoles && user && !staffRoles.includes(user.role as StaffRole)) {
+  if (staffRoles && !hasRole(user, staffRoles)) {
     return null
   }
 

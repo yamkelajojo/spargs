@@ -11,7 +11,7 @@ import {
   ExternalLink,
   Tag,
   Image as ImageIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import Link from "next/link";
 import {
   useAdminSpecials,
@@ -37,6 +37,7 @@ import EmptyState from "@/components/admin/EmptyState";
 import ErrorState from "@/components/admin/ErrorState";
 import { SaleStatusBadge } from "@/components/admin/StatusBadge";
 import {
+  hasRole,
   resolveUserStore,
   type Product,
   type Special,
@@ -119,6 +120,10 @@ function SaleEditor({
   const [productSearch, setProductSearch] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // The sale row this editor has already persisted. After a partial failure
+  // (sale created, product sync failed) a retry must UPDATE that row instead
+  // of creating a second sale.
+  const [savedSale, setSavedSale] = useState<Special | null>(initial);
 
   const visibleProducts = useMemo(() => {
     const q = productSearch.trim().toLowerCase();
@@ -185,12 +190,14 @@ function SaleEditor({
       };
       if (isDeveloper) payload.store_id = storeId ? Number(storeId) : null;
 
-      const saved = initial
-        ? (await updateMut.mutateAsync({ id: initial.id, ...payload } as never))
+      const saved = savedSale
+        ? (await updateMut.mutateAsync({ id: savedSale.id, ...payload } as never))
             .data
         : (await createMut.mutateAsync(payload)).data;
+      if (!savedSale) setSavedSale(saved);
 
-      // Full product sync — the selection IS the sale's product list.
+      // Full product sync — the selection IS the sale's product list. Kept
+      // in its own try so a failure can say the sale itself is already saved.
       const hadProducts = (initial?.products?.length ?? 0) > 0;
       if (selectedCount > 0 || hadProducts) {
         const entries = Object.entries(selected).map(([pid, price]) => {
@@ -200,7 +207,14 @@ function SaleEditor({
           if (price !== "") entry.special_price = Number(price);
           return entry;
         });
-        await syncMut.mutateAsync({ id: saved.id, products: entries });
+        try {
+          await syncMut.mutateAsync({ id: saved.id, products: entries });
+        } catch (e) {
+          setFormError(
+            `The sale was saved, but its products could not be updated: ${(e as Error).message}. Press Save again to retry.`,
+          );
+          return;
+        }
       }
 
       // Optional banner — the sale is already saved if this fails.
@@ -230,7 +244,7 @@ function SaleEditor({
         }
       }
 
-      toast.success(initial ? "Sale updated" : "Sale created");
+      toast.success(savedSale ? "Sale updated" : "Sale created");
       onClose();
     } catch (e) {
       setFormError((e as Error).message || "Could not save the sale");
@@ -269,7 +283,7 @@ function SaleEditor({
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-bold text-gray-900">
-            {initial ? `Edit sale — ${initial.title}` : "New sale"}
+            {savedSale ? `Edit sale — ${savedSale.title}` : "New sale"}
           </h1>
           <p className="text-sm text-gray-500 mt-1">
             Products, prices, and an optional banner in one flow
@@ -291,10 +305,19 @@ function SaleEditor({
             className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-dark disabled:opacity-60 flex items-center gap-2"
           >
             {saving && <Loader2 size={14} className="animate-spin" />}
-            {initial ? "Save changes" : "Create sale"}
+            {savedSale ? "Save changes" : "Create sale"}
           </button>
         </div>
       </div>
+
+      {formError && (
+        <p
+          className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mb-4"
+          role="alert"
+        >
+          {formError}
+        </p>
+      )}
 
       <div className="space-y-6">
         {/* Sale details */}
@@ -573,15 +596,6 @@ function SaleEditor({
             </>
           )}
         </section>
-
-        {formError && (
-          <p
-            className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2"
-            role="alert"
-          >
-            {formError}
-          </p>
-        )}
       </div>
     </div>
   );
@@ -593,7 +607,7 @@ function SaleEditor({
 
 export default function SpecialsAdminClient() {
   const { user } = useAuthStore();
-  const canManage = !!user && SALE_ROLES.includes(user.role);
+  const canManage = hasRole(user, SALE_ROLES);
   const isDeveloper = user?.role === "developer";
   const myStore = resolveUserStore(user);
 

@@ -17,7 +17,7 @@ interface SafeImageProps extends NextImageProps {
  * `dangerouslyAllowSVG` is enabled, so an SVG fallback renders as a blank
  * card — the exact failure this component exists to prevent.
  */
-export const MEDIA_FALLBACK_PATH = '/products/product-placeholder.webp'
+export const MEDIA_FALLBACK_PATH = '/brand/product-placeholder-v2.webp'
 
 /**
  * Crash-proof, blank-proof image for backend media.

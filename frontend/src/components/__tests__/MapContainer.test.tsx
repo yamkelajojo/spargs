@@ -37,6 +37,8 @@ vi.mock("leaflet", () => {
       },
       remove: vi.fn(),
       setView: vi.fn(),
+      getZoom: vi.fn(() => 12.5),
+      getBounds: vi.fn(() => ({ contains: () => false })),
       addLayer: vi.fn(),
       removeLayer: vi.fn(),
       fitBounds: vi.fn(),
@@ -183,23 +185,38 @@ describe("MapContainer resilience", () => {
 });
 
 describe("MapContainer markers", () => {
-  it("adds markers with the branded Canna Collective pin, not Leaflet's blue default", async () => {
+  it("adds markers with the branded Spargs pin, not Leaflet's blue default", async () => {
     render(
       <MapContainer
         markers={[
-          { position: [-29.8587, 31.0218], popup: "Canna Collective Durban Central" },
+          { position: [-29.8587, 31.0218], popup: "Spargs Kokstad" },
         ]}
       />,
     );
 
     await waitFor(() => expect(leaflet.state.markers).toHaveLength(1));
     expect(leaflet.state.markers[0].position).toEqual([-29.8587, 31.0218]);
-    // The pin is a divIcon carrying the brand SVG.
+    // The pin is a divIcon carrying the Spargs S and horizon bars.
     expect(leaflet.state.divIcons.length).toBeGreaterThan(0);
-    expect(leaflet.state.divIcons[0].html).toContain("254B3B");
-    expect(leaflet.state.markers[0].bindPopup).toHaveBeenCalledWith(
-      "Canna Collective Durban Central",
-    );
+    expect(leaflet.state.divIcons[0].html).toContain("00468B");
+    expect(leaflet.state.divIcons[0].html).toContain("F37021");
+    expect(leaflet.state.divIcons[0].html).toContain("Spargs store location");
+    expect(leaflet.state.markers[0].bindPopup).toHaveBeenCalledWith("Spargs Kokstad");
+  });
+
+  it("places markers whose coordinates arrive as decimal strings from the API", async () => {
+    // Laravel's decimal cast serializes stores.latitude as "-30.5472000".
+    // The API therefore hands the map strings even though the TS type says
+    // number; the pin must still appear and the bounds must still apply.
+    const decimal = ["-30.5472", "29.4244"] as unknown as [number, number];
+
+    render(<MapContainer markers={[{ position: decimal }]} fitBounds={[decimal]} />);
+
+    await waitFor(() => expect(leaflet.state.markers).toHaveLength(1));
+    expect(leaflet.state.markers[0].position).toEqual([-30.5472, 29.4244]);
+    // One point is not a bounds: fitBounds would clamp to max zoom, so the
+    // map centres on it at a readable zoom instead.
+    expect(leaflet.state.maps[0].setView).toHaveBeenCalledWith([-30.5472, 29.4244], 15);
   });
 
   it("still places markers that arrive after mount (data races the map init)", async () => {

@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Services\MediaService;
 use App\Services\PricingService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -32,7 +33,7 @@ class ProductCarouselController extends Controller
             ->toArray();
     }
 
-    private function getProductsByPopularity(int $days, int $limit): array
+    private function getProductsByPopularity(int $days, int $limit, ?int $storeId = null): array
     {
         $productIds = $this->getPopularProductIds($days, $limit);
 
@@ -47,14 +48,14 @@ class ProductCarouselController extends Controller
             ->sortBy(fn ($p) => array_search($p->id, $productIds))
             ->values();
 
-        return $this->enrichProducts($products)->values()->toArray();
+        return $this->enrichProducts($products, $storeId)->values()->toArray();
     }
 
-    private function enrichProducts($products)
+    private function enrichProducts($products, ?int $storeId = null)
     {
         foreach ($products as $product) {
             $this->media->applyToProduct($product);
-            $product->effective_price = $this->pricingService->effectivePrice($product, $product->specials ?? collect());
+            $product->effective_price = $this->pricingService->effectivePrice($product, $product->specials ?? collect(), $storeId);
             $storeProducts = $product->relationLoaded('storeProducts') ? $product->storeProducts : collect();
             $product->stores = $storeProducts
                 ->filter(fn ($sp) => $sp->store && $sp->store->is_active)
@@ -77,7 +78,7 @@ class ProductCarouselController extends Controller
      * Fallback: most-recently-created active products when order-based
      * carousels have no data (fresh DB with no delivered orders yet).
      */
-    private function getRecentProducts(int $limit): array
+    private function getRecentProducts(int $limit, ?int $storeId = null): array
     {
         $products = Product::where('is_active', true)
             ->with(['category', 'specials', 'storeProducts.store'])
@@ -85,7 +86,7 @@ class ProductCarouselController extends Controller
             ->limit($limit)
             ->get();
 
-        return $this->enrichProducts($products)->values()->toArray();
+        return $this->enrichProducts($products, $storeId)->values()->toArray();
     }
 
     /**
@@ -93,12 +94,13 @@ class ProductCarouselController extends Controller
      * Top 10 products by order count in last 7 days.
      * Falls back to most-recent products when no delivered orders exist.
      */
-    public function trending(): JsonResponse
+    public function trending(Request $request): JsonResponse
     {
-        $data = $this->getProductsByPopularity(7, 10);
+        $storeId = $request->filled('store_id') ? (int) $request->query('store_id') : null;
+        $data = $this->getProductsByPopularity(7, 10, $storeId);
 
         if ($data === []) {
-            $data = $this->getRecentProducts(10);
+            $data = $this->getRecentProducts(10, $storeId);
         }
 
         return response()->json(['data' => $data]);
@@ -109,12 +111,13 @@ class ProductCarouselController extends Controller
      * Top 10 products by order count in last 30 days.
      * Falls back to most-recent products when no delivered orders exist.
      */
-    public function popular(): JsonResponse
+    public function popular(Request $request): JsonResponse
     {
-        $data = $this->getProductsByPopularity(30, 10);
+        $storeId = $request->filled('store_id') ? (int) $request->query('store_id') : null;
+        $data = $this->getProductsByPopularity(30, 10, $storeId);
 
         if ($data === []) {
-            $data = $this->getRecentProducts(10);
+            $data = $this->getRecentProducts(10, $storeId);
         }
 
         return response()->json(['data' => $data]);
@@ -125,8 +128,10 @@ class ProductCarouselController extends Controller
      * Products created in last 14 days.
      * Falls back to most-recent products when none are recent enough.
      */
-    public function newArrivals(): JsonResponse
+    public function newArrivals(Request $request): JsonResponse
     {
+        $storeId = $request->filled('store_id') ? (int) $request->query('store_id') : null;
+
         $products = Product::where('is_active', true)
             ->where('created_at', '>=', Carbon::now()->subDays(14))
             ->with(['category', 'specials', 'storeProducts.store'])
@@ -134,10 +139,10 @@ class ProductCarouselController extends Controller
             ->limit(10)
             ->get();
 
-        $data = $this->enrichProducts($products)->values()->toArray();
+        $data = $this->enrichProducts($products, $storeId)->values()->toArray();
 
         if ($data === []) {
-            $data = $this->getRecentProducts(10);
+            $data = $this->getRecentProducts(10, $storeId);
         }
 
         return response()->json(['data' => $data]);

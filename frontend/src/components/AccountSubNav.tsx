@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuthStore } from '@/stores/auth-store'
+import { hasRole } from '@/types'
 import { cn } from '@/lib/cn'
 
 const links = [
@@ -17,12 +18,12 @@ export default function AccountSubNav() {
   const user = useAuthStore(s => s.user)
 
   return (
-    <div className="border-b border-gray-100 bg-white sticky top-[57px] z-20">
+    <div className="border-b border-gray-100 bg-white sticky top-0 z-20">
       <div className="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto">
         {links.filter(l => {
           if (!l.roles) return true
           if (!user) return false
-          return l.roles.includes(user.role)
+          return l.roles.some((role) => hasRole(user, role))
         }).map(l => {
           const active = pathname === l.href || pathname.startsWith(l.href + '/')
           return (

@@ -1,10 +1,25 @@
 import { describe, it, expect } from 'vitest'
 import { FILTER_GROUPS } from '../ProductsClient'
 
-// The 3 category slugs seeded by backend/database/seeders/CategorySeeder.php.
+// The category slugs seeded by backend/database/seeders/CategorySeeder.php.
 // FILTER_GROUPS must stay in sync — if admin creates a new category, it must
 // belong to a group or the group will look empty.
-const SEEDED_SLUGS = ['edibles', 'beverages', 'oils-tinctures'] as const
+const SEEDED_SLUGS = [
+  'fruits-vegetables',
+  'meat-poultry',
+  'bakery',
+  'dairy-eggs',
+  'beverages',
+  'snacks-treats',
+  'pantry-staples',
+  'frozen-foods',
+  'household',
+  'baby-toddler',
+  'health-beauty',
+  'pet-supplies',
+  'ready-meals-deli',
+  'stationery-school',
+] as const
 
 describe('FILTER_GROUPS — stays in sync with seeded categories (STLC: prevents empty group)', () => {
   it('contains only known category slugs', () => {

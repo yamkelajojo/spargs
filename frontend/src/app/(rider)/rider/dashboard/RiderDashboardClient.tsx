@@ -16,7 +16,7 @@ import {
   Award, Zap, Navigation,
   Star, Shield,
   Bike, Package,
-} from 'lucide-react'
+} from '@/components/icons'
 import { fadeUpTight as fadeUp, staggerTight as stagger } from '@/lib/motion/variants'
 import { Skeleton, EmptyState, ErrorState } from '@/components/rider/RiderDashboardParts'
 import OrderCard from '@/components/rider/OrderCard'

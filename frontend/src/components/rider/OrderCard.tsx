@@ -3,7 +3,7 @@
 import { motion } from 'motion/react'
 import { fadeUpTight as fadeUp } from '@/lib/motion/variants'
 import OrderTimeline from '@/components/OrderTimeline'
-import { MapPin, Store } from 'lucide-react'
+import { MapPin, Store } from '@/components/icons'
 import type { Order } from '@/types'
 import { formatZar } from '@/lib/money'
 

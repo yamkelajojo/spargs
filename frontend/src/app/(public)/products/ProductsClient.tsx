@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
-import { Search, SlidersHorizontal, ShoppingCart, RefreshCw } from 'lucide-react'
+import { Search, SlidersHorizontal, ShoppingCart, RefreshCw } from '@/components/icons'
 import ProductCard from '@/components/ProductCard'
 import CategoryGrid from '@/components/CategoryGrid'
 import type { Product } from '@/types'

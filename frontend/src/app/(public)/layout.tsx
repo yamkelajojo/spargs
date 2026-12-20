@@ -11,11 +11,12 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <Header />
       <AnimatePresence mode="wait">
         <motion.main
           key={pathname}
+          className="flex-1"
           initial={shouldReduceMotion ? undefined : { opacity: 0, y: 6, filter: 'blur(2px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4, filter: 'blur(1px)' }}
@@ -26,6 +27,6 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       </AnimatePresence>
       <Footer />
       <CartToast />
-    </>
+    </div>
   );
 }

@@ -19,6 +19,39 @@ export const brandTokens = {
     successBright: "#10B981",
     error: "#DC2626",
   },
+  /**
+   * Translucent surface recipes. Use these instead of inventing one-off
+   * `bg-white/70 backdrop-blur` combinations so overlays, headers and badges
+   * read as the same material everywhere.
+   */
+  glass: {
+    light: {
+      background: "rgba(255, 255, 255, 0.68)",
+      backdropFilter: "blur(20px) saturate(180%)",
+      border: "1px solid rgba(255, 255, 255, 0.85)",
+      boxShadow: "0 20px 40px -15px rgba(0, 43, 92, 0.18)",
+    },
+    dark: {
+      background: "rgba(0, 43, 92, 0.62)",
+      backdropFilter: "blur(24px) saturate(190%)",
+      border: "1px solid rgba(255, 255, 255, 0.16)",
+      boxShadow: "0 0 24px rgba(243, 112, 33, 0.18)",
+    },
+    acrylicOrange: {
+      background: "rgba(243, 112, 33, 0.2)",
+      border: "1px solid rgba(255, 133, 56, 0.8)",
+    },
+  },
+  /**
+   * Minimum clear space around the mark, as a fraction of the mark's own
+   * width. Nothing (text, edge, another icon) enters this zone.
+   */
+  safeZones: {
+    primaryStacked: 0.16,
+    horizontalLockup: 0.12,
+    monogram: 0.18,
+    appIcon: 0.14,
+  },
 } as const;
 
 export type SpargsTheme =
@@ -67,9 +100,9 @@ export const variantLabels: Record<SpargsVariant, string> = {
 
 /**
  * Section 10.1 Mandate — The Tone Map
- * Every async state across Groceries, Nxiba, Fuel, Express, and Cart derives its copy here.
+ * Every async state across Groceries, Nxiba, Fuel, and Cart derives its copy here.
  */
-export type RetailContextKey = "groceries" | "nxiba" | "fuel" | "express" | "cart" | "orders";
+export type RetailContextKey = "groceries" | "nxiba" | "fuel" | "cart" | "orders";
 
 export const toneMap = {
   loading: {
@@ -84,10 +117,6 @@ export const toneMap = {
     fuel: {
       title: "Connecting to Spargs Fuel…",
       subtitle: "Fetching today's forecourt prices and station details.",
-    },
-    express: {
-      title: "Loading 24h Express counter…",
-      subtitle: "Warming hot bakery & late-night essentials.",
     },
     cart: {
       title: "Verifying your Spargs basket…",
@@ -114,11 +143,6 @@ export const toneMap = {
       subtitle: "Check the forecourt board or try again soon.",
       cta: "Try again",
     },
-    express: {
-      title: "24h Express menu timed out.",
-      subtitle: "Our stores are open and trading as normal—try again.",
-      cta: "Retry Express",
-    },
     cart: {
       title: "Payment couldn't be verified just now.",
       subtitle: "Your cart is safe and you were not charged—try again.",
@@ -143,17 +167,12 @@ export const toneMap = {
     },
     fuel: {
       title: "No fuel prices published yet.",
-      subtitle: "Check the forecourt board or order Express items for the pump.",
-      cta: "Shop Express",
-    },
-    express: {
-      title: "No express items match that filter.",
-      subtitle: "View all 24-hour hot snacks, coffee, and essentials.",
-      cta: "Show All 24h Items",
+      subtitle: "Check the forecourt board for current prices.",
+      cta: "View Fuel",
     },
     cart: {
       title: "Your cart is empty. Let's fix that.",
-      subtitle: "Add fresh groceries, Nxiba apparel, or 24h Express items.",
+      subtitle: "Add groceries or Nxiba apparel.",
       cta: "Browse Specials",
     },
     orders: {
@@ -172,12 +191,8 @@ export const toneMap = {
       subtitle: "We'll notify you as soon as your parcel is ready for collection.",
     },
     fuel: {
-      title: "Express order ready for pump collection.",
-      subtitle: "Collect your order at the forecourt counter.",
-    },
-    express: {
-      title: "Done! Express order is at the counter.",
-      subtitle: "Swing by the 24-hour pickup window whenever you're ready.",
+      title: "Fuel information is available.",
+      subtitle: "Check the station details for directions.",
     },
     cart: {
       title: "Done! Your order is confirmed.",

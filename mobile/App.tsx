@@ -14,15 +14,19 @@ import { useSession } from './src/stores/session';
 import { useDeliveryStore } from './src/stores/deliveryStore';
 import { setUnauthorizedHandler, syncCart } from './src/lib/apiClient';
 import { useCart } from './src/features/cart/store';
-import { performCartSync } from './src/lib/cartSync';
+import { serverCartItems } from './src/features/cart/model';
+import { performCartSync, getGlobalSyncRef } from './src/lib/cartSync';
 import { RootNavigator } from './src/navigation/RootNavigator';
+import { SpargsBrandProvider } from './src/components/brand/SpargsBrandProvider';
+import { SplashMark } from './src/components/brand/SplashMark';
+import { brandTokens } from './src/brand/tokens';
 import { linking } from './src/navigation/linking';
 import { ErrorBoundary } from './src/components/shared/ErrorBoundary';
 import type { RootStackParamList } from './src/navigation/types';
 import { TamaguiProvider } from 'tamagui';
 import config from './tamagui.config';
 import type { ServerMergeResult } from './src/features/cart/model';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, StyleSheet, Appearance } from 'react-native';
 
 export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
@@ -55,7 +59,7 @@ function FontLoader({ children }: { children: React.ReactNode }) {
   if (!fontsLoaded && !fontError) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#EFE51D" />
+        <SplashMark size={140} tone="dark-surface" showWordmark={false} />
       </View>
     );
   }
@@ -72,17 +76,31 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#161614',
+    backgroundColor: brandTokens.colors.darkSurface,
   },
 });
 
 export default function App() {
   const sessionStatus = useSession((s) => s.status);
-  const cartSyncRef = useRef(false);
+  const resolvedTheme = useThemePreference((s) => s.resolved);
+  const themePreference = useThemePreference((s) => s.preference);
+  // Shared with AuthScreen's post-login sync. A local ref here let both
+  // entry points sync the same draft, and the server's summing merge doubled
+  // every quantity.
+  const cartSyncRef = getGlobalSyncRef();
 
   useEffect(() => {
     void useThemePreference.getState().init();
   }, []);
+
+  useEffect(() => {
+    // Native chrome (keyboard, alerts, pickers) must follow the in-app theme,
+    // but 'auto' is essential while following the system: Android persists a
+    // per-app night-mode override, and Appearance.getColorScheme() would then
+    // report our own override back on the next launch, locking the app into
+    // the previous theme instead of the OS one.
+    Appearance.setColorScheme(themePreference === 'system' ? 'auto' : resolvedTheme);
+  }, [resolvedTheme, themePreference]);
 
   useEffect(() => {
     if (sessionStatus === 'guest') {
@@ -95,6 +113,12 @@ export default function App() {
     void performCartSync(cartSyncRef, {
       syncCart,
       getLocalCart: () => useCart.getState().items,
+      getUserId: () => useSession.getState().user?.id ?? null,
+      getMergedOwnerId: () => useCart.getState().mergedForUserId,
+      markMerged: (id) => useCart.getState().markMerged(id),
+      pullServerCart: (response) => {
+        if (!cancelled) useCart.getState().syncFromServer(serverCartItems(response));
+      },
       setCart: (items, response): ServerMergeResult => {
         if (!cancelled) {
           return useCart.getState().mergeLocalOntoServer(items, response);
@@ -133,20 +157,22 @@ export default function App() {
 
   return (
     <FontLoader>
-      <TamaguiProvider config={config} defaultTheme="dark">
+      <TamaguiProvider config={config} defaultTheme={resolvedTheme}>
         <GestureHandlerRootView style={{ flex: 1 }}>
           <SafeAreaProvider>
-            <ThemeProvider>
-              <ToastProvider>
-                <QueryClientProvider client={queryClient}>
-                    <NavigationContainer ref={navigationRef} linking={linking}>
-                      <ThemeStatusBar />
-                      <ErrorBoundary>
-                        <RootNavigator />
-                      </ErrorBoundary>
-                    </NavigationContainer>
-                </QueryClientProvider>
-              </ToastProvider>
+            <ThemeProvider forcedTheme={resolvedTheme}>
+              <SpargsBrandProvider>
+                <ToastProvider>
+                  <QueryClientProvider client={queryClient}>
+                      <NavigationContainer ref={navigationRef} linking={linking}>
+                        <ThemeStatusBar />
+                        <ErrorBoundary>
+                          <RootNavigator />
+                        </ErrorBoundary>
+                      </NavigationContainer>
+                  </QueryClientProvider>
+                </ToastProvider>
+              </SpargsBrandProvider>
             </ThemeProvider>
           </SafeAreaProvider>
         </GestureHandlerRootView>

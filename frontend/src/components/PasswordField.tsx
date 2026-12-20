@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Eye, EyeOff, Lock } from 'lucide-react';
+import { Eye, EyeOff, Lock } from '@/components/icons';
 import { spring, ease, time } from '@/lib/motion/tokens';
 import Tooltip from '@/components/ui/tooltip';
 
@@ -90,7 +90,7 @@ export default function PasswordField({
           autoComplete={autoComplete}
           autoFocus={autoFocus}
           minLength={minLength}
-          className={`w-full ${showIcon ? 'pl-10' : 'pl-3.5'} pr-12 py-2.5 border border-gray-200 rounded-lg bg-white text-sm text-gray-900 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none`}
+          className={`w-full ${showIcon ? 'pl-10' : 'pl-3.5'} pr-14 py-2.5 border border-gray-200 rounded-lg bg-white text-sm text-gray-900 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none`}
         />
         {/* The ONLY reveal control for this field — type="button" so it never submits forms. */}
         <Tooltip content={show ? 'Hide password' : 'Show password'}>
@@ -99,7 +99,7 @@ export default function PasswordField({
             onClick={() => setShow((s) => !s)}
             aria-label={show ? 'Hide password' : 'Show password'}
             aria-pressed={show}
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600"
+            className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-gray-400 hover:text-gray-600"
           >
             {/* Fixed-size stage so the exiting and entering icons trade places without layout shift. */}
             <span className="relative w-4 h-4 block" aria-hidden="true">

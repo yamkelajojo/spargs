@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { motion, AnimatePresence, LayoutGroup } from '@/lib/motion'
 import { orchestratedLayout } from '@/lib/motion/variants'
 import { spring } from '@/lib/motion/tokens'
-import { Maximize2, Minimize2, Store as StoreIcon, ArrowLeft, ChevronRight, BarChart3, FileClock } from 'lucide-react'
+import { Maximize2, Minimize2, Store as StoreIcon, ArrowLeft, ChevronRight, BarChart3, FileClock } from '@/components/icons'
 import dynamic from 'next/dynamic'
 import MetricsHud from '@/components/operations/MetricsHud'
 
@@ -18,6 +18,7 @@ import { getDispatchChime } from '@/lib/audio/dispatch-chime'
 import { useHotkeys } from '@/lib/hooks/useHotkeys'
 import { api } from '@/lib/api'
 import { orderStatusLabel } from '@/lib/labels'
+import { escapeHtml } from '@/lib/escapeHtml'
 import { useOperationsMetrics, useStores, useStoreOrders } from '@/lib/query'
 import { useAuthStore } from '@/stores/auth-store'
 import Select from '@/components/ui/select'
@@ -71,8 +72,10 @@ export default function OperationsPage() {
       if (Number.isFinite(lat) && Number.isFinite(lng)) {
         markers.push({
           position: [lat, lng],
-          popup: `${s.name}${s.address ? ` — ${s.address}` : ''}`,
-          tooltip: s.name,
+          // Leaflet inserts popups/tooltips as HTML: admin-editable names and
+          // addresses must be escaped first.
+          popup: `${escapeHtml(s.name)}${s.address ? ` — ${escapeHtml(s.address)}` : ''}`,
+          tooltip: escapeHtml(s.name),
         })
       }
     }
@@ -83,8 +86,8 @@ export default function OperationsPage() {
       if (Number.isFinite(lat) && Number.isFinite(lng)) {
         markers.push({
           position: [lat, lng],
-          popup: `Order #${o.order_number} (${orderStatusLabel(o.status)})`,
-          tooltip: `Order #${o.order_number}`,
+          popup: escapeHtml(`Order #${o.order_number} (${orderStatusLabel(o.status)})`),
+          tooltip: escapeHtml(`Order #${o.order_number}`),
         })
       }
     }
@@ -142,9 +145,9 @@ export default function OperationsPage() {
             </Link>
             <ChevronRight size={13} className="text-gray-300 hidden sm:inline" />
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-[#F58220] flex items-center justify-center text-white font-bold text-xs">C</div>
+              <div className="w-7 h-7 rounded-lg bg-[#F37021] flex items-center justify-center text-white font-bold text-xs">S</div>
               <motion.span layout transition={sharedSpring} className="font-display text-base sm:text-lg font-bold tracking-tight text-foreground">
-                CANNA COLLECTIVE OPS
+                SPARGS OPS
               </motion.span>
             </div>
           </div>
@@ -233,7 +236,7 @@ export default function OperationsPage() {
               style={expanded ? { height: '100vh' } : { minHeight: 'calc(100vh - 140px)' }}
             >
               <div className="absolute inset-0 z-10">
-                <MapContainer center={[-29.825, 31.00]} zoom={12.5} markers={mapMarkers} onMapReady={setMapInstance} />
+                <MapContainer center={[-30.5472, 29.4244]} zoom={12.5} markers={mapMarkers} onMapReady={setMapInstance} />
               </div>
 
               {mapInstance && <MapLayerToggles map={mapInstance} data={mapLayerData} />}

@@ -3,7 +3,7 @@
 import { motion } from 'motion/react'
 import Link from 'next/link'
 import EmptyState from '@/components/EmptyState'
-import { Calendar, MapPin, Clock, Sparkles, ChevronLeft } from 'lucide-react'
+import { Calendar, MapPin, Clock, Sparkles, ChevronLeft } from '@/components/icons'
 import ProductCard from '@/components/ProductCard'
 import { useSaleDetail } from '@/lib/query'
 import { fadeUp, stagger } from '@/lib/motion/variants'

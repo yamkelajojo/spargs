@@ -147,6 +147,23 @@ describe('ProductCard & SaveHeart UI States and Transitions (White-Box)', () => 
     });
   });
 
+  it('drops the size suffix from the card title when the unit caption already shows it', async () => {
+    const product = makeProduct({ name: 'Carling Black Label - 440ml can', unit: '440ml can' });
+    await render(<ProductCard product={product} />, { wrapper: TestWrapper });
+
+    expect(screen.getByText('Carling Black Label')).toBeTruthy();
+    expect(screen.queryByText('Carling Black Label - 440ml can')).toBeNull();
+    expect(screen.getByText('R 25.00 / 440ml can')).toBeTruthy();
+  });
+
+  it('keeps a multi-pack count while dropping the trailing size', async () => {
+    const product = makeProduct({ name: 'Carling Black Label - 6 x 440ml can', unit: '440ml can' });
+    await render(<ProductCard product={product} />, { wrapper: TestWrapper });
+
+    expect(screen.getByText('Carling Black Label 6-pack')).toBeTruthy();
+    expect(screen.getByText('R 25.00 / 440ml can')).toBeTruthy();
+  });
+
   it('toggles SaveHeart between saved and unsaved states and caches the product in favoritesStore', async () => {
     const product = makeProduct();
     await render(<ProductCard product={product} />, { wrapper: TestWrapper });

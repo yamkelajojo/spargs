@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import SafeImage from '@/components/SafeImage'
-import { motion, useReducedMotion } from 'motion/react'
-import { ShoppingCart } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { Minus, Plus, ShoppingCart } from '@/components/icons'
 import type { Product } from '@/types'
 import { useCartStore } from '@/stores/cart-store'
 import { emitCartAdded } from '@/lib/cart-events'
@@ -15,6 +15,8 @@ interface Props {
   product: Product
   compact?: boolean
   index?: number
+  /** Catalogue a card belongs to: Nxiba items live under /nxiba, groceries under /products. */
+  hrefBase?: string
 }
 
 /**
@@ -23,8 +25,10 @@ interface Props {
  * Image has its own parallax scale, button has press spring.
  * Hover lifts with shadow, not just translate.
  */
-export default function ProductCard({ product, compact = false, index = 0 }: Props) {
+export default function ProductCard({ product, compact = false, index = 0, hrefBase = '/products' }: Props) {
   const addItem = useCartStore(s => s.addItem)
+  const decrementItem = useCartStore(s => s.decrementItem)
+  const quantity = useCartStore(s => s.items.find(item => item.product.id === product.id)?.quantity ?? 0)
   const shouldReduce = useReducedMotion()
   const price = Number(product.effective_price ?? product.sale_price ?? product.price)
   const hasSale = product.effective_price != null && Number(product.effective_price) < Number(product.price)
@@ -43,7 +47,7 @@ export default function ProductCard({ product, compact = false, index = 0 }: Pro
       whileHover={shouldReduce ? undefined : { y: -6, scale: 1.01, transition: { type: 'spring', ...spring.snap } }}
       className="group h-full flex flex-col bg-white rounded-card border border-gray-100/80 overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.04),0_0_0_1px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08),0_0_0_1px_rgba(0,0,0,0.04)] transition-shadow duration-300"
     >
-      <Link href={`/products/${product.slug}`} className="block">
+      <Link href={`${hrefBase}/${product.slug}`} className="block">
         <div className={`relative ${compact ? 'aspect-square' : 'aspect-[4/3]'} bg-gradient-to-br from-gray-50 to-gray-50/50 flex items-center justify-center p-3 overflow-hidden`}>
           {/* Subtle inner glow */}
           <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent pointer-events-none" />
@@ -81,9 +85,9 @@ export default function ProductCard({ product, compact = false, index = 0 }: Pro
       </Link>
 
       <div className={compact ? 'p-2.5' : 'p-3 sm:p-3.5'}>
-        <Link href={`/products/${product.slug}`}>
+        <Link href={`${hrefBase}/${product.slug}`}>
           {!compact && product.unit && (
-            <p className="text-[10px] sm:text-[11px] uppercase tracking-wider text-gray-500/80 mb-1.5 truncate font-medium">{product.unit}</p>
+            <p className="text-xs uppercase tracking-wider text-gray-500/80 mb-1.5 truncate font-medium">{product.unit}</p>
           )}
           {/* Reserve exactly two lines (leading-snug = 1.375 × 2 = 2.75em) in
               every mode so cards stay the same height whether the title wraps
@@ -105,7 +109,7 @@ export default function ProductCard({ product, compact = false, index = 0 }: Pro
                 initial={shouldReduce ? undefined : { opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.15, type: 'spring', ...spring.snap }}
-                className="inline-flex bg-primary/10 text-primary text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums w-fit"
+                className="inline-flex bg-primary/10 text-primary text-xs font-semibold px-2 py-0.5 rounded-full tabular-nums w-fit"
               >
                 Save {formatZar(saveAmount)}
               </motion.span>
@@ -113,19 +117,74 @@ export default function ProductCard({ product, compact = false, index = 0 }: Pro
           </div>
 
           {!compact && (
-            <motion.button
-              whileHover={shouldReduce ? undefined : { scale: 1.05 }}
-              whileTap={{ scale: 0.92 }}
-              transition={{ type: 'spring', ...spring.press }}
-              onClick={() => {
-                addItem(product)
-                emitCartAdded(product.name)
-              }}
-              aria-label={`Add ${product.name} to cart`}
-              className="bg-primary text-white w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-button hover:bg-primary-dark shadow-[0_2px_8px_rgba(37,75,59,0.25)] hover:shadow-[0_4px_12px_rgba(37,75,59,0.35)] transition-all duration-200 shrink-0"
-            >
-              <ShoppingCart size={16} strokeWidth={1.75} />
-            </motion.button>
+            <motion.div layout transition={{ type: 'spring', ...spring.press }} className="shrink-0">
+              <AnimatePresence initial={false} mode="wait">
+                {quantity === 0 ? (
+                  <motion.button
+                    key="add"
+                    initial={shouldReduce ? false : { opacity: 0, scale: 0.82, x: 6 }}
+                    animate={{ opacity: 1, scale: 1, x: 0 }}
+                    exit={shouldReduce ? { opacity: 0 } : { opacity: 0, scale: 0.82, x: -6 }}
+                    transition={{ duration: shouldReduce ? 0 : 0.16, ease: ease.apple }}
+                    whileHover={shouldReduce ? undefined : { scale: 1.05 }}
+                    whileTap={shouldReduce ? undefined : { scale: 0.92 }}
+                    onClick={() => {
+                      addItem(product)
+                      emitCartAdded(product.name)
+                    }}
+                    aria-label={`Add ${product.name} to cart`}
+                    className="bg-primary text-white w-11 h-11 sm:w-10 sm:h-10 flex items-center justify-center rounded-button hover:bg-primary-dark shadow-[0_2px_8px_rgba(37,75,59,0.25)] hover:shadow-[0_4px_12px_rgba(37,75,59,0.35)] transition-all duration-200"
+                  >
+                    <ShoppingCart size={16} strokeWidth={1.75} />
+                  </motion.button>
+                ) : (
+                  <motion.div
+                    key="quantity"
+                    initial={shouldReduce ? false : { opacity: 0, scale: 0.88, x: 6 }}
+                    animate={{ opacity: 1, scale: 1, x: 0 }}
+                    exit={shouldReduce ? { opacity: 0 } : { opacity: 0, scale: 0.88, x: -6 }}
+                    transition={{ duration: shouldReduce ? 0 : 0.16, ease: ease.apple }}
+                    role="group"
+                    aria-label={`Quantity for ${product.name}`}
+                    className="inline-flex h-10 items-center gap-0.5 rounded-button border border-gray-200 bg-white p-0.5 shadow-sm"
+                  >
+                    <motion.button
+                      whileTap={shouldReduce ? undefined : { scale: 0.9 }}
+                      transition={{ type: 'spring', ...spring.press }}
+                      onClick={() => decrementItem(product.id)}
+                      aria-label={`Decrease quantity of ${product.name}`}
+                      className="flex h-8 w-8 items-center justify-center rounded-button text-gray-600 transition-colors hover:bg-gray-100"
+                    >
+                      <Minus size={14} strokeWidth={2} />
+                    </motion.button>
+                    <AnimatePresence initial={false} mode="wait">
+                      <motion.span
+                        key={quantity}
+                        initial={shouldReduce ? false : { opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={shouldReduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                        transition={{ duration: shouldReduce ? 0 : 0.12, ease: ease.apple }}
+                        aria-live="polite"
+                        aria-atomic="true"
+                        className="w-5 text-center text-sm font-semibold tabular-nums text-gray-900"
+                      >
+                        {quantity}
+                      </motion.span>
+                    </AnimatePresence>
+                    <motion.button
+                      whileTap={shouldReduce || quantity >= 8 ? undefined : { scale: 0.9 }}
+                      transition={{ type: 'spring', ...spring.press }}
+                      onClick={() => addItem(product, 1)}
+                      aria-label={`Increase quantity of ${product.name}`}
+                      disabled={quantity >= 8}
+                      className="flex h-8 w-8 items-center justify-center rounded-button bg-primary text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-300"
+                    >
+                      <Plus size={14} strokeWidth={2} />
+                    </motion.button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
           )}
         </div>
       </div>

@@ -11,6 +11,8 @@ use App\Services\OrderStateMachine;
 use App\Services\StoreContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class StoreOrderController extends Controller
 {
@@ -98,27 +100,35 @@ class StoreOrderController extends Controller
     public function updateInventory(Request $request, int $productId): JsonResponse
     {
         $store = $this->storeContext->resolve($request->user(), $request->input('store_id') ? (int) $request->input('store_id') : null);
-        $sp = StoreProduct::where('store_id', $store->id)
-            ->where('product_id', $productId)
-            ->firstOrFail();
 
         $validated = $request->validate([
             'stock_quantity' => 'nullable|integer|min:0',
             'is_available' => 'nullable|boolean',
         ]);
 
-        if (isset($validated['stock_quantity'])) {
-            if ($validated['stock_quantity'] < $sp->reserved_quantity) {
-                return response()->json([
-                    'message' => "Stock cannot be below reserved quantity ({$sp->reserved_quantity} units are in active orders).",
-                ], 422);
+        // Lock the row: a concurrent reservation between the reserved check
+        // and the save would otherwise break reserved <= stock.
+        $sp = DB::transaction(function () use ($store, $productId, $validated) {
+            $sp = StoreProduct::where('store_id', $store->id)
+                ->where('product_id', $productId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (isset($validated['stock_quantity'])) {
+                if ($validated['stock_quantity'] < $sp->reserved_quantity) {
+                    throw ValidationException::withMessages([
+                        'stock_quantity' => "Stock cannot be below reserved quantity ({$sp->reserved_quantity} units are in active orders).",
+                    ]);
+                }
+                $sp->stock_quantity = $validated['stock_quantity'];
             }
-            $sp->stock_quantity = $validated['stock_quantity'];
-        }
-        if (isset($validated['is_available'])) {
-            $sp->is_available = $validated['is_available'];
-        }
-        $sp->save();
+            if (isset($validated['is_available'])) {
+                $sp->is_available = $validated['is_available'];
+            }
+            $sp->save();
+
+            return $sp;
+        });
 
         return response()->json(['data' => $sp->fresh()->load('product')]);
     }

@@ -9,52 +9,68 @@ class StoreSeeder extends Seeder
 {
     public function run(): void
     {
+        $production = app()->environment('production');
         $stores = [
-            'rosebank' => [
-                'name' => 'Canna Collective Rosebank',
-                'description' => 'Store and member lounge at The Median, Rosebank.',
-                'address' => 'The Median, 23 Cradock Ave, Rosebank',
-                'city' => 'Johannesburg',
-                'province' => 'Gauteng',
-                'postal_code' => '2196',
-                'latitude' => -26.1448,
-                'longitude' => 28.0418,
+            'kokstad' => [
+                'name' => 'Spargs Kokstad',
+                'services' => ['grocery', 'nxiba'],
+                'description' => 'Supermarket, fuel forecourt and Nxiba Clothing in one Kokstad hub.',
+                'address' => 'Main Street, Kokstad',
+                'city' => 'Kokstad',
+                'province' => 'KwaZulu-Natal',
+                'postal_code' => '4700',
+                'latitude' => -30.5472,
+                'longitude' => 29.4244,
+                'trading_hours' => [
+                    'monday' => '08:00-20:00',
+                    'tuesday' => '08:00-20:00',
+                    'wednesday' => '08:00-20:00',
+                    'thursday' => '08:00-20:00',
+                    'friday' => '08:00-20:00',
+                    'saturday' => '08:00-20:00',
+                    'sunday' => '09:00-18:00',
+                ],
             ],
-            'centurion' => [
-                'name' => 'Canna Collective Centurion',
-                'description' => 'Store at Centurion Mall.',
-                'address' => 'Mall, 1269 Gordon Hood Rd, Centurion Central, Centurion',
-                'city' => 'Centurion',
-                'province' => 'Gauteng',
-                'postal_code' => '0157',
-                'latitude' => -25.8575,
-                'longitude' => 28.1869,
-            ],
-            'bedford-centre' => [
-                'name' => 'Canna Collective Bedford Centre',
-                'description' => 'Ground level, opposite Woolworths, Bedford Centre.',
-                'address' => 'Ground Level, Opposite Woolworths, Van Der Linde Rd, Bedford Gardens',
-                'city' => 'Germiston',
-                'province' => 'Gauteng',
-                'postal_code' => '2007',
-                'latitude' => -26.187557,
-                'longitude' => 28.12573,
+            'kokstad-fuel' => [
+                'name' => 'Spargs Fuel Kokstad',
+                'services' => ['fuel'],
+                'description' => 'Fuel forecourt and roadside convenience.',
+                'address' => 'Harding Road, Kokstad',
+                'city' => 'Kokstad',
+                'province' => 'KwaZulu-Natal',
+                'postal_code' => '4700',
+                'latitude' => -30.5500,
+                'longitude' => 29.4200,
+                'trading_hours' => [
+                    'monday' => '06:00-21:00',
+                    'tuesday' => '06:00-21:00',
+                    'wednesday' => '06:00-21:00',
+                    'thursday' => '06:00-21:00',
+                    'friday' => '06:00-21:00',
+                    'saturday' => '06:00-21:00',
+                    'sunday' => '07:00-20:00',
+                ],
             ],
         ];
 
-        Store::query()->whereNotIn('slug', array_keys($stores))->update(['is_active' => false]);
+        if (! $production) {
+            Store::query()->whereNotIn('slug', array_keys($stores))->update(['is_active' => false]);
+        }
 
         foreach ($stores as $slug => $details) {
-            Store::updateOrCreate(
-                ['slug' => $slug],
-                [
-                    ...$details,
-                    'delivery_radius_km' => 10,
-                    'phone' => '',
-                    'email' => null,
-                    'is_active' => true,
-                ]
-            );
+            $attributes = [
+                ...$details,
+                'delivery_radius_km' => 10,
+                'phone' => '',
+                'email' => null,
+                'is_active' => true,
+            ];
+
+            if ($production) {
+                Store::firstOrCreate(['slug' => $slug], $attributes);
+            } else {
+                Store::updateOrCreate(['slug' => $slug], $attributes);
+            }
         }
     }
 }

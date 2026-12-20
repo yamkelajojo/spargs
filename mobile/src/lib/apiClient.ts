@@ -3,12 +3,53 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { storage, STORAGE_KEYS } from './storage';
 import { isOnline } from './networkStatus';
-import type { ApiAuthResponse, ApiCartSyncResponse, ApiCategory, ApiOrder, ApiPagination, ApiPlaceOrderResponse, ApiProduct, ApiRiderLocation, ApiRiderTrail, ApiStore, ApiUser, ApiFulfillmentValidateResponse, ApiNearestStoreResponse, ApiRouteResponse, ApiRouteGeometryResponse, ApiBanner, ApiFulfilmentMethod, ApiUserAddress, ApiAddressInput } from './types';
+import type { ApiAuthResponse, ApiCartSyncResponse, ApiCategory, ApiOrder, ApiPagination, ApiPlaceOrderResponse, ApiProduct, ApiRiderLocation, ApiRiderTrail, ApiStore, ApiUser, ApiFulfillmentValidateResponse, ApiNearestStoreResponse, ApiRouteResponse, ApiRouteGeometryResponse, ApiBanner, ApiFulfilmentMethod, ApiUserAddress, ApiAddressInput, ApiPricingConfig } from './types';
 import Constants from 'expo-constants';
 
 // Default fallback - user MUST configure this for their physical device
 // 10.0.2.2 only works on Android emulator
 const DEFAULT_API_URL = 'http://10.0.2.2:8000/api';
+
+/** Endpoints are joined with `/...`, so a trailing slash would produce `//`. */
+function normaliseApiBaseUrl(url: string): string {
+  const trimmed = url.trim();
+  if (!trimmed) return DEFAULT_API_URL;
+  return trimmed.replace(/\/+$/, '');
+}
+
+/**
+ * Host part of a manifest value. Handles full URLs (`exp://192.168.0.5:8081`),
+ * `host:port` pairs and bracketed IPv6 literals (`[fe80::1]:8081`).
+ */
+function extractHost(raw: string): string | null {
+  if (raw.includes('://')) {
+    try {
+      return new URL(raw).hostname || null;
+    } catch {
+      return null;
+    }
+  }
+  if (raw.startsWith('[')) {
+    const end = raw.indexOf(']');
+    return end > 1 ? raw.slice(1, end) : null;
+  }
+  return raw.split(':')[0] || null;
+}
+
+/** Reject loopback/emulator-only hosts: they are meaningless from a device. */
+function isUsableRemoteHost(host: string): boolean {
+  const lower = host.toLowerCase();
+  if (lower === 'localhost' || lower === '127.0.0.1' || lower === '::1' || lower === '10.0.2.2') {
+    return false;
+  }
+  // Require a dotted IPv4/hostname or an IPv6 literal with colons.
+  return host.includes('.') || host.includes(':');
+}
+
+/** Build `host:port`, keeping IPv6 literals bracketed inside a URL authority. */
+function formatHostPort(host: string, port: number): string {
+  return host.includes(':') ? `[${host}]:${port}` : `${host}:${port}`;
+}
 
 /**
  * Extract the Metro bundler host IP from the Expo manifest.
@@ -33,30 +74,8 @@ function getMetroHostIp(): string | null {
 
     for (const raw of candidates) {
       if (!raw) continue;
-      try {
-        // raw may be "192.168.0.149:8081" or "exp://192.168.0.149:8081" or full URL
-        if (raw.includes('://')) {
-          const url = new URL(raw);
-          const host = url.hostname;
-          if (host && host !== 'localhost' && host !== '127.0.0.1' && host !== '10.0.2.2') {
-            return host;
-          }
-        } else {
-          const host = raw.split(':')[0];
-          if (host && host !== 'localhost' && host !== '127.0.0.1' && host !== '10.0.2.2') {
-            // basic IP/host validation
-            if (host.includes('.') || host.includes(':')) return host;
-          }
-        }
-      } catch {}
-    }
-
-    // Last fallback: try bundleUrl as URL string
-    const bundleUrl = (Constants as any).manifest?.bundleUrl;
-    if (bundleUrl) {
-      const url = new URL(bundleUrl);
-      const host = url.hostname;
-      if (host && host !== 'localhost' && host !== '127.0.0.1') {
+      const host = extractHost(raw);
+      if (host && isUsableRemoteHost(host)) {
         return host;
       }
     }
@@ -96,12 +115,12 @@ async function getConfiguredApiUrl(): Promise<string> {
   const metroIp = getMetroHostIp();
   if (metroIp) {
     console.log('[API] Auto-detected Metro host:', metroIp);
-    return `http://${metroIp}:8000/api`;
+    return normaliseApiBaseUrl(`http://${formatHostPort(metroIp, 8000)}/api`);
   }
 
   // 4. Check env var (fallback if auto-detect failed)
   if (process.env.EXPO_PUBLIC_API_URL) {
-    return process.env.EXPO_PUBLIC_API_URL;
+    return normaliseApiBaseUrl(process.env.EXPO_PUBLIC_API_URL);
   }
 
   // 5. Platform-specific defaults
@@ -117,11 +136,15 @@ async function getConfiguredApiUrl(): Promise<string> {
 }
 
 export async function setApiBaseUrl(url: string): Promise<void> {
-  await storage.set(STORAGE_KEYS.apiBaseUrl, url);
+  const normalised = normaliseApiBaseUrl(url);
+  await storage.set(STORAGE_KEYS.apiBaseUrl, normalised);
+  // Rebuild the client so the next request actually uses the new origin
+  // instead of the one captured when the app booted.
+  await resetApiClient();
 }
 
 export async function getApiBaseUrl(): Promise<string> {
-  return getConfiguredApiUrl();
+  return getApiBaseUrlPromise();
 }
 
 // Lazy initialization - will be resolved on first API call
@@ -132,10 +155,18 @@ let apiBaseUrlPromise: Promise<string> | null = null;
 let resolvedApiBaseUrl: string | null = null;
 function getApiBaseUrlPromise(): Promise<string> {
   if (!apiBaseUrlPromise) {
-    apiBaseUrlPromise = getConfiguredApiUrl().then((url) => {
-      resolvedApiBaseUrl = url;
-      return url;
-    });
+    apiBaseUrlPromise = getConfiguredApiUrl()
+      .then((url) => {
+        const normalised = normaliseApiBaseUrl(url);
+        resolvedApiBaseUrl = normalised;
+        return normalised;
+      })
+      .catch((error) => {
+        // A rejected promise would otherwise be cached forever, poisoning
+        // every later request. Clear it so the next call can retry.
+        apiBaseUrlPromise = null;
+        throw error;
+      });
   }
   return apiBaseUrlPromise;
 }
@@ -266,12 +297,13 @@ export async function getApi(): Promise<ApiClient> {
   return client;
 }
 
-// Reset client when API URL changes
+// Reset client when API URL changes. Resolution stays lazy: the next request
+// re-reads storage, so a reset never bakes in whatever config existed at the
+// moment of the reset (and tests can reset between cases without side effects).
 export async function resetApiClient(): Promise<void> {
   client = null;
   apiBaseUrlPromise = null;
   resolvedApiBaseUrl = null;
-  await getApi(); // Re-initialize
 }
 
 // Force token refresh (call after successful login or when needed)
@@ -314,6 +346,7 @@ export async function registerRider(input: {
   password: string;
   phone?: string;
   vehicle_type?: string;
+  store_id?: number;
   banking_details?: Record<string, unknown>;
 }): Promise<ApiAuthResponse> {
   const api = await getApi();
@@ -346,22 +379,36 @@ export async function fetchProducts(params: QueryParams): Promise<ApiPagination<
 /** Fetch ALL products across all pages (for cart, search, etc.) */
 export async function fetchAllProducts(params: Omit<QueryParams, 'page'> = {}): Promise<ApiProduct[]> {
   const api = await getApi();
-  let page = 1;
-  const allProducts: ApiProduct[] = [];
   const perPage = 100;
   const maxPages = 50; // Safety limit to prevent infinite loops on misconfigured API
-  
-  while (page <= maxPages) {
-    const result = await api.get<ApiPagination<ApiProduct>>('/products', { 
-      ...params, 
-      page, 
-      per_page: perPage 
+  const byId = new Map<number, ApiProduct>();
+  let page = 1;
+
+  for (;;) {
+    const result = await api.get<ApiPagination<ApiProduct>>('/products', {
+      ...params,
+      page,
+      per_page: perPage,
     }, false);
-    allProducts.push(...result.data);
-    if (page >= result.last_page) break;
+
+    // Dedupe by id: rows shift between pages when the catalogue changes
+    // mid-walk, so the same product can arrive on two pages.
+    for (const product of result.data) byId.set(product.id, product);
+
+    const lastPage = Number(result.last_page);
+    if (result.data.length === 0 || !Number.isFinite(lastPage) || page >= lastPage) break;
+
+    if (page >= maxPages) {
+      // Never truncate silently: a product missing from this list prices as
+      // R0 in the cart.
+      console.warn(`[products] catalogue exceeds ${maxPages * perPage} items; returning a partial list`);
+      break;
+    }
+
     page++;
   }
-  return allProducts;
+
+  return [...byId.values()];
 }
 
 export async function fetchProductBySlug(slug: string): Promise<ApiProduct> {
@@ -373,6 +420,18 @@ export async function fetchProductBySlug(slug: string): Promise<ApiProduct> {
 export async function fetchRelatedProducts(slug: string): Promise<ApiProduct[]> {
   const api = await getApi();
   const res = await api.get<{ data: ApiProduct[] }>(`/products/${slug}/related`, undefined, false);
+  return res.data;
+}
+
+export async function fetchPricing(): Promise<ApiPricingConfig> {
+  const api = await getApi();
+  const res = await api.get<{ data: ApiPricingConfig }>('/pricing', undefined, false);
+  return res.data;
+}
+
+export async function fetchFuelBoard(): Promise<import('./types').ApiFuelBoard> {
+  const api = await getApi();
+  const res = await api.get<{ data: import('./types').ApiFuelBoard }>('/fuel/prices', undefined, false);
   return res.data;
 }
 
@@ -404,15 +463,50 @@ export async function fetchOrder(id: number | string): Promise<ApiOrder> {
 export async function placeOrder(input: {
   items: { product_id: number; quantity: number }[];
   fulfilment_method?: ApiFulfilmentMethod;
+  service?: 'grocery' | 'nxiba';
+  pickup_point?: 'store_counter';
   store_id?: number;
   delivery_address?: string;
   delivery_latitude?: number;
   delivery_longitude?: number;
   delivery_notes?: string;
-  payment_method?: 'cash_on_delivery';
+  payment_method?: 'cash_on_delivery' | 'card';
+  promotion_code?: string;
+  /** 18+ confirmation; required by the API for age-restricted (Sella) items. */
+  age_confirmed?: boolean;
+  /** Reused across retries of one checkout attempt so the API replays, not duplicates. */
+  idempotency_key?: string;
 }): Promise<ApiPlaceOrderResponse> {
   const api = await getApi();
   return api.post<ApiPlaceOrderResponse>('/orders', input, true);
+}
+
+export async function createCheckoutPaymentIntent(orderId: number, key: string): Promise<{ data: { provider_intent_id: string; client_secret: string } }> {
+  const api = await getApi();
+  return api.post('/payments/intent', { order_id: orderId, idempotency_key: key }, true);
+}
+
+export async function confirmCheckoutPayment(intentId: string, clientSecret: string): Promise<{ data: { status: string; last_error?: string | null } }> {
+  const api = await getApi();
+  return api.post('/payments/confirm', { payment_intent_id: intentId, client_secret: clientSecret }, true);
+}
+
+export interface ApiPromotionQuote {
+  valid: true;
+  discount_type: 'percentage' | 'fixed';
+  discount_value: number;
+  discount_cents: number;
+  new_total_cents: number;
+  code: string;
+}
+
+/**
+ * Quotes a promotion against a subtotal. Side-effect free: the code is only
+ * redeemed when the order is placed, so abandoning checkout never burns a use.
+ */
+export async function validatePromotion(input: { code: string; subtotal_cents: number }): Promise<ApiPromotionQuote> {
+  const api = await getApi();
+  return api.post<ApiPromotionQuote>('/promotions/validate', input, true);
 }
 
 // ---- Address book ----
@@ -491,7 +585,7 @@ export async function toggleAvailability(): Promise<{ message: string }> {
 export async function fetchAvailableOrders(): Promise<ApiOrder[]> {
   const api = await getApi();
   const res = await api.get<{ data: ApiOrder[] }>('/rider/available-orders', undefined, true);
-  return res.data;
+  return res?.data ?? [];
 }
 
 export async function claimOrder(id: number | string): Promise<ApiOrder> {
@@ -503,7 +597,7 @@ export async function claimOrder(id: number | string): Promise<ApiOrder> {
 export async function fetchActiveDeliveries(): Promise<ApiOrder[]> {
   const api = await getApi();
   const res = await api.get<{ data: ApiOrder[] }>('/rider/active-deliveries', undefined, true);
-  return res.data;
+  return res?.data ?? [];
 }
 
 export async function markItemsBought(id: number | string, itemIds: number[]): Promise<ApiOrder> {
@@ -535,10 +629,14 @@ export async function fetchRiderStats(): Promise<{ total_deliveries: number; ave
 export async function fetchRiderProfile(): Promise<{
   id: number;
   user_id: number;
-  store_id: number;
+  store_id: number | null;
   vehicle_type: string | null;
   license_plate: string | null;
   is_available: boolean;
+  is_approved: boolean;
+  approved_at: string | null;
+  is_suspended: boolean;
+  suspended_at: string | null;
   max_radius_km: number;
   banking_details: unknown;
   xp: number;
@@ -570,6 +668,7 @@ export interface FulfillmentValidateInput {
   items: { product_id: number; quantity: number }[];
   latitude: number;
   longitude: number;
+  service?: 'grocery';
 }
 
 export async function validateFulfillment(input: FulfillmentValidateInput): Promise<ApiFulfillmentValidateResponse> {
@@ -611,6 +710,39 @@ export async function fetchFavorites(page: number = 1): Promise<any> {
   return api.get('/favorites', { page }, true);
 }
 
+/**
+ * Every favorite across pages. Reconciliation must see the complete server
+ * set: a single page would make the rest look deleted.
+ */
+export async function fetchAllFavorites(): Promise<any[]> {
+  const api = await getApi();
+  const perPage = 100;
+  const maxPages = 20;
+  const byId = new Map<number, any>();
+  let page = 1;
+
+  for (;;) {
+    const result = await api.get<any>('/favorites', { page, per_page: perPage }, true);
+    const rows = Array.isArray(result?.data) ? result.data : Array.isArray(result) ? result : [];
+
+    for (const item of rows) {
+      const raw = item?.product ?? item;
+      const id = Number(item?.product_id ?? raw?.id);
+      if (Number.isFinite(id) && id > 0) byId.set(id, item);
+    }
+
+    const lastPage = Number(result?.last_page ?? 1);
+    if (rows.length === 0 || !Number.isFinite(lastPage) || page >= lastPage) break;
+    if (page >= maxPages) {
+      console.warn(`[favorites] list exceeds ${maxPages * perPage} items; reconciling a partial set`);
+      break;
+    }
+    page++;
+  }
+
+  return [...byId.values()];
+}
+
 export async function addFavorite(productId: number): Promise<any> {
   const api = await getApi();
   return api.post('/favorites', { product_id: productId }, true);
@@ -635,9 +767,10 @@ export async function fetchRecommendations(): Promise<any> {
 
 // ---- Banners ----
 
-export async function fetchBanners(): Promise<ApiBanner[]> {
+export async function fetchBanners(storeId?: number | null): Promise<ApiBanner[]> {
   const api = await getApi();
-  const res = await api.get<{ data: ApiBanner[] }>('/banners', undefined, false);
+  const params = storeId != null ? { store_id: storeId } : undefined;
+  const res = await api.get<{ data: ApiBanner[] }>('/banners', params, false);
   return res.data;
 }
 

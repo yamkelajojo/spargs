@@ -4,11 +4,12 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuthStore } from '@/stores/auth-store'
+import { userRoles } from '@/types'
 import {
   LayoutDashboard, ShoppingCart, ShoppingBag, Sparkles, Image as ImageIcon, Users,
   Bike, Activity, Package, Tags, Store, UserCog, BookOpen, HeartHandshake, Briefcase,
   MessageSquare, BarChart3, ShieldAlert, HeartPulse, Menu, X, LogOut,
-} from 'lucide-react'
+} from '@/components/icons'
 import { useRouter } from 'next/navigation'
 
 /**
@@ -68,13 +69,12 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'People',
     items: [
       { href: '/admin/users', label: 'Users', icon: UserCog, roles: ['developer'] },
-      { href: '/admin/riders', label: 'Riders', icon: Bike, roles: ['developer'] },
+      { href: '/admin/riders', label: 'Riders', icon: Bike, roles: OPS_ROLES },
     ],
   },
   {
     label: 'Content',
     items: [
-      { href: '/admin/recipes', label: 'Recipes', icon: BookOpen, roles: ['developer'] },
       { href: '/admin/community', label: 'Community', icon: HeartHandshake, roles: ['developer'] },
       { href: '/admin/careers', label: 'Careers', icon: Briefcase, roles: ['developer'] },
     ],
@@ -90,7 +90,7 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ]
 
-function NavLinks({ role, pathname, onNavigate }: { role: Role; pathname: string; onNavigate?: () => void }) {
+function NavLinks({ roles, pathname, onNavigate }: { roles: Role[]; pathname: string; onNavigate?: () => void }) {
   return (
     <nav aria-label="Admin">
       <Link
@@ -108,7 +108,7 @@ function NavLinks({ role, pathname, onNavigate }: { role: Role; pathname: string
       </Link>
 
       {NAV_GROUPS.map((group) => {
-        const items = group.items.filter((i) => i.roles.includes(role))
+        const items = group.items.filter((i) => i.roles.some((role) => roles.includes(role)))
         if (items.length === 0) return null
         return (
           <div key={group.label} className="mt-5">
@@ -183,9 +183,8 @@ export default function AdminNav() {
     }
   }, [open])
 
-  if (!user || !ALL_STAFF.includes(user.role as Role)) return null
-
-  const role = user.role as Role
+  const roles = userRoles(user).filter((r): r is Role => ALL_STAFF.includes(r as Role))
+  if (!user || roles.length === 0) return null
 
   return (
     <>
@@ -193,12 +192,12 @@ export default function AdminNav() {
       <aside className="hidden lg:block fixed inset-y-0 left-0 w-60 bg-white border-r border-gray-200 z-40 flex flex-col">
         <div className="px-5 py-5 shrink-0">
           <Link href="/admin/dashboard" className="font-display text-xl font-bold text-gray-900">
-            Canna Collective
+            Spargs
             <span className="ml-2 text-xs font-sans font-medium text-gray-400">Admin</span>
           </Link>
         </div>
         <div className="flex-1 overflow-y-auto px-3 pb-4">
-          <NavLinks role={role} pathname={pathname} />
+          <NavLinks roles={roles} pathname={pathname} />
         </div>
         <div className="px-3 py-3 border-t border-gray-100 shrink-0">
           <button
@@ -225,7 +224,7 @@ export default function AdminNav() {
             <Menu size={20} />
           </button>
           <Link href="/admin/dashboard" className="font-display text-lg font-bold text-gray-900">
-            Canna Collective <span className="text-xs font-sans font-medium text-gray-400">Admin</span>
+            Spargs <span className="text-xs font-sans font-medium text-gray-400">Admin</span>
           </Link>
         </div>
       </div>
@@ -245,7 +244,7 @@ export default function AdminNav() {
             className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-white overflow-y-auto shadow-xl"
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <span className="font-display text-lg font-bold text-gray-900">Canna Collective Admin</span>
+              <span className="font-display text-lg font-bold text-gray-900">Spargs Admin</span>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -256,7 +255,7 @@ export default function AdminNav() {
               </button>
             </div>
             <div className="px-3 py-4">
-              <NavLinks role={role} pathname={pathname} onNavigate={() => setOpen(false)} />
+              <NavLinks roles={roles} pathname={pathname} onNavigate={() => setOpen(false)} />
             </div>
             <div className="px-3 py-3 border-t border-gray-100">
               <button

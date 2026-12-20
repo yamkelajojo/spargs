@@ -2,9 +2,10 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, Package, Bike, MapPin, Clock, CheckCircle, AlertCircle } from 'lucide-react'
+import { ArrowLeft, Package, Bike, MapPin, Clock } from '@/components/icons'
 import { useOrder } from '@/lib/query'
 import { SpargsLoadingIndicator } from '@/components/brand/SpargsLoadingIndicator'
+import { SpargsLogo } from '@/components/brand/SpargsLogo'
 import OrderTrackingMap from '@/components/OrderTrackingMap'
 import { statusConfig } from '@/lib/motion/variants'
 import { formatDateTime } from '@/lib/dates'
@@ -93,8 +94,8 @@ export default function TrackingClient({ id }: { id: string }) {
               <div className="flex items-center gap-2 text-xs text-gray-500 uppercase tracking-wider mb-2"><Clock size={14} /> Status</div>
               <p className="font-medium">{customerStatusLabel(order.status)}</p>
               <p className="text-sm text-gray-500">{order.delivery_address || 'Delivery address'}</p>
-              {order.status === 'delivered' && <p className="text-xs text-green-600 mt-1 flex items-center gap-1"><CheckCircle size={12} /> Delivered</p>}
-              {order.status === 'cancelled' && <p className="text-xs text-red-600 mt-1 flex items-center gap-1"><AlertCircle size={12} /> Cancelled</p>}
+              {order.status === 'delivered' && <p className="text-xs text-green-600 mt-1 flex items-center gap-1"><SpargsLogo variant="monogram-mark" size={14} state="success" decorative /> Delivered</p>}
+              {order.status === 'cancelled' && <p className="text-xs text-red-600 mt-1 flex items-center gap-1"><SpargsLogo variant="monogram-mark" size={14} state="error" decorative /> Cancelled</p>}
             </div>
           </div>
 

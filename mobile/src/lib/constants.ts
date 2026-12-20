@@ -5,7 +5,7 @@ export const MAX_QUANTITY_PER_ITEM = 8;
 export const EST_DELIVERY_FEE_CENTS = 0;
 
 // Location
-export const DURBAN_COORDS = { latitude: -29.8587, longitude: 31.0218 } as const;
+export const KOKSTAD_COORDS = { latitude: -30.5472, longitude: 29.4244 } as const;
 
 // Timing
 export const BOOT_TIMEOUT_MS = 5000;

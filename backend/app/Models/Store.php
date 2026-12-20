@@ -23,6 +23,7 @@ class Store extends Model
             'longitude' => 'decimal:7',
             'delivery_radius_km' => 'decimal:2',
             'trading_hours' => 'array',
+            'services' => 'array',
             'is_active' => 'boolean',
             'services' => 'array',
             'is_24_hour' => 'boolean',
@@ -33,12 +34,10 @@ class Store extends Model
         ];
     }
 
-    protected $fillable = [
-        'owner_id', 'name', 'slug', 'address', 'latitude', 'longitude',
-        'delivery_radius_km', 'trading_hours', 'is_active',
-        'services', 'is_24_hour', 'supports_delivery', 'supports_pickup',
-        'fuel_station_config', 'last_service_sync',
-    ];
+    public function offersService(string $service): bool
+    {
+        return in_array($service, $this->services ?? ['grocery'], true);
+    }
 
     public function owner(): BelongsTo
     {
@@ -65,39 +64,8 @@ class Store extends Model
         return $this->hasMany(Rider::class);
     }
 
-    /**
-     * Services enabled for this store (via pivot store_services).
-     */
-    public function enabledServices(): BelongsToMany
-    {
-        return $this->belongsToMany(Service::class, 'store_services')
-            ->withPivot('config')
-            ->withTimestamps();
-    }
-
-    /**
-     * Fuel prices for this store.
-     */
     public function fuelPrices(): HasMany
     {
         return $this->hasMany(FuelPrice::class);
-    }
-
-    /**
-     * Scope to stores supporting a specific service.
-     */
-    public function scopeWithService(Builder $query, string $service): Builder
-    {
-        return $query->whereHas('enabledServices', function ($q) use ($service) {
-            $q->where('service', $service);
-        });
-    }
-
-    /**
-     * Kokstad hub shortcut (launch store).
-     */
-    public function scopeKokstadHub(Builder $query): Builder
-    {
-        return $query->where('slug', 'kokstad');
     }
 }

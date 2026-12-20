@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\OrderStatus;
 use App\Models\Rider;
 use App\Models\Store;
 use Illuminate\Support\Collection;
@@ -33,6 +34,8 @@ class DispatchPolicy
             ->where('is_available', true)
             ->where('max_radius_km', '>=', $distance)
             ->whereNull('suspended_at')
+            // Unapproved riders are pending a store's approval: never dispatch to them.
+            ->whereNotNull('approved_at')
             // A deactivated rider account cannot call any rider endpoint
             // (EnsureUserIsActive 403s) — never hand orders to one.
             ->whereHas('user', fn ($q) => $q->where('is_active', true))
@@ -42,7 +45,7 @@ class DispatchPolicy
             // enforced inside the claim transaction.
             ->when($maxConcurrent >= 1, function ($query) use ($maxConcurrent) {
                 $query->whereDoesntHave('orders', function ($q) use ($maxConcurrent) {
-                    $q->whereIn('status', ['confirmed', 'preparing', 'out_for_delivery'])
+                    $q->whereIn('status', OrderStatus::activeForRider())
                         ->when($maxConcurrent > 1, function ($qq) use ($maxConcurrent) {
                             $qq->groupBy('rider_id')
                                 ->havingRaw('COUNT(*) >= ?', [$maxConcurrent]);

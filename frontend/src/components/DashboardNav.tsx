@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ArrowLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ChevronRight } from '@/components/icons'
 
 const routeLabels: Record<string, string> = {
   admin: 'Dashboard',
@@ -25,7 +25,6 @@ const routeLabels: Record<string, string> = {
   users: 'Users',
   riders: 'Riders',
   favorites: 'Favorites',
-  recipes: 'Recipes',
   community: 'Community',
   careers: 'Careers',
   health: 'Health',

@@ -21,12 +21,14 @@ import { FadeSlideIn } from '../../components/shared/FadeSlideIn';
 import { CrashCascadeIn } from '../../components/shared/CrashCascadeIn';
 import { useCart } from '../cart/store';
 import { formatZar } from '../../lib/currency';
-import { ChevronLeft } from '../../components/shared/FeatherIcons';
+import { ChevronLeft } from '../../components/shared/AppIcons';
 import { useDeliveryStore } from '../../stores/deliveryStore';
 import { useToast } from '../../components/shared/GlassToast';
-import { trackProductView } from '../../services/trackingService';
+import { trackProductView, type EventSource } from '../../services/trackingService';
 import { SaveHeart } from '../../components/shared/SaveHeart';
 import { haptic } from '../../lib/haptics';
+import { SpargsLogo } from '../../components/brand/SpargsLogo';
+import { brandStateForDepartment } from '../../brand/departments';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, withSpring, interpolate } from 'react-native-reanimated';
 
 function RelatedCard({ item, index }: { item: ProductVO; index: number }) {
@@ -105,7 +107,7 @@ export function ProductDetailScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute();
   const insets = useSafeAreaInsets();
-  const { slug, source = 'direct' } = route.params as { slug: string; source?: string };
+  const { slug, source = 'direct' } = route.params as { slug: string; source?: EventSource };
   const { data: product, isLoading } = useProduct(slug);
   const currentStore = useDeliveryStore((s) => s.fulfillmentStore);
   const [imageSource, setImageSource] = useState<{ uri: string } | null>(null);
@@ -118,10 +120,15 @@ export function ProductDetailScreen() {
 
   const startTime = useRef(Date.now());
   useEffect(() => {
+    if (!product) return;
+    const productId = product.id;
+    startTime.current = Date.now();
     return () => {
-      if (product) trackProductView(product.id, Date.now() - startTime.current, source as any);
+      trackProductView(productId, Date.now() - startTime.current, source);
     };
-  }, [product]);
+    // Keyed on the id, not the product object: a background refetch returns a
+    // new object and would otherwise log a second view for the same visit.
+  }, [product?.id, source]);
 
   const quantity = useCart((s) => (product ? s.items.find((i) => i.productId === String(product.id))?.quantity ?? 0 : 0));
   const add = useCart((s) => s.add);
@@ -301,13 +308,14 @@ export function ProductDetailScreen() {
 
           <FadeSlideIn delay={120} distance={10}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              {product.categoryName ? (
-                <View style={{ backgroundColor: brand.orange + '15', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: brand.orange + '20' }}>
-                  <Text style={{ color: brand.orange, fontSize: 10, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' }}>{product.categoryName}</Text>
-                </View>
-              ) : (
-                <View />
-              )}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <SpargsLogo variant="monogram-mark" size={20} state={brandStateForDepartment(product?.department)} decorative />
+                {product.categoryName ? (
+                  <View style={{ backgroundColor: theme.colors.accent.soft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: theme.colors.accent.soft }}>
+                    <Text style={{ color: theme.colors.accent.foreground, fontSize: 10, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' }}>{product.categoryName}</Text>
+                  </View>
+                ) : null}
+              </View>
               {product.brand ? <Text style={{ color: theme.colors.text.tertiary, fontSize: 11, letterSpacing: 0.4, textTransform: 'uppercase', fontWeight: '500' }}>{product.brand}</Text> : null}
             </View>
           </FadeSlideIn>
@@ -315,6 +323,42 @@ export function ProductDetailScreen() {
           <FadeSlideIn delay={160} distance={8}>
             <Text style={[textStyle.h2, { color: theme.colors.text.primary, letterSpacing: -0.3, lineHeight: 26 }]}>{product.name}</Text>
           </FadeSlideIn>
+
+          {product.variants && product.variants.length > 1 ? (
+            <FadeSlideIn delay={170} distance={8}>
+              <View style={{ gap: 8 }}>
+                <Text style={{ fontWeight: '700', color: theme.colors.text.primary, fontSize: 12, letterSpacing: -0.2 }}>Choose an option</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {product.variants.map((variant) => {
+                    const isCurrent = variant.slug === product.slug;
+                    return (
+                      <TactilePressable
+                        key={variant.id}
+                        onPress={() => {
+                          if (!isCurrent) navigation.push('ProductDetail', { slug: variant.slug, source: 'direct' });
+                        }}
+                        haptic={isCurrent ? undefined : 'selection'}
+                        accessibilityState={{ selected: isCurrent, disabled: !variant.inStock && !isCurrent }}
+                        style={{
+                          borderRadius: 999,
+                          paddingHorizontal: 12,
+                          paddingVertical: 7,
+                          borderWidth: 1,
+                          borderColor: isCurrent ? theme.colors.text.primary : theme.colors.border.subtle,
+                          backgroundColor: isCurrent ? theme.colors.text.primary : theme.colors.surface.primary,
+                          opacity: variant.inStock || isCurrent ? 1 : 0.45,
+                        }}
+                      >
+                        <Text style={{ fontSize: 11, fontWeight: '600', color: isCurrent ? theme.colors.text.inverse : theme.colors.text.primary }}>
+                          {variant.label ?? variant.name}
+                        </Text>
+                      </TactilePressable>
+                    );
+                  })}
+                </View>
+              </View>
+            </FadeSlideIn>
+          ) : null}
 
           <FadeSlideIn delay={180} distance={8}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -329,10 +373,20 @@ export function ProductDetailScreen() {
             <PriceGauge priceCents={product.basePriceCents} salePriceCents={product.salePriceCents} unit={product.unit} />
           </FadeSlideIn>
 
+          {product.ageRestricted ? (
+            <FadeSlideIn delay={210} distance={8}>
+              <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: theme.colors.border.subtle }}>
+                <Text style={{ color: theme.colors.text.secondary, fontSize: 12, lineHeight: 16 }}>
+                  Strictly 18+. Checkout asks you to confirm your age; your ID may be checked on delivery.
+                </Text>
+              </View>
+            </FadeSlideIn>
+          ) : null}
+
           {showAvailabilityAlert && currentStore ? (
             <FadeSlideIn delay={220} distance={8}>
               <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: theme.colors.border.subtle, flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-                <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: brand.orange + '15', alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: theme.colors.accent.soft, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ fontSize: 12 }}>ℹ️</Text>
                 </View>
                 <Text style={{ flex: 1, color: theme.colors.text.secondary, fontSize: 11, lineHeight: 15 }}>Not available from your nearest store. We&apos;ll check another nearby store at checkout.</Text>
@@ -377,7 +431,7 @@ export function ProductDetailScreen() {
                 <View style={{ gap: 8, backgroundColor: theme.colors.surface.primary, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: theme.colors.border.subtle }}>
                   {product.keyPoints.map((point, i) => (
                     <View key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-                      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: brand.orange, marginTop: 6 }} />
+                      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.accent.primary, marginTop: 6 }} />
                       <Text style={{ color: theme.colors.text.secondary, fontSize: 12, lineHeight: 16, flex: 1 }}>{point}</Text>
                     </View>
                   ))}
@@ -390,7 +444,7 @@ export function ProductDetailScreen() {
             <FadeSlideIn delay={280} distance={8}>
               <View style={{ gap: 6 }}>
                 <Text style={{ fontWeight: '700', color: theme.colors.text.primary, fontSize: 13, letterSpacing: -0.2, paddingHorizontal: 2 }}>Storage Tip</Text>
-                <View style={{ backgroundColor: brand.orange + '0F', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: brand.orange + '20' }}>
+                <View style={{ backgroundColor: theme.colors.accent.soft, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: theme.colors.accent.soft }}>
                   <Text style={{ fontSize: 12, color: theme.colors.text.secondary, lineHeight: 16 }}>{product.storageTip}</Text>
                 </View>
               </View>

@@ -1,5 +1,18 @@
 # Local Valhalla routing setup
 
+## Kokstad local graph
+
+With Docker running and the scripted Valhalla image already available locally, run
+`./scripts/build-kokstad-routing.ps1` from the repository root. The build reads the shared
+Kokstad extract and writes generated tiles under `.scratch/kokstad-routing` in this checkout.
+It does not change the shared map files.
+
+After starting a Valhalla instance using that directory and its `valhalla.json`, run
+`node scripts/verify-kokstad-routing.mjs`. Set `VALHALLA_BASE_URL` to the instance URL if
+it differs from `http://127.0.0.1:8002`. Set `KOKSTAD_ROUTE_POINTS` to a JSON array of
+`{ "lat": ..., "lon": ... }` points to check a known local journey. The default points
+are approximate seed coordinates and should be replaced with confirmed road locations.
+
 Valhalla serves real road routes for `calculateRoute`/`getRouteGeometry` (road distance + baseline ETA) and `matchTrace` (map-matched rider trails). The backend falls back to a labelled straight-line (haversine) estimate whenever Valhalla is unavailable.
 
 ## Status (all gates met)

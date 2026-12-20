@@ -19,19 +19,19 @@ class CareerSeeder extends Seeder
     {
         $listings = [
             [
-                'title' => 'Delivery Runner — Kokstad Hub',
+                'title' => 'Delivery Rider — Kokstad',
                 'department' => 'Logistics',
                 'location' => 'Kokstad, KwaZulu-Natal',
                 'type' => CareerType::FullTime,
-                'description' => 'Join the motorbike fleet delivering groceries, Express and Nxiba across Kokstad. You will collect packed orders from the Spargs store, ride optimized routes, and hand over with a smile. A valid Code A licence and your own smartphone are required; the bike and delivery kit are ours.',
-                'requirements' => "Valid South African Code A motorcycle licence\nOwn smartphone (Android 12+) for the runner app\nComfortable riding in city traffic, rain included\nCustomer-friendly and punctual",
+                'description' => 'Join the motorbike fleet delivering groceries across Kokstad and the Eastern Cape. You will collect packed orders from the store, ride optimized routes, and hand over with a smile. A valid Code A licence and your own smartphone are required; the bike and delivery kit are ours.',
+                'requirements' => "Valid South African Code A motorcycle licence\nOwn smartphone (Android 12+) for the rider app\nComfortable riding in city traffic, rain included\nCustomer-friendly and punctual",
             ],
             [
-                'title' => 'Store Manager — Kokstad Hub',
+                'title' => 'Store Manager — Kokstad',
                 'department' => 'Store Operations',
                 'location' => 'Kokstad, KwaZulu-Natal',
                 'type' => CareerType::FullTime,
-                'description' => 'Own the day-to-day of our Kokstad hub: stock accuracy, staff rosters, freshness standards and the delivery pick-pack flow that feeds the runner fleet. You will run the store console daily and report to the store owner. Spargs Multi-Service: Grocery, Express, Nxiba, Fuel.',
+                'description' => 'Own the day-to-day of our Kokstad store: stock accuracy, staff rosters, freshness standards and the delivery pick-pack flow that feeds the rider fleet. You will run the store console daily and report to the store owner.',
                 'requirements' => "3+ years retail management experience\nExperience with stock control and shrinkage management\nConfident with dashboards and inventory tooling\nMatric / Grade 12 or equivalent",
             ],
             [
@@ -55,7 +55,7 @@ class CareerSeeder extends Seeder
                 'department' => 'Technology',
                 'location' => 'Remote (South Africa)',
                 'type' => CareerType::Contract,
-                'description' => 'Help build the Spargs commerce platform: a Laravel API, a Next.js storefront and an Expo mobile app used by customers and runners across Kokstad. Six-month contract with a view to permanent. Spargs Multi-Service: Grocery, Express, Nxiba, Fuel, Homeware.',
+                'description' => 'Help build the Spargs commerce platform: a Laravel API, a Next.js storefront and an Expo mobile app used by customers and riders across Kokstad and the Eastern Cape. Six-month contract with a view to permanent.',
                 'requirements' => "Strong PHP/Laravel and TypeScript/React experience\nExperience shipping and operating production APIs\nFamiliarity with Expo / React Native is a plus",
             ],
             [
@@ -63,7 +63,7 @@ class CareerSeeder extends Seeder
                 'department' => 'Customer',
                 'location' => 'Kokstad, KwaZulu-Natal',
                 'type' => CareerType::PartTime,
-                'description' => 'Be the voice of Spargs: answer calls and messages about orders, refunds and deliveries, and turn every complaint into a reason to come back. Shift-based, including Saturday mornings. Spargs Multi-Service: Grocery, Express, Nxiba, Fuel, Homeware.',
+                'description' => 'Be the voice of Spargs: answer calls and messages about orders, refunds and deliveries, and turn every complaint into a reason to come back. Shift-based, including Saturday mornings.',
                 'requirements' => "Excellent written and spoken English\nPatient, warm and solution-oriented\nPrevious contact-centre or retail service experience preferred",
             ],
         ];

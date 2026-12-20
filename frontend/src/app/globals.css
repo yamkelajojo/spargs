@@ -4,6 +4,18 @@
 @config "../../tailwind.config.ts";
 @import "leaflet/dist/leaflet.css";
 
+@theme {
+  --font-weight-thin: 100;
+  --font-weight-extralight: 100;
+  --font-weight-light: 200;
+  --font-weight-normal: 300;
+  --font-weight-medium: 400;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 700;
+  --font-weight-black: 800;
+}
+
 :root {
   /* Brand colours come from the generated, canonical brand.css file. */
   --color-text-muted: #64748B;
@@ -28,6 +40,7 @@
 
   body {
     line-height: 1.6;
+    font-weight: 300;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -176,7 +189,7 @@
 
   /* Shimmer for skeletons — not just pulse */
   .shimmer {
-    background: linear-gradient(90deg, #efeadf 25%, #e3dccf 50%, #efeadf 75%);
+    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
     background-size: 200% 100%;
     animation: shimmer 1.8s infinite;
   }
@@ -288,7 +301,7 @@
 .product-carousel .swiper-button-next::after,
 .product-carousel .swiper-button-prev::after {
   font-size: 9px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .product-carousel .swiper-pagination-bullet {

@@ -8,6 +8,8 @@
  * Components should use semantic text styles, not raw values.
  */
 
+import { Platform } from 'react-native';
+
 // ============================================================================
 // FONT FAMILY
 // ============================================================================
@@ -26,8 +28,8 @@ export const fontFamily = {
   semibold: 'Inter_600SemiBold',
   bold: 'Inter_700Bold',
 
-  /** Monospace for code, technical data, API URLs */
-  mono: 'monospace',
+  /** Technical content. iOS has no CSS generic families; Menlo is its mono. */
+  mono: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
 } as const;
 
 // ============================================================================

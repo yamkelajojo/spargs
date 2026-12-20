@@ -7,19 +7,15 @@
     "description": "Pinned to Expo SDK 58. See mobile/README.md#sdk-pin and AGENTS.md.",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "scheme": "spargs",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "za.co.spargs.mobile"
     },
     "android": {
-      "androidStatusBar": {
-        "backgroundColor": "#101712",
-        "barStyle": "light-content"
-      },
       "adaptiveIcon": {
-        "backgroundColor": "#F6F2E9",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -37,6 +33,12 @@
       "expo-secure-store",
       "expo-status-bar",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Spargs uses your location to fill in delivery addresses and to guide riders to customers."
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {
@@ -46,6 +48,7 @@
             "infoPlist": {
               "NSAppTransportSecurity": {
                 "NSAllowsArbitraryLoads": false,
+                "NSAllowsLocalNetworking": true,
                 "NSExceptionDomains": {
                   "localhost": {
                     "NSExceptionAllowsInsecureHTTPLoads": true
@@ -56,7 +59,20 @@
           }
         }
       ],
-      "@maplibre/maplibre-react-native"
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFFFFF",
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#0A1628"
+          }
+        }
+      ]
     ]
   }
 }

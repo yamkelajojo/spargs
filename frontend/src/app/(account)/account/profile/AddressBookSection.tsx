@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'motion/react'
-import { MapPin, Plus, Pencil, Trash2, Star, Loader2, LocateFixed, X } from 'lucide-react'
+import { MapPin, Plus, Pencil, Trash2, Star, Loader2, LocateFixed, X } from '@/components/icons'
 import { api, ApiError } from '@/lib/api'
 import { getDeliveryCoords } from '@/lib/delivery-coords'
 import { searchAddressSuggestions, resolveAddressCoordinates, reverseResolveAddress } from '@/lib/address-suggestions'
@@ -227,6 +227,10 @@ export default function AddressBookSection() {
                   let lng = form.longitude.trim()
                   if (!lat || !lng || Number.isNaN(Number(lat)) || Number.isNaN(Number(lng))) {
                     const resolved = resolveAddressCoordinates(form.address)
+                    if (!resolved) {
+                      setFormError('Choose a Kokstad suggestion, use your current location, or enter coordinates.')
+                      return
+                    }
                     lat = String(resolved.latitude)
                     lng = String(resolved.longitude)
                   }
@@ -274,10 +278,10 @@ export default function AddressBookSection() {
                     onBlur={() => setTimeout(() => setShowSuggestions(false), 180)}
                     onChange={e => {
                       const val = e.target.value
-                      setForm({ ...form, address: val })
+                      setForm({ ...form, address: val, latitude: '', longitude: '' })
                       setShowSuggestions(true)
                     }}
-                    placeholder="Start typing a street or suburb (e.g. 195 Florida Road, Morningside, Durban)"
+                    placeholder="Start typing a street or suburb"
                     className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none resize-none"
                   />
                   {showSuggestions && addressSuggestions.length > 0 && (
@@ -301,10 +305,13 @@ export default function AddressBookSection() {
                           <MapPin size={13} className="text-primary mt-0.5 shrink-0" />
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-medium text-gray-900 truncate">{s.address}</p>
-                            <p className="text-[10px] text-gray-400">Canna Collective {s.storeArea} ({s.latitude.toFixed(4)}, {s.longitude.toFixed(4)})</p>
+                            <p className="text-[10px] text-gray-400">Spargs {s.storeArea} ({s.latitude.toFixed(4)}, {s.longitude.toFixed(4)})</p>
                           </div>
                         </button>
                       ))}
+                      <p className="px-3 py-2 text-[10px] text-gray-500">
+                        Map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">© OpenStreetMap contributors</a>, ODbL 1.0
+                      </p>
                     </div>
                   )}
                 </div>
@@ -318,7 +325,7 @@ export default function AddressBookSection() {
                       inputMode="decimal"
                       value={form.latitude}
                       onChange={e => setForm({ ...form, latitude: e.target.value })}
-                      placeholder="-29.8587"
+                      placeholder="-30.5472"
                       className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm tabular-nums focus:ring-2 focus:ring-primary focus:border-primary outline-none"
                     />
                   </div>
@@ -330,7 +337,7 @@ export default function AddressBookSection() {
                       inputMode="decimal"
                       value={form.longitude}
                       onChange={e => setForm({ ...form, longitude: e.target.value })}
-                      placeholder="31.0218"
+                      placeholder="29.4244"
                       className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm tabular-nums focus:ring-2 focus:ring-primary focus:border-primary outline-none"
                     />
                   </div>

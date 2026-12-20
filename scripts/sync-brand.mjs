@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HEADER = '// GENERATED from brand/. Do not edit. Run `npm run brand:sync`.\n';
-const COPIES = ['tokens.ts', 'geometry.ts', 'morphs.ts', 'index.ts'];
+const COPIES = ['tokens.ts', 'geometry.ts', 'morphs.ts', 'morphQueue.ts', 'departments.ts', 'index.ts'];
 
 function brandCss(tokensSource) {
   const pick = (name) => {

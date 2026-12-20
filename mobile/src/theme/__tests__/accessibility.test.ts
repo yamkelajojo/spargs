@@ -112,8 +112,8 @@ describe('Light Theme Contrast (WCAG AA)', () => {
   });
 
   describe('Star/Reward — non-text but visible', () => {
-    it('star (brand yellow) on dark surface ≥ 3:1', () => {
-      expect(getContrastRatio(brand.star, brand.charcoalDeep)).toBeGreaterThanOrEqual(3.0);
+    it('dark theme star on dark surface ≥ 3:1', () => {
+      expect(getContrastRatio(dark.status.star.primary, brand.charcoalDeep)).toBeGreaterThanOrEqual(3.0);
     });
   });
 });
@@ -172,8 +172,8 @@ describe('Dark Theme Contrast (WCAG AA)', () => {
   });
 
   describe('Actionable UI boundaries — must meet 3:1', () => {
-    it('focus border (brand.orangeFocus) on sunken surface ≥ 3:1', () => {
-      const ratio = getContrastRatio(brand.orangeFocus, dark.surface.sunken);
+    it('focus accent on sunken surface ≥ 3:1', () => {
+      const ratio = getContrastRatio(dark.accent.foreground, dark.surface.sunken);
       expect(ratio).toBeGreaterThanOrEqual(3.0);
     });
 
@@ -190,25 +190,25 @@ describe('Dark Theme Contrast (WCAG AA)', () => {
 });
 
 describe('Brand Color Contrast Verification', () => {
-  it('charcoal text on brand.orange (yellow) passes normal text AA', () => {
+  it('charcoal text on brand.orange passes normal text AA', () => {
     const ratio = getContrastRatio(brand.charcoal, brand.orange);
     expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('charcoal text on brand.orangeStrong passes AA', () => {
-    expect(getContrastRatio(brand.charcoal, brand.orangeStrong)).toBeGreaterThanOrEqual(4.5);
+  it('brand.orangeStrong is legible as text on white', () => {
+    expect(getContrastRatio(brand.orangeStrong, neutral.white)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('brand.orangeSoft (dark olive) on the light canvas passes normal text', () => {
-    expect(getContrastRatio(brand.orangeSoft, light.background.primary)).toBeGreaterThanOrEqual(4.5);
+  it('charcoal text on brand.orangeSoft (tinted background) passes normal text', () => {
+    expect(getContrastRatio(brand.charcoal, brand.orangeSoft)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('brand.star (#FBBF24) on white fails normal text', () => {
-    expect(getContrastRatio(brand.star, neutral.white)).toBeLessThan(4.5);
+  it('brand.star on white passes normal text', () => {
+    expect(getContrastRatio(brand.star, neutral.white)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('charcoal text on brand.starDark passes AA', () => {
-    expect(getContrastRatio(brand.charcoal, brand.starDark)).toBeGreaterThanOrEqual(4.5);
+  it('brand.starDark is legible as text on white', () => {
+    expect(getContrastRatio(brand.starDark, neutral.white)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('charcoal text on brand.orangeFocus passes AA', () => {
@@ -239,7 +239,7 @@ describe('Semantic Color Usage Rules', () => {
 
   it('star yellow reserved for ratings/rewards', () => {
     expect(light.status.star.primary).toBe(brand.star);
-    expect(dark.status.star.primary).toBe(brand.star);
+    expect(dark.status.star.primary).toBe('#88C9F7');
   });
 
   it('success green reserved for confirmations/completions', () => {

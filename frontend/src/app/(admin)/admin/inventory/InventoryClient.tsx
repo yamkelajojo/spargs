@@ -14,10 +14,10 @@ import {
   Package, Search, AlertTriangle, RefreshCw,
   Check, X, Edit3, Eye, EyeOff, Lock, Store as StoreIcon,
   ArrowUpDown, Filter
-} from 'lucide-react'
+} from '@/components/icons'
 import { fadeUpTight as fadeUp, staggerTight as stagger } from '@/lib/motion/variants'
 import Link from 'next/link'
-import type { Product } from '@/types'
+import { hasRole, type Product } from '@/types'
 
 interface InventoryItem {
   id: number
@@ -42,7 +42,7 @@ export default function InventoryClient() {
 
   const allowedRoles = ['store_manager', 'logistics_officer', 'store_owner', 'developer']
   const authResolved = !authLoading && !!user
-  const authorized = authResolved && allowedRoles.includes(user!.role)
+  const authorized = authResolved && hasRole(user, allowedRoles)
 
   const { data: stores = [] } = useStores()
   const activeStoreId = user?.role === 'developer' && storeIdInput ? Number(storeIdInput) : undefined

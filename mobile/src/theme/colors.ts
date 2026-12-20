@@ -1,8 +1,10 @@
 /**
- * Canna Collective Mobile Design System — Color Tokens
+ * Spargs Mobile Design System — Color Tokens
  *
  * Hierarchy: Primitive → Semantic → Component → UI
- * Single source of truth: this file.
+ * Source of truth for the mobile theme: this file. The brand palette below is
+ * the one exception — it mirrors the canonical `brand/` module at the repo
+ * root, so edit that module and run `npm run brand:sync`, never this table.
  *
  * Do not hard-code hex values in components.
  * Use semantic/component tokens via useTheme().
@@ -12,33 +14,36 @@
 // PRIMITIVE TOKENS
 // ============================================================================
 
-/** Brand palette — charcoal, grey and yellow. */
+/**
+ * Brand palette — Spargs blue, logo orange and neutral tones.
+ * Mirrors `brand/tokens.ts`; regenerate with `npm run brand:sync`.
+ */
 export const brand = {
-  charcoal: '#161614',
-  charcoalDeep: '#10100F',
-  yellow: '#EFE51D',
+  charcoal: '#0A1628',
+  charcoalDeep: '#06101E',
+  yellow: '#00468B',
   silver: '#D6D5CE',
   grey: '#959493',
   link: '#88C9F7',
 
   // Legacy aliases: keep existing components compatible while removing green.
-  forest: '#161614',
-  forestStrong: '#10100F',
-  forestFocus: '#EFE51D',
-  forestSoft: '#2B2B25',
-  forestBright: '#292925',
-  forestDeep: '#10100F',
-  focus: '#EFE51D',
-  bronze: '#EFE51D',
-  bronzeStrong: '#A69F00',
-  bronzeSoft: '#3C3A16',
-  ink: '#161614',
-  canvas: '#D6D5CE',
-  botanical: '#292925',
+  forest: '#0A1628',
+  forestStrong: '#06101E',
+  forestFocus: '#00468B',
+  forestSoft: '#1E3A5F',
+  forestBright: '#16324F',
+  forestDeep: '#06101E',
+  focus: '#00468B',
+  bronze: '#00468B',
+  bronzeStrong: '#002B5C',
+  bronzeSoft: '#DDEAF6',
+  ink: '#0A1628',
+  canvas: '#F8FAFC',
+  botanical: '#0A1628',
   moss: '#959493',
-  star: '#EFE51D',
-  starDark: '#A69F00',
-  starSoft: '#F8F5A6',
+  star: '#00468B',
+  starDark: '#002B5C',
+  starSoft: '#DDEAF6',
 
   success: '#2D6A4F',      // Success primary
   successSoft: '#E5F1EB',  // Success backgrounds
@@ -52,47 +57,47 @@ export const brand = {
   errorSoft: '#FDE8E7',    // Error backgrounds
   errorStrong: '#8E1B12',  // Error text on light
 
-  orange: '#EFE51D',
-  orangeStrong: '#A69F00',
-  orangeFocus: '#EFE51D',
-  orangeSoft: '#3C3A16',
-  orangeBright: '#F8F52F',
-  orangeDeep: '#A69F00',
-  primary: '#EFE51D',
-  primaryDark: '#C9C014',
-  primaryLight: '#3C3A16',
+  orange: '#F37021',
+  orangeStrong: '#C2410C',
+  orangeFocus: '#F37021',
+  orangeSoft: '#FDE8D8',
+  orangeBright: '#FF8538',
+  orangeDeep: '#C2410C',
+  primary: '#00468B',
+  primaryDark: '#002B5C',
+  primaryLight: '#DDEAF6',
   accent: '#CC0000',        // semantic error red — not a brand accent
   warningLegacy: '#E9C46A', // Visual gold — not for small text on white
 };
 
 /** Neutral greys used for light and dark surfaces. */
 export const neutral = {
-  // Light theme neutrals (warm paper, not cream)
-  warm50: '#F2F2EF',
-  warm100: '#E8E8E4',
-  warm200: '#DEDEDA',
-  warm300: '#C9C9C5',
-  warm400: '#B1B1AD',
-  warm500: '#999995',
-  warm600: '#80807C',
-  warm700: '#686865',
-  warm800: '#555552',
-  warm900: '#3C3C39',
-  warm950: '#161614',
+  // Light theme neutrals
+  warm50: '#F8FAFC',
+  warm100: '#EDF4FB',
+  warm200: '#DDEAF6',
+  warm300: '#B9CDE0',
+  warm400: '#A8C5DF',
+  warm500: '#94A3B8',
+  warm600: '#64748B',
+  warm700: '#52647A',
+  warm800: '#33465C',
+  warm900: '#233A54',
+  warm950: '#0A1628',
 
-  // Dark theme neutrals (forest-tinted charcoal, not brown)
-  dark950: '#161614',
-  dark900: '#1B1B19',
-  dark800: '#222220',
-  dark700: '#2B2B28',
-  dark600: '#111110',
-  dark500: '#3C3C39',
-  dark400: '#555552',
-  dark300: '#72726E',
-  dark200: '#898985',
-  dark100: '#959493',
-  dark50: '#B8B7B1',
-  dark0: '#D6D5CE',
+  // Dark theme neutrals
+  dark950: '#0A1628',
+  dark900: '#101F33',
+  dark800: '#17283F',
+  dark700: '#20344E',
+  dark600: '#07111F',
+  dark500: '#2B415D',
+  dark400: '#405773',
+  dark300: '#607995',
+  dark200: '#8299B3',
+  dark100: '#9DB1C7',
+  dark50: '#C4D3E3',
+  dark0: '#EDF4FB',
 
   // Pure white/black for specific uses only
   white: '#FFFFFF',
@@ -107,8 +112,8 @@ export const neutral = {
 export const light = {
   // Backgrounds
   background: {
-    primary: neutral.warm50,     // #F6F2E9 — canvas
-    secondary: neutral.warm100,  // #F1ECE1 — secondary areas
+    primary: neutral.warm50,     // Canvas
+    secondary: neutral.warm100,  // Secondary areas
   },
 
   // Surfaces
@@ -138,17 +143,17 @@ export const light = {
   // Action / Interactive
   action: {
     primary: {
-      background: brand.yellow,
-      foreground: brand.charcoal,
-      pressed: '#C9C014',
+      background: brand.primary,
+      foreground: neutral.white,
+      pressed: brand.primaryDark,
       disabledBackground: neutral.warm500, // #BDB4A5
       disabledForeground: neutral.warm700, // #7A8472
     },
     secondary: {
-      background: '#E8E8E4',
-      foreground: brand.charcoal,
-      border: '#B1B1AD',
-      pressedBackground: '#DEDEDA',
+      background: '#EDF4FB',
+      foreground: brand.primaryDark,
+      border: '#A8C5DF',
+      pressedBackground: '#DDEAF6',
     },
     destructive: {
       background: brand.error,         // #B42318
@@ -175,10 +180,18 @@ export const light = {
       strong: brand.errorStrong,     // #8E1B12
     },
     star: {
-      primary: brand.star,           // #FBBF24
-      dark: brand.starDark,          // #925E00
-      soft: brand.starSoft,          // #FFF4CC
+      primary: brand.star,           // Blue accent
+      dark: brand.starDark,          // Dark blue
+      soft: brand.starSoft,          // Pale blue
     },
+  },
+
+  // Interactive accents use Spargs blue. Orange belongs to the logo.
+  accent: {
+    primary: brand.primary,
+    foreground: brand.primary,
+    soft: brand.primaryLight,
+    onPrimary: neutral.white,
   },
 
   // Overlay
@@ -243,23 +256,23 @@ export const dark = {
     tertiary: neutral.dark100,     // #A9B7AC — lower-priority content
     disabled: neutral.dark200,     // #829287 — disabled (3:1 on bg)
     inverse: neutral.warm950,      // #17211D — text on light surfaces
-    brand: brand.yellow,
+    brand: '#88C9F7',            // dark mode: readable Spargs blue for text
   },
 
   // Action / Interactive
   action: {
     primary: {
-      background: brand.yellow,
-      foreground: brand.charcoal,
-      pressed: '#C9C014',
+      background: brand.primary,
+      foreground: neutral.white,
+      pressed: brand.primaryDark,
       disabledBackground: neutral.dark300, // #566B5C
       disabledForeground: neutral.dark200, // #829287
     },
     secondary: {
-      background: '#2B2B28',
-      foreground: brand.yellow,
-      border: '#555552',
-      pressedBackground: '#3C3C39',
+      background: neutral.dark700,
+      foreground: '#88C9F7',
+      border: neutral.dark400,
+      pressedBackground: neutral.dark500,
     },
     destructive: {
       background: brand.error,         // Brand error (6.6:1 on white)
@@ -286,10 +299,18 @@ export const dark = {
       strong: '#FCBAB6',
     },
     star: {
-      primary: brand.star,      // #FBBF24
-      dark: brand.starDark,     // #925E00
-      soft: brand.starSoft,     // #FFF4CC
+      primary: '#88C9F7',       // dark mode follows the blue accent
+      dark: brand.primary,
+      soft: '#122A44',
     },
+  },
+
+  // Brand accent (dark mode: the existing Spargs blue)
+  accent: {
+    primary: brand.primary,     // fills / indicators
+    foreground: '#88C9F7',      // text / icons on dark surfaces
+    soft: '#122A44',
+    onPrimary: neutral.white,
   },
 
   // Overlay
@@ -370,6 +391,10 @@ export interface ColorPalette {
     error: { primary: string; soft: string; strong: string };
     star: { primary: string; dark: string; soft: string };
   };
+  /**
+   * Spargs blue for interactive elements in both themes.
+   */
+  accent: { primary: string; foreground: string; soft: string; onPrimary: string };
   overlay: string;
   hairline: string;
 
@@ -408,15 +433,15 @@ export const palettes: Record<ThemeName, ColorPalette> = { light, dark };
 // ============================================================================
 
 /**
- * Hero gradient stops for the Home header. A subtle yellow glow fades into
+ * Hero gradient stops for the Home header. A subtle blue glow fades into
  * background.primary. The final stop MUST be background.primary so the
  * header blends seamlessly into the page.
  */
 export function heroGradient(name: ThemeName, backgroundPrimary: string): [string, string, string] {
   if (name === 'dark') {
-    return ['rgba(239,229,29,0.10)', 'rgba(239,229,29,0.025)', backgroundPrimary];
+    return ['rgba(0,70,139,0.22)', 'rgba(0,70,139,0.06)', backgroundPrimary];
   }
-  return ['rgba(239,229,29,0.12)', 'rgba(239,229,29,0.025)', backgroundPrimary];
+  return ['#DDEAF6', '#EDF4FB', backgroundPrimary];
 }
 
 // ============================================================================

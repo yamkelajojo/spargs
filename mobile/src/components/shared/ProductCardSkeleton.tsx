@@ -88,7 +88,7 @@ export function ProductCardSkeleton({ index = 0 }: { index?: number }) {
               width: 84,
               marginTop: 'auto',
               borderRadius: semanticRadius.buttonPill,
-              backgroundColor: brand.orange,
+              backgroundColor: theme.colors.accent.primary,
               opacity: 0.35,
             },
             shimmerStyle,

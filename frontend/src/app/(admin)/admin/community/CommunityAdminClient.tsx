@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus, Edit3, Trash2, Save, Loader2, HeartHandshake } from 'lucide-react'
+import { Plus, Edit3, Trash2, Save, Loader2, HeartHandshake } from '@/components/icons'
 import { useAdminCommunityPosts, useCreateAdminCommunityPost, useUpdateAdminCommunityPost, useDeleteAdminCommunityPost } from '@/lib/query'
 import { useAuthStore } from '@/stores/auth-store'
 import { toast } from 'sonner'

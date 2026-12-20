@@ -93,6 +93,8 @@ class StoreController extends Controller
             'phone' => 'required|string|max:20',
             'email' => 'nullable|string|email|max:255',
             'trading_hours' => 'nullable|array',
+            'services' => 'nullable|array',
+            'services.*' => 'string|distinct|in:grocery,nxiba,fuel',
             'is_active' => 'boolean',
         ]);
 
@@ -122,6 +124,8 @@ class StoreController extends Controller
             'phone' => 'string|max:20',
             'email' => 'nullable|string|email|max:255',
             'trading_hours' => 'nullable|array',
+            'services' => 'nullable|array',
+            'services.*' => 'string|distinct|in:grocery,nxiba,fuel',
             'is_active' => 'boolean',
         ]);
 

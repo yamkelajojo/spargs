@@ -3,8 +3,8 @@ import type { Metadata } from 'next'
 import ResetPasswordClient from './ResetPasswordClient'
 
 export const metadata: Metadata = {
-  title: 'Reset password — Canna Collective',
-  description: 'Choose a new password for your Canna Collective account.',
+  title: 'Reset password — Spargs',
+  description: 'Choose a new password for your Spargs account.',
 }
 
 export default function ResetPasswordPage() {

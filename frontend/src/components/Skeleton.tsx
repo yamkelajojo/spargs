@@ -47,12 +47,18 @@ export function BannerSkeleton() {
   return <SkeletonBlock className="w-full h-48 md:h-64 rounded-xl" />;
 }
 
-export function CategoryGridSkeleton() {
+export function CategoryGridSkeleton({ count = 12 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-      {Array.from({ length: 6 }).map((_, i) => (
-        <SkeletonBlock key={i} className="h-28 rounded-card" delay={i} />
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:gap-4 xl:grid-cols-6">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="rounded-card border border-gray-100/80 bg-white p-3">
+          <SkeletonBlock className="aspect-[3/4] rounded-button" delay={i} />
+          <div className="space-y-1.5 px-1 pb-1 pt-3">
+            <SkeletonBlock className="h-4 w-3/4" delay={i} />
+            <SkeletonBlock className="h-3 w-1/3" delay={i} />
+          </div>
+        </div>
       ))}
     </div>
-  );
+  )
 }

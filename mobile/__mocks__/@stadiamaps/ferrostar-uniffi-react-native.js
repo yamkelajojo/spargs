@@ -35,6 +35,9 @@ module.exports = {
   WellKnownRouteProvider: variantStub(['Valhalla', 'GraphHopper']),
   WaypointAdvanceMode: variantStub(['WaypointWithinRange', 'WaypointAlongAdvancingStep']),
   WaypointKind: enumStub({ Break: 0, Via: 1 }),
+  // TripState is a generated UniFFI enum; the navigation screen compares
+  // `state.tripState?.tag` against these string tags on arrival.
+  TripState_Tags: enumStub({ Idle: 'Idle', Navigating: 'Navigating', Complete: 'Complete' }),
   RouteDeviationTracking: variantStub(['None', 'StaticThreshold', 'Custom']),
   CourseFiltering: enumStub({ SnapToRoute: 0, Raw: 1 }),
   stepAdvanceDistanceEntryAndExit: jest.fn(() => ({})),

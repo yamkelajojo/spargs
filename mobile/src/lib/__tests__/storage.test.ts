@@ -1,4 +1,4 @@
-import { storage, STORAGE_KEYS } from '../storage';
+import { storage, STORAGE_KEYS, getWithLegacyFallback } from '../storage';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(),
@@ -48,6 +48,29 @@ describe('storage', () => {
       await storage.remove('test-key');
       expect(AsyncStorage.removeItem).toHaveBeenCalledWith('test-key');
     });
+  });
+});
+
+describe('getWithLegacyFallback', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('reads the legacy key when the current key is empty', async () => {
+    AsyncStorage.getItem.mockImplementation(async (key: string) =>
+      key === 'cannacollective-cart' ? '{"items":[]}' : null,
+    );
+    await expect(
+      getWithLegacyFallback('cannacollective.cart', 'cannacollective-cart'),
+    ).resolves.toBe('{"items":[]}');
+  });
+
+  it('prefers the current key without touching the legacy key', async () => {
+    AsyncStorage.getItem.mockResolvedValue('{"items":[1]}');
+    await expect(
+      getWithLegacyFallback('cannacollective.cart', 'cannacollective-cart'),
+    ).resolves.toBe('{"items":[1]}');
+    expect(AsyncStorage.getItem).toHaveBeenCalledTimes(1);
   });
 });
 

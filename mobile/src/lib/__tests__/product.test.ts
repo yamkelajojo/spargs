@@ -83,7 +83,7 @@ describe('product', () => {
       expect(result.effectivePriceCents).toBe(1800);
     });
 
-    it('prioritizes sale price over collection price', () => {
+    it('picks the cheaper of sale price and collection price', () => {
       const withBoth = {
         ...baseApiProduct,
         sale_price: '20.00',
@@ -92,7 +92,7 @@ describe('product', () => {
       const result = mapProduct(withBoth);
       expect(result.salePriceCents).toBe(2000);
       expect(result.collectionPriceCents).toBe(1800);
-      expect(result.effectivePriceCents).toBe(2000);
+      expect(result.effectivePriceCents).toBe(1800);
     });
 
     it('maps category name from nested category object', () => {
@@ -145,7 +145,7 @@ describe('product', () => {
     it('returns correct ProductVO type', () => {
       const result = mapProduct(baseApiProduct);
       const expectedKeys: (keyof ProductVO)[] = [
-        'id', 'slug', 'name', 'description', 'unit', 'categoryId', 'categoryName',
+        'id', 'slug', 'name', 'description', 'unit', 'categoryId', 'categoryName', 'department',
         'tags', 'images', 'basePriceCents', 'salePriceCents',
         'collectionPriceCents', 'effectivePriceCents', 'brand',
         'storageTip', 'keyPoints', 'isFeatured', 'isActive', 'stockLabel',
@@ -153,6 +153,25 @@ describe('product', () => {
       expectedKeys.forEach((key) => {
         expect(key in result).toBe(true);
       });
+    });
+
+    it('maps variant siblings, preferring their effective price', () => {
+      const result = mapProduct({
+        ...baseApiProduct,
+        variants: [
+          { id: 2, name: 'Cap — Navy', slug: 'cap-navy', variant_label: 'Navy', unit: 'One size', price: '179.99', effective_price: '159.99', image: null, in_stock: true },
+          { id: 3, name: 'Cap — Orange', slug: 'cap-orange', variant_label: 'Orange', unit: 'One size', price: '179.99', effective_price: null, image: 'orange.jpg', in_stock: false },
+        ],
+      });
+
+      expect(result.variants).toEqual([
+        { id: 2, name: 'Cap — Navy', slug: 'cap-navy', label: 'Navy', unit: 'One size', effectivePriceCents: 15999, image: null, inStock: true },
+        { id: 3, name: 'Cap — Orange', slug: 'cap-orange', label: 'Orange', unit: 'One size', effectivePriceCents: 17999, image: 'orange.jpg', inStock: false },
+      ]);
+    });
+
+    it('defaults variants to an empty list for endpoints that do not send them', () => {
+      expect(mapProduct(baseApiProduct).variants).toEqual([]);
     });
   });
 });

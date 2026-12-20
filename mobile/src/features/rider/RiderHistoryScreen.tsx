@@ -1,7 +1,7 @@
 import { View, Text, FlatList, RefreshControl } from 'react-native';
 import { useState, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Package, Star, MapPin } from '../../components/shared/FeatherIcons';
+import { ArrowLeft, Package, Star, MapPin } from '../../components/shared/AppIcons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTheme } from '../../theme';
@@ -11,6 +11,7 @@ import { fetchRiderHistory } from '../../lib/apiClient';
 import { queryKeys } from '../../lib/queryKeys';
 import { formatZar } from '../../lib/currency';
 import { formatDate } from '../../lib/formatters';
+import { toOptionalNumber } from '../../lib/numbers';
 import { getOrderTotal } from '../../lib/orderTotal';
 import { TactilePressable } from '../../components/shared/TactilePressable';
 import { EmptyState } from '../../components/shared/EmptyState';
@@ -61,7 +62,7 @@ export function RiderHistoryScreen() {
           </View>
 
           <Text style={{ fontSize: typeScale.caption, color: theme.colors.text.secondary }}>
-            {formatDate(item.created_at)} · {item.store?.name ?? 'Canna Collective'}
+            {formatDate(item.created_at)} · {item.store?.name ?? 'Spargs'}
           </Text>
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -77,7 +78,7 @@ export function RiderHistoryScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <Star size={12} color={theme.colors.status.star.primary} />
               <Text style={{ fontSize: typeScale.caption, color: theme.colors.text.secondary }}>
-                {item.rider_rating.toFixed(1)} rating
+                {(toOptionalNumber(item.rider_rating) ?? 0).toFixed(1)} rating
               </Text>
             </View>
           )}

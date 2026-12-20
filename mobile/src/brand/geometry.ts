@@ -10,41 +10,85 @@ export const MARK_HEIGHT = 150;
 
 /** Master Spargs S contour. SVG and 3D builds consume this same command list. */
 export const S_SHAPE: readonly PathCommand[] = [
-  { type: "M", x: 249, y: 12 },
-  { type: "C", x1: 226, y1: 4, x2: 199, y2: 0, x: 168, y: 0 },
-  { type: "C", x1: 123, y1: 0, x2: 82, y2: 7, x: 55, y: 22 },
-  { type: "C", x1: 34, y1: 34, x2: 25, y2: 49, x: 28, y: 64 },
-  { type: "C", x1: 31, y1: 79, x2: 49, y2: 87, x: 84, y: 96 },
-  { type: "C", x1: 114, y1: 103, x2: 128, y2: 108, x: 126, y: 117 },
-  { type: "C", x1: 124, y1: 128, x2: 103, y2: 134, x: 72, y: 134 },
-  { type: "C", x1: 42, y1: 134, x2: 18, y2: 127, x: 2, y: 115 },
-  { type: "L", x: 0, y: 138 },
-  { type: "C", x1: 19, y1: 146, x2: 47, y2: 150, x: 80, y: 150 },
-  { type: "C", x1: 126, y1: 150, x2: 168, y2: 142, x: 197, y: 126 },
-  { type: "C", x1: 222, y1: 112, x2: 234, y2: 96, x: 229, y: 81 },
-  { type: "C", x1: 224, y1: 66, x2: 201, y2: 57, x: 167, y: 48 },
-  { type: "C", x1: 139, y1: 40, x2: 126, y2: 34, x: 128, y: 26 },
-  { type: "C", x1: 130, y1: 18, x2: 150, y2: 14, x: 176, y: 14 },
-  { type: "C", x1: 205, y1: 14, x2: 231, y2: 22, x: 249, y: 34 },
-  { type: "L", x: 274, y: 14 },
+  { type: "M", x: 241.94, y: 19.44 },
+  { type: "C", x1: 219.19, y1: 13.31, x2: 193.81, y2: 11.56, x: 169.31, y: 12.44 },
+  { type: "C", x1: 128.19, y1: 13.31, x2: 95.81, y2: 21.19, x: 80.94, y: 34.31 },
+  { type: "C", x1: 70.44, y1: 43.94, x2: 72.19, y2: 55.31, x: 80.94, y: 64.06 },
+  { type: "C", x1: 89.69, y1: 72.81, x2: 108.06, y2: 78.06, x: 131.69, y: 85.06 },
+  { type: "C", x1: 152.69, y1: 91.19, x2: 165.81, y2: 95.56, x: 164.94, y: 103.44 },
+  { type: "C", x1: 164.06, y1: 114.81, x2: 141.31, y2: 124.44, x: 116.81, y: 126.19 },
+  { type: "C", x1: 91.44, y1: 127.94, x2: 72.19, y2: 120.06, x: 59.94, y: 106.94 },
+  { type: "L", x: 31.06, y: 129.69 },
+  { type: "C", x1: 53.81, y1: 135.81, x2: 80.06, y2: 138.44, x: 108.06, y: 137.56 },
+  { type: "C", x1: 145.69, y1: 136.69, x2: 178.94, y2: 130.56, x: 200.81, y: 119.19 },
+  { type: "C", x1: 214.81, y1: 112.19, x2: 221.81, y2: 102.56, x: 220.06, y: 92.06 },
+  { type: "C", x1: 218.31, y1: 79.81, x2: 200.81, y2: 71.94, x: 177.19, y: 64.06 },
+  { type: "C", x1: 144.81, y1: 53.56, x2: 127.31, y2: 46.56, x: 127.31, y: 36.06 },
+  { type: "C", x1: 127.31, y1: 25.56, x2: 144.81, y2: 18.56, x: 170.19, y: 17.69 },
+  { type: "C", x1: 192.06, y1: 16.81, x2: 209.56, y2: 22.94, x: 220.06, y: 36.06 },
   { type: "Z" },
 ];
 
-export interface HorizonBar {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-/** Widths swell toward the optical centre, contained by a 280 × 150 oval. */
-export const HORIZON_BARS: readonly HorizonBar[] = [
-  { x: 77, y: 7, width: 126, height: 6 },
-  { x: 39, y: 30, width: 202, height: 6 },
-  { x: 23, y: 53, width: 234, height: 6 },
-  { x: 17, y: 76, width: 246, height: 6 },
-  { x: 31, y: 99, width: 218, height: 6 },
-  { x: 70, y: 122, width: 140, height: 6 },
+/** Decorative motion lines around the mark; each entry is one closed shape. */
+export const MARK_LINES: readonly (readonly PathCommand[])[] = [
+  [
+    { type: "M", x: 41.56, y: 19.44 },
+    { type: "L", x: 61.69, y: 13.31 },
+    { type: "L", x: 131.69, y: 13.31 },
+    { type: "L", x: 119.44, y: 20.31 },
+    { type: "L", x: 38.94, y: 20.31 },
+    { type: "Z" },
+  ],
+  [
+    { type: "M", x: 21.44, y: 41.31 },
+    { type: "L", x: 77.44, y: 41.31 },
+    { type: "L", x: 73.94, y: 47.44 },
+    { type: "L", x: 17.06, y: 47.44 },
+    { type: "Z" },
+  ],
+  [
+    { type: "M", x: 10.06, y: 69.31 },
+    { type: "L", x: 86.19, y: 69.31 },
+    { type: "L", x: 86.19, y: 75.44 },
+    { type: "L", x: 9.19, y: 75.44 },
+    { type: "Z" },
+  ],
+  [
+    { type: "M", x: 16.19, y: 97.31 },
+    { type: "L", x: 157.06, y: 97.31 },
+    { type: "L", x: 161.44, y: 103.44 },
+    { type: "L", x: 19.69, y: 103.44 },
+    { type: "Z" },
+  ],
+  [
+    { type: "M", x: 213.06, y: 41.31 },
+    { type: "L", x: 258.56, y: 41.31 },
+    { type: "L", x: 262.94, y: 47.44 },
+    { type: "L", x: 216.56, y: 47.44 },
+    { type: "Z" },
+  ],
+  [
+    { type: "M", x: 209.56, y: 69.31 },
+    { type: "L", x: 270.81, y: 69.31 },
+    { type: "L", x: 270.81, y: 75.44 },
+    { type: "L", x: 211.31, y: 75.44 },
+    { type: "Z" },
+  ],
+  [
+    { type: "M", x: 218.31, y: 97.31 },
+    { type: "L", x: 264.69, y: 97.31 },
+    { type: "L", x: 261.19, y: 103.44 },
+    { type: "L", x: 213.94, y: 103.44 },
+    { type: "Z" },
+  ],
+  [
+    { type: "M", x: 202.56, y: 126.19 },
+    { type: "L", x: 220.06, y: 122.69 },
+    { type: "L", x: 244.56, y: 122.69 },
+    { type: "L", x: 232.31, y: 129.69 },
+    { type: "L", x: 198.19, y: 129.69 },
+    { type: "Z" },
+  ],
 ];
 
 export function commandsToSvgPath(commands: readonly PathCommand[]): string {
@@ -59,21 +103,54 @@ export function commandsToSvgPath(commands: readonly PathCommand[]): string {
     .join(" ");
 }
 
-export function roundedBarCommands(bar: HorizonBar): PathCommand[] {
-  const radius = bar.height / 2;
-  const right = bar.x + bar.width;
-  const bottom = bar.y + bar.height;
-  return [
-    { type: "M", x: bar.x + radius, y: bar.y },
-    { type: "L", x: right - radius, y: bar.y },
-    { type: "C", x1: right - radius / 2, y1: bar.y, x2: right, y2: bar.y + radius / 2, x: right, y: bar.y + radius },
-    { type: "C", x1: right, y1: bar.y + radius * 1.5, x2: right - radius / 2, y2: bottom, x: right - radius, y: bottom },
-    { type: "L", x: bar.x + radius, y: bottom },
-    { type: "C", x1: bar.x + radius / 2, y1: bottom, x2: bar.x, y2: bar.y + radius * 1.5, x: bar.x, y: bar.y + radius },
-    { type: "C", x1: bar.x, y1: bar.y + radius / 2, x2: bar.x + radius / 2, y2: bar.y, x: bar.x + radius, y: bar.y },
-    { type: "Z" },
-  ];
+export const S_PATH = commandsToSvgPath(S_SHAPE);
+/** Motion lines as SVG paths; the old horizon-bar consumers pulse these in order. */
+export const BAR_PATHS = MARK_LINES.map((line) => commandsToSvgPath(line));
+
+/**
+ * Approximate polyline length of a command list, for stroke draw-on effects
+ * (strokeDasharray/strokeDashoffset). Cubic segments are sampled; the result is
+ * rounded and stable across platforms.
+ */
+export function estimatePathLength(commands: readonly PathCommand[], samples = 8): number {
+  let length = 0;
+  let current: { x: number; y: number } | null = null;
+  let start: { x: number; y: number } | null = null;
+  const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+    Math.hypot(a.x - b.x, a.y - b.y);
+
+  for (const command of commands) {
+    if (command.type === "M") {
+      current = { x: command.x, y: command.y };
+      start = current;
+    } else if (command.type === "L") {
+      if (current) length += dist(current, command);
+      current = { x: command.x, y: command.y };
+    } else if (command.type === "C") {
+      if (!current) continue;
+      const p0 = current;
+      const p1 = { x: command.x1, y: command.y1 };
+      const p2 = { x: command.x2, y: command.y2 };
+      const p3 = { x: command.x, y: command.y };
+      let previous = p0;
+      for (let i = 1; i <= samples; i++) {
+        const t = i / samples;
+        const mt = 1 - t;
+        const point = {
+          x: mt * mt * mt * p0.x + 3 * mt * mt * t * p1.x + 3 * mt * t * t * p2.x + t * t * t * p3.x,
+          y: mt * mt * mt * p0.y + 3 * mt * mt * t * p1.y + 3 * mt * t * t * p2.y + t * t * t * p3.y,
+        };
+        length += dist(previous, point);
+        previous = point;
+      }
+      current = p3;
+    } else if (command.type === "Z") {
+      if (current && start) length += dist(current, start);
+      current = start;
+    }
+  }
+  return Math.round(length);
 }
 
-export const S_PATH = commandsToSvgPath(S_SHAPE);
-export const BAR_PATHS = HORIZON_BARS.map((bar) => commandsToSvgPath(roundedBarCommands(bar)));
+/** Master S contour length, used by stroke draw-on animations. */
+export const S_PATH_LENGTH = estimatePathLength(S_SHAPE);
