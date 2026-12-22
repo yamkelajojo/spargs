@@ -1,4 +1,4 @@
-import type { Category, Product, Store, Order, Rider, RiderDetail, Special, CommunityPost, CareerListing, User, CartItem, Paginated, OrderPlacementResult, Banner, UserAddress, FulfilmentMethod, FuelBoard, PaymentIntentRecord, PricingConfig } from '@/types'
+import type { Category, Product, Store, Order, Rider, RiderDetail, Special, CommunityPost, CareerListing, User, CartItem, Paginated, OrderPlacementResult, Banner, UserAddress, FulfilmentMethod, FuelBoard, PaymentIntentRecord, PricingConfig, AnalyticsOverview, AdminSearchResults } from '@/types'
 import type { MapLayerData } from '@/components/operations/MapLayerToggles'
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || '/api'
@@ -230,6 +230,13 @@ export const api = {
     const suffix = qs.toString() ? `?${qs.toString()}` : ''
     return request<{ audit_logs: unknown[] }>(`/operations/audit-logs${suffix}`)
   },
+  /** One consolidated analytics payload for a store and period. */
+  getAnalyticsOverview: (period?: string, storeId?: number) => {
+    const qs = new URLSearchParams()
+    if (period) qs.set('period', period)
+    if (storeId != null) qs.set('store_id', String(storeId))
+    return request<AnalyticsOverview>(`/operations/analytics${qs.toString() ? `?${qs.toString()}` : ''}`)
+  },
   getDispatchSuggestion: (orderId: number, storeId?: number) => request<unknown>(`/operations/dispatch-suggestion/${orderId}${storeId ? `?store_id=${storeId}` : ''}`),
   assignRider: (orderId: number, riderId: number, storeId?: number) => request<{ success: boolean; order: Order }>('/operations/assign-rider', { method: 'POST', body: JSON.stringify({ order_id: orderId, rider_id: riderId, ...(storeId ? { store_id: storeId } : {}) }) }),
   // Operations analytics
@@ -337,6 +344,8 @@ export const api = {
   suspendAdminRider: (id: number) => request<{ data: Rider }>(`/admin/riders/${id}/suspend`, { method: 'POST' }),
   unsuspendAdminRider: (id: number) => request<{ data: Rider }>(`/admin/riders/${id}/unsuspend`, { method: 'POST' }),
 
+  adminSearch: (q: string) => request<{ data: AdminSearchResults }>(`/admin/search?q=${encodeURIComponent(q)}`),
+
   getAdminCommunityPosts: (params?: Record<string, string>) => {
     const qs = params ? `?${new URLSearchParams(params)}` : ''
     return request<Paginated<CommunityPost> | { data: CommunityPost[] }>(`/admin/community-posts${qs}`)
@@ -380,4 +389,12 @@ export const api = {
 
   // Recommendations
   getRecommendations: () => request<{ data: Product[] } | Product[]>('/recommendations'),
+
+  /**
+   * Fire-and-forget search telemetry. The backend stores it for signed-in
+   * shoppers (with the result count) so the analytics can name terms that
+   * found nothing; guests are simply not stored.
+   */
+  trackSearch: (data: { query: string; results_count?: number }) =>
+    request<{ status: string }>('/tracking/search', { method: 'POST', body: JSON.stringify(data) }),
 }

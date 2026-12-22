@@ -311,11 +311,12 @@ export function useAdvanceOrder() {
   })
 }
 
-export function useOperationsMetrics(storeId?: number) {
+export function useOperationsMetrics(storeId?: number, enabled = true) {
   return useQuery({
     queryKey: ['operations-metrics', storeId],
     queryFn: () => api.getOperationsMetrics(storeId),
     refetchInterval: 30000,
+    enabled,
   })
 }
 
@@ -338,6 +339,14 @@ export function useOperationsAuditLogs(params?: Record<string, string>, storeId?
   return useQuery({
     queryKey: ['operations-audit-logs', stableKey(params), storeId],
     queryFn: () => api.getOperationsAuditLogs(params, storeId),
+  })
+}
+
+export function useAnalyticsOverview(period: string, storeId?: number, enabled = true) {
+  return useQuery({
+    queryKey: ['analytics-overview', period, storeId],
+    queryFn: () => api.getAnalyticsOverview(period, storeId),
+    enabled,
   })
 }
 
@@ -810,5 +819,15 @@ export function useRouteGeometry(fromLat?: number, fromLng?: number, toLat?: num
     queryFn: () => api.getRouteGeometry(fromLat!, fromLng!, toLat!, toLng!),
     enabled: enabled && fromLat != null && fromLng != null && toLat != null && toLng != null,
     staleTime: 5 * 60 * 1000,
+  })
+}
+
+/** Admin palette search: one grouped payload, cached per query text. */
+export function useAdminSearch(query: string) {
+  return useQuery({
+    queryKey: ['admin-search', query],
+    queryFn: () => api.adminSearch(query).then(r => r.data),
+    enabled: query.trim().length >= 2,
+    staleTime: 30_000,
   })
 }

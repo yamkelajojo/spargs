@@ -11,17 +11,33 @@ export interface PricingConfig {
 }
 export type PaymentStatus = 'pending' | 'paid' | 'refunded'
 
+export interface StoreStaffAssignment { id: number; store_id: number; role: string; store?: Store | null }
+
 export interface User {
   id: number; name: string; email: string; role: UserRole; phone: string | null; avatar: string | null; is_active: boolean
-  /** Owners: the store they own (backend loads `store` on /auth/me). */
+  /** Owners: the store they own (backend loads `store` on /auth/user). */
   store?: Store | null
-  /** Managers/logistics: their store assignment(s) (backend loads `storeStaff.store`). */
-  storeStaff?: Array<{ id: number; store_id: number; role: string; store?: Store | null }> | null
+  /**
+   * Managers/logistics: their store assignment(s). Laravel serialises the
+   * `storeStaff` relation as `store_staff` (relation keys are snake-cased in
+   * JSON), so that is the real API field; `storeStaff` is accepted too for
+   * older mock payloads and tests.
+   */
+  storeStaff?: StoreStaffAssignment[] | null
+  store_staff?: StoreStaffAssignment[] | null
+}
+
+type UserStoreFields = Pick<User, 'store' | 'storeStaff' | 'store_staff'>
+
+/** The store assignments on a user payload, whichever casing the API sent. */
+export function userStoreAssignments(user: UserStoreFields | null | undefined): StoreStaffAssignment[] {
+  return user?.storeStaff ?? user?.store_staff ?? []
 }
 
 /** The store the logged-in user operates from, if any. */
-export function resolveUserStore(user: Pick<User, 'store' | 'storeStaff'> | null | undefined): Store | null {
-  return user?.store ?? user?.storeStaff?.find((s) => s.store)?.store ?? user?.storeStaff?.[0]?.store ?? null
+export function resolveUserStore(user: UserStoreFields | null | undefined): Store | null {
+  const assignments = userStoreAssignments(user)
+  return user?.store ?? assignments.find((s) => s.store)?.store ?? assignments[0]?.store ?? null
 }
 
 /** Roles in the order the UI should prefer them when it must show a single one. */
@@ -32,10 +48,10 @@ export const ROLE_PRECEDENCE: UserRole[] = ['developer', 'store_owner', 'store_m
  * assignments. Mirrors User::effectiveRoles() on the backend, which is what
  * actually authorizes requests; this copy only drives navigation.
  */
-export function userRoles(user: Pick<User, 'role' | 'storeStaff'> | null | undefined): UserRole[] {
+export function userRoles(user: Pick<User, 'role' | 'storeStaff' | 'store_staff'> | null | undefined): UserRole[] {
   if (!user) return []
   const roles = new Set<UserRole>([user.role])
-  for (const assignment of user.storeStaff ?? []) {
+  for (const assignment of userStoreAssignments(user)) {
     if (ROLE_PRECEDENCE.includes(assignment.role as UserRole)) roles.add(assignment.role as UserRole)
   }
   return ROLE_PRECEDENCE.filter((role) => roles.has(role))
@@ -43,7 +59,7 @@ export function userRoles(user: Pick<User, 'role' | 'storeStaff'> | null | undef
 
 /** True when the account holds any of the roles, globally or via a store assignment. */
 export function hasRole(
-  user: Pick<User, 'role' | 'storeStaff'> | null | undefined,
+  user: Pick<User, 'role' | 'storeStaff' | 'store_staff'> | null | undefined,
   roles: string | readonly string[],
 ): boolean {
   const wanted = Array.isArray(roles) ? roles : [roles]
@@ -80,9 +96,10 @@ export interface CartItem { product: Product; quantity: number; store_product_id
 export interface UserAddress { id: number; user_id: number; label: string; contact_name: string | null; contact_phone: string | null; address: string; latitude: number; longitude: number; is_default: boolean; created_at?: string; updated_at?: string }
 export interface Order { id: number; order_number: string; status: OrderStatus; payment_status: PaymentStatus; total: number; subtotal: number; delivery_fee: number; discount?: number; fulfilment_method?: FulfilmentMethod; delivery_latitude?: number | null; delivery_longitude?: number | null; delivery_address: string | null; created_at: string; can_cancel?: boolean; payment_method?: string; items?: OrderItem[]; rider?: Rider; store?: Store; activity_logs?: OrderActivityLog[]; rider_id?: number | null }
 export interface OrderItem { id: number; product_id: number; quantity: number; unit_price: number; total_price: number; product_snapshot: { name: string; image: string; unit: string; slug: string } }
-export interface Rider { id: number; user_id: number; store_id: number | null; is_available: boolean; vehicle_type: string | null; max_radius_km: number; total_deliveries: number; average_rating: number; xp: number; level: number; approved_at?: string | null; suspended_at?: string | null; is_approved?: boolean; is_suspended?: boolean; user?: User; store?: { id: number; name: string; slug: string } | null }
+export interface Rider { id: number; user_id: number; store_id: number | null; is_available: boolean; vehicle_type: string | null; license_plate?: string | null; max_radius_km: number; total_deliveries: number; average_rating: number; xp: number; level: number; approved_at?: string | null; suspended_at?: string | null; is_approved?: boolean; is_suspended?: boolean; user?: User; store?: { id: number; name: string; slug: string } | null }
 export interface RiderLocationPing { latitude: number | string; longitude: number | string; accuracy?: number | string | null; recorded_at: string; order_id?: number | null }
-export interface RiderDetail extends Rider { license_plate?: string | null; active_deliveries: Order[]; history: Paginated<Order>; last_location: RiderLocationPing | null }
+export interface RiderReview { id: number; order_id: number; rating: number; comment: string | null; created_at: string; reviewer?: { id: number; name: string } | null }
+export interface RiderDetail extends Rider { license_plate?: string | null; reviews?: RiderReview[]; active_deliveries: Order[]; history: Paginated<Order>; last_location: RiderLocationPing | null }
 export interface OrderActivityLog { id: number; order_id: number; user_id: number | null; event_type: string; old_status: string | null; new_status: string | null; metadata: Record<string, unknown>; created_at: string }
 export interface Special {
   id: number
@@ -152,4 +169,64 @@ export interface Banner {
   /** Set when this banner fronts a sale; the slide CTA points at the sale page. */
   special_id?: number | null
   special?: { id: number; slug: string; title: string } | null
+}
+
+// ---- Analytics overview (GET /api/operations/analytics) ----
+/** Consolidated per-store, per-period analytics payload (see the 2026-12-21 design brief). */
+export interface AnalyticsOverview {
+  kpis: {
+    revenue: number
+    revenue_previous: number
+    /** null when the previous period had no revenue to compare with. */
+    revenue_delta_pct: number | null
+    orders: number
+    units: number
+  }
+  order_mix: {
+    fulfilment: { delivery: number; pickup: number }
+    payment: { card: number; cash: number }
+    customer: { new: number; returning: number }
+  }
+  cancellations: {
+    count: number
+    rate_pct: number
+    lost_revenue: number
+    reasons: Array<{ reason: string; count: number; lost_revenue: number }>
+  }
+  delivery: {
+    delivered_count: number
+    avg_minutes: number | null
+    p50_minutes: number | null
+    p90_minutes: number | null
+    /** null when no delivered order carried a promise (eta_seconds). */
+    on_time_pct: number | null
+    late_orders: number
+  }
+  fleet: Array<{ rider_id: number; name: string; available: boolean; deliveries: number; distance_km: number }>
+  search: Array<{ query: string; count: number }>
+  /** Terms that returned no products (catalogue gaps). */
+  search_zero: Array<{ query: string; count: number }>
+  top_products: Array<{ id: number; name: string; revenue: number; units: number; orders: number; share: number }>
+  categories: Array<{ id: number; name: string; revenue: number; share: number; delta_pct: number | null }>
+  timeseries: Array<{ date: string; revenue: number; units: number; orders: number; revenue_previous: number }>
+}
+
+// ---- Admin search palette ----
+
+export interface AdminSearchGroup<T> { total: number; items: T[] }
+export interface AdminSearchOrder { id: number; order_number: string; status: string; total: number; customer_name: string | null; created_at: string }
+export interface AdminSearchProductOrder { id: number; order_number: string; status: string; created_at: string }
+export interface AdminSearchProduct { id: number; name: string; slug: string; image: string | null; price: number; category: string | null; unit: string | null; variants_count: number; is_available: boolean | null; orders: AdminSearchProductOrder[] }
+export interface AdminSearchRider { id: number; name: string | null; email: string | null; store: string | null; is_suspended: boolean; is_approved: boolean }
+export interface AdminSearchPerson { id: number; name: string; email: string; role: string }
+export interface AdminSearchSpecial { id: number; title: string; slug: string; is_active: boolean }
+export interface AdminSearchStore { id: number; name: string; slug: string }
+export interface AdminSearchResults {
+  query: string
+  orders: AdminSearchGroup<AdminSearchOrder>
+  products: AdminSearchGroup<AdminSearchProduct>
+  riders: AdminSearchGroup<AdminSearchRider>
+  people: AdminSearchGroup<AdminSearchPerson>
+  specials: AdminSearchGroup<AdminSearchSpecial>
+  stores: AdminSearchGroup<AdminSearchStore>
 }
