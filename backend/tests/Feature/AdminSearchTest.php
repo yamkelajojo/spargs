@@ -9,6 +9,8 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Rider;
+use App\Models\Special;
 use App\Models\Store;
 use App\Models\StoreStaff;
 use App\Models\User;
@@ -175,5 +177,118 @@ class AdminSearchTest extends TestCase
             ->json('data');
 
         $this->assertSame(2, $json['orders']['total']);
+    }
+
+    private function makeRider(?Store $store): Rider
+    {
+        $user = User::factory()->create(['role' => UserRole::Rider, 'name' => 'Thabo Rider']);
+
+        return Rider::create([
+            'user_id' => $user->id, 'store_id' => $store?->id,
+            'is_available' => true, 'max_radius_km' => 10, 'approved_at' => now(),
+        ]);
+    }
+
+    private function makeSpecial(Store $store, string $title, string $slug): Special
+    {
+        return Special::create([
+            'title' => $title, 'slug' => $slug, 'store_id' => $store->id,
+            'start_date' => now()->subDay(), 'end_date' => now()->addDay(), 'is_active' => true,
+        ]);
+    }
+
+    public function test_manager_sees_riders_of_own_store_and_unassigned_only(): void
+    {
+        $own = $this->makeRider($this->storeA);
+        $unassigned = $this->makeRider(null);
+        $foreign = $this->makeRider($this->storeB);
+
+        $json = $this->actingAs($this->manager)
+            ->getJson('/api/admin/search?q=thabo')
+            ->assertOk()
+            ->json('data');
+
+        $ids = collect($json['riders']['items'])->pluck('id');
+        $this->assertTrue($ids->contains($own->id));
+        $this->assertTrue($ids->contains($unassigned->id));
+        $this->assertFalse($ids->contains($foreign->id));
+    }
+
+    public function test_manager_does_not_get_people_or_stores_groups(): void
+    {
+        $json = $this->actingAs($this->manager)
+            ->getJson('/api/admin/search?q=store')
+            ->assertOk()
+            ->json('data');
+
+        $this->assertSame(0, $json['people']['total']);
+        $this->assertSame(0, $json['stores']['total']);
+        $this->assertArrayHasKey('specials', $json);
+    }
+
+    public function test_logistics_officer_does_not_get_specials(): void
+    {
+        $officer = User::factory()->create(['role' => UserRole::LogisticsOfficer]);
+        StoreStaff::create(['user_id' => $officer->id, 'store_id' => $this->storeA->id, 'role' => 'logistics_officer']);
+
+        $json = $this->actingAs($officer)
+            ->getJson('/api/admin/search?q=an')
+            ->assertOk()
+            ->json('data');
+
+        $this->assertSame(0, $json['specials']['total']);
+        $this->assertSame(0, $json['stores']['total']);
+    }
+
+    public function test_manager_sees_only_their_store_specials(): void
+    {
+        $this->makeSpecial($this->storeA, 'Own Store Sale', 'own-store-sale');
+        $this->makeSpecial($this->storeB, 'Other Store Sale', 'other-store-sale');
+
+        $json = $this->actingAs($this->manager)
+            ->getJson('/api/admin/search?q=sale')
+            ->assertOk()
+            ->json('data');
+
+        $this->assertSame(['Own Store Sale'], collect($json['specials']['items'])->pluck('title')->all());
+    }
+
+    public function test_developer_gets_people_specials_and_stores(): void
+    {
+        $developer = User::factory()->create(['role' => UserRole::Developer]);
+        $this->makeSpecial($this->storeA, 'Winter Warmers', 'winter-warmers');
+
+        $specials = $this->actingAs($developer)
+            ->getJson('/api/admin/search?q=win')
+            ->assertOk()
+            ->json('data');
+        $this->assertGreaterThanOrEqual(1, $specials['specials']['total']);
+
+        $people = $this->actingAs($developer)
+            ->getJson('/api/admin/search?q=nandi')
+            ->assertOk()
+            ->json('data');
+        $this->assertGreaterThanOrEqual(1, $people['people']['total']);
+
+        $stores = $this->actingAs($developer)
+            ->getJson('/api/admin/search?q=store')
+            ->assertOk()
+            ->json('data');
+        $this->assertGreaterThanOrEqual(2, $stores['stores']['total']);
+    }
+
+    public function test_groups_are_capped_at_five_with_a_total(): void
+    {
+        foreach (range(1, 7) as $i) {
+            $this->makeProduct("Cap Tee {$i}", "cap-tee-{$i}");
+        }
+
+        $json = $this->actingAs($this->manager)
+            ->getJson('/api/admin/search?q=' . urlencode('cap tee'))
+            ->assertOk()
+            ->json('data');
+
+        $this->assertCount(5, $json['products']['items']);
+        $this->assertSame(7, $json['products']['total']);
     }
 }

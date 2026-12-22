@@ -7,8 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Rider;
+use App\Models\Special;
 use App\Models\Store;
 use App\Models\StoreProduct;
+use App\Models\User;
 use App\Services\StoreContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,11 +40,16 @@ final class SearchController extends Controller
         // an explicit store_id and the palette is chain-wide in v1.
         $store = $isDeveloper ? null : $this->storeContext->resolve($user);
         $like = $this->likePattern($query);
+        $canSeeSpecials = in_array($user->role, [UserRole::Developer, UserRole::StoreOwner, UserRole::StoreManager], true);
 
         return response()->json(['data' => [
             'query' => $query,
             'orders' => $this->orders($like, $store),
             'products' => $this->products($like, $store),
+            'riders' => $this->riders($like, $store, $isDeveloper),
+            'people' => $isDeveloper ? $this->people($like) : self::EMPTY_GROUP,
+            'specials' => $canSeeSpecials ? $this->specials($like, $store) : self::EMPTY_GROUP,
+            'stores' => $isDeveloper ? $this->stores($like) : self::EMPTY_GROUP,
         ]]);
     }
 
@@ -128,6 +136,91 @@ final class SearchController extends Controller
             'is_available' => $availability->has($product->id) ? (bool) $availability[$product->id] : null,
             'orders' => $ordersByProduct->get($product->id, []),
         ])->all();
+
+        return ['total' => $total, 'items' => $items];
+    }
+
+    private function riders(string $like, ?Store $store, bool $isDeveloper): array
+    {
+        $base = Rider::query()
+            ->when(! $isDeveloper, fn ($q) => $q->where(fn ($x) => $x
+                ->where('store_id', $store->id)
+                ->orWhereNull('store_id')))
+            ->whereHas('user', fn ($u) => $u
+                ->whereRaw("name LIKE ? ESCAPE '|'", [$like])
+                ->orWhereRaw("email LIKE ? ESCAPE '|'", [$like]));
+
+        $total = (clone $base)->count();
+        $items = $base->with(['user:id,name,email', 'store:id,name'])
+            ->limit(self::PER_GROUP)
+            ->get()
+            ->map(fn (Rider $rider) => [
+                'id' => $rider->id,
+                'name' => $rider->user?->name,
+                'email' => $rider->user?->email,
+                'store' => $rider->store?->name,
+                'is_suspended' => $rider->suspended_at !== null,
+                'is_approved' => $rider->approved_at !== null,
+            ])->all();
+
+        return ['total' => $total, 'items' => $items];
+    }
+
+    private function people(string $like): array
+    {
+        $base = User::query()
+            ->where('role', '!=', UserRole::Rider->value)
+            ->where(fn ($q) => $q
+                ->whereRaw("name LIKE ? ESCAPE '|'", [$like])
+                ->orWhereRaw("email LIKE ? ESCAPE '|'", [$like]));
+
+        $total = (clone $base)->count();
+        $items = $base->orderBy('name')
+            ->limit(self::PER_GROUP)
+            ->get()
+            ->map(fn (User $person) => [
+                'id' => $person->id,
+                'name' => $person->name,
+                'email' => $person->email,
+                'role' => $person->role->value,
+            ])->all();
+
+        return ['total' => $total, 'items' => $items];
+    }
+
+    private function specials(string $like, ?Store $store): array
+    {
+        $base = Special::query()
+            ->when($store, fn ($q) => $q->where('store_id', $store->id))
+            ->whereRaw("title LIKE ? ESCAPE '|'", [$like]);
+
+        $total = (clone $base)->count();
+        $items = $base->orderByDesc('start_date')
+            ->limit(self::PER_GROUP)
+            ->get()
+            ->map(fn (Special $special) => [
+                'id' => $special->id,
+                'title' => $special->title,
+                'slug' => $special->slug,
+                'is_active' => (bool) $special->is_active,
+            ])->all();
+
+        return ['total' => $total, 'items' => $items];
+    }
+
+    private function stores(string $like): array
+    {
+        $base = Store::query()->whereRaw("name LIKE ? ESCAPE '|'", [$like]);
+
+        $total = (clone $base)->count();
+        $items = $base->orderBy('name')
+            ->limit(self::PER_GROUP)
+            ->get()
+            ->map(fn (Store $store) => [
+                'id' => $store->id,
+                'name' => $store->name,
+                'slug' => $store->slug,
+            ])->all();
 
         return ['total' => $total, 'items' => $items];
     }
