@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AddressController;
 use App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Api\AnalyticsController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\GoogleAuthController;
 use App\Http\Controllers\Api\BannerController;
 use App\Http\Controllers\Api\CareerController;
 use App\Http\Controllers\Api\CartController;
@@ -41,6 +42,9 @@ Route::get('/pricing', [PricingController::class, 'index'])->middleware('throttl
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/auth/register/rider', [AuthController::class, 'registerRider'])->middleware('throttle:10,1');
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+// Google sign-up/sign-in: scaffolded, answers 501 until credentials are set.
+Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->middleware('throttle:10,1');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:10,1');
 Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
 Route::post('/auth/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1');
 Route::get('/auth/verify-email/{id}/{hash}', [AuthController::class, 'verifyEmail'])
@@ -124,6 +128,7 @@ Route::middleware(['auth:sanctum', 'active.user'])->group(function () {
 
     // Rider roster (store staff manage their own store's riders; developer chain-wide)
     Route::prefix('admin')->middleware('role:developer,store_manager,logistics_officer,store_owner')->group(function () {
+        Route::get('search', Admin\SearchController::class)->middleware('throttle:30,1');
         Route::get('riders', [Admin\RiderController::class, 'index'])->middleware('throttle:30,1');
         Route::get('riders/{id}', [Admin\RiderController::class, 'show'])->middleware('throttle:30,1');
         Route::patch('riders/{id}', [Admin\RiderController::class, 'update'])->middleware('throttle:20,1');
@@ -191,6 +196,7 @@ Route::middleware(['auth:sanctum', 'active.user'])->group(function () {
         Route::post('/assign-rider', [DispatchController::class, 'assignRider'])->middleware('throttle:20,1');
 
         // Analytics
+        Route::get('/analytics', [AnalyticsController::class, 'overview'])->middleware('throttle:30,1');
         Route::get('/analytics/sales', [AnalyticsController::class, 'sales'])->middleware('throttle:30,1');
         Route::get('/analytics/products', [AnalyticsController::class, 'products'])->middleware('throttle:30,1');
         Route::get('/analytics/riders', [AnalyticsController::class, 'riders'])->middleware('throttle:30,1');
