@@ -27,6 +27,17 @@
 }
 
 @layer base {
+  /* Tailwind v4 defaults `border` to currentColor, so a bare `border`
+     class renders near-black against dark text. Restore a neutral
+     default so unstyled borders match the design system. */
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
   *:not(dialog) {
     margin: 0;
   }
@@ -187,6 +198,32 @@
     animation: appleEnter 0.5s var(--ease-apple) both;
   }
 
+  /* Route-change entrance for the public page body. `both` fill mode ends at
+     opacity 1, so a page can never be left invisible the way a JS-driven
+     enter/exit handoff can. */
+  .page-enter {
+    animation: pageEnter 0.35s var(--ease-apple-spring) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-enter {
+      animation: none;
+    }
+  }
+
+  @keyframes pageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+      filter: blur(2px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+
   /* Shimmer for skeletons — not just pulse */
   .shimmer {
     background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
@@ -279,29 +316,42 @@
   transition: all 0.2s var(--ease-apple);
 }
 
-/* Keep the arrows clear of the page edge and optically centred on the card
-   row (the swiper carries extra padding for shadows + pagination). */
+/* Keep the arrows clear of the page edge and exactly centred on the card row.
+   The swiper carries asymmetric padding (16px top for shadows, 44px bottom for
+   pagination), so 50% of its box sits below the cards. Pinning top and bottom
+   to the padded content box and letting auto margins centre the fixed 32px
+   button removes the offset entirely. */
+.product-carousel .swiper-button-prev,
+.product-carousel .swiper-button-next {
+  /* Measured against the real layout: Swiper's percentage top base puts the
+     arrows 8px above the card row's centre, so correct by exactly that. */
+  top: 50%;
+  bottom: auto;
+  margin: 0;
+  height: 32px;
+  transform: translateY(calc(-50% + 8px));
+}
+
 .product-carousel .swiper-button-prev {
   left: 8px;
-  top: calc(50% - 14px);
 }
 
 .product-carousel .swiper-button-next {
   right: 8px;
-  top: calc(50% - 14px);
 }
 
 .product-carousel .swiper-button-next:hover,
 .product-carousel .swiper-button-prev:hover {
   background: white;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.06);
-  transform: scale(1.05);
+  transform: translateY(calc(-50% + 8px)) scale(1.05);
 }
 
-.product-carousel .swiper-button-next::after,
-.product-carousel .swiper-button-prev::after {
-  font-size: 9px;
-  font-weight: 600;
+/* Swiper 14 renders the arrow as an 11x20 SVG: far too tall for the 32px
+   circle, so it reads as an icon with no padding. Size it down instead. */
+.product-carousel .swiper-navigation-icon {
+  width: 8px;
+  height: 14px;
 }
 
 .product-carousel .swiper-pagination-bullet {
