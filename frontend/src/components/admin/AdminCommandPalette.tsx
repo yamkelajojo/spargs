@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Modal, ModalContent, ModalDescription, ModalTitle } from '@/components/ui/modal'
 import { useAdminSearch } from '@/lib/query'
 import { Search, ShoppingCart, Package, Bike, Users, ChevronDown, ChevronRight } from '@/components/icons'
+import { orderStatusLabel, roleLabel } from '@/lib/labels'
 import type { AdminSearchProduct, AdminSearchResults } from '@/types'
 import ProductQuickView from './ProductQuickView'
 
@@ -60,13 +61,13 @@ interface FlatRow extends DisplayRow {
 function rowsForGroup(results: AdminSearchResults, key: GroupKey): DisplayRow[] {
   switch (key) {
     case 'orders':
-      return results.orders.items.map((o) => ({ id: o.id, title: o.order_number, secondary: o.customer_name ?? o.status.replace(/_/g, ' ') }))
+      return results.orders.items.map((o) => ({ id: o.id, title: o.order_number, secondary: o.customer_name ?? orderStatusLabel(o.status) }))
     case 'products':
       return results.products.items.map((p) => ({ id: p.id, title: p.name, secondary: p.unit ?? p.category ?? '' }))
     case 'riders':
       return results.riders.items.map((r) => ({ id: r.id, title: r.name ?? `Rider #${r.id}`, secondary: r.store ?? r.email ?? '' }))
     case 'people':
-      return results.people.items.map((p) => ({ id: p.id, title: p.name, secondary: p.role }))
+      return results.people.items.map((p) => ({ id: p.id, title: p.name, secondary: roleLabel(p.role) }))
     case 'specials':
       return results.specials.items.map((s) => ({ id: s.id, title: s.title, secondary: s.is_active ? 'active' : 'inactive' }))
     case 'stores':
@@ -308,7 +309,7 @@ export default function AdminCommandPalette({ open, onOpenChange }: AdminCommand
                                         className="flex w-full items-center justify-between rounded px-1 py-0.5 text-[11px] text-gray-600 hover:bg-white hover:text-primary"
                                       >
                                         <span className="font-medium">{order.order_number}</span>
-                                        <span className="text-gray-400">{order.status.replace(/_/g, ' ')}</span>
+                                        <span className="text-gray-400">{orderStatusLabel(order.status)}</span>
                                       </button>
                                     </li>
                                   ))}
