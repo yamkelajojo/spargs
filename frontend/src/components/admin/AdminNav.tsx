@@ -8,9 +8,10 @@ import { userRoles } from '@/types'
 import {
   LayoutDashboard, ShoppingCart, ShoppingBag, Sparkles, Image as ImageIcon, Users,
   Bike, Activity, Package, Tags, Store, UserCog, BookOpen, HeartHandshake, Briefcase,
-  MessageSquare, BarChart3, ShieldAlert, HeartPulse, Menu, X, LogOut,
+  MessageSquare, BarChart3, ShieldAlert, HeartPulse, Menu, X, LogOut, User, Search,
 } from '@/components/icons'
 import { useRouter } from 'next/navigation'
+import AdminCommandPalette from './AdminCommandPalette'
 
 /**
  * Persistent admin navigation — the (admin) area has 16 pages but no
@@ -45,7 +46,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/admin/orders', label: 'Orders', icon: ShoppingCart, roles: OPS_ROLES },
       { href: '/admin/inventory', label: 'Inventory', icon: ShoppingBag, roles: OPS_ROLES },
-      { href: '/admin/specials', label: 'Sales', icon: Sparkles, roles: ['developer', 'store_owner', 'store_manager'] },
+      { href: '/admin/specials', label: 'Discounts', icon: Sparkles, roles: ['developer', 'store_owner', 'store_manager'] },
       { href: '/admin/banners', label: 'Banners', icon: ImageIcon, roles: ['developer', 'store_owner', 'store_manager'] },
       { href: '/admin/staff', label: 'Staff', icon: Users, roles: ['developer', 'store_owner'] },
     ],
@@ -53,7 +54,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Fulfillment',
     items: [
-      { href: '/account/dispatch', label: 'Dispatch', icon: Bike, roles: OPS_ROLES },
       { href: '/operations', label: 'Live Operations', icon: Activity, roles: OPS_ROLES },
     ],
   },
@@ -83,14 +83,14 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'System',
     items: [
       { href: '/admin/messages', label: 'Messages', icon: MessageSquare, roles: ['developer'] },
-      { href: '/operations/analytics', label: 'Analytics', icon: BarChart3, roles: OPS_ROLES },
+      { href: '/admin/analytics', label: 'Analytics', icon: BarChart3, roles: OPS_ROLES },
       { href: '/operations/audit-logs', label: 'Audit Logs', icon: ShieldAlert, roles: OPS_ROLES },
       { href: '/admin/health', label: 'Health', icon: HeartPulse, roles: ['developer'] },
     ],
   },
 ]
 
-function NavLinks({ roles, pathname, onNavigate }: { roles: Role[]; pathname: string; onNavigate?: () => void }) {
+function NavLinks({ roles, pathname, onNavigate, onSearch }: { roles: Role[]; pathname: string; onNavigate?: () => void; onSearch?: () => void }) {
   return (
     <nav aria-label="Admin">
       <Link
@@ -106,6 +106,18 @@ function NavLinks({ roles, pathname, onNavigate }: { roles: Role[]; pathname: st
         <LayoutDashboard size={16} />
         Dashboard
       </Link>
+
+      <button
+        type="button"
+        onClick={onSearch}
+        className="mt-0.5 flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+      >
+        <Search size={16} className="text-gray-400" />
+        Search
+        <kbd className="ml-auto hidden rounded border border-gray-200 px-1.5 py-0.5 text-[10px] font-normal text-gray-400 sm:inline">
+          Ctrl K
+        </kbd>
+      </button>
 
       {NAV_GROUPS.map((group) => {
         const items = group.items.filter((i) => i.roles.some((role) => roles.includes(role)))
@@ -150,6 +162,7 @@ export default function AdminNav() {
   const pathname = usePathname()
   const router = useRouter()
   const [open, setOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
 
   async function handleLogout() {
     setOpen(false)
@@ -197,9 +210,20 @@ export default function AdminNav() {
           </Link>
         </div>
         <div className="flex-1 overflow-y-auto px-3 pb-4">
-          <NavLinks roles={roles} pathname={pathname} />
+          <NavLinks roles={roles} pathname={pathname} onSearch={() => setSearchOpen(true)} />
         </div>
-        <div className="px-3 py-3 border-t border-gray-100 shrink-0">
+        <div className="px-3 py-3 border-t border-gray-100 shrink-0 space-y-0.5">
+          <Link
+            href="/admin/profile"
+            className={`flex w-full items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              pathname === '/admin/profile'
+                ? 'bg-primary/10 text-primary'
+                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+            }`}
+          >
+            <User size={16} className={pathname === '/admin/profile' ? '' : 'text-gray-400'} />
+            Profile
+          </Link>
           <button
             type="button"
             onClick={handleLogout}
@@ -255,7 +279,7 @@ export default function AdminNav() {
               </button>
             </div>
             <div className="px-3 py-4">
-              <NavLinks roles={roles} pathname={pathname} onNavigate={() => setOpen(false)} />
+              <NavLinks roles={roles} pathname={pathname} onNavigate={() => setOpen(false)} onSearch={() => { setOpen(false); setSearchOpen(true) }} />
             </div>
             <div className="px-3 py-3 border-t border-gray-100">
               <button
@@ -270,6 +294,9 @@ export default function AdminNav() {
           </div>
         </div>
       )}
+
+      {/* Outside the drawer so it survives the drawer closing. */}
+      <AdminCommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
     </>
   )
 }
