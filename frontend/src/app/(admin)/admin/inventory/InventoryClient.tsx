@@ -8,11 +8,12 @@ import { useAuthStore } from '@/stores/auth-store'
 import { useStores } from '@/lib/query'
 import Select from '@/components/ui/select'
 import Tooltip from '@/components/ui/tooltip'
+import { Modal, ModalContent, ModalDescription, ModalTitle } from '@/components/ui/modal'
 import { SpargsLoadingIndicator } from '@/components/brand/SpargsLoadingIndicator'
 import { toast } from 'sonner'
 import {
   Package, Search, AlertTriangle, RefreshCw,
-  Check, X, Edit3, Eye, EyeOff, Lock, Store as StoreIcon,
+  Check, X, Edit3, Lock, Store as StoreIcon,
   ArrowUpDown, Filter
 } from '@/components/icons'
 import { fadeUpTight as fadeUp, staggerTight as stagger } from '@/lib/motion/variants'
@@ -39,6 +40,8 @@ export default function InventoryClient() {
   const [editingId, setEditingId] = useState<number | null>(null)
   const [editQuantity, setEditQuantity] = useState<string>('')
   const [storeIdInput, setStoreIdInput] = useState('')
+  /** Row awaiting In/Out-of-stock confirmation. */
+  const [availabilityTarget, setAvailabilityTarget] = useState<InventoryItem | null>(null)
 
   const allowedRoles = ['store_manager', 'logistics_officer', 'store_owner', 'developer']
   const authResolved = !authLoading && !!user
@@ -321,17 +324,19 @@ export default function InventoryClient() {
                         </>
                       )}
 
-                      {/* Availability toggle */}
-                      <Tooltip content={item.is_available ? 'Hide product' : 'Make available'}>
-                        <button
-                          onClick={() => updateMutation.mutate({ productId: item.product_id, data: { is_available: !item.is_available } })}
-                          disabled={updateMutation.isPending}
-                          aria-label={item.is_available ? 'Hide product' : 'Make available'}
-                          className={`p-2 rounded-lg transition-colors ${item.is_available ? 'text-success hover:bg-success/10' : 'text-gray-300 hover:bg-gray-50'}`}
-                        >
-                          {item.is_available ? <Eye size={16} /> : <EyeOff size={16} />}
-                        </button>
-                      </Tooltip>
+                      {/* Availability: a state, not a count. Flipping it is
+                          confirmed in a modal because it changes what every
+                          customer at this store can buy. */}
+                      <button
+                        onClick={() => setAvailabilityTarget(item)}
+                        aria-label={`Mark ${product?.name ?? `product ${item.product_id}`} ${item.is_available ? 'out of stock' : 'in stock'}`}
+                        className={item.is_available
+                          ? 'inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-100'
+                          : 'inline-flex items-center gap-1 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-100'}
+                      >
+                        {item.is_available ? <Check size={12} /> : <X size={12} />}
+                        {item.is_available ? 'In stock' : 'Out of stock'}
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -345,6 +350,63 @@ export default function InventoryClient() {
           <p>Stock is decremented when a Rider marks items as bought at the Store, not when the Customer places the Order. Reserved quantity shows units in active orders. You cannot set stock below reserved quantity.</p>
         </motion.div>
       </motion.div>
+
+      {/* In/Out-of-stock confirmation: the toggle changes what every customer
+          at this store can buy, so it is never one click. */}
+      <Modal
+        open={availabilityTarget !== null}
+        onOpenChange={(next) => {
+          if (!next) setAvailabilityTarget(null)
+        }}
+      >
+        <ModalContent className="w-[min(26rem,calc(100vw-2rem))] p-0">
+          <ModalTitle className="sr-only">Availability</ModalTitle>
+          <ModalDescription className="sr-only">Confirm the stock status change</ModalDescription>
+          {availabilityTarget && (
+            <div className="p-5">
+              <div
+                className={`mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full ${
+                  availabilityTarget.is_available ? 'bg-red-100 text-red-500' : 'bg-emerald-100 text-emerald-600'
+                }`}
+              >
+                {availabilityTarget.is_available ? <X size={20} /> : <Check size={20} />}
+              </div>
+              <h2 className="text-center font-semibold text-gray-900">
+                Mark &quot;{availabilityTarget.product?.name ?? `product ${availabilityTarget.product_id}`}&quot;{' '}
+                {availabilityTarget.is_available ? 'out of stock' : 'in stock'}?
+              </h2>
+              <p className="mt-1.5 text-center text-sm text-gray-500">
+                {availabilityTarget.is_available
+                  ? "Customers won't be able to buy it at this store until it's back in stock."
+                  : 'Customers will be able to buy it again at this store.'}
+              </p>
+              <div className="mt-5 flex justify-center gap-2">
+                <button
+                  onClick={() => setAvailabilityTarget(null)}
+                  className="rounded-lg border border-gray-200 px-4 py-2 text-sm hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    const target = availabilityTarget
+                    updateMutation.mutate(
+                      { productId: target.product_id, data: { is_available: !target.is_available } },
+                      { onSuccess: () => setAvailabilityTarget(null) },
+                    )
+                  }}
+                  disabled={updateMutation.isPending}
+                  className={`rounded-lg px-4 py-2 text-sm text-white transition-colors disabled:opacity-50 ${
+                    availabilityTarget.is_available ? 'bg-red-500 hover:bg-red-600' : 'bg-emerald-600 hover:bg-emerald-700'
+                  }`}
+                >
+                  {updateMutation.isPending ? 'Working…' : availabilityTarget.is_available ? 'Mark out of stock' : 'Mark in stock'}
+                </button>
+              </div>
+            </div>
+          )}
+        </ModalContent>
+      </Modal>
     </main>
   )
 }
