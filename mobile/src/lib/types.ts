@@ -259,6 +259,7 @@ export interface ApiFulfillmentStore {
   id: number;
   name: string;
   slug: string;
+  address?: string;
   latitude: number;
   longitude: number;
   delivery_radius_km: number;

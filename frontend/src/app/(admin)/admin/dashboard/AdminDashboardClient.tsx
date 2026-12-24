@@ -303,7 +303,7 @@ function OrderRow({ order }: { order: Order }) {
             order.status === "delivered"
               ? "bg-success/10 text-success"
               : order.status === "cancelled"
-                ? "bg-accent/10 text-accent"
+                ? "bg-accent/10 text-foreground"
                 : "bg-primary/10 text-primary"
           }`}
         >
@@ -537,7 +537,7 @@ function AdminDashboardBody({
             </div>
           ) : error ? (
             <div className="bg-accent/5 border border-accent/20 rounded-xl p-4 flex items-center gap-3">
-              <AlertCircle size={18} className="text-accent shrink-0" />
+              <AlertCircle size={18} className="text-foreground shrink-0" />
               <p className="text-sm text-gray-600">{error}</p>
               <button
                 onClick={fetchData}

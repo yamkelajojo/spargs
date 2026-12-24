@@ -18,7 +18,7 @@ export default function LoginClient() {
   const { isAuthenticated, user, login, checkAuth } = useAuthStore()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState<{ message: string; field?: 'email' | 'password' } | null>(null)
   const [loading, setLoading] = useState(false)
   const searchParams = useSearchParams()
   // Only allow same-app relative redirects (no open-redirect via //evil.com or absolute URLs).
@@ -59,7 +59,7 @@ export default function LoginClient() {
     e.preventDefault()
     if (submittingRef.current) return
     submittingRef.current = true
-    setError('')
+    setError(null)
     setLoading(true)
     const startedAt = Date.now()
     try {
@@ -68,7 +68,19 @@ export default function LoginClient() {
       if (remaining > 0) await new Promise((r) => setTimeout(r, remaining))
     } catch (err: any) {
       submittingRef.current = false
-      setError(err.message || 'Invalid email or password.')
+
+      // Laravel validation errors come as { errors: { email: [...], password: [...] } }
+      const fieldErrors = err?.payload?.errors
+      const emailMessage = fieldErrors?.email?.[0]
+      const passwordMessage = fieldErrors?.password?.[0]
+
+      if (emailMessage) {
+        setError({ message: emailMessage, field: 'email' })
+      } else if (passwordMessage) {
+        setError({ message: passwordMessage, field: 'password' })
+      } else {
+        setError({ message: err.message || 'Invalid email or password.' })
+      }
     } finally {
       setLoading(false)
     }
@@ -103,8 +115,27 @@ export default function LoginClient() {
                   transition={{ duration: time.base, ease: ease.apple }}
                   className="overflow-hidden"
                 >
-                  <div role="alert" className="bg-accent/10 border border-accent/30 text-accent text-sm rounded-lg px-4 py-3">
-                    {error}
+                  <div
+                    role="alert"
+                    className={`bg-accent/10 border border-accent/30 text-foreground text-sm rounded-lg px-4 py-3 flex items-start gap-3 ${error.field ? 'pl-3' : 'px-4'}`}
+                  >
+                    <span aria-hidden="true" className="flex-shrink-0 mt-0.5">
+                      {error.field === 'email' ? '⚠️' : '🔑'}
+                    </span>
+                    <div>
+                      <p className="font-medium">{error.message}</p>
+                      {error.field === 'email' && (
+                        <p className="mt-1 text-xs">
+                          Don't have an account?{' '}
+                          <Link
+                            href="/auth/register"
+                            className="text-primary font-medium hover:underline"
+                          >
+                            Register here
+                          </Link>
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </motion.div>
               )}

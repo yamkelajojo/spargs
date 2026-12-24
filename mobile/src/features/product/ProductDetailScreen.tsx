@@ -373,15 +373,7 @@ export function ProductDetailScreen() {
             <PriceGauge priceCents={product.basePriceCents} salePriceCents={product.salePriceCents} unit={product.unit} />
           </FadeSlideIn>
 
-          {product.ageRestricted ? (
-            <FadeSlideIn delay={210} distance={8}>
-              <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: theme.colors.border.subtle }}>
-                <Text style={{ color: theme.colors.text.secondary, fontSize: 12, lineHeight: 16 }}>
-                  Strictly 18+. Checkout asks you to confirm your age; your ID may be checked on delivery.
-                </Text>
-              </View>
-            </FadeSlideIn>
-          ) : null}
+
 
           {showAvailabilityAlert && currentStore ? (
             <FadeSlideIn delay={220} distance={8}>
@@ -411,13 +403,10 @@ export function ProductDetailScreen() {
             </FadeSlideIn>
           ) : null}
 
-          {product.cannabinoidProfile || product.mgPerServing != null || product.servingsPerPack != null || product.ingredients || product.allergens ? (
+          {product.ingredients || product.allergens ? (
             <FadeSlideIn delay={250} distance={10}>
               <View style={{ gap: 8, backgroundColor: theme.colors.surface.primary, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: theme.colors.border.subtle }}>
                 <Text style={{ fontWeight: '700', color: theme.colors.text.primary, fontSize: 13, letterSpacing: -0.2 }}>Product information</Text>
-                {product.cannabinoidProfile ? <Text style={{ color: theme.colors.text.secondary, fontSize: 12 }}>Profile: {product.cannabinoidProfile}</Text> : null}
-                {product.mgPerServing != null ? <Text style={{ color: theme.colors.text.secondary, fontSize: 12 }}>Cannabinoid content per serving: {product.mgPerServing} mg</Text> : null}
-                {product.servingsPerPack != null ? <Text style={{ color: theme.colors.text.secondary, fontSize: 12 }}>Servings per pack: {product.servingsPerPack}</Text> : null}
                 {product.ingredients ? <Text style={{ color: theme.colors.text.secondary, fontSize: 12, lineHeight: 18 }}>Ingredients: {product.ingredients}</Text> : null}
                 {product.allergens ? <Text style={{ color: theme.colors.text.secondary, fontSize: 12, lineHeight: 18 }}>Allergens: {product.allergens}</Text> : null}
               </View>

@@ -112,7 +112,7 @@ export default function ContactClient() {
                     placeholder="Tell us more..."
                   />
                 </div>
-                {error && <p className="text-sm text-accent">{error}</p>}
+                {error && <p className="text-sm text-foreground">{error}</p>}
                 <motion.button
                   type="submit"
                   disabled={sending}

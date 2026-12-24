@@ -186,13 +186,10 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
               <p className="text-gray-500 leading-relaxed mb-6">{product.description}</p>
             )}
 
-            {(product.cannabinoid_profile || product.mg_per_serving != null || product.servings_per_pack != null || product.ingredients || product.allergens) && (
+            {(product.ingredients || product.allergens) && (
               <section aria-labelledby="product-information-heading" className="mb-8 rounded-xl border border-gray-200 bg-white p-4">
                 <h2 id="product-information-heading" className="mb-3 text-sm font-semibold text-gray-900">Product information</h2>
                 <dl className="space-y-2 text-sm">
-                  {product.cannabinoid_profile && <div className="flex justify-between gap-4"><dt className="text-gray-500">Cannabinoid profile</dt><dd className="font-medium capitalize text-gray-900">{product.cannabinoid_profile}</dd></div>}
-                  {product.mg_per_serving != null && <div className="flex justify-between gap-4"><dt className="text-gray-500">Cannabinoid content per serving</dt><dd className="font-medium text-gray-900">{product.mg_per_serving} mg</dd></div>}
-                  {product.servings_per_pack != null && <div className="flex justify-between gap-4"><dt className="text-gray-500">Servings per pack</dt><dd className="font-medium text-gray-900">{product.servings_per_pack}</dd></div>}
                   {product.ingredients && <div className="border-t border-gray-100 pt-2"><dt className="text-gray-500">Ingredients</dt><dd className="mt-1 text-gray-900">{product.ingredients}</dd></div>}
                   {product.allergens && <div className="border-t border-gray-100 pt-2"><dt className="text-gray-500">Allergens</dt><dd className="mt-1 text-gray-900">{product.allergens}</dd></div>}
                 </dl>

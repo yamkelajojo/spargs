@@ -195,7 +195,7 @@ export default function InventoryClient() {
         {/* Error */}
         {error && (
           <motion.div variants={fadeUp} className="mb-6 bg-accent/5 border border-accent/20 rounded-xl p-4 flex items-center gap-3">
-            <AlertTriangle size={18} className="text-accent shrink-0" />
+            <AlertTriangle size={18} className="text-foreground shrink-0" />
             <p className="text-sm text-gray-600">{(error as Error).message}</p>
             <button onClick={() => refetch()} className="ml-auto text-primary text-sm font-medium hover:underline flex items-center gap-1">
               <RefreshCw size={13} /> Retry

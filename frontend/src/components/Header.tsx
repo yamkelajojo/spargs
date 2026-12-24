@@ -264,7 +264,7 @@ export default function Header() {
                           setUserMenuOpen(false)
                           handleLogout()
                         }}
-                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-accent transition-colors"
+                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-foreground transition-colors"
                       >
                         Logout
                       </button>

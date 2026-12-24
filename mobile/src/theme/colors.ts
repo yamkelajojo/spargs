@@ -14,26 +14,27 @@
 // PRIMITIVE TOKENS
 // ============================================================================
 
+import { brandTokens } from '../brand/tokens';
+
 /**
  * Brand palette — Spargs blue, logo orange and neutral tones.
- * Mirrors `brand/tokens.ts`; regenerate with `npm run brand:sync`.
+ * Single source of truth: `brand/tokens.ts` (synced into this module via
+ * `npm run brand:sync`). All brand colors derive from brandTokens so web
+ * and mobile never diverge.
  */
 export const brand = {
-  charcoal: '#0A1628',
-  charcoalDeep: '#06101E',
-  yellow: '#00468B',
+  // Canonical brand colors from brand/tokens.ts
+  charcoal: brandTokens.colors.darkSurface,      // #0A1628
+  charcoalDeep: brandTokens.colors.midnight,     // #002B5C
+  yellow: brandTokens.colors.primary,            // #00468B (Spargs blue; kept as alias for compat)
   silver: '#D6D5CE',
   grey: '#959493',
   link: '#88C9F7',
-
-  // Legacy aliases: keep existing components compatible while removing green.
   forest: '#0A1628',
   forestStrong: '#06101E',
-  forestFocus: '#00468B',
   forestSoft: '#1E3A5F',
   forestBright: '#16324F',
   forestDeep: '#06101E',
-  focus: '#00468B',
   bronze: '#00468B',
   bronzeStrong: '#002B5C',
   bronzeSoft: '#DDEAF6',
@@ -44,30 +45,30 @@ export const brand = {
   star: '#00468B',
   starDark: '#002B5C',
   starSoft: '#DDEAF6',
+  warningLegacy: '#E9C46A',
 
-  success: '#2D6A4F',      // Success primary
-  successSoft: '#E5F1EB',  // Success backgrounds
-  successStrong: '#1F513B', // Success text on light
+  success: brandTokens.colors.success,           // #0D9488
+  successSoft: '#E5F1EB',
+  successStrong: '#1F513B',
 
-  warning: '#8A5A00',      // Warning primary (accessible on soft)
-  warningSoft: '#FFF4D6',  // Warning backgrounds
-  warningStrong: '#744D00', // Warning text on light
+  warning: brandTokens.colors.warning,           // #B45309
+  warningSoft: '#FFF4D6',
+  warningStrong: '#744D00',
 
-  error: '#B42318',        // Error primary (accessible)
-  errorSoft: '#FDE8E7',    // Error backgrounds
-  errorStrong: '#8E1B12',  // Error text on light
+  error: brandTokens.colors.error,               // #DC2626
+  errorSoft: '#FDE8E7',
+  errorStrong: '#8E1B12',
 
-  orange: '#F37021',
+  orange: brandTokens.colors.orange,             // #F37021
   orangeStrong: '#C2410C',
-  orangeFocus: '#F37021',
+  orangeFocus: brandTokens.colors.orange,        // #F37021
   orangeSoft: '#FDE8D8',
-  orangeBright: '#FF8538',
+  orangeBright: brandTokens.colors.orangeHighlight, // #FF8538
   orangeDeep: '#C2410C',
-  primary: '#00468B',
-  primaryDark: '#002B5C',
-  primaryLight: '#DDEAF6',
-  accent: '#CC0000',        // semantic error red — not a brand accent
-  warningLegacy: '#E9C46A', // Visual gold — not for small text on white
+  primary: brandTokens.colors.primary,           // #00468B
+  primaryDark: brandTokens.colors.midnight,      // #002B5C
+  primaryLight: brandTokens.colors.paleBlue,     // #DDEAF6
+  accent: '#CC0000',                             // semantic error red — not a brand accent
 };
 
 /** Neutral greys used for light and dark surfaces. */
@@ -484,7 +485,7 @@ export const componentTokens = {
   input: {
     background: '{surface.sunken}',
     border: '{border.default}',
-    focusBorder: '{brand.focus}',
+    focusBorder: '{brand.primary}',
     errorBorder: '{status.error.primary}',
     successBorder: '{status.success.primary}',
     text: '{text.primary}',

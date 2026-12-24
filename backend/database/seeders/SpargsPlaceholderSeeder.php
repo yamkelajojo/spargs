@@ -30,15 +30,16 @@ class SpargsPlaceholderSeeder extends Seeder
         Service::firstOrCreate(['key' => 'homeware'], ['name' => 'Homeware', 'description' => 'Larger-format stores only']);
 
         // 2. Stores (Kokstad hub active; others inactive)
-        // Phase 4: Explicitly set Kokstad coordinates (-30.34, 29.78) for Delivery/Routing
+        // Kokstad coordinates (-30.5472, 29.4244) — consistent across store seeder,
+        // frontend, mobile, and tests.
         $kokstad = Store::firstOrCreate(
             ['slug' => 'kokstad'],
             [
                 'name' => 'Spargs Kokstad Hub',
                 'owner_id' => User::where('email', 'dev@spargs.co.za')->first()?->id ?? 1,
                 'address' => '123 Main St, Kokstad, KZN',
-                'latitude' => -30.34, // Phase 4: Kokstad latitude
-                'longitude' => 29.78, // Phase 4: Kokstad longitude
+                'latitude' => -30.5472, // Kokstad latitude
+                'longitude' => 29.4244, // Kokstad longitude
                 'delivery_radius_km' => 15.0,
                 'trading_hours' => ['open' => '06:00', 'close' => '22:00'],
                 'is_active' => true,
@@ -151,6 +152,6 @@ class SpargsPlaceholderSeeder extends Seeder
             ['price_cents' => 1850]
         );
 
-        $this->command->info('Spargs placeholder seed completed (Kokstad hub + placeholder catalogue + fuel/paraffin). Phase 4: Kokstad coordinates (-30.34, 29.78) set.');
+        $this->command->info('Spargs placeholder seed completed (Kokstad hub + placeholder catalogue + fuel/paraffin). Kokstad coordinates (-30.5472, 29.4244) set.');
     }
 }

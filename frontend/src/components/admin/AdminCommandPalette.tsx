@@ -31,7 +31,7 @@ interface AdminCommandPaletteProps {
 // World-backed groups carry their own ink + orange load, so they get no tint.
 const GROUP_ICON_COLOR: Record<string, string> = {
   orders: '',
-  products: 'text-accent',
+  products: 'text-foreground',
   riders: '',
   people: 'text-violet-500',
   specials: '',

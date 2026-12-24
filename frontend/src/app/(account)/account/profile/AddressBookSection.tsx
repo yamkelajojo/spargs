@@ -133,7 +133,7 @@ export default function AddressBookSection() {
       </div>
 
       {listError && (
-        <div className="bg-accent/10 border border-accent/30 text-accent text-sm rounded-lg px-4 py-3 mb-4">{listError}</div>
+        <div className="bg-accent/10 border border-accent/30 text-foreground text-sm rounded-lg px-4 py-3 mb-4">{listError}</div>
       )}
 
       {isLoading ? (
@@ -199,7 +199,7 @@ export default function AddressBookSection() {
                       onClick={() => handleDelete(a)}
                       disabled={deleteMutation.isPending}
                       aria-label={`Delete ${a.label}`}
-                      className="p-2 rounded-lg text-gray-400 hover:text-accent hover:bg-accent/10 transition-colors min-h-[36px] min-w-[36px]"
+                      className="p-2 rounded-lg text-gray-400 hover:text-foreground hover:bg-accent/10 transition-colors min-h-[36px] min-w-[36px]"
                     >
                       <Trash2 size={15} />
                     </button>
@@ -238,7 +238,7 @@ export default function AddressBookSection() {
                 }}
                 className="mt-4 space-y-3 overflow-hidden"
               >
-                {formError && <div className="bg-accent/10 border border-accent/30 text-accent text-sm rounded-lg px-4 py-3">{formError}</div>}
+                {formError && <div className="bg-accent/10 border border-accent/30 text-foreground text-sm rounded-lg px-4 py-3">{formError}</div>}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>

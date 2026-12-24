@@ -34,30 +34,31 @@ describe('Primitive Tokens', () => {
       expect(brand.orangeDeep).toBe('#C2410C');
     });
 
-    it('uses blue for star accents', () => {
-      expect(brand.star).toBe(brand.primary);
-      expect(brand.starDark).toBe(brand.primaryDark);
-      expect(brand.starSoft).toBe(brand.primaryLight);
+    it('derives brand colors from brandTokens (single source of truth)', () => {
+      expect(brand.primary).toBe('#00468B');
+      expect(brand.primaryDark).toBe('#002B5C');
+      expect(brand.primaryLight).toBe('#DDEAF6');
+      expect(brand.orange).toBe('#F37021');
+      expect(brand.success).toBe('#0D9488');
+      expect(brand.warning).toBe('#B45309');
+      expect(brand.error).toBe('#DC2626');
     });
 
     it('has semantic status colors with accessible variants', () => {
-      expect(brand.success).toBe('#2D6A4F');
+      expect(brand.success).toBe('#0D9488');
       expect(brand.successSoft).toBe('#E5F1EB');
       expect(brand.successStrong).toBe('#1F513B');
 
-      expect(brand.warning).toBe('#8A5A00');
+      expect(brand.warning).toBe('#B45309');
       expect(brand.warningSoft).toBe('#FFF4D6');
       expect(brand.warningStrong).toBe('#744D00');
 
-      expect(brand.error).toBe('#B42318');
+      expect(brand.error).toBe('#DC2626');
       expect(brand.errorSoft).toBe('#FDE8E7');
       expect(brand.errorStrong).toBe('#8E1B12');
     });
 
-    it('maintains legacy aliases for migration', () => {
-      expect(brand.primary).toBe('#00468B');
-      expect(brand.primaryDark).toBe('#002B5C');
-      expect(brand.primaryLight).toBe('#DDEAF6');
+    it('accent is a semantic error red, not a brand accent', () => {
       expect(brand.accent).toBe('#CC0000');
     });
   });

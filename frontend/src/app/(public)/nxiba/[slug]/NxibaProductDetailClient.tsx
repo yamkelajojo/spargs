@@ -86,7 +86,7 @@ export default function NxibaProductDetailClient({ slug }: { slug: string }) {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.45 }}>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">Nxiba Clothing</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-foreground">Nxiba Clothing</p>
           <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-midnight sm:text-3xl">{product.name}</h1>
           <p className="mt-1 text-sm uppercase tracking-wider text-gray-500">{product.unit}</p>
 

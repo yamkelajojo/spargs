@@ -185,7 +185,7 @@ export default function StaffClient() {
           )}
 
           {hireError && (
-            <p className="mt-3 text-sm text-accent flex items-center gap-1.5">
+            <p className="mt-3 text-sm text-foreground flex items-center gap-1.5">
               <AlertCircle size={14} /> {hireError}
             </p>
           )}
@@ -223,7 +223,7 @@ export default function StaffClient() {
             </div>
           ) : error ? (
             <div className="bg-accent/5 border border-accent/20 rounded-xl p-4 flex items-center gap-3">
-              <AlertCircle size={18} className="text-accent shrink-0" />
+              <AlertCircle size={18} className="text-foreground shrink-0" />
               <p className="text-sm text-gray-600">{(error as Error).message}</p>
               <button onClick={() => refetch()} className="ml-auto text-primary text-sm font-medium hover:underline flex items-center gap-1">
                 <RefreshCw size={13} /> Retry

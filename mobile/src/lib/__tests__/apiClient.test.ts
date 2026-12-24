@@ -8,7 +8,7 @@ jest.mock('../storage', () => ({
     remove: jest.fn(),
   },
   STORAGE_KEYS: {
-    apiBaseUrl: 'cannacollective.api.baseUrl',
+    apiBaseUrl: 'spargs.api.baseUrl',
   },
 }));
 
@@ -39,7 +39,7 @@ describe('apiClient config', () => {
 
   it('stores the URL and resets the client', async () => {
     await setApiBaseUrl('http://192.168.1.100:8000/api');
-    expect(mockStorage.set).toHaveBeenCalledWith('cannacollective.api.baseUrl', 'http://192.168.1.100:8000/api');
+    expect(mockStorage.set).toHaveBeenCalledWith('spargs.api.baseUrl', 'http://192.168.1.100:8000/api');
   });
 
   it('removes stored URL on reset', async () => {

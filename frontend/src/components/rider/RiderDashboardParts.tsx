@@ -29,7 +29,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
   return (
     <motion.div variants={fadeUp} className="text-center py-12">
       <div className="w-14 h-14 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-4">
-        <AlertCircle size={28} className="text-accent" />
+        <AlertCircle size={28} className="text-foreground" />
       </div>
       <p className="text-sm text-gray-600 mb-4">{message}</p>
       <button

@@ -30,8 +30,6 @@ class Product extends Model
             'department' => 'string', // grocery|nxiba|fuel|homeware
             'express_available' => 'boolean',
             'data_source' => 'string', // placeholder|real
-            'mg_per_serving' => 'decimal:2', // deprecated
-            'servings_per_pack' => 'integer', // deprecated
         ];
     }
 
@@ -39,7 +37,6 @@ class Product extends Model
         'category_id', 'name', 'slug', 'description', 'price', 'sale_price',
         'image', 'images', 'tags', 'unit', 'is_featured', 'is_active', 'sort_order',
         'department', 'variant_group', 'variant_label', 'express_available', 'data_source',
-        'mg_per_serving', 'servings_per_pack',
     ];
 
     public function category(): BelongsTo

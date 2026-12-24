@@ -138,4 +138,4 @@ Scope: keep production seeding safe, prevent checkout from silently using unrela
   CHECK: git ls-files --error-unmatch products_dataset/products.json
   EXPECT: products_dataset/products.json
   CWD: .
-ABANDON: G23 the only available catalogue is untracked and identifies its source as a Checkers Sixty60 image cache; redistribution rights are unverified, so an authorized dataset must be supplied before deployment.
+ABANDON: G23 cannot pass until an authorized catalogue dataset is supplied. The only available dataset is an untracked Checkers Sixty60 image cache with unverified redistribution rights, so it must not be committed.

@@ -83,8 +83,7 @@ export default function ProductsClient() {
   const aisleSlugs = new Set(spargsAisles.map(category => category.slug))
   const products = fetchedProducts.filter(product =>
     (!product.category || aisleSlugs.has(product.category.slug)) &&
-    !product.tags?.includes('members-only') &&
-    !product.cannabinoid_profile,
+    !product.tags?.includes('members-only'),
   )
 
   // Report each settled search once (query + how many products it found).

@@ -191,7 +191,7 @@ export default function RidersClient() {
 
         {error && (
           <motion.div variants={fadeUp} className="mb-6 bg-accent/5 border rounded-xl p-4 flex items-center gap-2">
-            <AlertCircle size={16} className="text-accent" />
+            <AlertCircle size={16} className="text-foreground" />
             <span className="text-sm">{(error as Error).message}</span>
             <button onClick={() => refetch()} className="ml-auto text-primary text-sm">Retry</button>
           </motion.div>

@@ -88,7 +88,7 @@ export default function ResetPasswordClient() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
-              <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="bg-accent/10 border border-accent/30 text-accent text-sm rounded-lg px-4 py-3">
+              <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="bg-accent/10 border border-accent/30 text-foreground text-sm rounded-lg px-4 py-3">
                 {error}
               </motion.div>
             )}

@@ -409,7 +409,7 @@ export default function StoreOrdersClient() {
             variants={fadeUp}
             className="mb-6 bg-accent/5 border border-accent/20 rounded-xl p-4 flex items-center gap-3"
           >
-            <AlertCircle size={18} className="text-accent shrink-0" />
+            <AlertCircle size={18} className="text-foreground shrink-0" />
             <p className="text-sm text-gray-600">{(error as Error).message}</p>
             <button
               onClick={() => refetch()}

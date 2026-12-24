@@ -51,7 +51,7 @@ export default function NxibaClient() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: ease.apple }}
           >
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-accent">
+            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-foreground">
               <Shirt size={15} aria-hidden="true" /> Nxiba Clothing
             </p>
             <h1 className="mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight text-midnight sm:text-4xl">

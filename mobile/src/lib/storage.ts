@@ -21,13 +21,13 @@ export const storage = {
 };
 
 export const STORAGE_KEYS = {
-  cart: 'cannacollective.cart',
-  onboardingSeen: 'cannacollective.onboarding.seen',
-  deliveryStore: 'cannacollective.deliveryStore',
-  recentSearches: 'cannacollective.search.recent',
-  session: 'cannacollective.session',
-  apiBaseUrl: 'cannacollective.api.baseUrl',
-  themePreference: 'cannacollective.themePreference',
+  cart: 'spargs.cart',
+  onboardingSeen: 'spargs.onboarding.seen',
+  deliveryStore: 'spargs.deliveryStore',
+  recentSearches: 'spargs.search.recent',
+  session: 'spargs.session',
+  apiBaseUrl: 'spargs.api.baseUrl',
+  themePreference: 'spargs.themePreference',
 } as const;
 
 /**
@@ -36,7 +36,7 @@ export const STORAGE_KEYS = {
  * key on the next persist.
  */
 export const LEGACY_STORAGE_KEYS = {
-  cart: 'cannacollective-cart',
+  cart: 'spargs-cart',
 } as const;
 
 /**

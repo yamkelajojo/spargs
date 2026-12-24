@@ -12,7 +12,7 @@ export default function ServicesClient() {
     <div>
       <section className="bg-gradient-to-br from-powder via-white to-white">
         <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:py-24">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">Kokstad &amp; Eastern Cape</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-foreground">Kokstad &amp; Eastern Cape</p>
           <h1 className="mt-3 text-4xl font-bold tracking-tight text-midnight sm:text-5xl">More with Spargs</h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">One local group bringing together groceries, convenience, fuel and clothing.</p>
         </div>

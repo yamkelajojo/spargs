@@ -4,7 +4,7 @@ import { mapProduct, type ProductVO } from '../lib/product';
 import { queryClient, queryKeys } from '../lib/queryKeys';
 import { storage } from '../lib/storage';
 
-const FAVORITES_STORAGE_KEY = 'cannacollective.favorites.v1';
+const FAVORITES_STORAGE_KEY = 'spargs.favorites.v1';
 
 interface StoredFavorites {
   ids: number[];

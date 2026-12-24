@@ -169,10 +169,10 @@ export default function OrderDetailClient({ id }: { id: string }) {
       <main className="max-w-4xl mx-auto px-4 py-6 sm:py-12">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           {displayError && (
-            <div className="bg-accent/10 border border-accent/30 text-accent text-sm rounded-lg px-4 py-3 mb-6">{displayError}</div>
+            <div className="bg-accent/10 border border-accent/30 text-foreground text-sm rounded-lg px-4 py-3 mb-6">{displayError}</div>
           )}
           {cancelReason && (
-            <div className="inline-flex items-center gap-2 bg-accent/10 border border-accent/20 rounded-full px-3 py-1.5 mb-4 text-xs font-medium text-accent">
+            <div className="inline-flex items-center gap-2 bg-accent/10 border border-accent/20 rounded-full px-3 py-1.5 mb-4 text-xs font-medium text-foreground">
               <AlertCircle size={14} /> {cancelReasonLabel(cancelReason)}
             </div>
           )}
@@ -227,7 +227,7 @@ export default function OrderDetailClient({ id }: { id: string }) {
                 <button
                   onClick={handleCancel}
                   disabled={cancelling}
-                  className="px-4 py-2 border border-accent/30 text-accent rounded-lg text-sm font-medium hover:bg-accent/5 transition-colors disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-4 py-2 border border-accent/30 text-foreground rounded-lg text-sm font-medium hover:bg-accent/5 transition-colors disabled:opacity-50 flex items-center gap-1.5"
                 >
                   {cancelling ? <Loader2 size={14} className="animate-spin" /> : <XCircle size={14} />}
                   Cancel Order

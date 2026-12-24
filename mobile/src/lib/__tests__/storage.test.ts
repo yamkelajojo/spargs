@@ -58,17 +58,17 @@ describe('getWithLegacyFallback', () => {
 
   it('reads the legacy key when the current key is empty', async () => {
     AsyncStorage.getItem.mockImplementation(async (key: string) =>
-      key === 'cannacollective-cart' ? '{"items":[]}' : null,
+      key === 'spargs-cart' ? '{"items":[]}' : null,
     );
     await expect(
-      getWithLegacyFallback('cannacollective.cart', 'cannacollective-cart'),
+      getWithLegacyFallback('spargs.cart', 'spargs-cart'),
     ).resolves.toBe('{"items":[]}');
   });
 
   it('prefers the current key without touching the legacy key', async () => {
     AsyncStorage.getItem.mockResolvedValue('{"items":[1]}');
     await expect(
-      getWithLegacyFallback('cannacollective.cart', 'cannacollective-cart'),
+      getWithLegacyFallback('spargs.cart', 'spargs-cart'),
     ).resolves.toBe('{"items":[1]}');
     expect(AsyncStorage.getItem).toHaveBeenCalledTimes(1);
   });
@@ -76,12 +76,12 @@ describe('getWithLegacyFallback', () => {
 
 describe('STORAGE_KEYS', () => {
   it('has all required keys', () => {
-    expect(STORAGE_KEYS.cart).toBe('cannacollective.cart');
-    expect(STORAGE_KEYS.onboardingSeen).toBe('cannacollective.onboarding.seen');
-    expect(STORAGE_KEYS.deliveryStore).toBe('cannacollective.deliveryStore');
-    expect(STORAGE_KEYS.recentSearches).toBe('cannacollective.search.recent');
-    expect(STORAGE_KEYS.session).toBe('cannacollective.session');
-    expect(STORAGE_KEYS.apiBaseUrl).toBe('cannacollective.api.baseUrl');
+    expect(STORAGE_KEYS.cart).toBe('spargs.cart');
+    expect(STORAGE_KEYS.onboardingSeen).toBe('spargs.onboarding.seen');
+    expect(STORAGE_KEYS.deliveryStore).toBe('spargs.deliveryStore');
+    expect(STORAGE_KEYS.recentSearches).toBe('spargs.search.recent');
+    expect(STORAGE_KEYS.session).toBe('spargs.session');
+    expect(STORAGE_KEYS.apiBaseUrl).toBe('spargs.api.baseUrl');
   });
 
   it('is readonly (as const)', () => {

@@ -42,9 +42,6 @@ export default function ProductsClient() {
   const [salePrice, setSalePrice] = useState('')
   const [unit, setUnit] = useState('each')
   const [description, setDescription] = useState('')
-  const [cannabinoidProfile, setCannabinoidProfile] = useState('')
-  const [mgPerServing, setMgPerServing] = useState('')
-  const [servingsPerPack, setServingsPerPack] = useState('')
   const [ingredients, setIngredients] = useState('')
   const [allergens, setAllergens] = useState('')
   const [isFeatured, setIsFeatured] = useState(false)
@@ -63,9 +60,6 @@ export default function ProductsClient() {
     setSalePrice('')
     setUnit('each')
     setDescription('')
-    setCannabinoidProfile('')
-    setMgPerServing('')
-    setServingsPerPack('')
     setIngredients('')
     setAllergens('')
     setIsFeatured(false)
@@ -84,9 +78,6 @@ export default function ProductsClient() {
     setSalePrice(p.sale_price != null ? String(p.sale_price) : '')
     setUnit(p.unit)
     setDescription(p.description ?? '')
-    setCannabinoidProfile(p.cannabinoid_profile ?? '')
-    setMgPerServing(p.mg_per_serving == null ? '' : String(p.mg_per_serving))
-    setServingsPerPack(p.servings_per_pack == null ? '' : String(p.servings_per_pack))
     setIngredients(p.ingredients ?? '')
     setAllergens(p.allergens ?? '')
     setIsFeatured(p.is_featured)
@@ -117,9 +108,6 @@ export default function ProductsClient() {
       sale_price: saleNum,
       unit: unit.trim() || 'each',
       description: description.trim() || null,
-      cannabinoid_profile: cannabinoidProfile || null,
-      mg_per_serving: mgPerServing.trim() ? Number(mgPerServing) : null,
-      servings_per_pack: servingsPerPack.trim() ? Number(servingsPerPack) : null,
       ingredients: ingredients.trim() || null,
       allergens: allergens.trim() || null,
       is_featured: isFeatured,
@@ -178,7 +166,7 @@ export default function ProductsClient() {
 
         {error && (
           <motion.div variants={fadeUp} className="mb-6 bg-accent/5 border border-accent/20 rounded-xl p-4 flex items-center gap-2">
-            <AlertCircle size={16} className="text-accent" /><span className="text-sm">{(error as Error).message}</span>
+            <AlertCircle size={16} className="text-foreground" /><span className="text-sm">{(error as Error).message}</span>
             <button onClick={() => refetch()} className="ml-auto text-primary text-sm">Retry</button>
           </motion.div>
         )}
@@ -250,24 +238,8 @@ export default function ProductsClient() {
                 </div>
                 <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Description" rows={3} className="w-full border rounded-lg px-3 py-2 text-sm" />
                 <fieldset className="space-y-3 rounded-lg border border-gray-200 p-3">
-                  <legend className="px-1 text-sm font-medium">Member product information</legend>
+                  <legend className="px-1 text-sm font-medium">Product information</legend>
                   <p className="text-xs text-gray-500">Enter details from the current supplier label. Leave fields blank when the information is not confirmed.</p>
-                  <div className="grid grid-cols-3 gap-2">
-                    <Select
-                      ariaLabel="Cannabinoid profile"
-                      value={cannabinoidProfile}
-                      onChange={setCannabinoidProfile}
-                      options={[
-                        { value: '', label: 'Not specified' },
-                        { value: 'thc', label: 'THC' },
-                        { value: 'cbd', label: 'CBD' },
-                        { value: 'mixed', label: 'Mixed' },
-                        { value: 'unknown', label: 'Unknown' },
-                      ]}
-                    />
-                    <input value={mgPerServing} onChange={e => setMgPerServing(e.target.value)} placeholder="mg / serving" type="number" min="0" step="0.01" className="min-w-0 border rounded-lg px-3 py-2 text-sm" />
-                    <input value={servingsPerPack} onChange={e => setServingsPerPack(e.target.value)} placeholder="Servings / pack" type="number" min="1" step="1" className="min-w-0 border rounded-lg px-3 py-2 text-sm" />
-                  </div>
                   <textarea value={ingredients} onChange={e => setIngredients(e.target.value)} placeholder="Ingredients (from supplier label)" rows={2} className="w-full border rounded-lg px-3 py-2 text-sm" />
                   <textarea value={allergens} onChange={e => setAllergens(e.target.value)} placeholder="Allergens (or state 'Not specified' only when confirmed)" rows={2} className="w-full border rounded-lg px-3 py-2 text-sm" />
                 </fieldset>

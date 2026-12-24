@@ -129,7 +129,7 @@ export default function DispatchConsoleClient() {
         ) : null}
 
         {message && (
-          <div className={`mb-4 px-4 py-3 rounded-lg text-sm flex items-center gap-2 ${message.type === 'success' ? 'bg-green-50 border border-green-200 text-green-700' : 'bg-accent/10 border border-accent/20 text-accent'}`} role="status">
+          <div className={`mb-4 px-4 py-3 rounded-lg text-sm flex items-center gap-2 ${message.type === 'success' ? 'bg-green-50 border border-green-200 text-green-700' : 'bg-accent/10 border border-accent/20 text-foreground'}`} role="status">
             {message.type === 'success' ? <CheckCircle size={16} /> : <AlertCircle size={16} />} {message.text}
           </div>
         )}

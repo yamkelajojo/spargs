@@ -12,7 +12,7 @@ interface ErrorStateProps {
 export default function ErrorState({ message, onRetry }: ErrorStateProps) {
   return (
     <div className="bg-accent/5 border border-accent/20 rounded-xl p-4 flex items-center gap-3" role="alert">
-      <AlertCircle size={16} className="text-accent shrink-0" />
+      <AlertCircle size={16} className="text-foreground shrink-0" />
       <span className="text-sm text-gray-700 flex-1">{message || 'Something went wrong loading this data.'}</span>
       {onRetry && (
         <button

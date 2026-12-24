@@ -180,7 +180,7 @@ export function getResolvedApiBaseUrlSync(): string | null {
   return resolvedApiBaseUrl;
 }
 
-const TOKEN_KEY = 'cannacollective.auth.token';
+const TOKEN_KEY = 'spargs.auth.token';
 
 // expo-secure-store has no web implementation, so the auth token falls back
 // to AsyncStorage (storage) on web.

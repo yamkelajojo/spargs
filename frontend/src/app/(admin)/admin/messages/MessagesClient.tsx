@@ -159,7 +159,7 @@ export default function MessagesClient() {
           </div>
         ) : error ? (
           <div className="bg-accent/5 border border-accent/20 rounded-xl p-4 flex items-center gap-3">
-            <AlertCircle size={18} className="text-accent shrink-0" />
+            <AlertCircle size={18} className="text-foreground shrink-0" />
             <p className="text-sm text-gray-600">{(error as Error).message}</p>
             <button onClick={() => refetch()} className="ml-auto text-primary text-sm font-medium hover:underline flex items-center gap-1">
               <RefreshCw size={13} /> Retry
@@ -222,7 +222,7 @@ export default function MessagesClient() {
                           className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
                         />
                         {replyError && (
-                          <p className="mt-2 text-xs text-accent flex items-center gap-1.5">
+                          <p className="mt-2 text-xs text-foreground flex items-center gap-1.5">
                             <AlertCircle size={12} /> {replyError}
                           </p>
                         )}

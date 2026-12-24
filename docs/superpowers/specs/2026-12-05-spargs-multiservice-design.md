@@ -56,7 +56,7 @@ The platform must launch focused on **Kokstad** while being architected from day
 ## 6. Constraints
 
 - **Stack is fixed by the source repo:** Laravel API (`backend`), Next.js App Router (`frontend`), Expo SDK 58 (`mobile`), SQLite by default, Sanctum auth, root Node scripts.
-- **Geography:** Kokstad, KZN (approx. −30.34, 29.78). The current offline tile pack is Durban; a Kokstad pack and routing graph must be produced. Group stores outside the pack use the online path.
+- **Geography:** Kokstad, KZN (approx. −30.5472, 29.4244). The current offline tile pack is Durban; a Kokstad pack and routing graph must be produced. Group stores outside the pack use the online path.
 - **Brand palette:** Spargs navy `#00468B`, midnight `#002B5C`, sunrise orange `#F37021`, highlight `#FF8538`, with the paper/powder/mist neutrals from `brandTokens`. This replaces the Canna charcoal/yellow system entirely.
 - **Typography:** **Inter** is the UI stack on web and native. The logo wordmark stays the logo asset as drawn in the brand library until a final mark is supplied; it is not set in Inter.
 - **Trademark:** "Spargs" and any SPAR association are assumed to be used with the owner's authority.

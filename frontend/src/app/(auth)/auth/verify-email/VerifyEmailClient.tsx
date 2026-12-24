@@ -73,7 +73,7 @@ export default function VerifyEmailClient() {
         )}
         {state === 'invalid' && (
           <>
-            <XCircle size={56} className="mx-auto text-accent mb-6" />
+            <XCircle size={56} className="mx-auto text-foreground mb-6" />
             <h1 className="font-display text-3xl font-bold mb-2">Link not valid</h1>
             <p className="text-gray-500 mb-8">{message}</p>
             <Link href="/auth/login" className="text-primary font-medium hover:underline">

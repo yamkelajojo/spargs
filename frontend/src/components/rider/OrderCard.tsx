@@ -30,7 +30,7 @@ export default function OrderCard({ order, badge, action, children }: OrderCardP
               <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
                 badge.variant === 'available' ? 'bg-primary/10 text-primary' :
                 order.status === 'delivered' ? 'bg-success/10 text-success' :
-                order.status === 'cancelled' ? 'bg-accent/10 text-accent' :
+                order.status === 'cancelled' ? 'bg-accent/10 text-foreground' :
                 order.status === 'pending' ? 'bg-warning/10 text-amber-700' :
                 'bg-primary/10 text-primary'
               }`}>

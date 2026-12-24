@@ -49,7 +49,7 @@ export default function ErrorNotice({
       role="alert"
       className={`${compact ? 'px-4 py-3' : 'p-6'} bg-accent/5 border border-accent/20 rounded-2xl flex items-start gap-3`}
     >
-      <AlertCircle size={compact ? 16 : 20} aria-hidden="true" className="text-accent shrink-0 mt-0.5" />
+      <AlertCircle size={compact ? 16 : 20} aria-hidden="true" className="text-foreground shrink-0 mt-0.5" />
       <div className="flex-1 min-w-0">
         <p className={`font-medium text-gray-800 ${compact ? 'text-sm' : 'text-[15px]'}`}>{heading}</p>
         <p className="text-sm text-gray-500 mt-0.5">{detail}</p>

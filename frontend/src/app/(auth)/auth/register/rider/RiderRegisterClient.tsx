@@ -77,7 +77,7 @@ export default function RiderRegisterClient() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="bg-accent/10 border border-accent/30 text-accent text-sm rounded-lg px-4 py-3">
+              <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="bg-accent/10 border border-accent/30 text-foreground text-sm rounded-lg px-4 py-3">
                 {error}
               </motion.div>
             )}
@@ -92,7 +92,7 @@ export default function RiderRegisterClient() {
                     <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                     <input id="rr-name" type="text" required value={name} onChange={e => setName(e.target.value)} className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none" placeholder="Jane Rider" />
                   </div>
-                  {errors.name?.map((msg, i) => <p key={i} className="text-xs text-accent mt-1">{msg}</p>)}
+                  {errors.name?.map((msg, i) => <p key={i} className="text-xs text-foreground mt-1">{msg}</p>)}
                 </div>
 
                 <div>
@@ -101,7 +101,7 @@ export default function RiderRegisterClient() {
                     <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                     <input id="rr-email" type="email" required value={email} onChange={e => setEmail(e.target.value)} className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none" placeholder="rider@example.com" />
                   </div>
-                  {errors.email?.map((msg, i) => <p key={i} className="text-xs text-accent mt-1">{msg}</p>)}
+                  {errors.email?.map((msg, i) => <p key={i} className="text-xs text-foreground mt-1">{msg}</p>)}
                 </div>
 
                 <div>
@@ -122,7 +122,7 @@ export default function RiderRegisterClient() {
                     autoComplete="new-password"
                     showIcon
                   />
-                  {errors.password?.map((msg, i) => <p key={i} className="text-xs text-accent mt-1">{msg}</p>)}
+                  {errors.password?.map((msg, i) => <p key={i} className="text-xs text-foreground mt-1">{msg}</p>)}
                 </div>
 
                 <div>

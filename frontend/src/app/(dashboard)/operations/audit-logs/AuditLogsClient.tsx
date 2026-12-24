@@ -155,7 +155,7 @@ export default function AuditLogsClient() {
             variants={fadeUp}
             className="mb-6 bg-accent/5 border border-accent/20 rounded-xl p-4 flex items-center gap-2"
           >
-            <AlertCircle size={16} className="text-accent" />
+            <AlertCircle size={16} className="text-foreground" />
             <span className="text-sm">{(error as Error).message}</span>
             <button
               onClick={() => refetch()}
