@@ -44,6 +44,27 @@ class ProductController extends Controller
     // Spargs Multi-Service: Store-specific stock/price override management
     public function updateStoreProduct(Request $request, int $productId, int $storeId): JsonResponse
     {
+        $product = Product::findOrFail($productId);
+        $storeProduct = $product->storeProducts()->firstOrCreate(
+            ['store_id' => $storeId],
+            ['stock_quantity' => 0, 'reserved_quantity' => 0, 'is_available' => true]
+        );
+
+        $validated = $request->validate([
+            'price_override' => 'nullable|numeric|min:0',
+            'stock_quantity' => 'required|integer|min:0',
+            'reserved_quantity' => 'required|integer|min:0',
+            'is_available' => 'required|boolean',
+            'product_variant_id' => 'nullable|integer',
+        ]);
+
+        $storeProduct->update($validated);
+
+        return response()->json($storeProduct);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
         $validated = $request->validate([
             'category_id' => 'required|exists:categories,id',
             'department' => 'sometimes|string|in:grocery,nxiba,sella',
@@ -56,7 +77,7 @@ class ProductController extends Controller
             'unit' => 'required|string|max:50',
             'price' => 'required|numeric|min:0',
             // A sale price above the regular price would raise what
-            // customers pay — reject at the boundary (PricingService also
+            // customers pay - reject at the boundary (PricingService also
             // clamps defensively).
             'sale_price' => 'nullable|numeric|min:0|lte:price',
             'tags' => 'nullable|array',
@@ -121,9 +142,33 @@ class ProductController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $storeProduct->update($validated);
+        $product->update($validated);
 
-        return response()->json($storeProduct);
+        return response()->json(['data' => $product]);
+    }
+
+    public function destroy(int $id): JsonResponse
+    {
+        $product = Product::findOrFail($id);
+
+        // order_items.product_id cascades on delete - destroying a product
+        // with purchase history would silently erase financial records (line
+        // items, revenue). Deactivate instead; deletion is only allowed for
+        // products never ordered.
+        $ordered = \App\Models\OrderItem::where('product_id', $id)->exists();
+        if ($ordered) {
+            $product->update(['is_active' => false]);
+
+            return response()->json([
+                'message' => 'Product has order history and cannot be deleted - it was deactivated instead.',
+                'reason' => 'has_order_history',
+                'data' => $product->fresh(),
+            ], 409);
+        }
+
+        $product->delete();
+
+        return response()->json(['message' => 'Deleted']);
     }
 
     // Spargs Multi-Service: Fuel price management (Spec §8.2/9.2)

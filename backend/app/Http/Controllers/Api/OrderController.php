@@ -49,12 +49,24 @@ class OrderController extends Controller
             : 50;
 
         $paginator = $request->user()->orders()
-            ->with(['items', 'store', 'rider.user'])
+            ->with(['items.product', 'store', 'rider.user'])
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
             ->orderBy('created_at', $request->query('sort') === 'oldest' ? 'asc' : 'desc')
             ->paginate($perPage);
 
-        $paginator->getCollection()->each(fn (Order $order) => $this->appendCanCancel($order));
+        $paginator->getCollection()->each(function (Order $order) {
+            $this->appendCanCancel($order);
+            // Old items only snapshotted name/price: fall back to the live
+            // product image so order lists can always show a picture.
+            $order->setRelation('items', $order->items->each(function ($item) {
+                $snapshot = $item->product_snapshot ?? [];
+                if (empty($snapshot['image']) && $item->product !== null) {
+                    $snapshot['image'] = $item->product->image;
+                    $item->setAttribute('product_snapshot', $snapshot);
+                }
+                return $item;
+            }));
+        });
 
         // Preserve wrapper shape for frontend/mobile; add pagination meta
         if ($request->has('per_page') || $request->has('page')) {

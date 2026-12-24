@@ -9,6 +9,7 @@ import CategoryGrid from '@/components/CategoryGrid'
 import type { Product } from '@/types'
 import { useAllProducts, useCategories } from '@/lib/query'
 import { spargsAisles } from '@/lib/category-images'
+import { api } from '@/lib/api'
 
 export const FILTER_GROUPS = [
   { label: 'All', slugs: null as string[] | null },
@@ -85,6 +86,17 @@ export default function ProductsClient() {
     !product.tags?.includes('members-only') &&
     !product.cannabinoid_profile,
   )
+
+  // Report each settled search once (query + how many products it found).
+  // Zero-result terms are the catalogue-gap signal on the analytics page.
+  const lastTrackedSearch = useRef('')
+  useEffect(() => {
+    if (!debouncedSearch || productsLoading || productsError) return
+    const key = `${debouncedSearch}:${products.length}`
+    if (lastTrackedSearch.current === key) return
+    lastTrackedSearch.current = key
+    void api.trackSearch({ query: debouncedSearch, results_count: products.length }).catch(() => {})
+  }, [debouncedSearch, productsLoading, productsError, products.length])
 
   // Live validation: if admin creates a category (e.g. pet-supplies → home-garden)
   // the static FILTER_GROUPS would still send the old slug and "Home" would look
@@ -166,7 +178,7 @@ export default function ProductsClient() {
                     <button
                       onClick={() => setActiveCategorySlug(null)}
                       aria-current="true"
-                      className="relative flex w-full items-center px-3 py-2 text-[15px] font-semibold text-primary transition-colors duration-300"
+                      className="relative flex w-full items-center px-3 py-2 text-[15px] font-bold text-primary transition-colors duration-300"
                     >
                       <span aria-hidden="true" className="relative mr-1.5 flex h-3 w-2.5 shrink-0 items-center"><span className="h-[2px] w-full rounded-full bg-current opacity-70" /></span>
                       {selectedCategory.name}
@@ -182,8 +194,8 @@ export default function ProductsClient() {
                         aria-current={isActive ? 'true' : undefined}
                         className={`relative flex w-full items-center px-3 py-2 text-[15px] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/40 ${
                           isActive
-                            ? 'font-semibold text-primary'
-                            : 'font-extralight text-gray-500 hover:text-gray-900'
+                            ? 'font-bold text-primary'
+                            : 'font-light text-gray-500 hover:text-gray-900'
                         }`}
                       >
                         {/* Atmospheric glow — a blurred ellipse that extends

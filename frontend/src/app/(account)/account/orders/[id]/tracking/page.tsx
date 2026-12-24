@@ -1,8 +1,10 @@
-import TrackingClient from './TrackingClient'
+import { redirect } from 'next/navigation'
 
-export const metadata = { title: 'Order Tracking — Spargs' }
-
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+/**
+ * Tracking was merged into the order page (one page for the whole order),
+ * so the old route forwards there instead of showing a duplicate screen.
+ */
+export default async function TrackingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  return <TrackingClient id={id} />
+  redirect(`/account/orders/${id}`)
 }

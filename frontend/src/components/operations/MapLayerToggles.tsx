@@ -18,7 +18,18 @@ const LAYERS: LayerToggle[] = [
 
 export interface MapLayerData {
   traffic: Array<{ lat: number; lng: number; count: number }>
-  routes: Array<{ rider_id: number; lat: number; lng: number }>
+  /**
+   * One path per active delivery. `points` follow the road network (routed),
+   * or the rider's recorded GPS trail when no router geometry was available -
+   * never a straight line between two arbitrary points.
+   */
+  routes: Array<{
+    rider_id: number
+    order_id: number
+    rider?: { lat: number; lng: number }
+    points: Array<[number, number]>
+    source: string
+  }>
   demand: Array<{ lat: number; lng: number; count: number }>
 }
 
@@ -109,7 +120,7 @@ export default function MapLayerToggles({ map, data, onToggle }: MapLayerToggles
   }, [map, data])
 
   return (
-    <div className="absolute top-3 left-3 z-20 flex flex-col gap-1">
+    <div className="absolute top-3 right-3 z-20 flex flex-col gap-1">
       {LAYERS.map(layer => {
         const isActive = active.has(layer.id)
         const Icon = layer.icon
@@ -142,56 +153,77 @@ async function buildLayer(layerId: string, data: MapLayerData): Promise<any> {
   const layer = L.layerGroup()
 
   const valid = (lat: number, lng: number) => Number.isFinite(lat) && Number.isFinite(lng)
-  const ratio = (value: number, max: number) => Math.max(0, Math.min(1, max > 0 ? value / max : 0))
 
   switch (layerId) {
-    case 'traffic': {
+    case 'traffic':
       if (data.traffic.length === 0) return null
-      const maxCount = Math.max(1, ...data.traffic.map(p => p.count))
-      data.traffic.forEach(({ lat, lng, count }) => {
-        if (!valid(lat, lng)) return
-        const share = ratio(count, maxCount)
-        L.circle([lat, lng], {
-          radius: 300 + share * 1700,
-          color: '#F59E0B',
-          fillColor: '#F59E0B',
-          fillOpacity: 0.08 + share * 0.12,
-          weight: 1,
-        }).addTo(layer)
-      })
+      addHeat(L, layer, data.traffic, (share) =>
+        share > 0.6 ? '#DC2626' : share > 0.3 ? '#F59E0B' : '#FCD34D'
+      )
       return layer
-    }
     case 'routes': {
       if (data.routes.length === 0) return null
-      data.routes.forEach(({ lat, lng }) => {
-        if (!valid(lat, lng)) return
-        L.circleMarker([lat, lng], {
-          radius: 6,
-          color: '#3B82F6',
-          fillColor: '#3B82F6',
-          fillOpacity: 0.9,
-          weight: 2,
-        }).addTo(layer)
+      data.routes.forEach((route) => {
+        const latlngs = route.points.filter(([lat, lng]) => valid(lat, lng))
+        // A path needs at least two points; a single ping is not a route.
+        if (latlngs.length >= 2) {
+          L.polyline(latlngs, {
+            color: '#2563EB',
+            weight: 4,
+            opacity: 0.75,
+            lineCap: 'round',
+            // Dashed = recorded trail, solid = road-routed to the customer.
+            dashArray: route.source === 'trail' ? '6 8' : undefined,
+          }).addTo(layer)
+        }
+        if (route.rider && valid(route.rider.lat, route.rider.lng)) {
+          L.circleMarker([route.rider.lat, route.rider.lng], {
+            radius: 5,
+            color: '#2563EB',
+            fillColor: '#ffffff',
+            fillOpacity: 1,
+            weight: 2,
+          }).addTo(layer)
+        }
       })
       return layer
     }
-    case 'demand': {
+    case 'demand':
       if (data.demand.length === 0) return null
-      const maxDemand = Math.max(1, ...data.demand.map(p => p.count))
-      data.demand.forEach(({ lat, lng, count }) => {
-        if (!valid(lat, lng)) return
-        const share = ratio(count, maxDemand)
-        L.circleMarker([lat, lng], {
-          radius: 15 + share * 35,
-          color: '#10B981',
-          fillColor: '#10B981',
-          fillOpacity: share * 0.35,
-          weight: 0,
-        }).addTo(layer)
-      })
+      addHeat(L, layer, data.demand, (share) =>
+        share > 0.66 ? '#DC2626' : share > 0.33 ? '#F59E0B' : '#10B981'
+      )
       return layer
-    }
     default:
       return null
   }
+}
+
+/**
+ * Approximate a density heat without a plugin: each cell is drawn as stacked,
+ * low-opacity circles whose radius grows with its share of the maximum count,
+ * so overlapping cells accumulate into a gradient. `palette` maps 0..1 to a
+ * colour.
+ */
+function addHeat(
+  L: any,
+  layer: any,
+  points: Array<{ lat: number; lng: number; count: number }>,
+  palette: (share: number) => string,
+): void {
+  const max = Math.max(1, ...points.map((p) => p.count))
+  const RINGS = 3
+  points.forEach(({ lat, lng, count }) => {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return
+    const share = Math.max(0, Math.min(1, count / max))
+    const color = palette(share)
+    for (let ring = RINGS; ring >= 1; ring--) {
+      L.circle([lat, lng], {
+        radius: (180 + share * 1600) * (ring / RINGS),
+        stroke: false,
+        fillColor: color,
+        fillOpacity: 0.09,
+      }).addTo(layer)
+    }
+  })
 }

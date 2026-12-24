@@ -111,7 +111,7 @@ export function ProductCarousel({ title, products, href, queryResult }: ProductC
         >
           {products.map((product, idx) => (
             <SwiperSlide key={product.id}>
-              <ProductCard product={product} compact index={idx} />
+              <ProductCard product={product} index={idx} />
             </SwiperSlide>
           ))}
         </Swiper>

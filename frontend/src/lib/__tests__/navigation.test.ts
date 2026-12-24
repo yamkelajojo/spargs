@@ -3,7 +3,7 @@ import { departmentForPath, isNavLinkActive, navLinks } from "@/lib/navigation";
 
 describe("navLinks", () => {
   it("keeps the public header tabs in the requested order", () => {
-    expect(navLinks.map((link) => link.label)).toEqual(["Home", "Product", "Sella", "Nxiba", "Special", "Contact"]);
+    expect(navLinks.map((link) => link.label)).toEqual(["Home", "Products", "Sella", "Nxiba", "Special", "Fuel", "Contact"]);
   });
 });
 

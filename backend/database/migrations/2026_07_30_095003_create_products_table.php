@@ -16,7 +16,8 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->string('image', 255)->nullable();
             $table->json('images')->nullable();
-            $table->string('unit', 50);
+            // Retail default: most catalogue lines are sold per item.
+            $table->string('unit', 50)->default('each');
             $table->decimal('price', 10, 2);
             $table->decimal('sale_price', 10, 2)->nullable();
             $table->json('tags')->nullable();

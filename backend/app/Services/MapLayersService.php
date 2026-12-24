@@ -6,9 +6,20 @@ use App\Models\Order;
 use App\Models\RiderLocation;
 use App\Models\Store;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 class MapLayersService
 {
+    /** How many GPS pings make up a rider trail. */
+    private const TRAIL_POINTS = 40;
+
+    /** Road geometry is reused this long: the rider has to move before it changes. */
+    private const ROUTE_CACHE_SECONDS = 120;
+
+    public function __construct(
+        private RoutingService $routing,
+    ) {}
+
     /**
      * Get all map layer data for a store.
      *
@@ -41,32 +52,140 @@ class MapLayersService
     }
 
     /**
-     * Routes: active delivery rider locations.
+     * Routes: one path per active delivery, following the road network.
+     *
+     * The path is the road route from the rider's latest ping to the order's
+     * delivery address (same Valhalla/OSRM routing the mobile app uses),
+     * cached briefly so the 15s poll does not hammer the router. When the
+     * router returns no geometry the rider's recorded GPS trail is used
+     * instead - it is still a path along the roads they actually drove, never
+     * a straight line between two points.
      */
     private function getActiveRoutes(Store $store): array
     {
-        $activeRiderIds = Order::where('store_id', $store->id)
+        $activeOrders = Order::where('store_id', $store->id)
             ->where('status', 'out_for_delivery')
             ->whereNotNull('rider_id')
-            ->pluck('rider_id')
-            ->unique();
+            ->whereNotNull('delivery_latitude')
+            ->whereNotNull('delivery_longitude')
+            ->get(['id', 'rider_id', 'delivery_latitude', 'delivery_longitude']);
 
-        if ($activeRiderIds->isEmpty()) {
+        if ($activeOrders->isEmpty()) {
             return [];
         }
 
-        return RiderLocation::whereIn('rider_id', $activeRiderIds)
-            ->select('rider_id', 'latitude', 'longitude', 'recorded_at')
-            ->orderBy('recorded_at', 'desc')
-            ->get()
-            ->unique('rider_id')
-            ->map(fn ($loc) => [
-                'rider_id' => $loc->rider_id,
-                'lat' => (float) $loc->latitude,
-                'lng' => (float) $loc->longitude,
-            ])
+        // Road lookups are the expensive part of this poll: cap the misses a
+        // single request may compute (the rest fall back to the GPS trail this
+        // time and get routed on a later poll).
+        $routeBudget = 4;
+
+        return $activeOrders
+            ->map(function (Order $order) use (&$routeBudget) {
+                $loc = RiderLocation::where('rider_id', $order->rider_id)
+                    ->orderByDesc('recorded_at')
+                    ->first(['latitude', 'longitude']);
+
+                if (! $loc) {
+                    return null;
+                }
+
+                $destLat = (float) $order->delivery_latitude;
+                $destLng = (float) $order->delivery_longitude;
+
+                $routeKey = sprintf('ops:route:%d:%d:%.3f:%.3f', $order->rider_id, $order->id, (float) $loc->latitude, (float) $loc->longitude);
+                $road = Cache::get($routeKey);
+
+                if ($road === null && $routeBudget > 0) {
+                    $routeBudget--;
+                    $road = Cache::remember(
+                        $routeKey,
+                        self::ROUTE_CACHE_SECONDS,
+                        function () use ($loc, $destLat, $destLng) {
+                            $result = $this->routing->calculateRoute(
+                                (float) $loc->latitude,
+                                (float) $loc->longitude,
+                                $destLat,
+                                $destLng,
+                            );
+
+                            if (! $result->geometry) {
+                                return null;
+                            }
+
+                            return [
+                                'points' => $this->decodePolyline($result->geometry, $result->geometryPrecision),
+                                'source' => $result->source,
+                            ];
+                        }
+                    );
+                }
+
+                if ($road === null) {
+                    $trail = RiderLocation::where('rider_id', $order->rider_id)
+                        ->orderByDesc('recorded_at')
+                        ->limit(self::TRAIL_POINTS)
+                        ->get(['latitude', 'longitude'])
+                        ->reverse()
+                        ->map(fn ($ping) => [(float) $ping->latitude, (float) $ping->longitude])
+                        ->values()
+                        ->all();
+
+                    if (count($trail) < 2) {
+                        return null;
+                    }
+
+                    $road = ['points' => $trail, 'source' => 'trail'];
+                }
+
+                return [
+                    'rider_id' => (int) $order->rider_id,
+                    'order_id' => (int) $order->id,
+                    'rider' => ['lat' => (float) $loc->latitude, 'lng' => (float) $loc->longitude],
+                    'points' => $road['points'],
+                    'source' => $road['source'],
+                ];
+            })
+            ->filter()
             ->values()
             ->toArray();
+    }
+
+    /**
+     * Decode an encoded polyline (Google algorithm) into [lat, lng] pairs.
+     * OSRM shapes use precision 5, Valhalla shapes precision 6.
+     */
+    private function decodePolyline(string $encoded, int $precision = 5): array
+    {
+        $points = [];
+        $index = 0;
+        $lat = 0;
+        $lng = 0;
+        $factor = 10 ** $precision;
+        $length = strlen($encoded);
+
+        while ($index < $length) {
+            $shift = 0;
+            $result = 0;
+            do {
+                $byte = ord($encoded[$index++]) - 63;
+                $result |= ($byte & 0x1f) << $shift;
+                $shift += 5;
+            } while ($byte >= 0x20);
+            $lat += ($result & 1) ? ~($result >> 1) : ($result >> 1);
+
+            $shift = 0;
+            $result = 0;
+            do {
+                $byte = ord($encoded[$index++]) - 63;
+                $result |= ($byte & 0x1f) << $shift;
+                $shift += 5;
+            } while ($byte >= 0x20);
+            $lng += ($result & 1) ? ~($result >> 1) : ($result >> 1);
+
+            $points[] = [round($lat / $factor, 6), round($lng / $factor, 6)];
+        }
+
+        return $points;
     }
 
     /**

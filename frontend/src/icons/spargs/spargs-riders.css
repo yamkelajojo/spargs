@@ -1,0 +1,92 @@
+/**
+ * Spargs Riders: tokens, states and motion.
+ * Load once, after frontend/src/app/brand.css. Every colour aliases a property that
+ * file already generates; the hex values are fallbacks for use outside the web app.
+ */
+
+:root,
+[data-theme="light"] {
+  --rider-tint: var(--color-pale-blue, #DDEAF6);
+  --rider-disc: var(--color-pale-blue, #DDEAF6);
+  --rider-ink-muted: #64748B;
+}
+.dark,
+[data-theme="dark"] {
+  --rider-tint: #1E3A5F;
+  --rider-disc: #16324F;
+  --rider-ink-muted: var(--color-disabled, #94A3B8);
+}
+
+/* Panels filled with Spargs blue. Set the text colour to white and the rest follows. */
+[data-surface="brand"] {
+  --rider-tint: rgb(255 255 255 / .2);
+  --rider-disc: rgb(255 255 255 / .16);
+  --rider-ink-muted: var(--color-mist, #A8C5DF);
+}
+
+/* Ink is always currentColor. Treatment decides what the load does. */
+.spargs-rider {
+  flex: none;
+  --rider-accent: currentColor;
+  --rider-accent-soft: currentColor;
+}
+.spargs-rider:is([data-treatment="accent"], [data-treatment="duotone"]) {
+  --rider-accent: var(--color-accent, #F37021);
+  --rider-accent-soft: var(--color-accent-highlight, #FF8538);
+}
+[data-surface="brand"] .spargs-rider:is([data-treatment="accent"], [data-treatment="duotone"]) {
+  --rider-accent: var(--color-accent-highlight, #FF8538);
+}
+.spargs-rider[data-treatment="solid"] {
+  --rider-accent: var(--color-accent-highlight, #FF8538);
+  --rider-accent-soft: var(--color-accent-highlight, #FF8538);
+  --rider-disc: var(--color-primary, #00468B);
+}
+
+/* Bars mean movement, so a rider who is off shift has none. */
+.spargs-rider:is([data-state="offline"], [data-state="suspended"]) {
+  color: var(--rider-ink-muted);
+  --rider-accent: currentColor;
+  --rider-accent-soft: currentColor;
+}
+.spargs-rider[data-state="offline"] .sp-bars { display: none; }
+
+/* ── motion: transform and opacity only ─────────────────────────────────── */
+
+/* Hover: the load slips back a hair. Put data-motion="hover" on the icon and .group on the row. */
+.spargs-rider[data-motion="hover"] :is(.sp-load, .sp-bars) path { transition: transform 180ms cubic-bezier(.2, .8, .3, 1); }
+.group:is(:hover, :focus-visible) .spargs-rider[data-motion="hover"] .sp-load path { transform: translateX(-3%); }
+.group:is(:hover, :focus-visible) .spargs-rider[data-motion="hover"] .sp-bars path { transform: translateX(-6%); }
+
+/* Arrive: once, when a row turns Available or a nav item becomes active. */
+.spargs-rider[data-motion="arrive"] { animation: sp-arrive 420ms cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes sp-arrive { from { transform: translateX(-22%); opacity: 0; } }
+
+/* @loader */
+.spargs-rider:is([data-motion="loading"], [data-motion="moving"]) :is(.sp-load path, .sp-bars path:last-child) {
+  animation: sp-shuttle 900ms ease-in-out infinite;
+}
+.spargs-rider:is([data-motion="loading"], [data-motion="moving"]) .sp-load path:nth-child(2) { animation-delay: -780ms; }
+.spargs-rider:is([data-motion="loading"], [data-motion="moving"]) .sp-bars path:last-child { animation-delay: -660ms; }
+.spargs-rider:is([data-motion="loading"], [data-motion="moving"]) .sp-bars path:not(:last-child) {
+  transform-box: fill-box; transform-origin: 100% 50%;
+  animation: sp-shed 900ms cubic-bezier(.3, 0, .6, 1) infinite;
+}
+.spargs-rider:is([data-motion="loading"], [data-motion="moving"]) .sp-bars path:nth-child(2):not(:last-child) { animation-delay: -450ms; }
+.spargs-rider[data-motion="loading"] .sp-wheels circle {
+  transform-box: fill-box; transform-origin: center;
+  stroke-dasharray: 8.6 3.4;
+  animation: sp-roll 800ms linear infinite;
+}
+@keyframes sp-shuttle { 50% { transform: translateX(-4.5%); } }
+@keyframes sp-shed {
+  0% { transform: scaleX(.2); opacity: 0; }
+  45% { transform: scaleX(1); opacity: 1; }
+  100% { transform: translateX(-70%) scaleX(.5); opacity: 0; }
+}
+@keyframes sp-roll { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .spargs-rider, .spargs-rider * { animation: none !important; transition: none !important; }
+  .spargs-rider[data-motion="loading"] .sp-wheels circle { stroke-dasharray: none; }
+}
+/* @end */

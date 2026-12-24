@@ -20,14 +20,18 @@ use Illuminate\Support\Str;
  */
 class NxibaProductSeeder extends Seeder
 {
-    /** Resolve the bundled illustration for each clothing style. */
+    /** Resolve the bundled product photo for each clothing style. */
     private function clothingImagePaths(array $groupSlugs): array
     {
+        $extensions = ['png', 'webp', 'jpg', 'jpeg', 'avif'];
         $paths = [];
         foreach ($groupSlugs as $slug) {
-            $path = "products/nxiba/{$slug}.png";
-            if (is_file(public_path($path))) {
-                $paths[$slug] = $path;
+            foreach ($extensions as $extension) {
+                $path = "products/nxiba/{$slug}.{$extension}";
+                if (is_file(public_path($path))) {
+                    $paths[$slug] = $path;
+                    break;
+                }
             }
         }
 
@@ -51,10 +55,10 @@ class NxibaProductSeeder extends Seeder
             ],
             [
                 'group' => 'nxiba-daily-chino',
-                'name' => 'Nxiba Daily Chino',
+                'name' => 'Nxiba Everyday Joggers',
                 'category' => 'nxiba-bottoms',
                 'price' => 449.99,
-                'description' => 'Everyday stretch chino with a clean, tapered leg.',
+                'description' => 'Everyday joggers with a soft brushed-back interior and cuffed hem.',
                 'variants' => ['Stone / 30', 'Stone / 32', 'Stone / 34', 'Navy / 32'],
             ],
             [
@@ -66,12 +70,84 @@ class NxibaProductSeeder extends Seeder
                 'variants' => ['White / 7', 'White / 8', 'White / 9', 'Black / 8', 'Black / 9'],
             ],
             [
-                'group' => 'nxiba-canvas-cap',
-                'name' => 'Nxiba Canvas Cap',
+                'group' => 'nxiba-classic-hoodie',
+                'name' => 'Nxiba Classic Hoodie',
+                'category' => 'nxiba-tops',
+                'price' => 599.99,
+                'description' => 'Heavyweight brushed-back hoodie with a kangaroo pocket.',
+                'variants' => ['Navy / S', 'Navy / M', 'Navy / L', 'Grey / M', 'Grey / L'],
+            ],
+            [
+                'group' => 'nxiba-pique-polo',
+                'name' => 'Nxiba Pique Polo',
+                'category' => 'nxiba-tops',
+                'price' => 329.99,
+                'description' => 'Breathable cotton pique polo with a short placket.',
+                'variants' => ['White / M', 'White / L', 'Navy / M'],
+            ],
+            [
+                'group' => 'nxiba-linen-shirt',
+                'name' => 'Nxiba Linen Shirt',
+                'category' => 'nxiba-tops',
+                'price' => 399.99,
+                'description' => 'Relaxed linen shirt for warm Eastern Cape days.',
+                'variants' => ['Sand / M', 'Sand / L', 'White / M'],
+            ],
+            [
+                'group' => 'nxiba-varsity-jacket',
+                'name' => 'Nxiba Puffer Jacket',
+                'category' => 'nxiba-tops',
+                'price' => 899.99,
+                'description' => 'Lightweight puffer jacket with a warm fill and zip front.',
+                'variants' => ['Navy / M', 'Navy / L'],
+            ],
+            [
+                'group' => 'nxiba-cargo-shorts',
+                'name' => 'Nxiba Cargo Shorts',
+                'category' => 'nxiba-bottoms',
+                'price' => 379.99,
+                'description' => 'Everyday cargo shorts with deep side pockets.',
+                'variants' => ['Khaki / 30', 'Khaki / 32', 'Khaki / 34'],
+            ],
+            [
+                'group' => 'nxiba-track-pants',
+                'name' => 'Nxiba Training Leggings',
+                'category' => 'nxiba-bottoms',
+                'price' => 429.99,
+                'description' => 'Stretch training leggings with a wide waistband.',
+                'variants' => ['Navy / S', 'Navy / M', 'Navy / L'],
+            ],
+            [
+                'group' => 'nxiba-trail-runner',
+                'name' => 'Nxiba Trail Runner',
+                'category' => 'nxiba-footwear',
+                'price' => 849.99,
+                'description' => 'Cushioned trail runner with a grippy outsole.',
+                'variants' => ['Grey / 7', 'Grey / 8', 'Grey / 9', 'Black / 8'],
+            ],
+            [
+                'group' => 'nxiba-slip-on-sandal',
+                'name' => 'Nxiba Slip-On Sandal',
+                'category' => 'nxiba-footwear',
+                'price' => 249.99,
+                'description' => 'Quick slip-on sandal for the house and the braai.',
+                'variants' => ['Black / 7', 'Black / 8', 'Black / 9'],
+            ],
+            [
+                'group' => 'nxiba-knit-beanie',
+                'name' => 'Nxiba Knit Beanie',
                 'category' => 'nxiba-accessories',
-                'price' => 179.99,
-                'description' => 'Adjustable canvas cap with an embroidered S.',
+                'price' => 129.99,
+                'description' => 'Ribbed knit beanie with a folded cuff.',
                 'variants' => ['One size / Navy', 'One size / Orange'],
+            ],
+            [
+                'group' => 'nxiba-canvas-tote',
+                'name' => 'Nxiba Everyday Tote',
+                'category' => 'nxiba-accessories',
+                'price' => 199.99,
+                'description' => 'Roomy everyday tote for market days.',
+                'variants' => ['One size / Natural'],
             ],
         ];
 

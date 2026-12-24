@@ -7,11 +7,13 @@ use Illuminate\Foundation\Http\FormRequest;
 class PlaceOrderRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Only customer accounts shop. Staff accounts (owner, manager, logistics
+     * officer, developer) operate the platform and must never place customer
+     * orders, whatever client they sign in from.
      */
     public function authorize(): bool
     {
-        return true;
+        return ! ($this->user()?->hasAnyRole('store_owner', 'store_manager', 'logistics_officer', 'developer') ?? false);
     }
 
     /**
@@ -22,27 +24,26 @@ class PlaceOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'store_id' => 'required|exists:stores,id',
-            'service' => 'required|string|in:grocery,express,nxiba,fuel,homeware',
-            'service_group' => 'required|string|in:main,nxiba',
+            // Pickup is collected from a chosen store; delivery resolves
+            // the fulfilment store from the coordinates instead.
+            'store_id' => 'required_if:fulfilment_method,pickup|nullable|integer|exists:stores,id',
+            'service' => 'nullable|string|in:grocery,express,nxiba,fuel,homeware',
+            // Optional: orders.service_group defaults to 'main' and no
+            // client is required to send it.
+            'service_group' => 'sometimes|string|in:main,nxiba',
             'pickup_point' => 'nullable|string|in:store_counter,express_counter,fuel_pump',
-            'fulfilment_method' => 'required|string|in:delivery,pickup',
-            'payment_method' => 'required|string|in:card,cash_on_delivery',
-            'items' => 'required|array',
+            'fulfilment_method' => 'nullable|string|in:delivery,pickup',
+            'payment_method' => 'nullable|string|in:card,cash_on_delivery',
+            'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
             'items.*.quantity' => 'required|integer|min:1|max:8',
-            'fulfilment_method' => 'nullable|in:delivery,pickup',
-            'service' => 'nullable|in:grocery,nxiba',
-            'pickup_point' => 'nullable|in:store_counter',
             // Delivery needs a destination for dispatch; pickup needs the
             // store the customer will collect from. The coordinates back the
             // address (checkout resolves the fulfilment store from them).
-            'store_id' => 'required_if:fulfilment_method,pickup|nullable|integer|exists:stores,id',
             'delivery_address' => 'required_unless:fulfilment_method,pickup|string|max:500',
             'delivery_latitude' => 'required_unless:fulfilment_method,pickup|numeric|between:-90,90',
             'delivery_longitude' => 'required_unless:fulfilment_method,pickup|numeric|between:-180,180',
             'delivery_notes' => 'nullable|string|max:1000',
-            'payment_method' => 'nullable|in:cash_on_delivery,card',
             // Checkout age confirmation for age-restricted lines (Sella
             // alcohol). Enforced again in OrderIntake against the real
             // products, never trusted from the client alone.

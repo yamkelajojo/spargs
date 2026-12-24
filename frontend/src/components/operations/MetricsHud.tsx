@@ -15,6 +15,8 @@ interface Metrics {
 interface MetricsHudProps {
   metrics: Metrics | null
   loading: boolean
+  /** The metrics request failed: say so instead of rendering five zeros. */
+  error?: boolean
 }
 
 const cards = [
@@ -25,7 +27,19 @@ const cards = [
   { key: 'delivered', label: 'Delivered Today', get: (m: Metrics) => m.delivered_today, sub: () => '', color: '#7C3AED' },
 ]
 
-export default function MetricsHud({ metrics, loading }: MetricsHudProps) {
+export default function MetricsHud({ metrics, loading, error = false }: MetricsHudProps) {
+  if (!loading && error) {
+    return (
+      <div className="rounded-xl px-4 py-3 bg-white/80 backdrop-blur-sm border border-gray-100 shadow-sm" role="status">
+        <div className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">Live metrics</div>
+        <p className="text-sm font-medium text-gray-500">Unavailable right now.</p>
+        <p className="text-[11px] text-gray-400 mt-0.5">
+          The operations API did not answer. The map and event feed may still work; retry shortly.
+        </p>
+      </div>
+    )
+  }
+
   return (
     <Stagger className="space-y-2" gap={0.03}>
       {cards.map(card => (

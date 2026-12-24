@@ -5,7 +5,7 @@ import Link from 'next/link'
 import ErrorNotice from '@/components/ErrorNotice'
 import { SpargsLoadingIndicator } from '@/components/brand/SpargsLoadingIndicator'
 import { motion } from 'motion/react'
-import { ArrowLeft, Loader2, MapPin, CreditCard, Star, AlertCircle, XCircle, CheckCircle, User, Package, Bike, Clock, Navigation } from '@/components/icons'
+import { ArrowLeft, Loader2, MapPin, CreditCard, Star, AlertCircle, XCircle, CheckCircle, User, Package, Bike, Clock } from '@/components/icons'
 import { useAuthStore } from '@/stores/auth-store'
 import { api, apiErrorReason } from '@/lib/api'
 import { useOrder } from '@/lib/query'
@@ -140,7 +140,7 @@ export default function OrderDetailClient({ id }: { id: string }) {
   if (error && !order) {
     return (
       <>
-        <main className="max-w-4xl mx-auto px-4 py-16">
+        <main className="max-w-4xl mx-auto px-4 py-6 sm:py-12">
           <ErrorNotice title="We couldn't load this order" error={error} />
           <Link href="/account/orders" className="mt-4 inline-flex items-center gap-1 text-sm text-primary hover:underline">
             <ArrowLeft size={14} /> Back to orders
@@ -166,12 +166,8 @@ export default function OrderDetailClient({ id }: { id: string }) {
 
   return (
     <>
-      <main className="max-w-4xl mx-auto px-4 py-16">
+      <main className="max-w-4xl mx-auto px-4 py-6 sm:py-12">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <Link href="/account/orders" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-primary mb-6 transition-colors">
-            <ArrowLeft size={14} /> Back to orders
-          </Link>
-
           {displayError && (
             <div className="bg-accent/10 border border-accent/30 text-accent text-sm rounded-lg px-4 py-3 mb-6">{displayError}</div>
           )}
@@ -184,10 +180,10 @@ export default function OrderDetailClient({ id }: { id: string }) {
           <div className="bg-white border border-gray-100 rounded-xl p-6 mb-6">
             <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
               <div>
-                <h1 className="font-display text-2xl font-bold">Order #{order.order_number}</h1>
+                <h1 className="font-display text-xl sm:text-2xl font-bold">Order #{order.order_number}</h1>
                 <p className="text-sm text-gray-400">{formatDateTime(order.created_at)}</p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <span className={`text-xs font-medium px-3 py-1.5 rounded-full ${statusCfg.bg} ${statusCfg.color} flex items-center gap-1.5`}>
                   <StatusIcon size={14} /> {statusCfg.label}
                 </span>
@@ -197,7 +193,7 @@ export default function OrderDetailClient({ id }: { id: string }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 text-sm">
               <div>
                 <span className="text-gray-400">Subtotal</span>
                 <p className="font-medium">{formatZar(order.subtotal)}</p>
@@ -206,11 +202,11 @@ export default function OrderDetailClient({ id }: { id: string }) {
                 <span className="text-gray-400">{isPickup ? 'Pickup' : 'Delivery Fee'}</span>
                 <p className="font-medium">{Number(order.delivery_fee) === 0 ? 'Free' : formatZar(order.delivery_fee)}</p>
               </div>
-              <div>
+              <div className="col-span-2 md:col-span-1">
                 <span className="text-gray-400">Total</span>
                 <p className="font-semibold text-lg">{formatZar(order.total)}</p>
               </div>
-              <div>
+              <div className="col-span-2 md:col-span-1">
                 <span className="text-gray-400">{isPickup ? 'Collect From' : 'Delivery Address'}</span>
                 {isPickup ? (
                   <p className="font-medium flex items-start gap-1.5">
@@ -275,15 +271,12 @@ export default function OrderDetailClient({ id }: { id: string }) {
             )}
           </div>
 
-          {/* Live tracking — mandatory for delivery orders, real-time rider location */}
-          {!isPickup && ['confirmed', 'preparing', 'out_for_delivery', 'retrying'].includes(order.status) && (
+          {/* Live tracking is part of the order page: the separate tracking
+              screen was merged into this one, so the map is the full-size
+              version and covers every delivery status (not just active ones). */}
+          {!isPickup && (
             <div className="mt-6 space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-sm font-semibold text-gray-500 uppercase tracking-wider">Live Tracking</h2>
-                <Link href={`/account/orders/${order.id}/tracking`} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-                  <Navigation size={12} /> Full tracking
-                </Link>
-              </div>
+              <h2 className="font-display text-sm font-semibold text-gray-500 uppercase tracking-wider">Live Tracking</h2>
               <OrderTrackingMap
                 orderId={order.id}
                 orderStatus={order.status}
@@ -294,8 +287,18 @@ export default function OrderDetailClient({ id }: { id: string }) {
                 deliveryLng={order.delivery_longitude != null ? Number(order.delivery_longitude) : undefined}
                 deliveryAddress={order.delivery_address}
                 riderName={order.rider?.user?.name || null}
-                height={380}
+                height={'clamp(280px, 45vh, 520px)'}
               />
+
+              <div className="bg-blue-50 border border-blue-100 rounded-xl p-4">
+                <h3 className="text-sm font-semibold text-blue-900 mb-1">How live tracking works</h3>
+                <ul className="text-xs text-blue-800 space-y-1 list-disc pl-4">
+                  <li>Rider location updates every 30 seconds while they have active deliveries.</li>
+                  <li>This map refreshes every 5 seconds for a near real-time position.</li>
+                  <li>If a rider&apos;s position goes quiet for 90s the marker turns amber (stale).</li>
+                  <li>The route line follows the road network when the routing service is available.</li>
+                </ul>
+              </div>
             </div>
           )}
 
@@ -311,12 +314,12 @@ export default function OrderDetailClient({ id }: { id: string }) {
               <h2 className="font-display text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Items</h2>
               <div className="space-y-3">
                 {order.items!.map(item => (
-                  <div key={item.id} className="flex items-center justify-between text-sm">
-                    <div className="flex items-center gap-2">
-                      <span className="text-gray-400 w-6 text-right">{item.quantity}x</span>
-                      <span>{item.product_snapshot?.name || `Product #${item.product_id}`}</span>
+                  <div key={item.id} className="flex items-start justify-between gap-3 text-sm">
+                    <div className="flex items-start gap-2 min-w-0">
+                      <span className="text-gray-400 w-6 shrink-0 text-right tabular-nums">{item.quantity}x</span>
+                      <span className="min-w-0 break-words">{item.product_snapshot?.name || `Product #${item.product_id}`}</span>
                     </div>
-                    <span className="font-medium">{formatZar(item.total_price)}</span>
+                    <span className="shrink-0 whitespace-nowrap font-medium tabular-nums">{formatZar(item.total_price)}</span>
                   </div>
                 ))}
               </div>

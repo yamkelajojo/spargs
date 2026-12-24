@@ -30,7 +30,8 @@ class TrackingService
         string $eventType,
         ?int $productId = null,
         ?string $searchQuery = null,
-        array $metadata = []
+        array $metadata = [],
+        ?int $resultCount = null,
     ): ?UserTrackingEvent {
         if (! in_array($eventType, self::VALID_EVENT_TYPES, true)) {
             Log::debug('[TrackingService] Invalid event_type', ['event_type' => $eventType]);
@@ -48,6 +49,9 @@ class TrackingService
                 'product_id' => $productId,
                 'search_query' => $sanitizedQuery,
                 'metadata' => $sanitizedMetadata,
+                // How many products a search found: 0 is the catalogue-gap
+                // signal the analytics groups on.
+                'result_count' => $resultCount,
             ]);
         } catch (\Exception $e) {
             Log::debug('[TrackingService] Silent failure', [

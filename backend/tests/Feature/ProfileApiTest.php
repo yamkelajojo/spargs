@@ -10,9 +10,10 @@ use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 /**
- * Profile self-service contract: only name/email/phone/avatar are editable,
- * changing the email resets verification (the user must re-verify the new
- * address), and the response is the bare user JSON (no envelope).
+ * Profile contract: a customer's identity (name/email/phone) is fixed at
+ * registration - attempts are 422 profile_locked. Staff accounts may still
+ * change their email, which resets verification (they must re-verify the new
+ * address). The response is the bare user JSON (no envelope).
  */
 class ProfileApiTest extends TestCase
 {
@@ -31,26 +32,27 @@ class ProfileApiTest extends TestCase
         ]);
     }
 
-    public function test_customer_can_update_name_and_phone(): void
+    public function test_customer_identity_is_locked_after_registration(): void
     {
         $this->actingAs($this->customer)
             ->putJson('/api/profile', ['name' => 'New Name', 'phone' => '+27 82 111 2222'])
-            ->assertStatus(200)
-            ->assertJsonPath('name', 'New Name');
+            ->assertStatus(422)
+            ->assertJsonPath('reason', 'profile_locked');
 
         $fresh = $this->customer->fresh();
-        $this->assertSame('New Name', $fresh->name);
+        $this->assertNotSame('New Name', $fresh->name);
+        $this->assertNotSame('+27 82 111 2222', $fresh->phone);
         $this->assertNotNull($fresh->email_verified_at);
     }
 
     public function test_changing_email_resets_verification(): void
     {
-        $this->actingAs($this->customer)
+        $this->actingAs($this->staff())
             ->putJson('/api/profile', ['email' => 'profile-new@example.com'])
             ->assertStatus(200)
             ->assertJsonPath('email', 'profile-new@example.com');
 
-        $fresh = $this->customer->fresh();
+        $fresh = $this->staff()->fresh();
         $this->assertNull($fresh->email_verified_at);
     }
 
@@ -76,11 +78,11 @@ class ProfileApiTest extends TestCase
     {
         Notification::fake();
 
-        $this->actingAs($this->customer)
+        $this->actingAs($this->staff())
             ->putJson('/api/profile', ['email' => 'profile-second@example.com'])
             ->assertStatus(200);
 
-        Notification::assertSentTo($this->customer->fresh(), VerifyEmail::class);
+        Notification::assertSentTo($this->staff()->fresh(), VerifyEmail::class);
     }
 
     public function test_unchanged_email_sends_no_verification_email(): void
@@ -88,11 +90,22 @@ class ProfileApiTest extends TestCase
         Notification::fake();
 
         $this->actingAs($this->customer)
-            ->putJson('/api/profile', ['name' => 'Same Email'])
+            ->putJson('/api/profile', ['email' => 'profile-original@example.com'])
             ->assertStatus(200);
 
         Notification::assertNothingSent();
     }
+
+    private function staff(): User
+    {
+        return $this->staff ??= User::factory()->create([
+            'role' => UserRole::StoreManager,
+            'email' => 'profile-staff@example.com',
+            'email_verified_at' => now(),
+        ]);
+    }
+
+    private ?User $staff = null;
 
     public function test_role_is_not_mass_assignable(): void
     {

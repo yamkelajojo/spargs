@@ -19,7 +19,8 @@ class RegisterRiderRequest extends FormRequest
             'password' => 'required|string|min:8|confirmed',
             'phone' => 'nullable|string|max:20',
             'store_id' => 'nullable|integer|exists:stores,id',
-            'vehicle_type' => 'nullable|string|in:motorbike,scooter,bicycle,bike,car',
+            'vehicle_type' => 'nullable|string|in:motorcycle,vehicle',
+            'license_plate' => 'nullable|string|max:20',
             'banking_details' => 'nullable|array',
             'banking_details.bank' => 'nullable|string|max:100',
             'banking_details.account_number' => 'nullable|string|max:50',
@@ -37,7 +38,7 @@ class RegisterRiderRequest extends FormRequest
             'password.required' => 'Password is required.',
             'password.min' => 'Password must be at least 8 characters.',
             'password.confirmed' => 'Password confirmation does not match.',
-            'vehicle_type.in' => 'Vehicle type must be one of: motorbike, scooter, bicycle, bike, car.',
+            'vehicle_type.in' => 'Vehicle type must be one of: motorcycle, vehicle.',
             'banking_details.array' => 'Banking details must be provided as an object.',
         ];
     }

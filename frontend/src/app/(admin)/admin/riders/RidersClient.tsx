@@ -1,10 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { motion } from 'motion/react'
+import { motion, AnimatePresence } from 'motion/react'
 import dynamic from 'next/dynamic'
 import {
-  Search, AlertCircle, Bike, Edit3, X, Save, Star, Package, MapPin,
+  Search, AlertCircle, Motorcycle, Car, Edit3, X, Save, Star, Package, MapPin,
   CheckCircle, ShieldX, ShieldCheck, Phone, Mail, Clock, History as HistoryIcon,
   ArrowLeft, ArrowRight,
 } from '@/components/icons'
@@ -16,8 +16,10 @@ import { useAuthStore } from '@/stores/auth-store'
 import { toast } from 'sonner'
 import { fadeUpTight as fadeUp, staggerTight as stagger } from '@/lib/motion/variants'
 import type { Rider } from '@/types'
+import { vehicleTypeLabel } from '@/lib/labels'
 import Select from '@/components/ui/select'
 import Tooltip from '@/components/ui/tooltip'
+import { RiderMoto } from '@/icons/spargs'
 
 const MapContainer = dynamic(() => import('@/components/MapContainer'), { ssr: false })
 
@@ -53,6 +55,17 @@ function StateBadge({ rider }: { rider: Rider }) {
   return <span className="text-[10px] px-2 py-0.5 rounded-full bg-green-100 text-green-700">Approved</span>
 }
 
+/** Collapse legacy free-text values into the canonical motorcycle | vehicle. */
+function isVehicleType(value?: string | null): 'motorcycle' | 'vehicle' {
+  const v = value?.trim().toLowerCase() ?? ''
+  return ['vehicle', 'car', 'truck', 'van'].includes(v) ? 'vehicle' : 'motorcycle'
+}
+
+function normalizeVehicle(value?: string | null): string {
+  if (!value) return 'motorcycle'
+  return isVehicleType(value)
+}
+
 export default function RidersClient() {
   const { user } = useAuthStore()
   const canManage = MANAGE_ROLES.includes(user?.role ?? '')
@@ -61,9 +74,12 @@ export default function RidersClient() {
   const [status, setStatus] = useState<StatusFilter>('')
   const [search, setSearch] = useState('')
   const [editing, setEditing] = useState<Rider | null>(null)
+  /** Rider awaiting suspend/unsuspend confirmation (animated modal). */
+  const [suspendTarget, setSuspendTarget] = useState<Rider | null>(null)
   const [detailId, setDetailId] = useState<number | null>(null)
   const [storeId, setStoreId] = useState<string>('')
   const [vehicle, setVehicle] = useState('')
+  const [licensePlate, setLicensePlate] = useState('')
   const [maxRadius, setMaxRadius] = useState('10')
   const [showMap, setShowMap] = useState(false)
 
@@ -81,7 +97,8 @@ export default function RidersClient() {
   const openEdit = (r: Rider) => {
     setEditing(r)
     setStoreId(r.store_id ? String(r.store_id) : '')
-    setVehicle(r.vehicle_type ?? '')
+    setVehicle(normalizeVehicle(r.vehicle_type))
+    setLicensePlate(r.license_plate ?? '')
     setMaxRadius(String(r.max_radius_km ?? 10))
   }
 
@@ -89,6 +106,7 @@ export default function RidersClient() {
     if (!editing) return
     const payload: Record<string, unknown> = {
       vehicle_type: vehicle || null,
+      license_plate: licensePlate.trim() || null,
       max_radius_km: Number(maxRadius) || 10,
     }
     if (isDeveloper) payload.store_id = storeId ? Number(storeId) : null
@@ -105,10 +123,17 @@ export default function RidersClient() {
     })
   }
 
-  const handleSuspend = (r: Rider) => {
+  const handleSuspend = (r: Rider) => setSuspendTarget(r)
+
+  const confirmSuspend = () => {
+    if (!suspendTarget) return
+    const r = suspendTarget
     const mut = r.is_suspended ? unsuspendMut : suspendMut
     mut.mutate(r.id, {
-      onSuccess: () => toast.success(r.is_suspended ? 'Rider unsuspended' : 'Rider suspended'),
+      onSuccess: () => {
+        toast.success(r.is_suspended ? 'Rider unsuspended' : 'Rider suspended')
+        setSuspendTarget(null)
+      },
       onError: (e: Error) => toast.error(e.message || 'Action failed'),
     })
   }
@@ -120,6 +145,7 @@ export default function RidersClient() {
       r.user?.name?.toLowerCase().includes(q) ||
       r.user?.email?.toLowerCase().includes(q) ||
       r.vehicle_type?.toLowerCase().includes(q) ||
+      r.license_plate?.toLowerCase().includes(q) ||
       r.store?.name?.toLowerCase().includes(q)
     )
   })
@@ -138,7 +164,7 @@ export default function RidersClient() {
       <motion.div initial="hidden" animate="show" variants={stagger}>
         <motion.div variants={fadeUp} className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="font-display text-3xl font-bold flex items-center gap-2"><Bike size={24} /> Riders</h1>
+            <h1 className="font-display text-3xl font-bold flex items-center gap-2"><RiderMoto size={28} treatment="accent" /> Riders</h1>
             <p className="text-sm text-gray-500">{filtered.length} riders{status ? ` · ${STATUS_TABS.find(t => t.value === status)?.label}` : ''}</p>
           </div>
         </motion.div>
@@ -184,7 +210,7 @@ export default function RidersClient() {
                   aria-label={`View ${r.user?.name ?? `rider ${r.id}`}`}
                   className="flex items-center gap-4 flex-1 min-w-0 text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 >
-                  <div className="w-10 h-10 bg-primary-light rounded-full flex items-center justify-center shrink-0"><Bike size={18} className="text-primary" /></div>
+                  <div className="w-10 h-10 bg-primary-light rounded-full flex items-center justify-center shrink-0"><RiderMoto size={20} treatment="accent" /></div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-medium text-sm">{r.user?.name ?? `Rider #${r.id}`}</span>
@@ -195,7 +221,12 @@ export default function RidersClient() {
                       <span className="flex items-center gap-1"><MapPin size={11} />{r.store?.name ?? 'Unassigned'}</span>
                       <span className="flex items-center gap-1"><Package size={11} />{r.total_deliveries} deliveries</span>
                       <span className="flex items-center gap-1"><Star size={11} />{formatRating(r.average_rating)}</span>
-                      <span>{r.vehicle_type ?? 'No vehicle'}</span>
+                      <span className="flex items-center gap-1">
+                        {isVehicleType(r.vehicle_type) === 'vehicle' ? <Car size={11} /> : <Motorcycle size={11} />}
+                        {vehicleTypeLabel(r.vehicle_type)}
+                        {r.license_plate ? <span className="text-gray-300">·</span> : null}
+                        {r.license_plate}
+                      </span>
                     </div>
                   </div>
                 </button>
@@ -246,7 +277,22 @@ export default function RidersClient() {
                   </div>
                 </div>
               )}
-              <div><label className="text-xs text-gray-500">Vehicle type</label><input value={vehicle} onChange={e => setVehicle(e.target.value)} placeholder="e.g. motorbike, bicycle" className="w-full border rounded-lg px-3 py-2 text-sm mt-1" /></div>
+              <div>
+                <label className="text-xs text-gray-500">Vehicle type</label>
+                <div className="mt-1">
+                  <Select
+                    ariaLabel="Vehicle type"
+                    value={vehicle}
+                    onChange={setVehicle}
+                    options={[
+                      { value: 'motorcycle', label: 'Motorcycle' },
+                      { value: 'vehicle', label: 'Vehicle' },
+                    ]}
+                    placeholder="Select vehicle type"
+                  />
+                </div>
+              </div>
+              <div><label className="text-xs text-gray-500">Registration number</label><input value={licensePlate} onChange={e => setLicensePlate(e.target.value)} placeholder="e.g. ND 48291" maxLength={20} className="w-full border rounded-lg px-3 py-2 text-sm mt-1" /></div>
               <div><label className="text-xs text-gray-500">Max radius km</label><input value={maxRadius} onChange={e => setMaxRadius(e.target.value)} type="number" className="w-full border rounded-lg px-3 py-2 text-sm mt-1" /></div>
               <div className="flex justify-end gap-2">
                 <button onClick={() => setEditing(null)} className="px-4 py-2 text-sm">Cancel</button>
@@ -256,6 +302,61 @@ export default function RidersClient() {
           </div>
         </div>
       )}
+
+      {/* Suspend / unsuspend confirmation: spring-scaled card over a fading
+          backdrop (motion.dev, already the app's motion library). */}
+      <AnimatePresence>
+        {suspendTarget && (
+          <motion.div
+            key="suspend-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+            onClick={() => setSuspendTarget(null)}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={suspendTarget.is_suspended ? 'Unsuspend rider' : 'Suspend rider'}
+              initial={{ opacity: 0, scale: 0.92, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+              onClick={e => e.stopPropagation()}
+              className="bg-white rounded-2xl w-full max-w-sm p-6 text-center shadow-xl"
+            >
+              <motion.div
+                initial={{ scale: 0.6, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 380, damping: 22, delay: 0.05 }}
+                className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 ${suspendTarget.is_suspended ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-500'}`}
+              >
+                {suspendTarget.is_suspended ? <ShieldCheck size={22} /> : <ShieldX size={22} />}
+              </motion.div>
+              <h2 className="font-semibold text-gray-900">
+                {suspendTarget.is_suspended ? 'Unsuspend' : 'Suspend'} {suspendTarget.user?.name ?? `rider #${suspendTarget.id}`}?
+              </h2>
+              <p className="text-sm text-gray-500 mt-1.5">
+                {suspendTarget.is_suspended
+                  ? 'They will be able to go available and receive deliveries again.'
+                  : 'They will stop receiving deliveries and disappear from the dispatch pool until unsuspended.'}
+              </p>
+              <div className="flex justify-center gap-2 mt-6">
+                <button onClick={() => setSuspendTarget(null)} className="px-4 py-2 text-sm rounded-lg border border-gray-200 hover:bg-gray-50">Cancel</button>
+                <button
+                  onClick={confirmSuspend}
+                  disabled={suspendMut.isPending || unsuspendMut.isPending}
+                  className={`px-4 py-2 text-sm rounded-lg text-white disabled:opacity-50 ${suspendTarget.is_suspended ? 'bg-green-600 hover:bg-green-700' : 'bg-red-500 hover:bg-red-600'}`}
+                >
+                  {(suspendMut.isPending || unsuspendMut.isPending) ? 'Working…' : suspendTarget.is_suspended ? 'Unsuspend' : 'Suspend'}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {detailId != null && <RiderDetailDrawer riderId={detailId} onClose={() => setDetailId(null)} />}
     </main>
@@ -302,7 +403,7 @@ function RiderDetailDrawer({ riderId, onClose }: { riderId: number; onClose: () 
 
             <section className="grid grid-cols-2 gap-3 text-sm">
               <div><p className="text-xs text-gray-400">Store</p><p className="font-medium">{rider.store?.name ?? 'Unassigned'}</p></div>
-              <div><p className="text-xs text-gray-400">Vehicle</p><p className="font-medium">{rider.vehicle_type ?? 'None'}{rider.license_plate ? ` · ${rider.license_plate}` : ''}</p></div>
+              <div><p className="text-xs text-gray-400">Vehicle</p><p className="font-medium flex items-center gap-1">{isVehicleType(rider.vehicle_type) === 'vehicle' ? <Car size={13} /> : <Motorcycle size={13} />}{vehicleTypeLabel(rider.vehicle_type)}{rider.license_plate ? ` · ${rider.license_plate}` : ''}</p></div>
               <div><p className="text-xs text-gray-400">Approval</p><p className="font-medium">{rider.is_approved ? `Approved ${rider.approved_at ? timeAgo(rider.approved_at) : ''}` : 'Pending'}</p></div>
               <div><p className="text-xs text-gray-400">Suspension</p><p className="font-medium">{rider.is_suspended ? `Suspended ${rider.suspended_at ? timeAgo(rider.suspended_at) : ''}` : 'None'}</p></div>
             </section>
@@ -311,6 +412,32 @@ function RiderDetailDrawer({ riderId, onClose }: { riderId: number; onClose: () 
               <div className="border rounded-xl p-3"><p className="text-lg font-semibold flex items-center justify-center gap-1"><Star size={14} className="text-amber-500" />{formatRating(rider.average_rating)}</p><p className="text-[11px] text-gray-400">Rating</p></div>
               <div className="border rounded-xl p-3"><p className="text-lg font-semibold flex items-center justify-center gap-1"><Package size={14} />{rider.total_deliveries}</p><p className="text-[11px] text-gray-400">Deliveries</p></div>
               <div className="border rounded-xl p-3"><p className="text-lg font-semibold">L{rider.level}</p><p className="text-[11px] text-gray-400">{rider.xp} XP</p></div>
+            </section>
+
+            <section>
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2 flex items-center gap-1"><Star size={12} /> Reviews &amp; comments</h3>
+              {!rider.reviews || rider.reviews.length === 0 ? (
+                <p className="text-sm text-gray-500">No reviews left yet.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {rider.reviews.map(rev => (
+                    <li key={rev.id} className="border rounded-lg px-3 py-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-0.5" aria-label={`${rev.rating} out of 5 stars`}>
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Star key={i} size={12} weight={i < rev.rating ? 'fill' : 'regular'} className={i < rev.rating ? 'text-amber-400' : 'text-gray-200'} />
+                          ))}
+                        </span>
+                        <span className="text-[11px] text-gray-400">{timeAgo(rev.created_at)}</span>
+                      </div>
+                      {rev.comment && <p className="text-sm text-gray-600 mt-1">{rev.comment}</p>}
+                      <p className="text-[11px] text-gray-400 mt-1">
+                        {rev.reviewer?.name ?? 'Customer'} · Order #{rev.order_id}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
 
             <section>

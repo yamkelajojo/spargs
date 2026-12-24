@@ -40,8 +40,10 @@ class OrderSeeder extends Seeder
 
         $storeIds = DB::table('stores')->pluck('id')->toArray();
         $productIds = DB::table('products')->pluck('id')->toArray();
-        $productNames = DB::table('products')->pluck('name', 'id')->all();
-        $riderIds = DB::table('riders')->pluck('id')->toArray();
+        $products = DB::table('products')->select('id', 'name', 'image', 'unit', 'slug')->get()->keyBy('id');
+        // Riders belong to a store: an order is never carried by a rider from
+        // another store's fleet.
+        $ridersByStore = DB::table('riders')->select('id', 'store_id')->get()->groupBy('store_id');
         $customerIds = DB::table('users')->where('role', 'customer')->pluck('id')->toArray();
 
         if (empty($storeIds) || empty($productIds)) {
@@ -77,15 +79,58 @@ class OrderSeeder extends Seeder
                 $storeId = $storeIds[array_rand($storeIds)];
                 $customerId = $customerIds[array_rand($customerIds)];
                 $status = $this->weightedRandom(self::STATUSES, self::STATUS_WEIGHTS);
+
+                // Demo data must be as honest as the live metrics: nothing sits
+                // "preparing" or "out for delivery" for weeks. Anything from an
+                // older day has long been delivered.
+                if (in_array($status, ['pending', 'confirmed', 'preparing', 'out_for_delivery'], true)
+                    && $createdAt->lt(Carbon::now()->subHours(6))) {
+                    $status = 'delivered';
+                }
+
                 $paymentStatus = $status === 'cancelled' ? 'refunded' : ($status === 'delivered' ? 'paid' : 'pending');
 
-                $subtotal = $this->gaussianRandom(350, 120, 150, 800);
-                $deliveryFee = 50;
-                $total = $subtotal + $deliveryFee;
                 $address = self::DELIVERY_ADDRESSES[array_rand(self::DELIVERY_ADDRESSES)];
 
-                $riderId = in_array($status, ['out_for_delivery', 'delivered']) && ! empty($riderIds)
-                    ? $riderIds[array_rand($riderIds)]
+                // Build the items FIRST and derive the money from them: a
+                // seeded order whose total disagrees with its own lines
+                // teaches bad numbers to anyone demoing the app.
+                $itemCount = rand(1, 8);
+                $usedProducts = [];
+                $itemDrafts = [];
+                $subtotal = 0.0;
+                for ($j = 0; $j < $itemCount; $j++) {
+                    do {
+                        $productId = $productIds[array_rand($productIds)];
+                    } while (in_array($productId, $usedProducts));
+
+                    $usedProducts[] = $productId;
+                    $quantity = rand(1, 4);
+                    $unitPrice = round($this->gaussianRandom(45, 20, 10, 200), 2);
+                    $lineTotal = round($unitPrice * $quantity, 2);
+                    $subtotal += $lineTotal;
+                    $product = $products[$productId] ?? null;
+
+                    $itemDrafts[] = [
+                        'product_id' => $productId,
+                        'quantity' => $quantity,
+                        'unit_price' => $unitPrice,
+                        'total_price' => $lineTotal,
+                        'product_snapshot' => json_encode([
+                            'name' => $product->name ?? "Product #{$productId}",
+                            'image' => $product->image ?? null,
+                            'unit' => $product->unit ?? null,
+                            'slug' => $product->slug ?? null,
+                        ]),
+                    ];
+                }
+                $subtotal = round($subtotal, 2);
+                $deliveryFee = 50;
+                $total = $subtotal + $deliveryFee;
+
+                $storeRiders = $ridersByStore->get($storeId, collect());
+                $riderId = in_array($status, ['out_for_delivery', 'delivered'], true) && $storeRiders->isNotEmpty()
+                    ? $storeRiders->random()->id
                     : null;
 
                 $customerConfirmedAt = $status === 'delivered'
@@ -110,29 +155,17 @@ class OrderSeeder extends Seeder
                     'total' => $total,
                     'customer_confirmed_at' => $customerConfirmedAt,
                     'created_at' => $createdAt,
-                    'updated_at' => $createdAt,
+                    // A delivered order's last update IS its delivery, which
+                    // is what the "delivered today" metric counts.
+                    'updated_at' => $customerConfirmedAt ?? $createdAt,
                 ]);
 
                 $orderSeq++;
 
-                $itemCount = rand(1, 8);
-                $usedProducts = [];
-                for ($j = 0; $j < $itemCount; $j++) {
-                    do {
-                        $productId = $productIds[array_rand($productIds)];
-                    } while (in_array($productId, $usedProducts));
-
-                    $usedProducts[] = $productId;
-                    $quantity = rand(1, 4);
-                    $unitPrice = $this->gaussianRandom(45, 20, 10, 200);
-
+                foreach ($itemDrafts as $draft) {
                     $orderItems[] = [
+                        ...$draft,
                         'order_id' => $orderId,
-                        'product_id' => $productId,
-                        'quantity' => $quantity,
-                        'unit_price' => $unitPrice,
-                        'total_price' => round($unitPrice * $quantity, 2),
-                        'product_snapshot' => json_encode(['name' => $productNames[$productId] ?? "Product #{$productId}"]),
                         'created_at' => $createdAt,
                         'updated_at' => $createdAt,
                     ];

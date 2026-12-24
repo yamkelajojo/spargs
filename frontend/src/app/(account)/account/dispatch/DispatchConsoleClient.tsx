@@ -195,10 +195,6 @@ export default function DispatchConsoleClient() {
           </div>
         )}
 
-        <div className="mt-8 bg-gray-50 border border-gray-200 rounded-lg p-4 text-xs text-gray-500">
-          <p className="font-medium text-gray-700 mb-1">How it works</p>
-          <p>Manual dispatch uses <code className="bg-white px-1 py-0.5 rounded border">OrderClaim::claim</code> with <code className="bg-white px-1 py-0.5 rounded border">FOR UPDATE SKIP LOCKED</code> — never a raw rider_id write. Every action is appended to the Order Activity Log. This queue only ever holds orders with no rider yet — moving an order that is already assigned happens on the Orders screen.</p>
-        </div>
       </motion.div>
     </main>
   )

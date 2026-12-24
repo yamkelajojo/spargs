@@ -32,6 +32,7 @@ import Modal from "@/components/admin/Modal";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import EmptyState from "@/components/admin/EmptyState";
 import ErrorState from "@/components/admin/ErrorState";
+import { SpargsIcon, SpargsScene } from "@/icons/spargs";
 import { BannerStatusBadge } from "@/components/admin/StatusBadge";
 import Select from "@/components/ui/select";
 import DatePicker from "@/components/ui/date-picker";
@@ -39,6 +40,35 @@ import ColorPicker from "@/components/ui/color-picker";
 import Tooltip from "@/components/ui/tooltip";
 import { hasRole, type Banner, type BannerSlide } from "@/types";
 import { formatDate } from '@/lib/dates'
+
+/** Campaign cards read top-down by urgency: live, scheduled, ended, drafts. */
+function bannerRank(banner: Banner): number {
+  if (banner.status === "draft") return 3;
+  const now = Date.now();
+  const start = banner.start_date ? new Date(banner.start_date).getTime() : null;
+  const end = banner.end_date ? new Date(banner.end_date).getTime() : null;
+  if (end != null && end < now) return 2;
+  if (start != null && start > now) return 1;
+  return 0;
+}
+
+function bannerSort(a: Banner, b: Banner): number {
+  const byRank = bannerRank(a) - bannerRank(b);
+  if (byRank !== 0) return byRank;
+  // Inside a rank, the most recent campaign leads.
+  return (
+    new Date(b.start_date ?? b.created_at).getTime() -
+    new Date(a.start_date ?? a.created_at).getTime()
+  );
+}
+
+/** A slide's own colours, for card previews. */
+function slideBackground(slide?: BannerSlide): string {
+  if (!slide || slide.colors.length === 0) return "#E2E8F0";
+  if (slide.bgType === "gradient") return `linear-gradient(135deg, ${slide.colors.join(", ")})`;
+  if (slide.bgType === "radial") return `radial-gradient(circle, ${slide.colors.join(", ")})`;
+  return slide.colors[0] ?? "#E2E8F0";
+}
 
 const EMPTY_SLIDE: BannerSlide = {
   title: "",
@@ -505,6 +535,7 @@ export default function BannersClient() {
         <motion.div variants={fadeUp} className="mb-6">
           <PageHeader
             title="Banners"
+            icon={<SpargsIcon name="banners" size={28} treatment="accent" />}
             subtitle={`Create and manage promotional banners displayed on the home page · ${banners.length} banner${banners.length !== 1 ? "s" : ""}`}
             actions={
               <button
@@ -545,9 +576,9 @@ export default function BannersClient() {
         ) : banners.length === 0 ? (
           <motion.div variants={fadeUp}>
             <EmptyState
-              icon={ImageIcon}
+              art={<SpargsScene name="banners" width={220} />}
               title="No banners yet"
-              hint="Create your first promotional banner to display on the home page — or create one from a sale."
+              hint="Create your first promotional banner to display on the home page — or create one from a discount."
               action={
                 <button
                   onClick={() => {
@@ -562,91 +593,96 @@ export default function BannersClient() {
             />
           </motion.div>
         ) : (
-          <motion.div variants={fadeUp} className="space-y-4">
-            {banners.map((banner) => (
+          <motion.div variants={fadeUp} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {[...banners].sort(bannerSort).map((banner) => (
               <div
                 key={banner.id}
-                className="bg-white border border-gray-100 rounded-xl p-5 hover:shadow-md transition-shadow"
+                className="group flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition-shadow hover:shadow-md"
               >
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <h3 className="font-medium text-gray-900">
-                        {banner.name}
-                      </h3>
-                      <BannerStatusBadge status={banner.status} />
-                      {banner.special && (
-                        <Link
-                          href={`/specials/${banner.special.slug}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                        >
-                          <Sparkles size={11} /> Fronts sale:{" "}
-                          {banner.special.title}
-                        </Link>
-                      )}
-                    </div>
-                    <p className="text-sm text-gray-500 mb-2">
-                      {banner.slides.length} slide
-                      {banner.slides.length !== 1 ? "s" : ""}
-                      {banner.store && ` · ${banner.store.name}`}
-                      {banner.start_date &&
-                        ` · From ${formatDate(banner.start_date)}`}
-                      {banner.end_date &&
-                        ` · Until ${formatDate(banner.end_date)}`}
-                    </p>
+                {/* Campaign preview: the first slide fills the card top. */}
+                <div
+                  className="relative flex h-24 items-end p-3"
+                  style={{ background: slideBackground(banner.slides[0]) }}
+                >
+                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/5 to-transparent" />
+                  <p className="relative truncate text-sm font-medium text-white">
+                    {banner.slides[0]?.title ?? banner.name}
+                  </p>
+                </div>
 
+                <div className="flex flex-1 flex-col gap-2 p-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="min-w-0 flex-1 truncate font-medium text-gray-900">
+                      {banner.name}
+                    </h3>
+                    <BannerStatusBadge status={banner.status} />
+                  </div>
+
+                  <p className="text-xs text-gray-500">
+                    {banner.slides.length} slide
+                    {banner.slides.length !== 1 ? "s" : ""}
+                    {banner.store && ` · ${banner.store.name}`}
+                  </p>
+                  {(banner.start_date || banner.end_date) && (
+                    <p className="text-xs text-gray-500">
+                      {banner.start_date && `From ${formatDate(banner.start_date)}`}
+                      {banner.start_date && banner.end_date && " · "}
+                      {banner.end_date && `Until ${formatDate(banner.end_date)}`}
+                    </p>
+                  )}
+                  {banner.special && (
+                    <Link
+                      href={`/specials/${banner.special.slug}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                    >
+                      <Sparkles size={11} /> Fronts discount: {banner.special.title}
+                    </Link>
+                  )}
+
+                  <div className="mt-auto flex items-center justify-between pt-2">
                     {/* Slide preview thumbnails */}
-                    <div className="flex gap-2 mt-2">
+                    <div className="flex gap-1.5">
                       {banner.slides.slice(0, 4).map((slide, i) => (
                         <Tooltip key={i} content={slide.title}>
                           <div
-                            className="h-10 w-20 rounded-md flex items-center justify-center text-white text-xs font-medium truncate px-2"
-                            style={{
-                              background:
-                                slide.bgType === "gradient"
-                                  ? `linear-gradient(135deg, ${slide.colors.join(", ")})`
-                                  : slide.bgType === "radial"
-                                    ? `radial-gradient(circle, ${slide.colors.join(", ")})`
-                                    : slide.colors[0],
-                            }}
-                          >
-                            {slide.title}
-                          </div>
+                            className="h-7 w-12 rounded-md border border-gray-100"
+                            style={{ background: slideBackground(slide) }}
+                          />
                         </Tooltip>
                       ))}
                       {banner.slides.length > 4 && (
-                        <div className="h-10 w-10 rounded-md bg-gray-100 flex items-center justify-center text-xs text-gray-400">
+                        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-gray-100 text-[10px] text-gray-500">
                           +{banner.slides.length - 4}
                         </div>
                       )}
                     </div>
-                  </div>
 
-                  {/* Actions */}
-                  <div className="flex items-center gap-2 ml-4">
-                    <Tooltip content="Edit">
-                      <button
-                        onClick={() => {
-                          setEditingBanner(banner);
-                          setShowForm(true);
-                        }}
-                        aria-label="Edit"
-                        className="p-2 text-gray-400 hover:text-primary rounded-lg hover:bg-primary/5 transition-colors"
-                      >
-                        <Edit3 size={16} />
-                      </button>
-                    </Tooltip>
-                    <Tooltip content="Delete">
-                      <button
-                        onClick={() => setDeleting(banner)}
-                        className="p-2 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
-                        aria-label={`Delete ${banner.name}`}
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </Tooltip>
+                    {/* Actions */}
+                    <div className="flex items-center gap-1">
+                      <Tooltip content="Edit">
+                        <button
+                          onClick={() => {
+                            setEditingBanner(banner);
+                            setShowForm(true);
+                          }}
+                          aria-label="Edit"
+                          className="p-2 text-gray-500 hover:text-primary rounded-lg hover:bg-primary/5 transition-colors"
+                        >
+                          <Edit3 size={15} />
+                        </button>
+                      </Tooltip>
+                      <Tooltip content="Delete">
+                        <button
+                          onClick={() => setDeleting(banner)}
+                          className="p-2 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+                          aria-label={`Delete ${banner.name}`}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </Tooltip>
+                    </div>
                   </div>
                 </div>
               </div>

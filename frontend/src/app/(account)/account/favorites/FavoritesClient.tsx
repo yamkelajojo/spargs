@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { motion } from 'motion/react'
 import { Heart, ShoppingBag, Trash2, Search, AlertCircle, Loader2 } from '@/components/icons'
 import { useFavorites, useRemoveFavorite } from '@/lib/query'
@@ -13,12 +14,49 @@ import Link from 'next/link'
 import SafeImage from '@/components/SafeImage'
 import type { Product } from '@/types'
 import { formatZar } from '@/lib/money'
+import { Modal, ModalClose, ModalContent, ModalDescription, ModalHeader, ModalTitle } from '@/components/ui/modal'
 
-export default function FavoritesClient() {
+/** Favorites the account page shows before the "view all" modal takes over. */
+const EMBEDDED_LIMIT = 4
+
+function FavoriteCard({
+  product: p,
+  onAdd,
+  onRemove,
+  removing,
+}: {
+  product: Product
+  onAdd: (p: Product) => void
+  onRemove: (id: number) => void
+  removing: boolean
+}) {
+  return (
+    <div className="group h-full flex flex-col bg-white border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow">
+      <Link href={`/products/${p.slug}`} className="block">
+        <div className="aspect-square bg-gray-50 flex items-center justify-center overflow-hidden">
+          {p.image ? <SafeImage src={p.image} alt={p.name} width={200} height={200} className="object-cover w-full h-full group-hover:scale-105 transition-transform" /> : <ShoppingBag size={28} className="text-gray-300" />}
+        </div>
+      </Link>
+      <div className="p-3 flex-1 flex flex-col">
+        <Link href={`/products/${p.slug}`}>
+          <p className="text-sm font-medium leading-snug line-clamp-2 min-h-[2.75em] hover:text-primary">{p.name}</p>
+        </Link>
+        <p className="text-sm font-semibold text-primary mt-1">{formatZar(p.effective_price ?? p.sale_price ?? p.price)}</p>
+        <div className="flex gap-1.5 mt-auto pt-3">
+          <button onClick={() => onAdd(p)} className="flex-1 px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-medium hover:bg-primary-dark">Add</button>
+          <button onClick={() => onRemove(p.id)} disabled={removing} className="p-1.5 border border-gray-200 rounded-lg hover:bg-red-50 hover:text-red-600 hover:border-red-200 disabled:opacity-50"><Trash2 size={14} /></button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function FavoritesClient({ embedded = false }: { embedded?: boolean } = {}) {
   const { user } = useAuthStore()
   const { data: favorites = [], isLoading, error, refetch } = useFavorites()
   const removeMut = useRemoveFavorite()
   const addItem = useCartStore(s => s.addItem)
+  const [allOpen, setAllOpen] = useState(false)
 
   const handleRemove = (id: number) => {
     removeMut.mutate(id, { onSuccess: () => toast.success('Removed from favorites'), onError: (e: any) => toast.error(e.message || 'Failed') })
@@ -40,11 +78,13 @@ export default function FavoritesClient() {
     )
   }
 
+  const Heading = embedded ? 'h2' : 'h1'
+
   return (
-    <main className="max-w-5xl mx-auto px-4 py-8">
+    <div>
       <motion.div initial="hidden" animate="show" variants={stagger}>
         <motion.div variants={fadeUp} className="mb-6">
-          <h1 className="font-display text-3xl font-bold flex items-center gap-2"><Heart size={24} className="text-primary" /> Favorites</h1>
+          <Heading className={`font-display font-bold flex items-center gap-2 ${embedded ? 'text-2xl' : 'text-3xl'}`}><Heart size={embedded ? 20 : 24} className="text-primary" /> Favorites</Heading>
           <p className="text-sm text-gray-500 mt-1">{favorites.length} saved {favorites.length === 1 ? 'product' : 'products'}</p>
         </motion.div>
 
@@ -77,33 +117,62 @@ export default function FavoritesClient() {
             />
           </motion.div>
         ) : (
-          <motion.div variants={fadeUp} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {favorites.map((item: any) => {
-              const p = (item?.product ?? item) as Product
-              if (!p || !p.id) return null
-              return (
-                <div key={p.id} className="group h-full flex flex-col bg-white border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow">
-                  <Link href={`/products/${p.slug}`} className="block">
-                    <div className="aspect-square bg-gray-50 flex items-center justify-center overflow-hidden">
-                      {p.image ? <SafeImage src={p.image} alt={p.name} width={200} height={200} className="object-cover w-full h-full group-hover:scale-105 transition-transform" /> : <ShoppingBag size={28} className="text-gray-300" />}
-                    </div>
-                  </Link>
-                  <div className="p-3 flex-1 flex flex-col">
-                    <Link href={`/products/${p.slug}`}>
-                      <p className="text-sm font-medium leading-snug line-clamp-2 min-h-[2.75em] hover:text-primary">{p.name}</p>
-                    </Link>
-                    <p className="text-sm font-semibold text-primary mt-1">{formatZar(p.effective_price ?? p.sale_price ?? p.price)}</p>
-                    <div className="flex gap-1.5 mt-auto pt-3">
-                      <button onClick={() => handleAddToCart(p)} className="flex-1 px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-medium hover:bg-primary-dark">Add</button>
-                      <button onClick={() => handleRemove(p.id)} disabled={removeMut.isPending} className="p-1.5 border border-gray-200 rounded-lg hover:bg-red-50 hover:text-red-600 hover:border-red-200 disabled:opacity-50"><Trash2 size={14} /></button>
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </motion.div>
+          <>
+            <motion.div variants={fadeUp} className={`grid gap-4 ${embedded ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'}`}>
+              {(embedded ? favorites.slice(0, EMBEDDED_LIMIT) : favorites).map((item: any) => {
+                const p = (item?.product ?? item) as Product
+                if (!p || !p.id) return null
+                return (
+                  <FavoriteCard
+                    key={p.id}
+                    product={p}
+                    onAdd={handleAddToCart}
+                    onRemove={handleRemove}
+                    removing={removeMut.isPending}
+                  />
+                )
+              })}
+            </motion.div>
+
+            {embedded && favorites.length > EMBEDDED_LIMIT && (
+              <button
+                type="button"
+                onClick={() => setAllOpen(true)}
+                className="mt-4 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+              >
+                View all {favorites.length} favorites
+              </button>
+            )}
+          </>
         )}
       </motion.div>
-    </main>
+
+      <Modal open={allOpen} onOpenChange={setAllOpen}>
+        <ModalContent className="w-full max-w-3xl max-h-[85vh]">
+          <ModalHeader className="px-5 pt-5 pb-3 border-b border-gray-100">
+            <ModalTitle>All favorites</ModalTitle>
+            <ModalDescription>{favorites.length} saved product{favorites.length === 1 ? '' : 's'}</ModalDescription>
+          </ModalHeader>
+          <ModalClose />
+          <div className="p-4 overflow-y-auto" style={{ maxHeight: 'calc(85vh - 90px)' }}>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              {favorites.map((item: any) => {
+                const p = (item?.product ?? item) as Product
+                if (!p || !p.id) return null
+                return (
+                  <FavoriteCard
+                    key={p.id}
+                    product={p}
+                    onAdd={handleAddToCart}
+                    onRemove={handleRemove}
+                    removing={removeMut.isPending}
+                  />
+                )
+              })}
+            </div>
+          </div>
+        </ModalContent>
+      </Modal>
+    </div>
   )
 }

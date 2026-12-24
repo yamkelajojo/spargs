@@ -10,6 +10,12 @@ export interface MapMarker {
   position: [number, number];
   popup?: string;
   tooltip?: string;
+  /**
+   * Pin identity. `store` (default) is the Spargs logo pin and is reserved
+   * for Spargs locations; `delivery` is the package pin for orders/riders so
+   * the two are distinguishable on the map.
+   */
+  variant?: 'store' | 'delivery';
 }
 
 export interface MapContainerProps {
@@ -70,6 +76,32 @@ function spargsPinIcon(L: any) {
   });
 }
 
+/**
+ * Delivery pin: sunrise-orange teardrop, white disc, package glyph. Same
+ * silhouette as the store pin so the map reads as one system, but the colour
+ * and glyph say "an order/rider, not a Spargs location".
+ */
+function deliveryPinIcon(L: any) {
+  return L.divIcon({
+    className: "spargs-map-pin",
+    html: `
+      <svg width="30" height="40" viewBox="0 0 36 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Delivery order location">
+        <path d="M18 1C8.6 1 1 8.6 1 18c0 5.5 3.2 11.6 6.4 16.4 3.3 5 6.9 9 8.9 11 .9.9 2.5.9 3.4 0 2-2 5.6-6 8.9-11C31.8 29.6 35 23.5 35 18 35 8.6 27.4 1 18 1z"
+          fill="${brandTokens.colors.orange}" stroke="${brandTokens.colors.white}" stroke-width="2"/>
+        <circle cx="18" cy="17" r="10.5" fill="${brandTokens.colors.white}"/>
+        <g transform="translate(11 10)" stroke="${brandTokens.colors.orange}" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M7 0.5 L13.5 3.8 V10.2 L7 13.5 L0.5 10.2 V3.8 Z"/>
+          <path d="M0.5 3.8 L7 7 L13.5 3.8"/>
+          <path d="M7 7 V13.5"/>
+        </g>
+      </svg>`,
+    iconSize: [30, 40],
+    iconAnchor: [15, 40],
+    popupAnchor: [0, -38],
+    tooltipAnchor: [0, -34],
+  });
+}
+
 export default function MapContainer({
   center = KOKSTAD_CENTER,
   zoom = DEFAULT_ZOOM,
@@ -82,6 +114,9 @@ export default function MapContainer({
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<any>(null);
   const markersRef = useRef<any[]>([]);
+  // Variant sequence of the markers currently drawn: a same-count update
+  // with different variants must rebuild the icons, not just move them.
+  const markerVariantsRef = useRef<string>('');
   const leafletRef = useRef<any>(null);
   const initializedRef = useRef(false);
   // The map is initialised once on mount with the mount-time center/zoom;
@@ -212,12 +247,14 @@ export default function MapContainer({
     if (!L || !map) return;
 
     const valid = markers
-      .map(({ position, popup, tooltip }) => ({ latLng: toLatLng(position), popup, tooltip }))
-      .filter((marker): marker is { latLng: [number, number]; popup: string | undefined; tooltip: string | undefined } => marker.latLng !== null);
+      .map(({ position, popup, tooltip, variant }) => ({ latLng: toLatLng(position), popup, tooltip, variant: variant ?? 'store' }))
+      .filter((marker): marker is { latLng: [number, number]; popup: string | undefined; tooltip: string | undefined; variant: 'store' | 'delivery' } => marker.latLng !== null);
 
-    // Same pin count: move the existing markers instead of recreating them,
-    // so an open popup survives the 5s rider poll.
-    const reuse = markersRef.current.length === valid.length;
+    // Same pin count and variants: move the existing markers instead of
+    // recreating them, so an open popup survives the 5s rider poll.
+    const variantsKey = valid.map((m) => m.variant).join(',');
+    const reuse = markersRef.current.length === valid.length && markerVariantsRef.current === variantsKey;
+    markerVariantsRef.current = variantsKey;
     if (!reuse) {
       markersRef.current.forEach((m) => {
         try {
@@ -227,7 +264,7 @@ export default function MapContainer({
       markersRef.current = [];
     }
 
-    valid.forEach(({ latLng, popup, tooltip }, index) => {
+    valid.forEach(({ latLng, popup, tooltip, variant }, index) => {
       try {
         if (reuse) {
           const marker = markersRef.current[index];
@@ -236,8 +273,8 @@ export default function MapContainer({
           if (tooltip) marker.getTooltip() ? marker.setTooltipContent(tooltip) : marker.bindTooltip(tooltip);
           return;
         }
-        const marker = L.marker(latLng, { icon: spargsPinIcon(L) }).addTo(map);
-        if (popup) marker.bindPopup(popup);
+        const marker = L.marker(latLng, { icon: variant === 'delivery' ? deliveryPinIcon(L) : spargsPinIcon(L) }).addTo(map);
+        if (popup) marker.bindPopup(popup, { maxWidth: 340, minWidth: 260 });
         if (tooltip) marker.bindTooltip(tooltip);
         markersRef.current.push(marker);
       } catch {}

@@ -124,8 +124,20 @@ export function riderName(rider: RiderIdentity): string {
  * in order to choose between riders. A rider with no history yet reads "New"
  * rather than "★ 0.0", which would look like a bad rider instead of a new one.
  */
+/**
+ * Canonical vehicle vocabulary: motorcycle | vehicle. Legacy free-text
+ * values ("motorbike", "scooter", "car", ...) are folded into these two.
+ */
+export function vehicleTypeLabel(value?: string | null): string {
+  const v = value?.trim().toLowerCase();
+  if (!v) return "Motorcycle";
+  if (["motorcycle", "motorbike", "scooter", "bike", "bicycle"].includes(v)) return "Motorcycle";
+  if (["vehicle", "car", "truck", "van"].includes(v)) return "Vehicle";
+  return v.charAt(0).toUpperCase() + v.slice(1);
+}
+
 export function riderLabel(rider: RiderIdentity): string {
-  const vehicle = rider?.vehicle_type?.trim() || "Bike";
+  const vehicle = vehicleTypeLabel(rider?.vehicle_type);
   const rating = Number(rider?.average_rating ?? 0);
   const deliveries = Number(rider?.total_deliveries ?? 0);
   const hasHistory =

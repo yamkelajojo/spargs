@@ -20,6 +20,7 @@ use App\Services\GamificationService;
 use App\Services\OrderCartPolicy;
 use App\Services\OrderClaim;
 use App\Services\OrderIntake;
+use App\Services\RetailOrderService;
 use App\Services\OrderStateMachine;
 use App\Services\PricingService;
 use App\Services\RiderOrderService;
@@ -532,6 +533,7 @@ class StockManagementTest extends TestCase
             new OrderCartPolicy,
             new StoreFulfillmentService(new DispatchPolicy),
             new StockReservationService,
+            new RetailOrderService,
         );
 
         $validated = [
@@ -647,6 +649,7 @@ class StockManagementTest extends TestCase
             new OrderCartPolicy,
             new StoreFulfillmentService(new DispatchPolicy),
             new StockReservationService,
+            new RetailOrderService,
         );
 
         $validated = [

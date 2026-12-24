@@ -25,7 +25,8 @@ interface Props {
   deliveryLng?: number
   deliveryAddress?: string | null
   riderName?: string | null
-  height?: number
+  /** Pixels, or any CSS length (e.g. clamp() for a responsive map). */
+  height?: number | string
 }
 
 const STALE_THRESHOLD_MS = 90_000

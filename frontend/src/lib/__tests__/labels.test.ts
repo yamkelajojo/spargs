@@ -153,12 +153,12 @@ describe("rider labels", () => {
   });
 
   it("gives a dispatcher everything needed to choose between riders", () => {
-    expect(riderLabel(rita)).toBe("Rider Rita — Motorbike · ★ 4.8 · 212 deliveries");
+    expect(riderLabel(rita)).toBe("Rider Rita — Motorcycle · ★ 4.8 · 212 deliveries");
   });
 
   it("singularises one delivery", () => {
     expect(riderLabel({ ...rita, average_rating: 5, total_deliveries: 1 })).toBe(
-      "Rider Rita — Motorbike · ★ 5.0 · 1 delivery",
+      "Rider Rita — Motorcycle · ★ 5.0 · 1 delivery",
     );
   });
 
@@ -170,13 +170,13 @@ describe("rider labels", () => {
       total_deliveries: 0,
       user: { name: "New Rider" },
     });
-    expect(label).toBe("New Rider — Bicycle · New");
+    expect(label).toBe("New Rider — Motorcycle · New");
     expect(label).not.toContain("0.0");
   });
 
-  it("assumes a bike when the vehicle is missing", () => {
+  it("assumes a motorcycle when the vehicle is missing", () => {
     expect(riderLabel({ id: 3, vehicle_type: null, user: { name: "Vusi" } })).toBe(
-      "Vusi — Bike · New",
+      "Vusi — Motorcycle · New",
     );
   });
 
@@ -187,12 +187,12 @@ describe("rider labels", () => {
         average_rating: "4.75" as unknown as number,
         total_deliveries: "212" as unknown as number,
       }),
-    ).toBe("Rider Rita — Motorbike · ★ 4.8 · 212 deliveries");
+    ).toBe("Rider Rita — Motorcycle · ★ 4.8 · 212 deliveries");
   });
 
   it("treats a rating without deliveries as still new", () => {
     expect(riderLabel({ ...rita, total_deliveries: 0 })).toBe(
-      "Rider Rita — Motorbike · New",
+      "Rider Rita — Motorcycle · New",
     );
   });
 });

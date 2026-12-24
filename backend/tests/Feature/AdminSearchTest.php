@@ -253,6 +253,21 @@ class AdminSearchTest extends TestCase
         $this->assertSame(['Own Store Sale'], collect($json['specials']['items'])->pluck('title')->all());
     }
 
+    public function test_store_staff_manager_sees_specials_even_with_a_customer_account_role(): void
+    {
+        // Hiring writes only store_staff; the account role can stay customer.
+        $hired = User::factory()->create(['role' => UserRole::Customer]);
+        StoreStaff::create(['user_id' => $hired->id, 'store_id' => $this->storeA->id, 'role' => 'store_manager']);
+        $this->makeSpecial($this->storeA, 'Hired Manager Sale', 'hired-manager-sale');
+
+        $json = $this->actingAs($hired)
+            ->getJson('/api/admin/search?q=sale')
+            ->assertOk()
+            ->json('data');
+
+        $this->assertSame(['Hired Manager Sale'], collect($json['specials']['items'])->pluck('title')->all());
+    }
+
     public function test_developer_gets_people_specials_and_stores(): void
     {
         $developer = User::factory()->create(['role' => UserRole::Developer]);

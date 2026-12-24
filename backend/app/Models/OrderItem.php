@@ -6,11 +6,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class OrderItem extends Model
 {
-    use SoftDeletes, HasFactory;
+    use HasFactory;
 
     protected $guarded = ['id'];
 
@@ -44,7 +43,7 @@ class OrderItem extends Model
     }
 
     protected $fillable = [
-        'order_id', 'product_id', 'quantity', 'unit_price', 'total_price',
+        'order_id', 'product_id', 'store_product_id', 'quantity', 'unit_price', 'total_price',
         'product_snapshot', 'bought_at', 'department', 'sku_snapshot', 'product_variant_id',
     ];
 

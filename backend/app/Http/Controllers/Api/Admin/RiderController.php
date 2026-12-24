@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Review;
 use App\Models\Rider;
 use App\Services\AuditService;
 use App\Services\StoreContext;
@@ -95,8 +96,17 @@ class RiderController extends Controller
 
         $lastLocation = $rider->locations()->orderByDesc('recorded_at')->first();
 
+        // Customer reviews and comments left for this rider, newest first.
+        // Logistics officers supervise service quality, so this is part of
+        // the roster detail, not an admin-only extra.
+        $reviews = Review::with('reviewer:id,name')
+            ->where('rider_id', $rider->id)
+            ->orderByDesc('created_at')
+            ->get(['id', 'order_id', 'reviewer_id', 'rating', 'comment', 'created_at']);
+
         return response()->json([
             'data' => array_merge($this->present($rider), [
+                'reviews' => $reviews,
                 'active_deliveries' => $activeDeliveries,
                 'history' => $history,
                 'last_location' => $lastLocation ? [
@@ -117,7 +127,8 @@ class RiderController extends Controller
 
         $validated = $request->validate([
             'store_id' => 'nullable|exists:stores,id',
-            'vehicle_type' => 'nullable|string|max:50',
+            'vehicle_type' => 'nullable|string|in:motorcycle,vehicle',
+            'license_plate' => 'nullable|string|max:20',
             'max_radius_km' => 'numeric|min:0',
         ]);
 

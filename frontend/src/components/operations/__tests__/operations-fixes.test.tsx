@@ -11,6 +11,7 @@ const leaflet = vi.hoisted(() => ({
   layerGroup: vi.fn(),
   circle: vi.fn(),
   circleMarker: vi.fn(),
+  polyline: vi.fn(),
 }))
 
 vi.mock('leaflet', () => ({ default: leaflet }))
@@ -23,13 +24,14 @@ function makeMapStub() {
   leaflet.layerGroup.mockReturnValue(layer)
   leaflet.circle.mockReturnValue({ addTo: vi.fn() })
   leaflet.circleMarker.mockReturnValue({ addTo: vi.fn() })
+  leaflet.polyline.mockReturnValue({ addTo: vi.fn() })
   const map = { addLayer: vi.fn(), removeLayer: vi.fn() }
   return { map, L: leaflet, addedTo }
 }
 
 const SAMPLE_DATA: MapLayerData = {
   traffic: [{ lat: -29.85, lng: 31.02, count: 5 }],
-  routes: [{ rider_id: 7, lat: -29.85, lng: 31.0 }],
+  routes: [{ rider_id: 7, order_id: 12, rider: { lat: -29.85, lng: 31.0 }, points: [[-29.85, 31.0], [-29.86, 31.01]], source: 'valhalla' }],
   demand: [{ lat: -29.9, lng: 30.9, count: 3 }],
 }
 

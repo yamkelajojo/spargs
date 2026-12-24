@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useAuthStore } from "@/stores/auth-store";
@@ -21,16 +21,14 @@ import {
   Store as StoreIcon,
   Tags,
   Sparkles,
-  HeartPulse,
   Loader2,
   AlertCircle,
   RefreshCw,
   LayoutDashboard,
   ShoppingCart,
   AlertTriangle,
-  PackageX,
-  Bike as BikeIcon,
 } from "@/components/icons";
+import { SpargsIcon } from "@/icons/spargs";
 import {
   fadeUpTight as fadeUp,
   staggerTight as stagger,
@@ -84,6 +82,19 @@ function StaffDashboard({
 }) {
   const myStore = resolveUserStore(user);
   const storeId = myStore?.id ?? null;
+
+  // A cached user object can miss the store relations (older sessions, or a
+  // partial payload written by another screen). Re-read /auth/user once
+  // instead of telling staff their account has no store.
+  const setUser = useAuthStore((s) => s.setUser);
+  const healedRef = useRef(false);
+  useEffect(() => {
+    if (storeId || healedRef.current) return;
+    healedRef.current = true;
+    Promise.resolve(api.getUser())
+      .then((res) => res?.user && setUser(res.user))
+      .catch(() => {});
+  }, [storeId, setUser]);
   // lib/labels owns role vocabulary (was an inline snake_case transform that
   // produced "Logistics Officer" here and "logistics officer" elsewhere).
   const role = roleLabel(userRoles(user)[0] ?? user.role);
@@ -118,27 +129,9 @@ function StaffDashboard({
     .slice(0, 5);
 
   const attention = [
-    {
-      label: "orders awaiting dispatch",
-      count: awaitingDispatch,
-      href: "/account/dispatch",
-      icon: BikeIcon,
-      tone: "text-amber-600",
-    },
-    {
-      label: "low on stock",
-      count: lowStockCount,
-      href: "/admin/inventory",
-      icon: AlertTriangle,
-      tone: "text-amber-600",
-    },
-    {
-      label: "out of stock",
-      count: outOfStockCount,
-      href: "/admin/inventory",
-      icon: PackageX,
-      tone: "text-accent",
-    },
+    { label: "orders awaiting dispatch", count: awaitingDispatch, href: "/admin/orders", world: "orders" as const, state: "new" },
+    { label: "low on stock", count: lowStockCount, href: "/admin/inventory", world: "inventory" as const, state: "low" },
+    { label: "out of stock", count: outOfStockCount, href: "/admin/inventory", world: "inventory" as const, state: "out" },
   ];
   const anyAttention = attention.some((a) => a.count > 0);
 
@@ -149,7 +142,8 @@ function StaffDashboard({
       <main className="max-w-5xl mx-auto px-4 py-8">
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-2">
-            <h1 className="font-display text-3xl font-bold text-gray-900">
+            <h1 className="flex items-center gap-3 font-display text-3xl font-bold text-gray-900">
+              <SpargsIcon name="dashboard" size={32} treatment="accent" />
               Staff Dashboard
             </h1>
             <span className="inline-flex items-center gap-1 px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-medium">
@@ -176,7 +170,8 @@ function StaffDashboard({
       <motion.div initial="hidden" animate="show" variants={stagger}>
         <motion.div variants={fadeUp} className="mb-8">
           <div className="flex items-center gap-3 mb-2">
-            <h1 className="font-display text-3xl font-bold text-gray-900">
+            <h1 className="flex items-center gap-3 font-display text-3xl font-bold text-gray-900">
+              <SpargsIcon name="dashboard" size={32} treatment="accent" />
               Staff Dashboard
             </h1>
             <span className="inline-flex items-center gap-1 px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-medium">
@@ -211,35 +206,31 @@ function StaffDashboard({
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {attention.map((a) => {
-                  const Icon = a.icon;
-                  return (
-                    <Link
-                      key={a.label}
-                      href={a.href}
-                      className={`bg-white border rounded-xl p-4 flex items-center gap-3 hover:shadow-md transition-shadow ${
-                        a.count > 0
-                          ? "border-amber-200 bg-amber-50/40"
-                          : "border-gray-100"
-                      }`}
-                    >
-                      <div
-                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${a.count > 0 ? "bg-amber-100" : "bg-gray-50"}`}
-                      >
-                        <Icon
-                          size={17}
-                          className={a.count > 0 ? a.tone : "text-gray-300"}
-                        />
-                      </div>
-                      <div>
-                        <p className="font-display text-xl font-bold text-gray-900 leading-none">
-                          {a.count}
-                        </p>
-                        <p className="text-xs text-gray-500 mt-1">{a.label}</p>
-                      </div>
-                    </Link>
-                  );
-                })}
+                {attention.map((a) => (
+                  <Link
+                    key={a.label}
+                    href={a.href}
+                    className={`bg-white border rounded-xl p-4 flex items-center gap-3 hover:shadow-md transition-shadow ${
+                      a.count > 0
+                        ? "border-amber-200 bg-amber-50/40"
+                        : "border-gray-100"
+                    }`}
+                  >
+                    <SpargsIcon
+                      name={a.world}
+                      state={a.state}
+                      size={24}
+                      treatment={a.count > 0 ? "accent" : "line"}
+                      className="shrink-0"
+                    />
+                    <div>
+                      <p className="font-display text-xl font-bold text-gray-900 leading-none">
+                        {a.count}
+                      </p>
+                      <p className="text-xs text-gray-500 mt-1">{a.label}</p>
+                    </div>
+                  </Link>
+                ))}
               </div>
             )}
           </motion.div>
@@ -495,7 +486,8 @@ function AdminDashboardBody({
         {/* Header */}
         <motion.div variants={fadeUp} className="mb-8">
           <div className="flex flex-wrap items-center gap-3 mb-2">
-            <h1 className="font-display text-3xl font-bold text-gray-900">
+            <h1 className="flex items-center gap-3 font-display text-3xl font-bold text-gray-900">
+              <SpargsIcon name="dashboard" size={32} treatment="accent" />
               Admin Dashboard
             </h1>
             <span className="inline-flex items-center gap-1 px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-medium">
@@ -582,7 +574,7 @@ function AdminDashboardBody({
               />
               <StatCard
                 icon={Sparkles}
-                label="Live Sales"
+                label="Live Discounts"
                 value={specialsCount}
                 color="bg-amber-500"
               />
@@ -610,20 +602,23 @@ function AdminDashboardBody({
                 <PulseTile
                   label="awaiting dispatch"
                   count={awaitingDispatch}
-                  href="/account/dispatch"
+                  href="/admin/orders"
                   tone={awaitingDispatch > 0 ? "warn" : "ok"}
+                  icon={<SpargsIcon name="orders" size={20} treatment={awaitingDispatch > 0 ? "accent" : "line"} />}
                 />
                 <PulseTile
                   label="low on stock"
                   count={lowStockCount}
                   href="/admin/inventory"
                   tone={lowStockCount > 0 ? "warn" : "ok"}
+                  icon={<SpargsIcon name="inventory" state="low" size={20} treatment={lowStockCount > 0 ? "accent" : "line"} />}
                 />
                 <PulseTile
                   label="out of stock"
                   count={outOfStockCount}
                   href="/admin/inventory"
                   tone={outOfStockCount > 0 ? "danger" : "ok"}
+                  icon={<SpargsIcon name="inventory" state="out" size={20} treatment={outOfStockCount > 0 ? "accent" : "line"} />}
                 />
               </div>
             )}
@@ -713,11 +708,11 @@ function AdminDashboardBody({
                 <div
                   className={`w-10 h-10 rounded-lg flex items-center justify-center ${allOk || healthLoading ? "bg-success/10" : "bg-warning/10"}`}
                 >
-                  <HeartPulse
-                    size={20}
-                    className={
-                      allOk || healthLoading ? "text-success" : "text-warning"
-                    }
+                  <SpargsIcon
+                    name="dashboard"
+                    size={24}
+                    treatment="accent"
+                    state={healthLoading || allOk ? "healthy" : healthError ? "redline" : "attention"}
                   />
                 </div>
                 <div>
@@ -770,11 +765,13 @@ function PulseTile({
   count,
   href,
   tone,
+  icon,
 }: {
   label: string;
   count: number;
   href: string;
   tone: "ok" | "warn" | "danger";
+  icon?: React.ReactNode;
 }) {
   return (
     <Link
@@ -787,16 +784,18 @@ function PulseTile({
             : "border-red-200 bg-red-50/40"
       }`}
     >
-      <span
-        className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-          tone === "ok"
-            ? "bg-success"
-            : tone === "warn"
-              ? "bg-amber-500"
-              : "bg-red-500"
-        }`}
-        aria-hidden="true"
-      />
+      {icon ?? (
+        <span
+          className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+            tone === "ok"
+              ? "bg-success"
+              : tone === "warn"
+                ? "bg-amber-500"
+                : "bg-red-500"
+          }`}
+          aria-hidden="true"
+        />
+      )}
       <div className="min-w-0">
         <p className="font-display text-xl font-bold text-gray-900 leading-none">
           {count}

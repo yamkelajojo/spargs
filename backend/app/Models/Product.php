@@ -37,8 +37,8 @@ class Product extends Model
 
     protected $fillable = [
         'category_id', 'name', 'slug', 'description', 'price', 'sale_price',
-        'images', 'tags', 'is_featured', 'is_active', 'sort_order',
-        'department', 'express_available', 'data_source',
+        'image', 'images', 'tags', 'unit', 'is_featured', 'is_active', 'sort_order',
+        'department', 'variant_group', 'variant_label', 'express_available', 'data_source',
         'mg_per_serving', 'servings_per_pack',
     ];
 

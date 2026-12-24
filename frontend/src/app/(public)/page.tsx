@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, ShoppingBag, Bike, Store, Shield, Star, Search, MapPin } from '@/components/icons'
+import { ArrowRight, ShoppingBag, Bike, Store, Shield, Star, Search, MapPin, Fuel, Shirt } from '@/components/icons'
 import { AirtimeTicker } from '@/components/AirtimeTicker'
 import { DownloadTheApp } from '@/components/DownloadTheApp'
 import { CommunityBanner } from '@/components/CommunityBanner'
@@ -197,6 +197,39 @@ export default function HomePage() {
             </div>
           ) : null
         )}
+
+        <motion.section
+          initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.4, ease: ease.apple }}
+          className="max-w-7xl mx-auto px-4 py-8"
+        >
+          <div className="mb-4 flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">More with Spargs</h2>
+              <p className="mt-1 text-sm text-slate-600">Groceries, fuel and clothing from one local group.</p>
+            </div>
+            <Link href="/services" className="hidden shrink-0 text-sm font-semibold text-primary hover:text-primary-dark sm:inline-flex">All services <span aria-hidden="true" className="ml-1">→</span></Link>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[
+              { icon: ShoppingBag, title: 'Spargs Supermarket', description: 'Everyday groceries, fresh food and household essentials.', href: '/products' },
+              { icon: Fuel, title: 'Fuel Forecourt', description: 'Petrol, diesel and paraffin prices at the Kokstad forecourt.', href: '/fuel' },
+              { icon: Shirt, title: 'Nxiba Clothing', description: 'Clothing and local style from the Spargs group.', href: '/nxiba' },
+            ].map(({ icon: Icon, title, description, href }) => (
+              <Link
+                key={title}
+                href={href}
+                className="group rounded-card border border-border bg-white p-5 shadow-sm transition-all hover:border-primary/30 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)]"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-powder text-primary transition-transform group-hover:scale-105"><Icon size={20} /></span>
+                <h3 className="mt-4 font-semibold text-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>
+              </Link>
+            ))}
+          </div>
+        </motion.section>
 
         <section className="max-w-7xl mx-auto px-4 py-16 sm:py-20">
           <motion.div initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 12, filter: 'blur(4px)' }} whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }} viewport={{ once: true }} transition={{ ease: ease.apple }} className="text-center max-w-[60ch] mx-auto mb-12">

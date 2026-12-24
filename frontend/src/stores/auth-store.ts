@@ -110,6 +110,17 @@ export const useAuthStore = create<AuthState>()(
     {
       name: 'auth-storage',
       partialize: (state) => ({ user: state.user, isAuthenticated: state.isAuthenticated }),
+      // A persisted session is a cache, not a source of truth. Force the
+      // loading flag after rehydration so AuthGuard always revalidates
+      // against /auth/user on load — otherwise an old blob (from a previous
+      // app version, or a user object saved by another screen) can pin a
+      // stale user forever and the dashboard keeps claiming the account has
+      // no store.
+      merge: (persisted, current) => ({
+        ...current,
+        ...(persisted as Partial<AuthState>),
+        isLoading: true,
+      }),
     }
   )
 )

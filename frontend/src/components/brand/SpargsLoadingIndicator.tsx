@@ -24,7 +24,7 @@ export function SpargsLoadingIndicator({
       aria-label={decorative ? undefined : label}
       aria-hidden={decorative || undefined}
     >
-      <span className="flex w-full items-center justify-center gap-[2px]" aria-hidden="true">
+      <span className="flex h-full w-full items-center justify-center gap-[2px]" aria-hidden="true">
         {Array.from({ length: BAR_PATHS.length }, (_, i) => (
           <span key={i} className={`spargs-bar-pulse h-1/2 flex-1 rounded-full ${barTone}`} style={{ animationDelay: `${i * 90}ms` }} />
         ))}

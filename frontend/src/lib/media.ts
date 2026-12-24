@@ -21,8 +21,13 @@ export function mediaUrl(src: string | null | undefined): string {
     return '/brand/product-placeholder-v2.webp'
   }
 
-  // Already same-origin relative (or a data: URL) — leave untouched.
-  if (!/^https?:\/\//i.test(src)) return src
+  // Relative paths: the backend stores media as bare paths
+  // ("products/beverages/x.jpg") but next/image and the /products proxy
+  // rewrite both require a leading slash. data:/blob: URLs are already
+  // valid and must not be prefixed.
+  if (!/^https?:\/\//i.test(src)) {
+    return src.startsWith('/') || src.startsWith('data:') || src.startsWith('blob:') ? src : `/${src}`
+  }
 
   try {
     const url = new URL(src)

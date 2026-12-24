@@ -15,6 +15,21 @@ class AnalyticsController extends Controller
         private StoreContext $storeContext,
     ) {}
 
+    /**
+     * Consolidated analytics payload for one store and period
+     * (see docs/superpowers/specs/2026-12-21-analytics-overhaul-design.md).
+     */
+    public function overview(Request $request): JsonResponse
+    {
+        $store = $this->storeContext->resolve(
+            $request->user(),
+            $request->filled('store_id') ? (int) $request->input('store_id') : null,
+        );
+        $period = (string) $request->input('period', '30d');
+
+        return response()->json($this->analyticsService->getOverview($store->id, $period));
+    }
+
     public function sales(Request $request): JsonResponse
     {
         $store = $this->storeContext->resolve($request->user(), $request->input('store_id'));

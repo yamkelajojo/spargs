@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\StoreProduct;
 use App\Services\MediaService;
 use App\Services\PricingService;
+use App\Services\ProductSearchService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,7 @@ class ProductController extends Controller
     public function __construct(
         private PricingService $pricingService,
         private MediaService $media,
+        private ProductSearchService $search,
     ) {}
 
 
@@ -122,18 +124,9 @@ class ProductController extends Controller
         }
 
         if ($request->filled('search')) {
-            $search = $request->search;
-            $escaped = addcslashes($search, '%_\\');
-            $query->where(function ($q) use ($escaped, $search) {
-                $q->where('name', 'like', "%{$escaped}%")
-                    ->orWhere('tags', 'like', "%{$escaped}%");
-                // Also support exact tag match in JSON array
-                try {
-                    $q->orWhereJsonContains('tags', $search);
-                } catch (\Throwable $e) {
-                    // fallback to LIKE if DB doesn't support JSON contains
-                }
-            });
+            // Ranked, multi-word matching across name, description, tags and
+            // category (see ProductSearchService).
+            $this->search->apply($query, (string) $request->query('search'));
         }
 
         if ($request->filled('tag')) {

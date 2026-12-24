@@ -15,7 +15,7 @@ import { api, ApiError } from '@/lib/api'
 import { getDeliveryCoords, type DeliveryCoords } from '@/lib/delivery-coords'
 import { searchAddressSuggestions, resolveAddressCoordinates, reverseResolveAddress, type AddressSuggestion } from '@/lib/address-suggestions'
 import LocationFallbackNotice from '@/components/LocationFallbackNotice'
-import type { Dispatch, FulfilmentMethod, Order, Store as StoreType, UserAddress } from '@/types'
+import { hasRole, type CartItem, type Dispatch, type FulfilmentMethod, type Order, type Store as StoreType, type UserAddress } from '@/types'
 import OrderConfirmation from './OrderConfirmation'
 import { spring, ease } from '@/lib/motion/tokens'
 import { formatAmount, formatZar } from '@/lib/money'
@@ -23,7 +23,7 @@ import Select from '@/components/ui/select'
 
 export default function CartClient() {
   const queryClient = useQueryClient()
-  const { items: allItems, removeItem, updateQuantity, decrementItem, addItem, clearCart, syncToServer } = useCartStore()
+  const { items: allItems, removeItem, restoreItem, updateQuantity, decrementItem, addItem, clearCart, syncToServer } = useCartStore()
   const [selectedGroup, setSelectedGroup] = useState<'main' | 'nxiba'>('main')
   const hasNxiba = allItems.some(i => i.product.department === 'nxiba')
   const hasMain = allItems.some(i => i.product.department !== 'nxiba')
@@ -37,7 +37,36 @@ export default function CartClient() {
       items.forEach(i => removeItem(i.product.id))
     }
   }
+  // Removing an item (trash or decrement to zero) offers a 5s undo so a
+  // mis-tap does not force a trip back to the catalogue.
+  const [undoItem, setUndoItem] = useState<CartItem | null>(null)
+  const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (undoTimerRef.current) clearTimeout(undoTimerRef.current) }, [])
+  const offerUndo = (item: CartItem) => {
+    setUndoItem(item)
+    if (undoTimerRef.current) clearTimeout(undoTimerRef.current)
+    undoTimerRef.current = setTimeout(() => setUndoItem(null), 5000)
+  }
+  const handleRemove = (item: CartItem) => {
+    removeItem(item.product.id)
+    offerUndo(item)
+  }
+  const handleDecrement = (item: CartItem) => {
+    decrementItem(item.product.id)
+    if (item.quantity <= 1) offerUndo(item)
+  }
+  const undoRemove = () => {
+    if (!undoItem) return
+    if (undoTimerRef.current) clearTimeout(undoTimerRef.current)
+    restoreItem(undoItem.product, undoItem.quantity)
+    setUndoItem(null)
+  }
   const isAuthenticated = useAuthStore(s => s.isAuthenticated)
+  // Staff accounts run the platform; only customers buy. The backend refuses
+  // their orders too (PlaceOrderRequest::authorize), this is the visible half.
+  // The selector returns a boolean (not the user object) so the subscription
+  // is stable and re-renders only when staff status actually changes.
+  const isStaffAccount = useAuthStore(s => hasRole(s.user, ['store_owner', 'store_manager', 'logistics_officer', 'developer']))
   const [deliveryAddress, setDeliveryAddress] = useState('')
   const [showCheckoutForm, setShowCheckoutForm] = useState(false)
   const [placeError, setPlaceError] = useState('')
@@ -151,6 +180,7 @@ export default function CartClient() {
   }, [stores, selectedStoreId])
 
   const handleProceedToCheckout = () => {
+    if (isStaffAccount) return
     if (!isAuthenticated) {
       setAuthModalOpen(true)
       return
@@ -259,6 +289,11 @@ export default function CartClient() {
     // form must retry that payment, never create a second order.
     if (pendingCardOrder) {
       setPlaceError('Finish the payment for the order you already placed first.')
+      return
+    }
+
+    if (isStaffAccount) {
+      setPlaceError('Staff accounts cannot place customer orders.')
       return
     }
 
@@ -542,7 +577,7 @@ export default function CartClient() {
                               <motion.button
                                 whileTap={{ scale: 0.9 }}
                                 transition={{ type: 'spring', ...spring.press }}
-                                onClick={() => decrementItem(item.product.id)}
+                                onClick={() => handleDecrement(item)}
                                 aria-label={`Decrease quantity of ${item.product.name}`}
                                 className="w-9 h-9 flex items-center justify-center rounded-full bg-gray-50 text-gray-600 hover:bg-gray-100 transition-colors touch-manipulation"
                               >
@@ -566,7 +601,7 @@ export default function CartClient() {
                               whileHover={{ scale: 1.1 }}
                               whileTap={{ scale: 0.9 }}
                               transition={{ type: 'spring', ...spring.snap }}
-                              onClick={() => removeItem(item.product.id)}
+                              onClick={() => handleRemove(item)}
                               aria-label={`Remove ${item.product.name} from cart`}
                               className="order-3 p-1.5 text-gray-300 hover:text-red-500 transition-colors"
                             >
@@ -658,15 +693,22 @@ export default function CartClient() {
                   </div>
 
                   {!showCheckoutForm ? (
-                    <motion.button
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ type: 'spring', ...spring.press }}
-                      onClick={handleProceedToCheckout}
-                      className="w-full mt-5 bg-gray-900 text-white py-3 rounded-full text-[13px] font-semibold hover:bg-black shadow-[0_2px_8px_rgba(0,0,0,0.15)] transition-colors flex items-center justify-center gap-2"
-                    >
-                      Proceed to Checkout <ArrowRight size={15} strokeWidth={2} />
-                    </motion.button>
+                    isStaffAccount ? (
+                      <p className="mt-5 rounded-button border border-paleBlue bg-powder px-4 py-3 text-[12px] leading-relaxed text-slate-600">
+                        You are signed in with a staff account. Staff can browse and manage the store, but
+                        customer orders can only be placed from a customer account.
+                      </p>
+                    ) : (
+                      <motion.button
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.97 }}
+                        transition={{ type: 'spring', ...spring.press }}
+                        onClick={handleProceedToCheckout}
+                        className="w-full mt-5 bg-gray-900 text-white py-3 rounded-full text-[13px] font-semibold hover:bg-black shadow-[0_2px_8px_rgba(0,0,0,0.15)] transition-colors flex items-center justify-center gap-2"
+                      >
+                        Proceed to Checkout <ArrowRight size={15} strokeWidth={2} />
+                      </motion.button>
+                    )
                   ) : (
                     <motion.form
                       initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 12, filter: 'blur(4px)' }}
@@ -982,6 +1024,30 @@ export default function CartClient() {
           )}
         </motion.div>
       </div>
+      <AnimatePresence>
+        {undoItem && (
+          <motion.div
+            key={undoItem.product.id}
+            initial={{ y: 24, opacity: 0, scale: 0.96, x: '-50%', filter: 'blur(4px)' }}
+            animate={{ y: 0, opacity: 1, scale: 1, x: '-50%', filter: 'blur(0px)' }}
+            exit={{ y: 12, opacity: 0, scale: 0.98, x: '-50%', filter: 'blur(2px)' }}
+            transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-6 left-1/2 z-[60] flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-button border border-white/10 bg-gray-900/90 px-4 py-3 text-[13px] text-white shadow-[0_8px_24px_rgba(0,0,0,0.2),0_0_0_1px_rgba(255,255,255,0.1)] backdrop-blur-xl"
+          >
+            <span className="truncate font-medium">Removed {undoItem.product.name}</span>
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={undoRemove}
+              className="shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 font-semibold underline underline-offset-2 transition-colors hover:bg-white/20"
+            >
+              Undo
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <AuthRequiredModal open={authModalOpen} onClose={() => setAuthModalOpen(false)} redirectTo="/cart" />
     </>
   )

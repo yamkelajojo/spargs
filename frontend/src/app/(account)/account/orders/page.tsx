@@ -7,5 +7,9 @@ export const metadata: Metadata = {
 }
 
 export default function OrdersPage() {
-  return <OrdersClient />
+  return (
+    <main className="max-w-4xl mx-auto px-4 py-16">
+      <OrdersClient />
+    </main>
+  )
 }

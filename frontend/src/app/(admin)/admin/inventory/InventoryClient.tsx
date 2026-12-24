@@ -19,6 +19,7 @@ import {
 import { fadeUpTight as fadeUp, staggerTight as stagger } from '@/lib/motion/variants'
 import Link from 'next/link'
 import { hasRole, type Product } from '@/types'
+import { SpargsIcon, SpargsScene } from '@/icons/spargs'
 
 interface InventoryItem {
   id: number
@@ -126,7 +127,10 @@ export default function InventoryClient() {
       <motion.div initial="hidden" animate="show" variants={stagger}>
         <motion.div variants={fadeUp} className="mb-6 flex items-start justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl font-bold text-gray-900 mb-1">Inventory</h1>
+            <h1 className="flex items-center gap-3 font-display text-3xl font-bold text-gray-900 mb-1">
+              <SpargsIcon name="inventory" size={30} treatment="accent" />
+              Inventory
+            </h1>
             <p className="text-gray-500 text-sm">
               {inventory.length} product{inventory.length !== 1 ? 's' : ''} in stock
               {lowStockCount > 0 && <span className="text-amber-600"> · {lowStockCount} low stock</span>}
@@ -223,7 +227,7 @@ export default function InventoryClient() {
           </motion.div>
         ) : filtered.length === 0 ? (
           <motion.div variants={fadeUp} className="bg-white border border-gray-100 rounded-xl p-12 text-center">
-            <Package size={40} className="text-gray-200 mx-auto mb-3" />
+            <SpargsScene name="inventory" width={220} className="mx-auto mb-3" />
             <p className="text-gray-500 font-medium mb-1">
               {inventory.length === 0 ? 'No inventory found' : 'No matching products'}
             </p>

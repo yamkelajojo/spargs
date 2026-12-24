@@ -15,9 +15,11 @@ import AdminNav from '@/components/admin/AdminNav'
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthGuard staffRoles={['store_owner', 'store_manager', 'logistics_officer', 'developer']}>
-      <div className="min-h-screen bg-surface text-foreground">
+      <div className="admin-app min-h-screen text-foreground">
         <AdminNav />
-        <div className="lg:pl-60">
+        {/* lg:pt-8 keeps each page's header row clear of the floating search
+            trigger pinned at the top right. */}
+        <div className="lg:pl-60 lg:pt-8">
           {children}
         </div>
       </div>

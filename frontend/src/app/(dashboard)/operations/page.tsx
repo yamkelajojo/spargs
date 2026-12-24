@@ -5,9 +5,10 @@ import Link from 'next/link'
 import { motion, AnimatePresence, LayoutGroup } from '@/lib/motion'
 import { orchestratedLayout } from '@/lib/motion/variants'
 import { spring } from '@/lib/motion/tokens'
-import { Maximize2, Minimize2, Store as StoreIcon, ArrowLeft, ChevronRight, BarChart3, FileClock } from '@/components/icons'
+import { Maximize2, Minimize2, Store as StoreIcon, ArrowLeft, ChevronRight } from '@/components/icons'
 import dynamic from 'next/dynamic'
 import MetricsHud from '@/components/operations/MetricsHud'
+import { buildOrderPopupHtml } from '@/components/operations/orderPopup'
 
 const MapContainer = dynamic(() => import('@/components/MapContainer'), { ssr: false, loading: () => <div className="h-64 bg-gray-100 rounded animate-pulse" /> })
 import EventFeed from '@/components/operations/EventFeed'
@@ -17,7 +18,6 @@ import MapLayerToggles, { MapLayerData } from '@/components/operations/MapLayerT
 import { getDispatchChime } from '@/lib/audio/dispatch-chime'
 import { useHotkeys } from '@/lib/hooks/useHotkeys'
 import { api } from '@/lib/api'
-import { orderStatusLabel } from '@/lib/labels'
 import { escapeHtml } from '@/lib/escapeHtml'
 import { useOperationsMetrics, useStores, useStoreOrders } from '@/lib/query'
 import { useAuthStore } from '@/stores/auth-store'
@@ -40,7 +40,7 @@ export default function OperationsPage() {
   const activeStoreId = user?.role === 'developer' ? (storeIdInput ? Number(storeIdInput) : undefined) : undefined
   const canQueryStore = user?.role !== 'developer' || activeStoreId != null
 
-  const { data: metrics, isLoading: metricsLoading, refetch: refetchMetrics } = useOperationsMetrics(activeStoreId)
+  const { data: metrics, isLoading: metricsLoading, error: metricsError, refetch: refetchMetrics } = useOperationsMetrics(activeStoreId, canQueryStore)
   const { data: storeOrders = [], refetch: refetchOrders } = useStoreOrders(
     activeStoreId,
     { per_page: '30' },
@@ -64,7 +64,7 @@ export default function OperationsPage() {
   }, [refreshLayers])
 
   const mapMarkers = useMemo(() => {
-    const markers: Array<{ position: [number, number]; popup?: string; tooltip?: string }> = []
+    const markers: Array<{ position: [number, number]; popup?: string; tooltip?: string; variant?: 'store' | 'delivery' }> = []
     for (const s of stores as Array<{ id: number; name: string; address?: string; latitude?: number; longitude?: number }>) {
       if (activeStoreId && Number(s.id) !== Number(activeStoreId)) continue
       const lat = Number(s.latitude)
@@ -86,8 +86,9 @@ export default function OperationsPage() {
       if (Number.isFinite(lat) && Number.isFinite(lng)) {
         markers.push({
           position: [lat, lng],
-          popup: escapeHtml(`Order #${o.order_number} (${orderStatusLabel(o.status)})`),
-          tooltip: escapeHtml(`Order #${o.order_number}`),
+          // Orders are not Spargs locations: package pin, no store tooltip.
+          variant: 'delivery',
+          popup: buildOrderPopupHtml(o),
         })
       }
     }
@@ -145,27 +146,12 @@ export default function OperationsPage() {
             </Link>
             <ChevronRight size={13} className="text-gray-300 hidden sm:inline" />
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-[#F37021] flex items-center justify-center text-white font-bold text-xs">S</div>
               <motion.span layout transition={sharedSpring} className="font-display text-base sm:text-lg font-bold tracking-tight text-foreground">
-                SPARGS OPS
+                Spargs Operations
               </motion.span>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Link
-              href="/operations/analytics"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
-            >
-              <BarChart3 size={13} />
-              Analytics
-            </Link>
-            <Link
-              href="/operations/audit-logs"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
-            >
-              <FileClock size={13} />
-              Audit Logs
-            </Link>
             <motion.span layout transition={sharedSpring} className="text-xs text-gray-400 hidden md:inline">
               Press <kbd className="px-1 py-0.5 bg-gray-100 rounded text-[10px] font-mono">F</kbd> fullscreen
             </motion.span>
@@ -219,7 +205,7 @@ export default function OperationsPage() {
                   exit={orchestratedLayout.panelExit}
                   transition={sharedSpring}
                 >
-                  <MetricsHud metrics={metrics ?? null} loading={metricsLoading} />
+                  <MetricsHud metrics={metrics ?? null} loading={metricsLoading} error={metricsError != null} />
                 </motion.div>
               )}
             </AnimatePresence>

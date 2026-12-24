@@ -192,7 +192,7 @@ describe("gating", () => {
       role: "customer",
     });
     renderWithProviders(<SpecialsClientUnderTest />);
-    expect(await screen.findByText("Sales access only")).toBeInTheDocument();
+    expect(await screen.findByText("Discounts access only")).toBeInTheDocument();
     expect(apiMocks.getAdminSpecials).not.toHaveBeenCalled();
   });
 });
@@ -230,9 +230,9 @@ describe("list", () => {
     setAuth(OWNER);
     apiMocks.getAdminSpecials.mockResolvedValue({ data: [] });
     renderWithProviders(<SpecialsClientUnderTest />);
-    expect(await screen.findByText("No sales yet")).toBeInTheDocument();
+    expect(await screen.findByText("No discounts yet")).toBeInTheDocument();
     // The primary action is persistent (header) and repeated in the empty state
-    expect(screen.getAllByRole("button", { name: "New sale" }).length).toBe(2);
+    expect(screen.getAllByRole("button", { name: "New discount" }).length).toBe(2);
   });
 });
 
@@ -242,20 +242,20 @@ describe("create", () => {
   it("validates before touching the API", async () => {
     setAuth(OWNER);
     renderWithProviders(<SpecialsClientUnderTest />);
-    fireEvent.click(await screen.findByRole("button", { name: "New sale" }));
+    fireEvent.click(await screen.findByRole("button", { name: "New discount" }));
 
     // The editor is a full page view (the list is replaced, not covered by a dialog)
-    await screen.findByRole("heading", { name: "New sale" });
+    await screen.findByRole("heading", { name: "New discount" });
     expect(
-      screen.getByRole("button", { name: "Back to sales" }),
+      screen.getByRole("button", { name: "Back to discounts" }),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Create sale" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create discount" }));
     expect(await screen.findByText("Title is required")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Title *"), {
       target: { value: "Autumn Sale" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Create sale" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create discount" }));
     expect(
       await screen.findByText("Start date is required"),
     ).toBeInTheDocument();
@@ -266,7 +266,7 @@ describe("create", () => {
     fireEvent.change(screen.getByLabelText("End date *"), {
       target: { value: "2026-10-01" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Create sale" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create discount" }));
     expect(
       await screen.findByText("End date must be after the start date"),
     ).toBeInTheDocument();
@@ -277,9 +277,9 @@ describe("create", () => {
     fireEvent.change(screen.getByLabelText("End date *"), {
       target: { value: "2026-10-07" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Create sale" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create discount" }));
     expect(
-      await screen.findByText(/A sale needs at least one product/),
+      await screen.findByText(/A discount needs at least one product/),
     ).toBeInTheDocument();
 
     expect(apiMocks.createAdminSpecial).not.toHaveBeenCalled();
@@ -288,13 +288,14 @@ describe("create", () => {
   it("creates the sale, syncs its products (special price optional), and closes", async () => {
     setAuth(OWNER);
     renderWithProviders(<SpecialsClientUnderTest />);
-    fireEvent.click(await screen.findByRole("button", { name: "New sale" }));
-    await screen.findByRole("heading", { name: "New sale" });
+    fireEvent.click(await screen.findByRole("button", { name: "New discount" }));
+    await screen.findByRole("heading", { name: "New discount" });
 
     fireEvent.change(screen.getByLabelText("Title *"), {
       target: { value: "Autumn Sale" },
     });
-    expect(screen.getByLabelText("Slug")).toHaveValue("autumn-sale");
+    // The slug is the system's job now: no field is shown to the operator.
+    expect(screen.queryByLabelText("Slug")).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Start date *"), {
       target: { value: "2026-10-01" },
     });
@@ -304,24 +305,23 @@ describe("create", () => {
 
     // Select both products; give the first one a special price, leave the second at its own price.
     fireEvent.click(
-      screen.getByRole("checkbox", { name: "Include Spring Mix in the sale" }),
+      screen.getByRole("checkbox", { name: "Include Spring Mix in the discount" }),
     );
     fireEvent.change(
       screen.getByRole("textbox", { name: /Special price for Spring Mix/ }),
       { target: { value: "39.99" } },
     );
     fireEvent.click(
-      screen.getByRole("checkbox", { name: "Include Wild Honey in the sale" }),
+      screen.getByRole("checkbox", { name: "Include Wild Honey in the discount" }),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Create sale" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create discount" }));
 
     await waitFor(() =>
       expect(apiMocks.createAdminSpecial).toHaveBeenCalledTimes(1),
     );
     expect(apiMocks.createAdminSpecial).toHaveBeenCalledWith({
       title: "Autumn Sale",
-      slug: "autumn-sale",
       description: null,
       start_date: "2026-10-01",
       end_date: "2026-10-07",
@@ -337,7 +337,7 @@ describe("create", () => {
     ]);
 
     await waitFor(() =>
-      expect(toast.success).toHaveBeenCalledWith("Sale created"),
+      expect(toast.success).toHaveBeenCalledWith("Discount created"),
     );
   });
 
@@ -347,8 +347,8 @@ describe("create", () => {
       .mockRejectedValueOnce(new Error("Network down"))
       .mockResolvedValueOnce({ data: { ...SALE, id: 2, products: [] } });
     renderWithProviders(<SpecialsClientUnderTest />);
-    fireEvent.click(await screen.findByRole("button", { name: "New sale" }));
-    await screen.findByRole("heading", { name: "New sale" });
+    fireEvent.click(await screen.findByRole("button", { name: "New discount" }));
+    await screen.findByRole("heading", { name: "New discount" });
 
     fireEvent.change(screen.getByLabelText("Title *"), {
       target: { value: "Autumn Sale" },
@@ -360,14 +360,14 @@ describe("create", () => {
       target: { value: "2026-10-07" },
     });
     fireEvent.click(
-      screen.getByRole("checkbox", { name: "Include Spring Mix in the sale" }),
+      screen.getByRole("checkbox", { name: "Include Spring Mix in the discount" }),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Create sale" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create discount" }));
 
     // The sale itself was persisted; only the product sync failed.
     expect(
-      await screen.findByText(/sale was saved, but its products could not be updated/i),
+      await screen.findByText(/discount was saved, but its products could not be updated/i),
     ).toBeInTheDocument();
     expect(apiMocks.createAdminSpecial).toHaveBeenCalledTimes(1);
 
@@ -386,8 +386,8 @@ describe("create", () => {
   it("links a banner to the sale with the sale page as CTA", async () => {
     setAuth(OWNER);
     renderWithProviders(<SpecialsClientUnderTest />);
-    fireEvent.click(await screen.findByRole("button", { name: "New sale" }));
-    await screen.findByRole("heading", { name: "New sale" });
+    fireEvent.click(await screen.findByRole("button", { name: "New discount" }));
+    await screen.findByRole("heading", { name: "New discount" });
 
     fireEvent.change(screen.getByLabelText("Title *"), {
       target: { value: "Autumn Sale" },
@@ -399,28 +399,29 @@ describe("create", () => {
       target: { value: "2026-10-07" },
     });
     fireEvent.click(
-      screen.getByRole("checkbox", { name: "Include Spring Mix in the sale" }),
+      screen.getByRole("checkbox", { name: "Include Spring Mix in the discount" }),
     );
     fireEvent.click(
       screen.getByRole("checkbox", {
-        name: "Also create a home-page banner for this sale",
+        name: "Also create a home-page banner for this discount",
       }),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Create sale" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create discount" }));
 
     await waitFor(() => expect(apiMocks.createBanner).toHaveBeenCalledTimes(1));
     const bannerPayload = apiMocks.createBanner.mock.calls[0][0];
     expect(bannerPayload.special_id).toBe(2);
-    expect(bannerPayload.slides[0].url).toBe("/specials/autumn-sale");
+    // The slug comes back from the API (the operator never types one).
+    expect(bannerPayload.slides[0].url).toBe("/specials/spring-freshness");
     expect(bannerPayload.status).toBe("published");
   });
 
   it("scopes owners to their own store — no store_id in the payload", async () => {
     setAuth(OWNER);
     renderWithProviders(<SpecialsClientUnderTest />);
-    fireEvent.click(await screen.findByRole("button", { name: "New sale" }));
-    await screen.findByRole("heading", { name: "New sale" });
+    fireEvent.click(await screen.findByRole("button", { name: "New discount" }));
+    await screen.findByRole("heading", { name: "New discount" });
 
     fireEvent.change(screen.getByLabelText("Title *"), {
       target: { value: "Autumn Sale" },
@@ -432,14 +433,14 @@ describe("create", () => {
       target: { value: "2026-10-07" },
     });
     fireEvent.click(
-      screen.getByRole("checkbox", { name: "Include Spring Mix in the sale" }),
+      screen.getByRole("checkbox", { name: "Include Spring Mix in the discount" }),
     );
 
     // The store is shown as a fixed context, not a control
     expect(screen.getByText("Durban Central")).toBeInTheDocument();
     expect(screen.queryByLabelText("Store")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Create sale" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create discount" }));
     await waitFor(() =>
       expect(apiMocks.createAdminSpecial).toHaveBeenCalledTimes(1),
     );
@@ -455,8 +456,8 @@ describe("developer", () => {
   it("can target any store or the whole chain", async () => {
     setAuth(DEV);
     renderWithProviders(<SpecialsClientUnderTest />);
-    fireEvent.click(await screen.findByRole("button", { name: "New sale" }));
-    await screen.findByRole("heading", { name: "New sale" });
+    fireEvent.click(await screen.findByRole("button", { name: "New discount" }));
+    await screen.findByRole("heading", { name: "New discount" });
 
     // The store picker is now the styled Select: chain-wide until a store is chosen.
     const storeSelect = screen.getByLabelText("Store");
@@ -474,10 +475,10 @@ describe("developer", () => {
       target: { value: "2026-10-07" },
     });
     fireEvent.click(
-      screen.getByRole("checkbox", { name: "Include Spring Mix in the sale" }),
+      screen.getByRole("checkbox", { name: "Include Spring Mix in the discount" }),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Create sale" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create discount" }));
     await waitFor(() =>
       expect(apiMocks.createAdminSpecial).toHaveBeenCalledTimes(1),
     );
@@ -497,7 +498,7 @@ describe("edit & delete", () => {
       screen.getByRole("button", { name: "Edit Spring Freshness" }),
     );
     await screen.findByRole("heading", {
-      name: /Edit sale — Spring Freshness/,
+      name: /Edit discount — Spring Freshness/,
     });
 
     // Prefilled, including the stored special price
@@ -509,7 +510,7 @@ describe("edit & delete", () => {
 
     // Remove Wild Honey from the sale (it had no special price of its own)
     fireEvent.click(
-      screen.getByRole("checkbox", { name: "Include Wild Honey in the sale" }),
+      screen.getByRole("checkbox", { name: "Include Wild Honey in the discount" }),
     );
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
@@ -542,7 +543,7 @@ describe("edit & delete", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: /Edit sale — Spring Freshness/,
+        name: /Edit discount — Spring Freshness/,
       }),
     ).toBeInTheDocument();
     expect(
@@ -560,18 +561,18 @@ describe("edit & delete", () => {
       screen.getByRole("button", { name: "Delete Spring Freshness" }),
     );
     const confirm = await screen.findByRole("dialog", {
-      name: "Delete this sale?",
+      name: "Delete this discount?",
     });
-    expect(within(confirm).getByText(/Delete this sale\?/)).toBeInTheDocument();
+    expect(within(confirm).getByText(/Delete this discount\?/)).toBeInTheDocument();
 
     fireEvent.click(
-      within(confirm).getByRole("button", { name: "Delete sale" }),
+      within(confirm).getByRole("button", { name: "Delete discount" }),
     );
     await waitFor(() =>
       expect(apiMocks.deleteAdminSpecial).toHaveBeenCalledWith(1),
     );
     await waitFor(() =>
-      expect(toast.success).toHaveBeenCalledWith("Sale deleted"),
+      expect(toast.success).toHaveBeenCalledWith("Discount deleted"),
     );
   });
 });

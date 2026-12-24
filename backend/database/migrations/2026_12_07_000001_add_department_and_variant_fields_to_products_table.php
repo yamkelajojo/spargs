@@ -18,11 +18,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('products', function (Blueprint $table) {
-            $table->string('department', 20)->default('grocery')->after('category_id');
+            if (! Schema::hasColumn('products', 'department')) {
+                $table->string('department', 20)->default('grocery')->after('category_id');
+                $table->index('department');
+            }
             $table->string('variant_group', 120)->nullable()->after('slug');
             $table->string('variant_label', 120)->nullable()->after('variant_group');
 
-            $table->index('department');
             $table->index('variant_group');
         });
     }

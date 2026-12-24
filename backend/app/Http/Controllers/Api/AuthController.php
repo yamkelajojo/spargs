@@ -26,8 +26,15 @@ class AuthController extends Controller
     {
         $validated = $request->validated();
 
+        // Names are permanent once registered, so never store an empty or
+        // email-shaped one: derive a display name from the address instead.
+        $name = trim((string) ($validated['name'] ?? ''));
+        if ($name === '' || str_contains($name, '@')) {
+            $name = User::nameFromEmail($validated['email']);
+        }
+
         $user = User::create([
-            'name' => $validated['name'],
+            'name' => $name,
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => UserRole::Customer,
@@ -67,6 +74,7 @@ class AuthController extends Controller
         $user->rider()->create([
             'store_id' => $validated['store_id'] ?? null,
             'vehicle_type' => $validated['vehicle_type'] ?? null,
+            'license_plate' => $validated['license_plate'] ?? null,
             'banking_details' => $validated['banking_details'] ?? null,
         ]);
 

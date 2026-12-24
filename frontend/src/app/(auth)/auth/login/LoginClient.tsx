@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'motion/react'
@@ -11,6 +11,7 @@ import { SpargsLogo } from '@/components/brand/SpargsLogo'
 import PasswordField from '@/components/PasswordField'
 import { useAuthStore } from '@/stores/auth-store'
 import { hasRole } from '@/types'
+import GoogleAuthButton from '@/components/auth/GoogleAuthButton'
 
 export default function LoginClient() {
   const router = useRouter()
@@ -50,8 +51,14 @@ export default function LoginClient() {
   // timing luck required. Real, slow APIs simply eat into the window.
   const MIN_LOADER_MS = 1200
 
+  // Survives the whole sign-in, including the redirect window: the button and
+  // Enter key must not fire a second attempt while the first is still landing.
+  const submittingRef = useRef(false)
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (submittingRef.current) return
+    submittingRef.current = true
     setError('')
     setLoading(true)
     const startedAt = Date.now()
@@ -60,6 +67,7 @@ export default function LoginClient() {
       const remaining = MIN_LOADER_MS - (Date.now() - startedAt)
       if (remaining > 0) await new Promise((r) => setTimeout(r, remaining))
     } catch (err: any) {
+      submittingRef.current = false
       setError(err.message || 'Invalid email or password.')
     } finally {
       setLoading(false)
@@ -135,23 +143,23 @@ export default function LoginClient() {
                 and the loading layer shows ONLY the Canna Collective loader — no
                 loading label text, per design. The button never resizes. */}
             <motion.button
-              type="submit" disabled={loading}
+              type="submit" disabled={loading || isAuthenticated}
               whileTap={{ scale: 0.98 }}
-              aria-busy={loading}
+              aria-busy={loading || isAuthenticated}
               aria-label={loading ? 'Signing in' : undefined}
               className={`relative w-full h-12 overflow-hidden ${loading ? 'bg-primary-dark' : 'bg-primary'} text-white rounded-lg font-medium hover:bg-primary-dark transition-colors duration-200 disabled:cursor-default flex items-center justify-center`}
             >
               <motion.span
-                aria-hidden={loading || undefined}
-                animate={loading ? { opacity: 0, y: -12 } : { opacity: 1, y: 0 }}
+                aria-hidden={loading || isAuthenticated || undefined}
+                animate={loading || isAuthenticated ? { opacity: 0, y: -12 } : { opacity: 1, y: 0 }}
                 transition={{ duration: time.fast, ease: ease.apple }}
                 className="absolute inset-0 flex items-center justify-center"
               >
                 Sign In
               </motion.span>
               <motion.span
-                aria-hidden={!loading || undefined}
-                animate={loading ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+                aria-hidden={(!loading && !isAuthenticated) || undefined}
+                animate={loading || isAuthenticated ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
                 transition={{ duration: time.fast, ease: ease.apple }}
                 className="flex items-center justify-center"
               >
@@ -159,6 +167,13 @@ export default function LoginClient() {
               </motion.span>
             </motion.button>
           </form>
+
+          <div className="my-6 flex items-center gap-3" aria-hidden="true">
+            <span className="h-px flex-1 bg-gray-200" />
+            <span className="text-xs text-gray-400">or</span>
+            <span className="h-px flex-1 bg-gray-200" />
+          </div>
+          <GoogleAuthButton label="Continue with Google" />
 
           <div className="mt-6 text-center text-sm text-gray-500 space-y-2">
             <p>

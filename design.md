@@ -248,6 +248,22 @@ The global body style uses font weight 300, antialiasing, optimized text renderi
 
 The CSS variables and components also use practical sizes such as 11–13px metadata, 14px labels, 16px body, and 20px product prices. Product card titles are commonly 13–14px on web and are clamped to two lines.
 
+### Admin typography colour
+
+The storefront's light type ramp (body weight 300, every weight class one step lighter) is tuned for airy marketing pages. Staff screens are dense UI read all day, so the admin layouts (`frontend/src/app/(admin)/layout.tsx` and `frontend/src/app/(dashboard)/layout.tsx`) apply `.admin-app` from `frontend/src/app/globals.css`. Inside `.admin-app`, body text is weight 400 and the Tailwind weight tokens render at their standard values (`normal` 400, `medium` 500, `semibold` 600, `bold` 700, `extrabold` 800).
+
+Admin text uses one navy-tinted ink scale derived from the Spargs blue family. Each step keeps the lightness of the stock Tailwind grey it replaces and shifts only the hue toward Spargs navy, so the tint is felt rather than seen. Headings and body text share the same primary ink; hierarchy comes from size and weight, not a darker colour.
+
+| Role | HEX | Replaces | Admin usage |
+|---|---|---|---|
+| Primary ink / headings | `#0A1628` | `#111827` (`gray-900`) | Headings, primary body text, `foreground` / `ink` |
+| Secondary ink | `#334155` | `#374151` (`gray-700`) | Secondary labels, strong body copy |
+| Muted ink | `#64748B` | `#6B7280` (`gray-500`) | Captions, metadata, helper text |
+| Faint ink | `#94A3B8` | `#9CA3AF` (`gray-400`) | Placeholders, disabled text |
+| Faintest ink | `#CBD5E1` | `#D1D5DB` (`gray-300`) | Low-emphasis decorative text |
+
+The retint targets text utilities only; backgrounds and borders keep their neutral greys. The admin canvas stays at paper `#F8FAFC`, while white panels are softened one step to `#FCFDFE` via `--admin-panel` so large pure-white areas do not glare. These rules are scoped to `.admin-app` and do not affect the customer storefront.
+
 ### Native type scale
 
 `mobile/src/theme/typography.ts` defines the following React Native logical-pixel sizes and line heights:

@@ -77,34 +77,19 @@ describe('ProfileClient', () => {
     getAddresses.mockResolvedValue({ data: [] })
   })
 
-  it('renders the profile form with the current user', () => {
+  it('shows identity details read-only — no inputs or save button', () => {
     renderProfile()
-    expect(screen.getByLabelText(/full name/i)).toHaveValue('Thandi M.')
-    expect(screen.getByLabelText(/email/i)).toHaveValue('thandi@example.com')
+    expect(screen.getByText('Thandi M.')).toBeInTheDocument()
+    expect(screen.queryByText('Full name')).not.toBeInTheDocument()
+    expect(screen.getByText('thandi@example.com')).toBeInTheDocument()
+    expect(screen.getByText('+27 82 000 0000')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /save/i })).not.toBeInTheDocument()
   })
 
-  it('saving an unchanged email shows success only', async () => {
-    updateProfile.mockResolvedValue(mockUser())
+  it('does not show the role designation under the name', () => {
     renderProfile()
-
-    fireEvent.click(screen.getByRole('button', { name: /save/i }))
-
-    await waitFor(() => expect(screen.getByText(/profile updated successfully/i)).toBeInTheDocument())
-    expect(screen.queryByTestId('verify-notice')).not.toBeInTheDocument()
-  })
-
-  it('saving a new email surfaces the re-verification notice', async () => {
-    updateProfile.mockResolvedValue(mockUser({
-      email: 'new@example.com',
-      email_verified_at: null,
-    }))
-    renderProfile()
-
-    fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'new@example.com' } })
-    fireEvent.click(screen.getByRole('button', { name: /save/i }))
-
-    await waitFor(() => expect(screen.getByTestId('verify-notice')).toBeInTheDocument())
-    expect(screen.getByText(/verification link/i)).toBeInTheDocument()
+    expect(screen.queryByText(/^customer$/i)).not.toBeInTheDocument()
   })
 })
 

@@ -246,11 +246,14 @@ describe("Sign In button transition", () => {
       "utf8",
     );
 
-    // Both layers are driven directly by `animate` keyed on `loading`, so
-    // the "Sign In" label animates out the instant loading starts — no
+    // Both layers are driven directly by `animate` keyed on `loading` (and the
+    // signed-in state, so the spinner survives the redirect window), so the
+    // "Sign In" label animates out the instant loading starts — no
     // AnimatePresence exit timing that can leave the label visible.
-    expect(src).toMatch(/animate=\{loading \? \{ opacity: 0, y: -12 \}/);
-    expect(src).toMatch(/animate=\{loading \? \{ opacity: 1, y: 0 \}/);
+    expect(src).toMatch(/animate=\{loading \|\| isAuthenticated \? \{ opacity: 0, y: -12 \}/);
+    expect(src).toMatch(/animate=\{loading \|\| isAuthenticated \? \{ opacity: 1, y: 0 \}/);
+    // A second submit (click or Enter) is refused until sign-in lands.
+    expect(src).toMatch(/submittingRef/);
 
     // The loading layer shows only the loader — no visible loading text.
     expect(src).not.toMatch(/Signing in\.\.\./);

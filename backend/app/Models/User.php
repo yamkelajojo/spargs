@@ -104,6 +104,19 @@ class User extends Authenticatable implements MustVerifyEmail
         return false;
     }
 
+    /**
+     * Fallback display name when registration carries no usable name:
+     * the email local part, split on separators, title-cased.
+     * "john.doe2@example.com" → "John Doe".
+     */
+    public static function nameFromEmail(string $email): string
+    {
+        $local = strstr($email, '@', true) ?: $email;
+        $words = preg_split('/[._\-+\d]+/', $local, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        return $words === [] ? 'Spargs Customer' : \Illuminate\Support\Str::title(implode(' ', $words));
+    }
+
     public function store(): HasOne
     {
         return $this->hasOne(Store::class, 'owner_id');

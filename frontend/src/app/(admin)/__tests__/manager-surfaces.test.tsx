@@ -197,7 +197,7 @@ describe("AdminDashboardClient", () => {
     services: { api: "ok", database: "ok", queue: "warn", storage: "ok" },
   };
 
-  it("shows a graceful state when a staff account has no resolvable store", () => {
+  it("shows a graceful state when a staff account has no resolvable store", async () => {
     // Owner without a `store` on /auth/me — must not render a blank dashboard
     setAuth({
       id: 2,
@@ -207,11 +207,16 @@ describe("AdminDashboardClient", () => {
     });
     apiMocks.getAdminHealth.mockResolvedValue(healthPayload);
     apiMocks.getMessages.mockResolvedValue({ data: [] });
+    // The dashboard re-reads /auth/user once when the cached user has no
+    // store; the fresh payload still has none for this account.
+    apiMocks.getUser.mockResolvedValue({
+      user: { id: 2, name: "Thandi Owner", email: "owner@x.co.za", role: "store_owner" },
+    });
     renderWithProviders(<AdminDashboardClient />);
     expect(screen.getByText("Staff Dashboard")).toBeInTheDocument();
     expect(screen.getByText("Store owner")).toBeInTheDocument();
     expect(
-      screen.getByText("No store linked to your account"),
+      await screen.findByText("No store linked to your account"),
     ).toBeInTheDocument();
     expect(screen.queryByText("Needs Attention")).not.toBeInTheDocument();
   });
@@ -658,7 +663,7 @@ const riderRow = (over: Record<string, unknown> = {}) => ({
   user_id: 7,
   store_id: 1,
   is_available: true,
-  vehicle_type: "Motorbike",
+  vehicle_type: "Motorcycle",
   max_radius_km: 12,
   average_rating: 4.8,
   total_deliveries: 212,
@@ -738,7 +743,7 @@ describe("DispatchConsoleClient", () => {
     const option = screen.getByRole("option", { name: /Rider Rita/ });
     // A dispatcher choosing between riders needs the vehicle, the rating and the
     // experience — all of which the endpoint already returns.
-    expect(option).toHaveTextContent("Motorbike");
+    expect(option).toHaveTextContent("Motorcycle");
     expect(option).toHaveTextContent("4.8");
     expect(option).toHaveTextContent("212 deliveries");
   });
@@ -762,7 +767,7 @@ describe("DispatchConsoleClient", () => {
     const picker = await screen.findByRole("combobox", { name: /choose a rider/i });
     fireEvent.click(picker);
     const option = screen.getByRole("option", { name: /New Rider/ });
-    expect(option).toHaveTextContent("Motorbike");
+    expect(option).toHaveTextContent("Motorcycle");
     expect(option).not.toHaveTextContent("0.0");
     expect(option).toHaveTextContent("New");
   });
@@ -828,7 +833,7 @@ const assignedRider = {
   user_id: 7,
   store_id: 1,
   is_available: false,
-  vehicle_type: "Motorbike",
+  vehicle_type: "Motorcycle",
   max_radius_km: 12,
   average_rating: 4.8,
   total_deliveries: 212,

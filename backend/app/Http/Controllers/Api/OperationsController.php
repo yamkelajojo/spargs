@@ -48,13 +48,22 @@ class OperationsController extends Controller
             ->whereNull('rider_id')
             ->count();
 
+        // A delivery is an order on the road WITH a rider. Riderless backlog
+        // belongs to "Pending", and a rider still shopping (preparing) has not
+        // delivered anything yet.
         $activeDeliveries = Order::where('store_id', $store->id)
-            ->whereIn('status', OrderStatus::activeForRider())
+            ->where('status', OrderStatus::OutForDelivery)
+            ->whereNotNull('rider_id')
             ->count();
 
+        // "Delivered today" is about the delivery, not the order date. A
+        // delivered order is terminal, so its last update is the delivery
+        // itself. Timestamps are stored in UTC; compare against today's South
+        // African day expressed as a UTC range.
+        $startOfToday = Carbon::now('Africa/Johannesburg')->startOfDay();
         $deliveredToday = Order::where('store_id', $store->id)
             ->where('status', 'delivered')
-            ->whereDate('created_at', Carbon::today())
+            ->whereBetween('updated_at', [$startOfToday->copy()->utc(), $startOfToday->copy()->addDay()->utc()])
             ->count();
 
         return response()->json([

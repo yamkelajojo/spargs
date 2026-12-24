@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "./brand.css";
 @import "../styles/spargs-brand.css";
+@import "../icons/spargs/spargs-riders.css";
+@import "../icons/spargs/spargs-worlds.css";
 @config "../../tailwind.config.ts";
 @import "leaflet/dist/leaflet.css";
 
@@ -198,11 +200,15 @@
     animation: appleEnter 0.5s var(--ease-apple) both;
   }
 
-  /* Route-change entrance for the public page body. `both` fill mode ends at
-     opacity 1, so a page can never be left invisible the way a JS-driven
-     enter/exit handoff can. */
+  /* Route-change entrance for the public page body. `backwards` applies the
+     `from` frame before/during the animation and drops all animated properties
+     once it ends (base opacity is 1, so a page can never be left invisible).
+     Retaining `transform`/`filter` with `both` would turn <main> into the
+     containing block for `position: fixed` overlays like the checkout sign-in
+     modal, making them center against the full page height instead of the
+     viewport. */
   .page-enter {
-    animation: pageEnter 0.35s var(--ease-apple-spring) both;
+    animation: pageEnter 0.35s var(--ease-apple-spring) backwards;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -219,8 +225,8 @@
     }
     to {
       opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
+      transform: none;
+      filter: none;
     }
   }
 
@@ -281,6 +287,59 @@
     scrollbar-width: thin;
     scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
   }
+}
+
+/* Admin back office: the storefront's light type ramp (body 300, every weight
+   one step down) is tuned for airy marketing pages. Staff screens are dense
+   11-14px UI read all day, so inside the admin the scale renders at its
+   standard values and body text sits at 400. Scoped: the storefront is
+   untouched. */
+.admin-app {
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  font-weight: 400;
+
+  /* One navy-tinted type scale. Each value keeps the lightness of the stock
+     Tailwind grey it replaces and only shifts the hue toward Spargs blue, so
+     the tint is felt rather than seen: #111827 -> #0A1628, #374151 -> #334155,
+     #6B7280 -> #64748B, #9CA3AF -> #94A3B8. */
+  --admin-ink: #0A1628;
+  --admin-ink-2: #334155;
+  --admin-ink-muted: #64748B;
+  --admin-ink-faint: #94A3B8;
+
+  /* Workspace canvas stays at the brand paper tone; the panels themselves
+     drop one step off pure white so large white areas stop glaring. */
+  --admin-canvas: #F8FAFC;
+  --admin-panel: #FCFDFE;
+  background-color: var(--admin-canvas);
+}
+
+/* Panels sit one step off pure white. Opacity variants (bg-white/80) keep
+   their own values and are untouched. */
+.admin-app .bg-white {
+  background-color: var(--admin-panel);
+}
+
+/* Retint text utilities only: backgrounds and borders keep their stock greys
+   (a utility sweep would miss hover variants, this catches every one). */
+.admin-app :is(.text-black, .text-gray-950, .text-gray-900, .text-foreground, .text-ink) {
+  color: var(--admin-ink);
+}
+.admin-app :is(.text-gray-800, .text-gray-700) {
+  color: var(--admin-ink-2);
+}
+.admin-app :is(.text-gray-600, .text-gray-500) {
+  color: var(--admin-ink-muted);
+}
+.admin-app .text-gray-400 {
+  color: var(--admin-ink-faint);
+}
+.admin-app .text-gray-300 {
+  color: #CBD5E1;
 }
 
 /* Product carousel — polished with spring feel */

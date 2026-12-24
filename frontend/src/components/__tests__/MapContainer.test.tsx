@@ -201,7 +201,7 @@ describe("MapContainer markers", () => {
     expect(leaflet.state.divIcons[0].html).toContain("00468B");
     expect(leaflet.state.divIcons[0].html).toContain("F37021");
     expect(leaflet.state.divIcons[0].html).toContain("Spargs store location");
-    expect(leaflet.state.markers[0].bindPopup).toHaveBeenCalledWith("Spargs Kokstad");
+    expect(leaflet.state.markers[0].bindPopup).toHaveBeenCalledWith("Spargs Kokstad", { maxWidth: 340, minWidth: 260 });
   });
 
   it("places markers whose coordinates arrive as decimal strings from the API", async () => {

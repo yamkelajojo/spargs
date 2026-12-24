@@ -36,7 +36,14 @@ class Store extends Model
 
     public function offersService(string $service): bool
     {
-        return in_array($service, $this->services ?? ['grocery'], true);
+        // The services column defaults to an empty array, which means "not
+        // configured yet" - the store still offers the core grocery service.
+        $services = $this->services;
+        if (empty($services)) {
+            $services = ['grocery'];
+        }
+
+        return in_array($service, $services, true);
     }
 
     public function owner(): BelongsTo

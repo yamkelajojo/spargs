@@ -9,6 +9,7 @@ use App\Services\StoreContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Sale (Special) management for store operators.
@@ -59,7 +60,9 @@ class SpecialController extends Controller
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'slug' => 'required|string|max:255|unique:specials,slug',
+            // The admin form does not ask for a slug: it is derived from the
+            // title here. A client may still send one explicitly.
+            'slug' => 'nullable|string|max:255|unique:specials,slug',
             'description' => 'nullable|string',
             'banner_image' => 'nullable|string|max:255',
             'start_date' => 'required|date',
@@ -71,6 +74,7 @@ class SpecialController extends Controller
 
         $validated['store_id'] = $this->resolveStoreId($request, $validated['store_id'] ?? null);
         $validated['is_active'] = $validated['is_active'] ?? true;
+        $validated['slug'] = $this->uniqueSlug($validated['slug'] ?? $validated['title']);
 
         $special = Special::create($validated);
         $special->load(['products', 'store:id,name,slug']);
@@ -105,6 +109,17 @@ class SpecialController extends Controller
 
         // A store operator cannot move their sale to another store.
         unset($validated['store_id']);
+
+        // The slug is a public URL: editing the title must not silently break
+        // links (banners, shared sale pages). Only an explicit slug changes it.
+        if (array_key_exists('slug', $validated)) {
+            $requested = trim((string) $validated['slug']);
+            if ($requested === '') {
+                unset($validated['slug']);
+            } else {
+                $validated['slug'] = $this->uniqueSlug($requested, $special->id);
+            }
+        }
 
         $special->update($validated);
         $special->load(['products:id,name,slug,price,sale_price,unit', 'store:id,name,slug']);
@@ -177,6 +192,26 @@ class SpecialController extends Controller
     // ------------------------------------------------------------------
     // Internals
     // ------------------------------------------------------------------
+
+    /**
+     * A URL-safe slug nobody else holds: the source text slugified, then
+     * -2, -3… until free (ignoring the row being edited).
+     */
+    private function uniqueSlug(string $source, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($source) ?: 'discount';
+        $slug = $base;
+        $suffix = 2;
+
+        while (Special::where('slug', $slug)
+            ->when($ignoreId !== null, fn ($query) => $query->whereKeyNot($ignoreId))
+            ->exists()) {
+            $slug = $base.'-'.$suffix;
+            $suffix++;
+        }
+
+        return $slug;
+    }
 
     /**
      * product_special.special_price only rides along as $product->pivot->…,

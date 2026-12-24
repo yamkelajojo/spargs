@@ -226,4 +226,28 @@ describe('AdminCommandPalette', () => {
 
     await waitFor(() => expect(document.body.style.overflow).toBe(''))
   })
+
+  it('closes when the Esc keycap is clicked', () => {
+    mockSearch()
+    const { onOpenChange } = renderPalette()
+
+    fireEvent.click(screen.getByRole('button', { name: /close search/i, hidden: true }))
+
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('falls back to All when the selected tab disappears from the results', async () => {
+    mockSearch({ data: RESULTS })
+    renderPalette()
+    typeQuery('navy')
+    await waitFor(() => expect(screen.getByText('Heritage Tee')).toBeInTheDocument())
+
+    fireEvent.click(screen.getByRole('tab', { name: /products/i, hidden: true }))
+
+    // The next query has orders but no products: the Products tab vanishes.
+    mockSearch({ data: { ...RESULTS, products: { total: 0, items: [] } } })
+    typeQuery('ord')
+
+    await waitFor(() => expect(screen.getByText('ORD-AAA-1001')).toBeInTheDocument())
+  })
 })

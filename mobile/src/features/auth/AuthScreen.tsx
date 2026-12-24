@@ -65,7 +65,7 @@ export function AuthScreen() {
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [vehicle, setVehicle] = useState<'bike' | 'car'>('bike');
+  const [vehicle, setVehicle] = useState<'motorcycle' | 'vehicle'>('motorcycle');
   const [stores, setStores] = useState<Array<{ id: number; name: string }>>([]);
   const [storeId, setStoreId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -197,7 +197,7 @@ export function AuthScreen() {
             )}
             {isRider && (
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
-                {(['bike', 'car'] as const).map((v) => {
+                {(['motorcycle', 'vehicle'] as const).map((v) => {
                   const active = vehicle === v;
                   return (
                     <TactilePressable
@@ -216,7 +216,7 @@ export function AuthScreen() {
                       }}
                     >
                       <Text style={{ color: active ? theme.colors.text.inverse : theme.colors.text.secondary, fontWeight: '700', fontSize: 11, letterSpacing: 0.3, textTransform: 'uppercase' }}>
-                        {v === 'bike' ? copy.auth.vehicleBike : copy.auth.vehicleCar}
+                        {v === 'motorcycle' ? copy.auth.vehicleBike : copy.auth.vehicleCar}
                       </Text>
                     </TactilePressable>
                   );

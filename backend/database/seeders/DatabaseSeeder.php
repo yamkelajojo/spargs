@@ -96,8 +96,9 @@ class DatabaseSeeder extends Seeder
         }
 
         // Demo store owner: resolves a Store through stores.owner_id
-        // (see StoreContext / User::store). The flagship is only adopted
-        // when unowned — never steal a real owner's store on re-seed.
+        // (see StoreContext / User::store). Every unowned store is adopted so
+        // the owner account reaches all Spargs stores, but a real owner's
+        // store is never stolen on re-seed.
         $owner = User::firstOrCreate(
             ['email' => 'owner@spargs.co.za'],
             [
@@ -109,10 +110,9 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        if ($flagship !== null && ($flagship->owner_id === null || (int) $flagship->owner_id === (int) $owner->id)) {
-            $flagship->owner_id = $owner->id;
-            $flagship->save();
-        }
+        Store::query()
+            ->where(fn ($q) => $q->whereNull('owner_id')->orWhere('owner_id', $owner->id))
+            ->update(['owner_id' => $owner->id]);
 
         // Demo logistics officer: resolves a Store through StoreStaff,
         // same as the manager.

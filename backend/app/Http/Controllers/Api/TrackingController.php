@@ -39,11 +39,31 @@ class TrackingController extends Controller
     {
         $validated = $request->validate([
             'query' => 'nullable|string|max:255',
+            'category_id' => 'nullable|integer',
+            'results_count' => 'nullable|integer|min:0|max:1000000',
         ]);
 
         $this->tracking->capture('search', [
             'query' => $validated['query'] ?? null,
         ]);
+
+        // Signed-in shoppers' searches feed the analytics (popular terms and
+        // the terms that found nothing). Guests are never stored, and category
+        // taps ride the same endpoint but are filters, not searches.
+        $user = $request->user();
+        $query = trim((string) ($validated['query'] ?? ''));
+
+        if ($user && $query !== '' && ! str_starts_with($query, 'category:')) {
+            $this->userTracking->store(
+                $user->id,
+                'search',
+                null,
+                $query,
+                ['category_id' => $validated['category_id'] ?? null],
+                // Query params arrive as strings: cast before storing.
+                array_key_exists('results_count', $validated) ? (int) $validated['results_count'] : null,
+            );
+        }
 
         return response()->json(['status' => 'captured']);
     }

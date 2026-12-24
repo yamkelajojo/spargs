@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { motion } from 'motion/react'
 import { Mail, Lock, User, Phone, Calendar, Loader2 } from '@/components/icons'
+import GoogleAuthButton from '@/components/auth/GoogleAuthButton'
 import PasswordField from '@/components/PasswordField'
-import SocialSignUpButtons from '@/components/SocialSignUpButtons'
 import { useAuthStore } from '@/stores/auth-store'
 import { isAtLeastYears } from '@/lib/age'
 import { BRAND } from '@/lib/brand'
@@ -74,10 +74,6 @@ export default function RegisterClient() {
           <p className="text-gray-500 text-center mb-8">
             Join {BRAND.name}. Membership is free, and we verify age when you join.
           </p>
-
-          <div className="mb-6">
-            <SocialSignUpButtons />
-          </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
@@ -165,6 +161,13 @@ export default function RegisterClient() {
               {loading ? 'Creating account...' : 'Create Account'}
             </motion.button>
           </form>
+
+          <div className="my-6 flex items-center gap-3" aria-hidden="true">
+            <span className="h-px flex-1 bg-gray-200" />
+            <span className="text-xs text-gray-400">or</span>
+            <span className="h-px flex-1 bg-gray-200" />
+          </div>
+          <GoogleAuthButton label="Sign up with Google" />
 
           <div className="mt-6 text-center text-sm text-gray-500">
             <p>

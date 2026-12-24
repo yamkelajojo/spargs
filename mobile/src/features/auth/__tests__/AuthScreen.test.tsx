@@ -173,7 +173,7 @@ describe('AuthScreen', () => {
       email: 'anna@example.com',
       password: 'password123',
       phone: undefined,
-      vehicle_type: 'car',
+      vehicle_type: 'vehicle',
     });
     expect(mockGoBack).toHaveBeenCalled();
   });

@@ -34,9 +34,22 @@ class StoreOrderController extends Controller
         $store = $this->storeContext->resolve($request->user(), $request->query('store_id') !== null ? (int) $request->query('store_id') : null);
         $storeId = $store->id;
         $orders = Order::where('store_id', $storeId)
-            ->with(['items', 'rider.user', 'customer'])
+            ->with(['items.product', 'rider.user', 'customer'])
             ->orderByDesc('created_at')
             ->paginate(min(max((int) $request->input('per_page', 25), 1), 100));
+
+        // Older order items only snapshotted name/price, so their image is
+        // null. Fall back to the product's current image so the dashboard
+        // detail view can always show a picture (snapshot wins when present).
+        $orders->through(fn (Order $order) => $order->setRelation('items', $order->items->each(function ($item) {
+            $snapshot = $item->product_snapshot ?? [];
+            if (empty($snapshot['image']) && $item->product !== null) {
+                $snapshot['image'] = $item->product->image;
+                $item->setAttribute('product_snapshot', $snapshot);
+            }
+
+            return $item;
+        })));
 
         return response()->json(['data' => $orders]);
     }

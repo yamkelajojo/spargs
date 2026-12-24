@@ -187,9 +187,13 @@ describe("RidersClient — rider lifecycle actions", () => {
     await screen.findByText("Sipho Rider");
 
     fireEvent.click(screen.getByRole("button", { name: "Suspend Sipho Rider" }));
+    const suspendDialog = await screen.findByRole("dialog", { name: "Suspend rider" });
+    fireEvent.click(within(suspendDialog).getByRole("button", { name: "Suspend" }));
     await waitFor(() => expect(apiMocks.suspendAdminRider).toHaveBeenCalledWith(5));
 
     fireEvent.click(screen.getByRole("button", { name: "Unsuspend Paused Rider" }));
+    const unsuspendDialog = await screen.findByRole("dialog", { name: "Unsuspend rider" });
+    fireEvent.click(within(unsuspendDialog).getByRole("button", { name: "Unsuspend" }));
     await waitFor(() => expect(apiMocks.unsuspendAdminRider).toHaveBeenCalledWith(7));
   });
 
@@ -228,13 +232,15 @@ describe("RidersClient — editing", () => {
     expect(await screen.findByText("Edit Rider — Sipho Rider")).toBeInTheDocument();
 
     fireEvent.change(screen.getByDisplayValue("10.00"), { target: { value: "15" } });
-    fireEvent.change(screen.getByDisplayValue("motorbike"), { target: { value: "scooter" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "Vehicle type" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Vehicle" }));
     fireEvent.click(screen.getByRole("button", { name: /Update/i }));
 
     await waitFor(() =>
       expect(apiMocks.updateAdminRider).toHaveBeenCalledWith(5, {
         store_id: 1,
-        vehicle_type: "scooter",
+        vehicle_type: "vehicle",
+        license_plate: null,
         max_radius_km: 15,
       }),
     );

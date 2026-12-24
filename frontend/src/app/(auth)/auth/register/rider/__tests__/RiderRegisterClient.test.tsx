@@ -73,7 +73,7 @@ describe("RiderRegisterClient — submission", () => {
 
     expect(payload.name).toBe("Thabo Nkosi");
     expect(payload.email).toBe("thabo@cannacollective.club");
-    expect(payload.vehicle_type).toBe("motorbike"); // default from the Select
+    expect(payload.vehicle_type).toBe("motorcycle"); // default from the Select
 
     // The dummy record is obviously fake, not a placeholder someone could
     // mistake for real money data.
@@ -107,11 +107,11 @@ describe("RiderRegisterClient — submission", () => {
     fillBasics();
 
     fireEvent.click(screen.getByLabelText("Vehicle Type"));
-    fireEvent.click(screen.getByRole("option", { name: "Bicycle" }));
+    fireEvent.click(screen.getByRole("option", { name: "Vehicle" }));
 
     fireEvent.click(screen.getByRole("button", { name: /register as rider/i }));
     await waitFor(() => expect(auth.registerRider).toHaveBeenCalled());
-    expect(auth.registerRider.mock.calls[0][0].vehicle_type).toBe("bicycle");
+    expect(auth.registerRider.mock.calls[0][0].vehicle_type).toBe("vehicle");
   });
 
   it("still blocks mismatched passwords before hitting the API", () => {

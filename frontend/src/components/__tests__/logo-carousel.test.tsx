@@ -102,13 +102,14 @@ describe('LogoCarousel — small brand sets', () => {
 })
 
 describe('BRAND_LOGOS (in-store service set)', () => {
-  it('exposes five unique brands with unique ids and renderable images', () => {
+  it('exposes the in-store service set with unique ids and renderable images', () => {
     expect(BRAND_LOGOS.map((l) => l.name)).toEqual([
       'MTN',
       'Vodacom',
       'Cell C',
       'Telkom',
       'rain',
+      'DStv',
     ])
     expect(new Set(BRAND_LOGOS.map((l) => l.id)).size).toBe(BRAND_LOGOS.length)
     for (const entry of BRAND_LOGOS) {

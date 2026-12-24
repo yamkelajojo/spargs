@@ -107,7 +107,7 @@ export default function ProductsClient() {
     const priceNum = Number(price)
     if (isNaN(priceNum) || priceNum < 0) { setFormError('Valid price required'); return }
     const saleNum = salePrice.trim() ? Number(salePrice) : null
-    if (saleNum != null && (isNaN(saleNum) || saleNum < 0 || saleNum > priceNum)) { setFormError('Sale price must be <= price'); return }
+    if (saleNum != null && (isNaN(saleNum) || saleNum < 0 || saleNum > priceNum)) { setFormError('Discount price must be <= price'); return }
 
     const payload: Record<string, unknown> = {
       name: name.trim(),
@@ -246,7 +246,7 @@ export default function ProductsClient() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <input value={price} onChange={e => setPrice(e.target.value)} placeholder="Price *" type="number" step="0.01" className="border rounded-lg px-3 py-2 text-sm" />
-                  <input value={salePrice} onChange={e => setSalePrice(e.target.value)} placeholder="Sale price (optional)" type="number" step="0.01" className="border rounded-lg px-3 py-2 text-sm" />
+                  <input value={salePrice} onChange={e => setSalePrice(e.target.value)} placeholder="Discount price (optional)" type="number" step="0.01" className="border rounded-lg px-3 py-2 text-sm" />
                 </div>
                 <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Description" rows={3} className="w-full border rounded-lg px-3 py-2 text-sm" />
                 <fieldset className="space-y-3 rounded-lg border border-gray-200 p-3">

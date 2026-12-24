@@ -6,7 +6,6 @@ import {
   Plus,
   Edit3,
   Trash2,
-  Sparkles,
   Loader2,
   ExternalLink,
   Tag,
@@ -36,6 +35,7 @@ import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import EmptyState from "@/components/admin/EmptyState";
 import ErrorState from "@/components/admin/ErrorState";
 import { SaleStatusBadge } from "@/components/admin/StatusBadge";
+import { SpargsIcon, SpargsScene } from "@/icons/spargs";
 import {
   hasRole,
   resolveUserStore,
@@ -50,14 +50,6 @@ import DatePicker from '@/components/ui/date-picker'
 import ColorPicker from '@/components/ui/color-picker'
 
 const SALE_ROLES = ["developer", "store_owner", "store_manager"];
-
-function slugify(s: string) {
-  return s
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
 
 function fmtDate(d: string | null | undefined) {
   // An unset date in an admin form stays empty; a set one uses the house format.
@@ -92,8 +84,6 @@ function SaleEditor({
   const createBannerMut = useCreateBanner();
 
   const [title, setTitle] = useState(initial?.title ?? "");
-  const [slug, setSlug] = useState(initial?.slug ?? "");
-  const [slugTouched, setSlugTouched] = useState(!!initial);
   const [description, setDescription] = useState(initial?.description ?? "");
   const [startDate, setStartDate] = useState(
     initial?.start_date?.slice(0, 10) ?? "",
@@ -156,12 +146,11 @@ function SaleEditor({
 
   const validate = (): string | null => {
     if (!title.trim()) return "Title is required";
-    if (!slug.trim()) return "Slug is required";
     if (!startDate) return "Start date is required";
     if (!endDate) return "End date is required";
     if (endDate <= startDate) return "End date must be after the start date";
     if (selectedCount === 0)
-      return "A sale needs at least one product — pick the products below";
+      return "A discount needs at least one product — pick the products below";
     for (const [pid, price] of Object.entries(selected)) {
       if (price !== "" && (isNaN(Number(price)) || Number(price) < 0)) {
         return `The special price for ${products.find((p) => p.id === Number(pid))?.name ?? "a product"} must be a number`;
@@ -180,9 +169,10 @@ function SaleEditor({
     setSaving(true);
 
     try {
+      // No slug: the API derives a unique one from the title and keeps it
+      // stable across edits.
       const payload: Record<string, unknown> = {
         title: title.trim(),
-        slug: slug.trim(),
         description: description.trim() || null,
         start_date: startDate,
         end_date: endDate,
@@ -211,7 +201,7 @@ function SaleEditor({
           await syncMut.mutateAsync({ id: saved.id, products: entries });
         } catch (e) {
           setFormError(
-            `The sale was saved, but its products could not be updated: ${(e as Error).message}. Press Save again to retry.`,
+            `The discount was saved, but its products could not be updated: ${(e as Error).message}. Press Save again to retry.`,
           );
           return;
         }
@@ -230,7 +220,7 @@ function SaleEditor({
               {
                 title: title.trim(),
                 subtitle: `${selectedCount} product${selectedCount === 1 ? "" : "s"} at special prices`,
-                ctaLabel: "View sale",
+                ctaLabel: "View discount",
                 url: `/specials/${saved.slug}`,
                 bgType: "gradient",
                 colors: bannerColors,
@@ -239,15 +229,15 @@ function SaleEditor({
           });
         } catch (e) {
           toast.warning(
-            `Sale saved — banner not created: ${(e as Error).message}`,
+            `Discount saved — banner not created: ${(e as Error).message}`,
           );
         }
       }
 
-      toast.success(savedSale ? "Sale updated" : "Sale created");
+      toast.success(savedSale ? "Discount updated" : "Discount created");
       onClose();
     } catch (e) {
-      setFormError((e as Error).message || "Could not save the sale");
+      setFormError((e as Error).message || "Could not save the discount");
     } finally {
       setSaving(false);
     }
@@ -276,14 +266,15 @@ function SaleEditor({
             <path d="M19 12H5" />
             <path d="m12 19-7-7 7-7" />
           </svg>
-          Back to sales
+          Back to discounts
         </button>
       </div>
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl font-bold text-gray-900">
-            {savedSale ? `Edit sale — ${savedSale.title}` : "New sale"}
+          <h1 className="flex items-center gap-2.5 font-display text-3xl font-bold text-gray-900">
+            <SpargsIcon name="discounts" size={28} treatment="accent" />
+            {savedSale ? `Edit discount — ${savedSale.title}` : "New discount"}
           </h1>
           <p className="text-sm text-gray-500 mt-1">
             Products, prices, and an optional banner in one flow
@@ -305,7 +296,7 @@ function SaleEditor({
             className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-dark disabled:opacity-60 flex items-center gap-2"
           >
             {saving && <Loader2 size={14} className="animate-spin" />}
-            {savedSale ? "Save changes" : "Create sale"}
+            {savedSale ? "Save changes" : "Create discount"}
           </button>
         </div>
       </div>
@@ -322,7 +313,7 @@ function SaleEditor({
       <div className="space-y-6">
         {/* Sale details */}
         <section>
-          <h3 className="text-sm font-semibold text-gray-900 mb-3">Sale</h3>
+          <h3 className="text-sm font-semibold text-gray-900 mb-3">Discount</h3>
           <div className="space-y-3">
             <div>
               <label
@@ -334,33 +325,12 @@ function SaleEditor({
               <input
                 id="sale-title"
                 value={title}
-                onChange={(e) => {
-                  setTitle(e.target.value);
-                  if (!slugTouched) setSlug(slugify(e.target.value));
-                }}
-                placeholder="Spring Freshness Sale"
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Spring Freshness Discount"
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label
-                  htmlFor="sale-slug"
-                  className="text-xs font-medium text-gray-500 block mb-1"
-                >
-                  Slug
-                </label>
-                <input
-                  id="sale-slug"
-                  value={slug}
-                  onChange={(e) => {
-                    setSlugTouched(true);
-                    setSlug(slugify(e.target.value));
-                  }}
-                  placeholder="spring-freshness-sale"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-                />
-              </div>
               {isDeveloper ? (
                 <div>
                   <label
@@ -439,7 +409,7 @@ function SaleEditor({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={2}
-                placeholder="Shown on the sale page"
+                placeholder="Shown on the discount page"
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
               />
             </div>
@@ -450,7 +420,7 @@ function SaleEditor({
                 onChange={(e) => setActive(e.target.checked)}
                 className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/30"
               />
-              Sale is active (unpause to show it on the site)
+              Discount is active (unpause to show it on the site)
             </label>
           </div>
         </section>
@@ -466,7 +436,7 @@ function SaleEditor({
             </h3>
           </div>
           <p className="text-xs text-gray-500 mb-3">
-            Every product in a sale gets the special price you set — leave the
+            Every product in a discount gets the special price you set — leave the
             price empty to keep the product&rsquo;s own price.
           </p>
           <div className="relative mb-2">
@@ -474,7 +444,7 @@ function SaleEditor({
               value={productSearch}
               onChange={(e) => setProductSearch(e.target.value)}
               placeholder="Search products…"
-              aria-label="Search products to add to the sale"
+              aria-label="Search products to add to the discount"
               className="w-full pl-3 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
             />
           </div>
@@ -500,7 +470,7 @@ function SaleEditor({
                     type="checkbox"
                     checked={isSel}
                     onChange={() => toggleProduct(p.id)}
-                    aria-label={`Include ${p.name} in the sale`}
+                    aria-label={`Include ${p.name} in the discount`}
                     className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/30 shrink-0"
                   />
                   <div className="flex-1 min-w-0">
@@ -558,7 +528,7 @@ function SaleEditor({
                   onChange={(e) => setWithBanner(e.target.checked)}
                   className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/30"
                 />
-                Also create a home-page banner for this sale
+                Also create a home-page banner for this discount
               </label>
               {withBanner && (
                 <div className="mt-3 space-y-2.5">
@@ -570,7 +540,7 @@ function SaleEditor({
                       <ColorPicker
                         key={ci}
                         value={col}
-                        ariaLabel={`Sale banner colour ${ci + 1}`}
+                        ariaLabel={`Discount banner colour ${ci + 1}`}
                         onChange={(nextHex) =>
                           setBannerColors((prev) =>
                             prev.map((c, idx) => (idx === ci ? nextHex : c)),
@@ -585,12 +555,12 @@ function SaleEditor({
                       background: `linear-gradient(135deg, ${bannerColors.join(", ")})`,
                     }}
                   >
-                    {title || "Sale title"} — View sale → /specials/{slug || "…"}
+                    {title || "Discount title"} → View discount page
                   </div>
                 </div>
               )}
               <p className="text-[11px] text-gray-400 mt-2">
-                The banner links shoppers straight to this sale&rsquo;s page.
+                The banner links shoppers straight to this discount&rsquo;s page.
                 You can edit it later under Banners.
               </p>
             </>
@@ -650,8 +620,8 @@ export default function SpecialsAdminClient() {
       <main className="max-w-4xl mx-auto px-4 py-16">
         <EmptyState
           icon={Tag}
-          title="Sales access only"
-          hint="Sales are managed by store owners, managers, and developers. Ask an owner for access."
+          title="Discounts access only"
+          hint="Discounts are managed by store owners, managers, and developers. Ask an owner for access."
           action={
             <Link
               href="/admin/dashboard"
@@ -700,8 +670,9 @@ export default function SpecialsAdminClient() {
       <motion.div initial="hidden" animate="show" variants={stagger}>
         <motion.div variants={fadeUp}>
           <PageHeader
-            title="Sales"
-            subtitle={`${specials.length} sale${specials.length === 1 ? "" : "s"}${myStore && !isDeveloper ? ` · ${myStore.name}` : ""}`}
+            title="Discounts"
+            icon={<SpargsIcon name="discounts" size={28} treatment="accent" />}
+            subtitle={`${specials.length} discount${specials.length === 1 ? "" : "s"}${myStore && !isDeveloper ? ` · ${myStore.name}` : ""}`}
             actions={
               <button
                 type="button"
@@ -711,7 +682,7 @@ export default function SpecialsAdminClient() {
                 }}
                 className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-dark flex items-center gap-2"
               >
-                <Plus size={16} /> New sale
+                <Plus size={16} /> New discount
               </button>
             }
           />
@@ -721,7 +692,7 @@ export default function SpecialsAdminClient() {
           <SearchInput
             value={search}
             onChange={setSearch}
-            placeholder="Search sales by title…"
+            placeholder="Search discounts by title…"
           />
         </motion.div>
 
@@ -745,12 +716,12 @@ export default function SpecialsAdminClient() {
           </div>
         ) : filtered.length === 0 ? (
           <EmptyState
-            icon={Sparkles}
-            title={search ? `No sales match “${search}”` : "No sales yet"}
+            art={search ? <SpargsScene name="search" width={220} /> : <SpargsScene name="discounts" width={220} />}
+            title={search ? `No discounts match “${search}”` : "No discounts yet"}
             hint={
               search
                 ? "Try a different search."
-                : "Create your first sale — products, prices, and an optional banner in one flow."
+                : "Create your first discount — products, prices, and an optional banner in one flow."
             }
             action={
               !search && (
@@ -762,7 +733,7 @@ export default function SpecialsAdminClient() {
                   }}
                   className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-dark flex items-center gap-2"
                 >
-                  <Plus size={16} /> New sale
+                  <Plus size={16} /> New discount
                 </button>
               )
             }
@@ -843,19 +814,19 @@ export default function SpecialsAdminClient() {
 
       <ConfirmDialog
         open={deleting != null}
-        title="Delete this sale?"
+        title="Delete this discount?"
         body={
           deleting
-            ? `“${deleting.title}” and its product list will be removed. A linked banner keeps working but loses its sale link.`
+            ? `“${deleting.title}” and its product list will be removed. A linked banner keeps working but loses its discount link.`
             : ""
         }
-        confirmLabel="Delete sale"
+        confirmLabel="Delete discount"
         loading={deleteMut.isPending}
         onConfirm={() => {
           if (deleting) {
             deleteMut.mutate(deleting.id, {
               onSuccess: () => {
-                toast.success("Sale deleted");
+                toast.success("Discount deleted");
                 setDeleting(null);
               },
               onError: (e) => toast.error((e as Error).message),

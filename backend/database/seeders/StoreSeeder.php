@@ -15,7 +15,7 @@ class StoreSeeder extends Seeder
                 'name' => 'Spargs Kokstad',
                 'services' => ['grocery', 'nxiba'],
                 'description' => 'Supermarket, fuel forecourt and Nxiba Clothing in one Kokstad hub.',
-                'address' => 'Main Street, Kokstad',
+                'address' => '44 Main Street',
                 'city' => 'Kokstad',
                 'province' => 'KwaZulu-Natal',
                 'postal_code' => '4700',

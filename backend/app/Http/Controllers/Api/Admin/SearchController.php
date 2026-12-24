@@ -40,7 +40,8 @@ final class SearchController extends Controller
         // an explicit store_id and the palette is chain-wide in v1.
         $store = $isDeveloper ? null : $this->storeContext->resolve($user);
         $like = $this->likePattern($query);
-        $canSeeSpecials = in_array($user->role, [UserRole::Developer, UserRole::StoreOwner, UserRole::StoreManager], true);
+        // Effective roles, not the account role: hiring writes store_staff only.
+        $canSeeSpecials = $user->hasAnyRole('developer', 'store_owner', 'store_manager');
 
         return response()->json(['data' => [
             'query' => $query,

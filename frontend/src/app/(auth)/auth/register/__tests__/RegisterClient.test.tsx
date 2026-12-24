@@ -6,9 +6,9 @@ import React from "react";
  * RegisterClient — customer sign-up.
  *
  * Pinned behaviour:
- *   - the social options (Google/Apple) are present but purely decorative:
- *     they are buttons that raise a "coming soon" toast and never trigger
- *     any auth call,
+ *   - the single Google option is present but decorative until credentials
+ *     are configured: it raises a "coming soon" toast and never triggers
+ *     any auth call (the Apple button was removed),
  *   - the "Want to deliver? Register as a Rider" paragraph is gone from this
  *     page (rider sign-up has its own entry points elsewhere),
  *   - the password field keeps the single animated reveal toggle,
@@ -57,23 +57,21 @@ const fillForm = (dateOfBirth = "1990-01-01") => {
 };
 
 describe("RegisterClient — decorative social options", () => {
-  it("shows both Google and Apple sign-up buttons above the form", () => {
+  it("shows a single Google sign-up button above the form", () => {
     render(<RegisterClient />);
 
     expect(screen.getByRole("button", { name: /sign up with google/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /sign up with apple/i })).toBeTruthy();
-    expect(screen.getByText(/or continue with email/i)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /sign up with apple/i })).toBeNull();
+    expect(screen.getByLabelText("Email")).toBeTruthy();
   });
 
-  it("never triggers an auth call when a social button is clicked", async () => {
+  it("never triggers an auth call when the social button is clicked", async () => {
     render(<RegisterClient />);
 
     fireEvent.click(screen.getByRole("button", { name: /sign up with google/i }));
-    fireEvent.click(screen.getByRole("button", { name: /sign up with apple/i }));
 
-    await waitFor(() => expect(toastInfo).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(toastInfo).toHaveBeenCalledTimes(1));
     expect(toastInfo.mock.calls[0][0]).toMatch(/google/i);
-    expect(toastInfo.mock.calls[1][0]).toMatch(/apple/i);
     expect(auth.register).not.toHaveBeenCalled();
   });
 });

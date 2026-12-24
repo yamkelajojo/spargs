@@ -9,7 +9,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('stores', function (Blueprint $table) {
-            $table->json('services')->nullable();
+            // Already added by 2026_12_05_000000 on fresh databases.
+            if (! Schema::hasColumn('stores', 'services')) {
+                $table->json('services')->nullable();
+            }
         });
         Schema::table('orders', function (Blueprint $table) {
             $table->string('service', 20)->default('grocery');

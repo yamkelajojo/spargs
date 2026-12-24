@@ -1,13 +1,11 @@
 import { AuthGuard } from '@/components/AuthGuard'
-import DashboardNav from '@/components/DashboardNav'
-import AccountSubNav from '@/components/AccountSubNav'
+import AccountBackBar from '@/components/AccountBackBar'
 
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthGuard>
       <div className="min-h-screen bg-surface text-foreground">
-        <DashboardNav />
-        <AccountSubNav />
+        <AccountBackBar />
         {children}
       </div>
     </AuthGuard>

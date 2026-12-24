@@ -11,9 +11,8 @@ import { createPrototypeBankingDetails } from '@/lib/prototype-banking'
 import { useAuthStore } from '@/stores/auth-store'
 
 const VEHICLE_TYPES = [
-  { value: 'motorbike', label: 'Motorbike' },
-  { value: 'scooter', label: 'Scooter' },
-  { value: 'bicycle', label: 'Bicycle' },
+  { value: 'motorcycle', label: 'Motorcycle' },
+  { value: 'vehicle', label: 'Vehicle' },
 ]
 
 export default function RiderRegisterClient() {
@@ -24,7 +23,7 @@ export default function RiderRegisterClient() {
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [passwordConfirmation, setPasswordConfirmation] = useState('')
-  const [vehicleType, setVehicleType] = useState('motorbike')
+  const [vehicleType, setVehicleType] = useState('motorcycle')
   const [error, setError] = useState('')
   const [errors, setErrors] = useState<Record<string, string[]>>({})
   const [loading, setLoading] = useState(false)

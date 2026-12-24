@@ -4,9 +4,10 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
-import { ShoppingCart, User, LogOut } from '@/components/icons'
+import { LayoutDashboard, Search, ShoppingCart, User, LogOut } from '@/components/icons'
 import { useAuthStore } from '@/stores/auth-store'
 import { useCartStore } from '@/stores/cart-store'
+import { hasRole } from '@/types'
 import { navLinks } from '@/lib/navigation'
 import NavLink from '@/components/NavLink'
 import { SpargsLogo } from '@/components/brand/SpargsLogo'
@@ -16,6 +17,10 @@ const cubic: [number, number, number, number] = [0.4, 0.01, 0.165, 0.99]
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchValue, setSearchValue] = useState('')
+  const userMenuRef = useRef<HTMLDivElement>(null)
   const shouldReduceMotion = useReducedMotion()
   const pathname = usePathname()
   const router = useRouter()
@@ -33,6 +38,25 @@ export default function Header() {
     if (window.location.pathname !== '/') router.push('/')
   }
   const itemCount = useCartStore(s => s.itemCount)
+
+  // Account dropdown: close on outside click and Escape.
+  useEffect(() => {
+    if (!userMenuOpen) return
+    const onPointerDown = (e: PointerEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false)
+      }
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setUserMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [userMenuOpen])
 
   useEffect(() => {
     if (menuOpen) {
@@ -63,6 +87,14 @@ export default function Header() {
   const handleNavClick = (href: string) => {
     // Same-page click has no pathname change — close immediately
     if (href === pathname) setMenuOpen(false)
+  }
+
+  const submitSearch = (event: React.FormEvent) => {
+    event.preventDefault()
+    const query = searchValue.trim()
+    router.push(query ? `/products?search=${encodeURIComponent(query)}` : '/products')
+    setSearchOpen(false)
+    setMenuOpen(false)
   }
 
 
@@ -129,7 +161,53 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <Link href="/cart" aria-label={`View cart${itemCount > 0 ? `, ${itemCount} item${itemCount === 1 ? '' : 's'}` : ''}`} className="relative p-2 text-gray-600 hover:text-primary transition-colors">
+            {/* Search is one icon until used, then an inline field: the header
+                stays quiet on every page. Below sm there is no header search;
+                the products page carries its own search input. */}
+            <div className="hidden sm:flex items-center">
+              <AnimatePresence initial={false} mode="wait">
+                {searchOpen ? (
+                  <motion.form
+                    key="search-field"
+                    onSubmit={submitSearch}
+                    initial={{ width: 0, opacity: 0 }}
+                    animate={{ width: 220, opacity: 1 }}
+                    exit={{ width: 0, opacity: 0 }}
+                    transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: cubic }}
+                    className="overflow-hidden"
+                  >
+                    <input
+                      autoFocus
+                      value={searchValue}
+                      onChange={e => setSearchValue(e.target.value)}
+                      onKeyDown={e => { if (e.key === 'Escape') setSearchOpen(false) }}
+                      onBlur={() => { if (!searchValue.trim()) setSearchOpen(false) }}
+                      placeholder="Search products…"
+                      aria-label="Search products"
+                      className="w-full rounded-lg border border-border bg-white px-3 py-1.5 text-sm text-gray-800 outline-none transition-colors placeholder:text-gray-400 focus:border-primary"
+                    />
+                  </motion.form>
+                ) : (
+                  <motion.button
+                    key="search-icon"
+                    type="button"
+                    aria-label="Search products"
+                    onClick={() => setSearchOpen(true)}
+                    whileTap={{ scale: 0.92 }}
+                    className="p-2 text-gray-600 hover:text-primary transition-colors"
+                  >
+                    <Search size={20} />
+                  </motion.button>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <Link
+              href="/cart"
+              aria-label={`View cart${itemCount > 0 ? `, ${itemCount} item${itemCount === 1 ? '' : 's'}` : ''}`}
+              aria-current={pathname === '/cart' ? 'page' : undefined}
+              className={`relative p-2 transition-colors ${pathname === '/cart' ? 'text-primary' : 'text-gray-600 hover:text-primary'}`}
+            >
               <ShoppingCart size={20} />
               {itemCount > 0 && (
                 <span className="absolute -top-1 -right-1 bg-primary text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-medium shadow-md shadow-primary/20">
@@ -138,18 +216,61 @@ export default function Header() {
               )}
             </Link>
 
+            {isAuthenticated && hasRole(user, ['store_owner', 'store_manager', 'logistics_officer', 'developer']) && (
+              <Link
+                href="/admin/dashboard"
+                className="hidden items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-powder sm:inline-flex"
+              >
+                <LayoutDashboard size={14} />
+                Dashboard
+              </Link>
+            )}
+
             {isAuthenticated ? (
-              <div className="hidden sm:flex items-center gap-2">
-                <Link href={user?.role === 'rider' ? '/rider/dashboard' : '/account/profile'} className="p-2 text-gray-600 hover:text-primary transition-colors">
-                  <User size={20} />
-                </Link>
+              <div ref={userMenuRef} className="hidden sm:block relative">
                 <button
-                  onClick={handleLogout}
-                  aria-label="Logout"
-                  className="p-2 text-gray-600 hover:text-accent transition-colors"
+                  type="button"
+                  onClick={() => setUserMenuOpen(v => !v)}
+                  aria-label="Account menu"
+                  aria-haspopup="menu"
+                  aria-expanded={userMenuOpen}
+                  className="p-2 text-gray-600 hover:text-primary transition-colors"
                 >
-                  <LogOut size={20} />
+                  <User size={20} />
                 </button>
+                <AnimatePresence>
+                  {userMenuOpen && (
+                    <motion.div
+                      role="menu"
+                      aria-label="Account"
+                      initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                      transition={{ duration: shouldReduceMotion ? 0 : 0.16, ease: cubic }}
+                      className="absolute right-0 top-full mt-2 w-40 rounded-xl border border-gray-100 bg-white py-1.5 shadow-lg"
+                    >
+                      <Link
+                        role="menuitem"
+                        href={user?.role === 'rider' ? '/rider/dashboard' : '/account/profile'}
+                        onClick={() => setUserMenuOpen(false)}
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors"
+                      >
+                        Profile
+                      </Link>
+                      <button
+                        role="menuitem"
+                        type="button"
+                        onClick={() => {
+                          setUserMenuOpen(false)
+                          handleLogout()
+                        }}
+                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-accent transition-colors"
+                      >
+                        Logout
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             ) : (
               <Link href="/auth/login" className="hidden sm:inline-flex bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">
@@ -243,6 +364,15 @@ export default function Header() {
                   ))}
                 </div>
                 <motion.div variants={itemVariants} className="w-full max-w-sm pt-6 mt-2">
+                  {isAuthenticated && hasRole(user, ['store_owner', 'store_manager', 'logistics_officer', 'developer']) && (
+                    <Link
+                      href="/admin/dashboard"
+                      onClick={() => setMenuOpen(false)}
+                      className="mb-3 inline-flex w-full items-center justify-center gap-2 bg-primary text-white px-4 py-3 rounded-xl text-sm font-semibold hover:bg-primary-dark transition-colors"
+                    >
+                      <LayoutDashboard size={16} /> Dashboard
+                    </Link>
+                  )}
                   {!isAuthenticated ? (
                     <Link
                       href="/auth/login"

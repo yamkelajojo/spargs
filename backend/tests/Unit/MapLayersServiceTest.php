@@ -26,7 +26,7 @@ class MapLayersServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->service = new MapLayersService;
+        $this->service = app(MapLayersService::class);
 
         $this->store = Store::create([
             'name' => 'Test Store',

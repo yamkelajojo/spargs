@@ -1,0 +1,368 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
+use App\Models\Store;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Consolidated analytics overview: one payload per store and period, built
+ * from real orders/items/riders/search events (see
+ * docs/superpowers/specs/2026-12-21-analytics-overhaul-design.md).
+ */
+class AnalyticsOverviewTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Store $store;
+
+    private User $developer;
+
+    private User $customer;
+
+    private Category $category;
+
+    private Product $product;
+
+    private Product $secondProduct;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->store = Store::create([
+            'name' => 'Analytics Store', 'slug' => 'analytics-store', 'address' => '1 Road',
+            'city' => 'Kokstad', 'province' => 'KZN', 'postal_code' => '4700', 'phone' => '0390000001',
+            'latitude' => -30.5472, 'longitude' => 29.4244, 'delivery_radius_km' => 10, 'is_active' => true,
+        ]);
+
+        $this->developer = User::create([
+            'name' => 'Dev', 'email' => 'dev-analytics@example.com', 'password' => bcrypt('password'),
+            'role' => 'developer', 'is_active' => true,
+        ]);
+
+        $this->customer = User::create([
+            'name' => 'Customer', 'email' => 'customer-analytics@example.com', 'password' => bcrypt('password'),
+            'role' => 'customer', 'is_active' => true,
+        ]);
+
+        $this->category = Category::create(['name' => 'Bakery', 'slug' => 'analytics-bakery']);
+        $this->product = $this->makeProduct('Fresh Bread', 'fresh-bread', 50, 'each');
+        $this->secondProduct = $this->makeProduct('Milk 2L', 'milk-2l', 40, '2L');
+    }
+
+    /** `unit` is deliberately not mass-assignable on Product, so set it directly. */
+    private function makeProduct(string $name, string $slug, float $price, string $unit): Product
+    {
+        $product = new Product([
+            'category_id' => $this->category->id, 'name' => $name, 'slug' => $slug,
+            'price' => $price, 'is_active' => true, 'department' => 'grocery',
+        ]);
+        $product->unit = $unit;
+        $product->save();
+
+        return $product;
+    }
+
+    private function makeOrder(
+        string $number,
+        float $total,
+        string $status = 'delivered',
+        array $extra = [],
+    ): Order {
+        return Order::create([
+            'order_number' => $number,
+            'customer_id' => $this->customer->id,
+            'store_id' => $this->store->id,
+            'status' => $status,
+            'payment_status' => 'pending',
+            'subtotal' => $total,
+            'delivery_fee' => 0,
+            'total' => $total,
+            ...$extra,
+        ]);
+    }
+
+    private function makeItem(Order $order, Product $product, int $quantity, float $unitPrice): OrderItem
+    {
+        return OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'quantity' => $quantity,
+            'unit_price' => $unitPrice,
+            'total_price' => $quantity * $unitPrice,
+            'product_snapshot' => ['name' => $product->name, 'image' => null, 'unit' => $product->unit, 'slug' => $product->slug],
+        ]);
+    }
+
+    public function test_overview_kpis_aggregate_non_cancelled_orders(): void
+    {
+        $delivered = $this->makeOrder('AO-1', 100, 'delivered', ['created_at' => now()->subDays(2)]);
+        $this->makeItem($delivered, $this->product, 2, 50);
+
+        $confirmed = $this->makeOrder('AO-2', 80, 'confirmed', ['created_at' => now()->subDays(1)]);
+        $this->makeItem($confirmed, $this->secondProduct, 2, 40);
+
+        $this->makeOrder('AO-3', 50, 'cancelled', ['created_at' => now()->subDays(1)]);
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d")
+            ->assertOk()
+            ->json();
+
+        $this->assertEqualsWithDelta(180.0, $json['kpis']['revenue'], 0.001);
+        $this->assertSame(2, $json['kpis']['orders']);
+        $this->assertSame(4, $json['kpis']['units']);
+    }
+
+    public function test_overview_kpis_compare_against_the_previous_period(): void
+    {
+        $current = $this->makeOrder('AO-CUR', 100, 'delivered', ['created_at' => now()->subDays(2)]);
+        $this->makeItem($current, $this->product, 1, 100);
+
+        $previous = $this->makeOrder('AO-PREV', 50, 'delivered', ['created_at' => now()->subDays(35)]);
+        $this->makeItem($previous, $this->product, 1, 50);
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d")
+            ->assertOk()
+            ->json();
+
+        $this->assertEqualsWithDelta(50.0, $json['kpis']['revenue_previous'], 0.001);
+        $this->assertEqualsWithDelta(100.0, $json['kpis']['revenue_delta_pct'], 0.001);
+    }
+
+    public function test_overview_order_mix_splits_fulfilment_payment_and_customer_type(): void
+    {
+        $newCustomer = User::create([
+            'name' => 'New Customer', 'email' => 'new-customer@example.com', 'password' => bcrypt('password'),
+            'role' => 'customer', 'is_active' => true,
+        ]);
+
+        // Returning: this customer already ordered before the period.
+        $this->makeOrder('AO-OLD', 20, 'delivered', ['created_at' => now()->subDays(60)]);
+
+        $this->makeOrder('AO-MIX-1', 100, 'delivered', [
+            'created_at' => now()->subDays(2),
+            'fulfilment_method' => 'delivery',
+            'payment_method' => 'card',
+        ]);
+        $this->makeOrder('AO-MIX-2', 80, 'confirmed', [
+            'created_at' => now()->subDays(1),
+            'fulfilment_method' => 'pickup',
+            'payment_method' => 'cash_on_delivery',
+            'customer_id' => $newCustomer->id,
+        ]);
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d")
+            ->assertOk()
+            ->json();
+
+        $this->assertSame(1, $json['order_mix']['fulfilment']['delivery']);
+        $this->assertSame(1, $json['order_mix']['fulfilment']['pickup']);
+        $this->assertSame(1, $json['order_mix']['payment']['card']);
+        $this->assertSame(1, $json['order_mix']['payment']['cash']);
+        $this->assertSame(1, $json['order_mix']['customer']['new']);
+        $this->assertSame(1, $json['order_mix']['customer']['returning']);
+    }
+
+    public function test_overview_cancellations_group_reasons_and_lost_revenue(): void
+    {
+        $first = $this->makeOrder('AO-CAN-1', 50, 'cancelled', ['created_at' => now()->subDays(3)]);
+        \App\Models\OrderActivityLog::create([
+            'order_id' => $first->id, 'event_type' => 'cancelled',
+            'old_status' => 'confirmed', 'new_status' => 'cancelled',
+            'metadata' => ['reason' => 'Customer requested cancellation'], 'created_at' => now()->subDays(3),
+        ]);
+
+        $second = $this->makeOrder('AO-CAN-2', 30, 'cancelled', ['created_at' => now()->subDays(2)]);
+        \App\Models\OrderActivityLog::create([
+            'order_id' => $second->id, 'event_type' => 'cancelled',
+            'old_status' => 'confirmed', 'new_status' => 'cancelled',
+            'metadata' => ['reason' => 'No available riders'], 'created_at' => now()->subDays(2),
+        ]);
+
+        $this->makeOrder('AO-OK', 100, 'delivered', ['created_at' => now()->subDays(1)]);
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d")
+            ->assertOk()
+            ->json();
+
+        $this->assertSame(2, $json['cancellations']['count']);
+        $this->assertEqualsWithDelta(80.0, $json['cancellations']['lost_revenue'], 0.001);
+
+        $reasons = collect($json['cancellations']['reasons'])->keyBy('reason');
+        $this->assertSame(1, $reasons['Customer requested cancellation']['count']);
+        $this->assertEqualsWithDelta(50.0, $reasons['Customer requested cancellation']['lost_revenue'], 0.001);
+        $this->assertSame(1, $reasons['No available riders']['count']);
+    }
+
+    public function test_overview_delivery_promise_compares_actual_against_promised_minutes(): void
+    {
+        // Late: 40 minutes actual against a 30-minute promise.
+        $late = $this->makeOrder('AO-LATE', 100, 'delivered', [
+            'created_at' => now()->subDays(5),
+            'eta_seconds' => 1800,
+        ]);
+        $late->forceFill(['customer_confirmed_at' => now()->subDays(5)->addMinutes(40)])->save();
+
+        // On time: 25 minutes actual against the same promise.
+        $onTime = $this->makeOrder('AO-ONTIME', 100, 'delivered', [
+            'created_at' => now()->subDays(4),
+            'eta_seconds' => 1800,
+        ]);
+        $onTime->forceFill(['customer_confirmed_at' => now()->subDays(4)->addMinutes(25)])->save();
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d")
+            ->assertOk()
+            ->json();
+
+        $this->assertSame(2, $json['delivery']['delivered_count']);
+        $this->assertEqualsWithDelta(32.5, $json['delivery']['avg_minutes'], 0.1);
+        $this->assertEqualsWithDelta(50.0, $json['delivery']['on_time_pct'], 0.1);
+        $this->assertSame(1, $json['delivery']['late_orders']);
+    }
+
+    public function test_overview_fleet_reports_workload_and_real_gps_distance(): void
+    {
+        $riderUser = User::create([
+            'name' => 'Thabo Rider', 'email' => 'thabo-rider@example.com', 'password' => bcrypt('password'),
+            'role' => 'rider', 'is_active' => true,
+        ]);
+        $rider = \App\Models\Rider::create([
+            'user_id' => $riderUser->id, 'store_id' => $this->store->id,
+            'is_available' => true, 'max_radius_km' => 30,
+        ]);
+
+        $first = $this->makeOrder('AO-FLEET-1', 100, 'delivered', [
+            'created_at' => now()->subDays(2), 'rider_id' => $rider->id,
+        ]);
+        $second = $this->makeOrder('AO-FLEET-2', 60, 'delivered', [
+            'created_at' => now()->subDays(1), 'rider_id' => $rider->id,
+        ]);
+
+        // ~1.11 km apart (0.01 degrees of latitude), recorded on the first order.
+        \App\Models\RiderLocation::create([
+            'rider_id' => $rider->id, 'order_id' => $first->id,
+            'latitude' => -30.50, 'longitude' => 29.40, 'recorded_at' => now()->subDays(2),
+        ]);
+        \App\Models\RiderLocation::create([
+            'rider_id' => $rider->id, 'order_id' => $first->id,
+            'latitude' => -30.51, 'longitude' => 29.40, 'recorded_at' => now()->subDays(2)->addMinutes(10),
+        ]);
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d")
+            ->assertOk()
+            ->json();
+
+        $this->assertCount(1, $json['fleet']);
+        $row = $json['fleet'][0];
+        $this->assertSame($rider->id, $row['rider_id']);
+        $this->assertSame('Thabo Rider', $row['name']);
+        $this->assertTrue($row['available']);
+        $this->assertSame(2, $row['deliveries']);
+        $this->assertEqualsWithDelta(1.11, $row['distance_km'], 0.05);
+    }
+
+    public function test_overview_search_terms_rank_by_frequency(): void
+    {
+        foreach ([['rice', 2], ['apples', 1]] as [$query, $times]) {
+            for ($i = 0; $i < $times; $i++) {
+                \App\Models\UserTrackingEvent::create([
+                    'customer_id' => $this->customer->id, 'event_type' => 'search',
+                    'search_query' => $query, 'created_at' => now()->subDay(),
+                ]);
+            }
+        }
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d")
+            ->assertOk()
+            ->json();
+
+        $this->assertSame('rice', $json['search'][0]['query']);
+        $this->assertSame(2, $json['search'][0]['count']);
+        $this->assertSame('apples', $json['search'][1]['query']);
+    }
+
+    public function test_overview_lists_terms_that_found_nothing(): void
+    {
+        \App\Models\UserTrackingEvent::create([
+            'customer_id' => $this->customer->id, 'event_type' => 'search',
+            'search_query' => 'dragonfruit', 'result_count' => 0, 'created_at' => now()->subDay(),
+        ]);
+        \App\Models\UserTrackingEvent::create([
+            'customer_id' => $this->customer->id, 'event_type' => 'search',
+            'search_query' => 'rice', 'result_count' => 12, 'created_at' => now()->subDay(),
+        ]);
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d")
+            ->assertOk()
+            ->json();
+
+        $this->assertSame('dragonfruit', $json['search_zero'][0]['query']);
+        $this->assertSame(1, $json['search_zero'][0]['count']);
+        $this->assertCount(1, $json['search_zero']);
+    }
+
+    public function test_overview_ranks_top_products_and_category_share_with_previous_period_change(): void
+    {
+        $current = $this->makeOrder('AO-RANK-1', 140, 'delivered', ['created_at' => now()->subDays(2)]);
+        $this->makeItem($current, $this->product, 2, 50);
+        $this->makeItem($current, $this->secondProduct, 1, 40);
+
+        $previous = $this->makeOrder('AO-RANK-0', 50, 'delivered', ['created_at' => now()->subDays(35)]);
+        $this->makeItem($previous, $this->product, 1, 50);
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d")
+            ->assertOk()
+            ->json();
+
+        $top = $json['top_products'][0];
+        $this->assertSame('Fresh Bread', $top['name']);
+        $this->assertEqualsWithDelta(100.0, $top['revenue'], 0.001);
+        $this->assertSame(2, $top['units']);
+        $this->assertEqualsWithDelta(71.4, $top['share'], 0.1);
+
+        $category = $json['categories'][0];
+        $this->assertSame('Bakery', $category['name']);
+        $this->assertEqualsWithDelta(140.0, $category['revenue'], 0.001);
+        $this->assertEqualsWithDelta(180.0, $category['delta_pct'], 0.1);
+    }
+
+    public function test_overview_timeseries_fills_daily_revenue_and_units_with_previous_overlay(): void
+    {
+        $day = now()->subDays(2);
+        $order = $this->makeOrder('AO-TS-1', 100, 'delivered', ['created_at' => $day]);
+        $this->makeItem($order, $this->product, 1, 100);
+
+        $this->makeOrder('AO-TS-0', 50, 'delivered', ['created_at' => now()->subDays(35)]);
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d")
+            ->assertOk()
+            ->json();
+
+        $this->assertCount(30, $json['timeseries']);
+
+        $entry = collect($json['timeseries'])->firstWhere('date', $day->toDateString());
+        $this->assertEqualsWithDelta(100.0, $entry['revenue'], 0.001);
+        $this->assertSame(1, $entry['units']);
+        $this->assertSame(1, $entry['orders']);
+
+        // The previous period's order is overlaid on the same timeline.
+        $this->assertEqualsWithDelta(50.0, collect($json['timeseries'])->sum('revenue_previous'), 0.001);
+    }
+}

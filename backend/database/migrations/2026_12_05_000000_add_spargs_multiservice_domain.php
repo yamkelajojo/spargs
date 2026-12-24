@@ -31,9 +31,9 @@ return new class extends Migration
             $table->unique(['store_id', 'service']);
         });
 
-        // 3. Extend products table
+        // 3. Extend products table. `department` is owned by
+        // 2026_12_07_000001 (default 'grocery'), so it is not added here.
         Schema::table('products', function (Blueprint $table) {
-            $table->string('department')->nullable()->comment('grocery|nxiba|fuel|homeware');
             $table->boolean('express_available')->default(false);
             // Remove cannabis fields if they exist (we'll handle removal separately or ignore if missing)
             // Note: we don't drop columns here to avoid errors if already removed in a prior uncommitted state,
@@ -58,47 +58,22 @@ return new class extends Migration
             $table->foreignId('product_variant_id')->nullable()->constrained()->onDelete('set null');
         });
 
-        // 6. Create fuel_prices
-        Schema::create('fuel_prices', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('store_id')->constrained()->onDelete('cascade');
-            $table->string('grade')->comment('93|95|diesel');
-            $table->integer('price_cents');
-            $table->timestamp('effective_at');
-            $table->timestamps();
-            $table->unique(['store_id', 'grade', 'effective_at']);
-        });
+        // 6. fuel_prices is owned by 2026_12_07_000002 (label, sort order,
+        //    active flag), so it is not created here.
 
         // 7. Extend cart_items
         Schema::table('cart_items', function (Blueprint $table) {
             $table->string('service_group')->default('main')->comment('main|nxiba');
             $table->foreignId('product_variant_id')->nullable()->constrained()->onDelete('set null');
-            // Unique key: user + group + product + variant
-            $table->unique(['user_id', 'service_group', 'product_id', 'product_variant_id', 'store_id']);
+            // Unique key: user + group + product + variant.
+            // cart_items has no store_id column, so it cannot be part of the key.
+            $table->unique(['user_id', 'service_group', 'product_id', 'product_variant_id']);
         });
 
-        // 8. Extend orders
-        Schema::table('orders', function (Blueprint $table) {
-            $table->string('service')->nullable()->comment('grocery|express|nxiba|fuel|homeware');
-            $table->string('service_group')->default('main');
-            $table->string('pickup_point')->nullable()->comment('store_counter|express_counter|fuel_pump');
-            $table->string('payment_method')->default('card')->comment('card|cash_on_delivery');
-        });
+        // 8. Orders service columns are owned by
+        //    2026_12_18_000001 and payment_method by 2026_08_21_000002.
 
-        // 9. Create payment_intents
-        Schema::create('payment_intents', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('order_id')->constrained()->onDelete('cascade');
-            $table->string('provider')->default('simulated')->comment('simulated|stripe');
-            $table->string('provider_intent_id')->nullable();
-            $table->string('client_secret')->nullable();
-            $table->integer('amount_cents');
-            $table->string('currency')->default('ZAR');
-            $table->string('status')->default('pending')->comment('pending|succeeded|failed|refunded');
-            $table->string('idempotency_key')->unique();
-            $table->json('metadata')->nullable();
-            $table->timestamps();
-        });
+        // 9. payment_intents is owned by 2026_12_07_000003.
 
         // 10. Extend order_items (snapshot variant/department)
         Schema::table('order_items', function (Blueprint $table) {
@@ -116,15 +91,10 @@ return new class extends Migration
         Schema::table('order_items', function (Blueprint $table) {
             $table->dropColumn(['department', 'product_variant_id', 'sku_snapshot']);
         });
-        Schema::dropIfExists('payment_intents');
-        Schema::table('orders', function (Blueprint $table) {
-            $table->dropColumn(['service', 'service_group', 'pickup_point', 'payment_method']);
-        });
         Schema::table('cart_items', function (Blueprint $table) {
-            $table->dropUnique(['user_id', 'service_group', 'product_id', 'product_variant_id', 'store_id']);
+            $table->dropUnique(['user_id', 'service_group', 'product_id', 'product_variant_id']);
             $table->dropColumn(['service_group', 'product_variant_id']);
         });
-        Schema::dropIfExists('fuel_prices');
         Schema::table('store_product', function (Blueprint $table) {
             $table->dropColumn(['price_override', 'product_variant_id']);
         });
