@@ -202,7 +202,8 @@ class ProductController extends Controller
                 'storeProducts' => fn ($q) => $q
                     ->where('is_available', true)
                     ->where('stock_quantity', '>', 0)
-                    ->whereHas('store', fn ($store) => $store->where('is_active', true)),
+                    ->whereHas('store', fn ($store) => $store->where('is_active', true))
+                    ->with('store:id,name,slug,is_active'),
             ])
             ->orderBy('sort_order')
             ->orderBy('id')
@@ -210,6 +211,10 @@ class ProductController extends Controller
 
         $product->variants = $siblings->map(function (Product $sibling) use ($storeId) {
             $this->media->applyToProduct($sibling);
+
+            $availableStores = $sibling->storeProducts
+                ->filter(fn (StoreProduct $sp) => $sp->store !== null && $sp->store->is_active)
+                ->values();
 
             return [
                 'id' => $sibling->id,
@@ -220,7 +225,19 @@ class ProductController extends Controller
                 'price' => $sibling->price,
                 'effective_price' => $this->pricingService->effectivePrice($sibling, $sibling->specials ?? collect(), $storeId),
                 'image' => $sibling->image,
-                'in_stock' => $sibling->storeProducts->isNotEmpty(),
+                'in_stock' => $availableStores->isNotEmpty(),
+                // Same shape as the parent payload's `stores`, so the cart's
+                // per-line pickup filter can trust each size's real shelf
+                // stock instead of the style's aggregate.
+                'stores' => $availableStores->map(fn (StoreProduct $sp) => [
+                    'store_product_id' => $sp->id,
+                    'id' => $sp->store->id,
+                    'name' => $sp->store->name,
+                    'slug' => $sp->store->slug,
+                    'stock_quantity' => $sp->stock_quantity,
+                    'available_quantity' => max(0, $sp->stock_quantity - ($sp->reserved_quantity ?? 0)),
+                    'is_available' => $sp->is_available,
+                ])->values(),
             ];
         })->values();
     }

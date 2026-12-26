@@ -70,7 +70,7 @@ export interface Category { id: number; name: string; slug: string; description:
 export type Department = 'grocery' | 'nxiba' | 'fuel' | 'homeware'
 
 /** A sibling SKU in a Nxiba variant group (size/colour), returned by GET /products/{slug}. */
-export interface ProductVariant { id: number; name: string; slug: string; variant_label: string | null; unit: string; price: number; effective_price: number | null; image: string | null; in_stock: boolean }
+export interface ProductVariant { id: number; name: string; slug: string; variant_label: string | null; unit: string; price: number; effective_price: number | null; image: string | null; in_stock: boolean; stores?: Array<{ id: number; name: string; slug: string; stock_quantity: number; available_quantity: number; is_available: boolean }> }
 
 export interface Product { id: number; category_id: number; name: string; slug: string; description: string | null; image: string | null; images: string[] | null; unit: string; price: number; sale_price: number | null; effective_price?: number | null; special_price?: number | null; tags: string[] | null; ingredients?: string | null; allergens?: string | null; is_featured: boolean; age_restricted?: boolean; category?: Category; department?: Department; variant_group?: string | null; variant_label?: string | null; variants?: ProductVariant[]; store_count?: number; stores?: Array<{ id: number; name: string; slug: string; stock_quantity: number; available_quantity: number; is_available: boolean }> }
 

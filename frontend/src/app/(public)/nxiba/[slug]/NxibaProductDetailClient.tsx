@@ -2,20 +2,62 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ChevronLeft, Minus, Package, Plus, ShoppingCart, Store } from '@/components/icons'
 import SafeImage from '@/components/SafeImage'
 import { useCartStore } from '@/stores/cart-store'
 import { emitCartAdded } from '@/lib/cart-events'
 import { useProduct } from '@/lib/query'
 import { formatZar } from '@/lib/money'
+import { ease } from '@/lib/motion/tokens'
+import { cn } from '@/lib/cn'
+import type { Product, ProductVariant } from '@/types'
+
+/**
+ * Nxiba size switching is pure client state. Every size/colour is a sibling
+ * Product row that the API ships inside ONE `GET /products/{slug}` payload
+ * (the `variants` array), so picking a size costs zero requests — the other
+ * sizes are already on the page, their images mount stacked behind the open
+ * one, and the switch is an opacity crossfade. The address bar follows along
+ * via a shallow history update, so refresh/share keeps the selected size
+ * without re-running the route.
+ */
+
+/**
+ * Cart line for the selected size: a real SKU (own id/price/stock, which is
+ * what the server syncs and charges), sharing the style's descriptive fields
+ * from the payload's parent product.
+ */
+function toCartProduct(product: Product, variant: ProductVariant | null): Product {
+  if (!variant || variant.id === product.id) return product
+  return {
+    ...product,
+    id: variant.id,
+    name: variant.name,
+    slug: variant.slug,
+    variant_label: variant.variant_label,
+    unit: variant.unit,
+    price: variant.price,
+    sale_price: null,
+    effective_price: variant.effective_price,
+    image: variant.image,
+    // Per-size store stock: the cart's nxiba pickup filter checks this per
+    // line, so the parent's numbers must not masquerade as the size's.
+    stores: variant.stores ?? product.stores,
+  }
+}
 
 export default function NxibaProductDetailClient({ slug }: { slug: string }) {
   const { data: product, isLoading: loading, error } = useProduct(slug)
   const addItem = useCartStore(s => s.addItem)
+  const shouldReduce = useReducedMotion()
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
+  const [selectedId, setSelectedId] = useState<number | null>(null)
 
+  // Every hook above runs before the early returns below. An effect used to
+  // sit after them, which changed the hook count between renders and crashed
+  // the page the moment the product payload arrived.
   if (error) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
@@ -51,15 +93,58 @@ export default function NxibaProductDetailClient({ slug }: { slug: string }) {
     )
   }
 
-  const price = Number(product.effective_price ?? product.sale_price ?? product.price)
-  const hasSale = product.effective_price != null && Number(product.effective_price) < Number(product.price)
   const variants = product.variants ?? []
+
+  // Selection resolves during render — no effect needed: the size this URL
+  // points at wins until the shopper picks another one.
+  const currentVariant =
+    variants.find(v => v.id === selectedId) ??
+    variants.find(v => v.slug === slug) ??
+    variants[0] ??
+    null
+
+  const price = currentVariant
+    ? Number(currentVariant.effective_price ?? currentVariant.price)
+    : Number(product.effective_price ?? product.sale_price ?? product.price)
+  const compareAt = currentVariant ? Number(currentVariant.price) : Number(product.price)
+  const hasSale = price < compareAt
+
+  const displayName = currentVariant?.name ?? product.name
+  const displayUnit = currentVariant?.unit ?? product.unit
+
+  // One <SafeImage> per distinct photo, stacked and crossfaded: the sizes
+  // you have not clicked yet are already loaded and painted behind the open
+  // one, so switching is instant even when each size has its own shot.
+  const galleryImages = Array.from(
+    new Set(
+      [currentVariant?.image, product.image, ...variants.map(v => v.image)].filter(
+        (src): src is string => !!src,
+      ),
+    ),
+  )
+  const activeImage =
+    galleryImages.length > 0 ? (currentVariant?.image ?? product.image ?? galleryImages[0]) : null
+
   const collectionStores = (product.stores ?? []).map(store => store.name)
-  const inStock = (product.stores?.length ?? 0) > 0
+  const inStock = currentVariant ? currentVariant.in_stock : (product.stores?.length ?? 0) > 0
+
+  const selectVariant = (variant: ProductVariant) => {
+    setSelectedId(variant.id)
+    // Shallow URL update: Next's history integration changes the address bar
+    // without navigating, so nothing re-renders or refetches here.
+    if (variant.slug !== slug && typeof window !== 'undefined') {
+      try {
+        window.history.replaceState(window.history.state, '', `/nxiba/${variant.slug}`)
+      } catch {
+        /* older browser: selection still works, the URL just stays put */
+      }
+    }
+  }
 
   const handleAdd = () => {
-    addItem(product, quantity)
-    emitCartAdded(product.name)
+    const cartProduct = toCartProduct(product, currentVariant)
+    addItem(cartProduct, quantity)
+    emitCartAdded(cartProduct.name)
     setAdded(true)
     setQuantity(1)
     setTimeout(() => setAdded(false), 1500)
@@ -76,10 +161,23 @@ export default function NxibaProductDetailClient({ slug }: { slug: string }) {
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.45 }}
-          className="relative flex aspect-square items-center justify-center rounded-2xl bg-gray-50 p-8"
+          className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-gray-50 p-8"
         >
-          {product.image ? (
-            <SafeImage src={product.image} alt={product.name} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-contain p-8" />
+          {galleryImages.length > 0 ? (
+            galleryImages.map(src => (
+              <SafeImage
+                key={src}
+                src={src}
+                alt={src === activeImage ? displayName : ''}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                priority={src === activeImage}
+                className={cn(
+                  'object-contain p-8 transition-opacity duration-300 ease-out',
+                  src === activeImage ? 'opacity-100' : 'opacity-0',
+                )}
+              />
+            ))
           ) : (
             <Package size={64} className="text-gray-200" />
           )}
@@ -87,12 +185,23 @@ export default function NxibaProductDetailClient({ slug }: { slug: string }) {
 
         <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.45 }}>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-foreground">Nxiba Clothing</p>
-          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-midnight sm:text-3xl">{product.name}</h1>
-          <p className="mt-1 text-sm uppercase tracking-wider text-gray-500">{product.unit}</p>
+          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-midnight sm:text-3xl">{displayName}</h1>
+          <p className="mt-1 text-sm uppercase tracking-wider text-gray-500">{displayUnit}</p>
 
           <div className="mt-4 flex items-baseline gap-3">
-            <span className="text-2xl font-bold text-gray-900">{formatZar(price)}</span>
-            {hasSale && <span className="text-sm text-gray-500 line-through">{formatZar(Number(product.price))}</span>}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={price}
+                initial={{ opacity: 0, y: shouldReduce ? 0 : 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: shouldReduce ? 0 : -6 }}
+                transition={{ duration: shouldReduce ? 0 : 0.14, ease: ease.apple }}
+                className="text-2xl font-bold tabular-nums text-gray-900"
+              >
+                {formatZar(price)}
+              </motion.span>
+            </AnimatePresence>
+            {hasSale && <span className="text-sm text-gray-500 line-through">{formatZar(compareAt)}</span>}
           </div>
 
           {product.description && (
@@ -104,21 +213,35 @@ export default function NxibaProductDetailClient({ slug }: { slug: string }) {
               <p className="mb-2 text-sm font-semibold text-foreground">Size &amp; colour</p>
               <div className="flex flex-wrap gap-2">
                 {variants.map(variant => {
-                  const active = variant.slug === product.slug
+                  const active = currentVariant?.id === variant.id
                   return (
-                    <Link
+                    <button
                       key={variant.id}
-                      href={`/nxiba/${variant.slug}`}
-                      aria-current={active ? 'page' : undefined}
-                      className={`rounded-button border px-3 py-1.5 text-sm transition-colors ${
+                      type="button"
+                      onClick={() => selectVariant(variant)}
+                      aria-pressed={active}
+                      className={cn(
+                        'relative rounded-button border px-3 py-1.5 text-sm transition-colors',
                         active
-                          ? 'border-primary bg-primary text-white'
-                          : 'border-gray-200 bg-white text-gray-700 hover:border-primary hover:text-primary'
-                      } ${variant.in_stock ? '' : 'opacity-50'}`}
+                          ? shouldReduce
+                            ? 'border-primary bg-primary text-white'
+                            : 'border-primary text-white'
+                          : 'border-gray-200 bg-white text-gray-700 hover:border-primary hover:text-primary',
+                        variant.in_stock ? '' : 'opacity-50',
+                      )}
                     >
-                      {variant.variant_label ?? variant.unit}
-                      {!variant.in_stock && <span className="ml-1 text-xs">(sold out)</span>}
-                    </Link>
+                      {active && !shouldReduce && (
+                        <motion.span
+                          layoutId="nxiba-size-active"
+                          className="absolute inset-0 rounded-button bg-primary"
+                          transition={{ duration: 0.22, ease: ease.apple }}
+                        />
+                      )}
+                      <span className="relative">
+                        {variant.variant_label ?? variant.unit}
+                        {!variant.in_stock && <span className="ml-1 text-xs">(sold out)</span>}
+                      </span>
+                    </button>
                   )
                 })}
               </div>
