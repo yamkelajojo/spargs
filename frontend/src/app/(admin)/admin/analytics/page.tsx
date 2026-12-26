@@ -80,6 +80,30 @@ export default function AdminAnalyticsPage() {
                 {option.label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => setPeriod('7d')}
+              className="rounded-md px-3 py-1.5 text-xs font-medium transition-colors ml-2 ${
+                period === '7d' ? 'bg-primary text-white' : 'text-slate-500 hover:text-foreground'
+              }">
+                7d
+              </button>
+            <button
+              type="button"
+              onClick={() => setPeriod('30d')}
+              className="rounded-md px-3 py-1.5 text-xs font-medium transition-colors ml-2 ${
+                period === '30d' ? 'bg-primary text-white' : 'text-slate-500 hover:text-foreground'
+              }">
+                30d
+              </button>
+            <button
+              type="button"
+              onClick={() => setPeriod('90d')}
+              className="rounded-md px-3 py-1.5 text-xs font-medium transition-colors ml-2 ${
+                period === '90d' ? 'bg-primary text-white' : 'text-slate-500 hover:text-foreground'
+              }">
+                90d
+              </button>
           </div>
 
           {user?.role === 'developer' && (
@@ -119,7 +143,7 @@ export default function AdminAnalyticsPage() {
               disabled={!data || exporting}
               className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-dark disabled:opacity-50"
             >
-              {exporting ? 'Preparing…' : 'Export to Excel'}
+              {exporting ? 'Preparing…' : 'Export'}
             </button>
           </div>
         </div>
