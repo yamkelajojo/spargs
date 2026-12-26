@@ -29,7 +29,7 @@ const product = (id: number): ProductVO =>
     isActive: true,
     stockLabel: '',
     storeCount: 1,
-    stores: [{ storeProductId: id, id: 1, name: 'Store', slug: 'store', isAvailable: true, stockQuantity: 5 }],
+    stores: [{ storeProductId: id, id: 1, name: 'Store', slug: 'store', isAvailable: true, stockQuantity: 5, availableQuantity: 5 }],
   }) as ProductVO;
 
 jest.mock('@react-navigation/native', () => ({

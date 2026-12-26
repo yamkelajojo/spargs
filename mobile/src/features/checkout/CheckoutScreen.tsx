@@ -181,7 +181,7 @@ export function CheckoutScreen() {
   const eligibleStores = group === 'nxiba' ? stores.filter((store) =>
     store.services?.includes('nxiba') && items.every((item) =>
       catalogue.find((p) => p.id === Number(item.productId))?.stores.some((s) =>
-        s.id === store.id && s.isAvailable && s.stockQuantity >= item.quantity,
+        s.id === store.id && s.isAvailable && s.availableQuantity >= item.quantity,
       ),
     ),
   ) : stores;

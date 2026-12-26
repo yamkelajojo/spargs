@@ -202,11 +202,11 @@ export function ProductDetailScreen() {
   }
 
   const onSale = product.salePriceCents != null && product.salePriceCents < product.basePriceCents;
-  const currentStoreAvail = currentStore ? product.stores.find((s) => s.id === currentStore.id && s.isAvailable && s.stockQuantity > 0) : undefined;
+  const currentStoreAvail = currentStore ? product.stores.find((s) => s.id === currentStore.id && s.isAvailable && s.availableQuantity > 0) : undefined;
   const isAvailableAtCurrentStore = !!currentStoreAvail;
-  const hasAlternativeStores = product.stores.some((s) => s.id !== currentStore?.id && s.isAvailable && s.stockQuantity > 0);
+  const hasAlternativeStores = product.stores.some((s) => s.id !== currentStore?.id && s.isAvailable && s.availableQuantity > 0);
   const showAvailabilityAlert = !isAvailableAtCurrentStore && hasAlternativeStores;
-  const isOutOfStockEverywhere = product.stores.length === 0 || !product.stores.some((s) => s.isAvailable && s.stockQuantity > 0);
+  const isOutOfStockEverywhere = product.stores.length === 0 || !product.stores.some((s) => s.isAvailable && s.availableQuantity > 0);
 
   const toast = useToast();
   const handleAddToCart = () => {

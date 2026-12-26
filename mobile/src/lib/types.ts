@@ -61,6 +61,8 @@ export interface ApiStoreAvailability {
   name: string;
   slug: string;
   stock_quantity: number;
+  /** Sellable units: stock minus what pending orders have reserved. */
+  available_quantity?: number | null;
   is_available: boolean;
 }
 

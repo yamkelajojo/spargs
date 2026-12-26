@@ -59,7 +59,7 @@ const sampleProduct = (id: number, name: string): ProductVO =>
     isActive: true,
     stockLabel: '',
     storeCount: 1,
-    stores: [{ storeProductId: id, id: 1, name: 'Durban Central', slug: 'durban-central', isAvailable: true, stockQuantity: 10 }],
+    stores: [{ storeProductId: id, id: 1, name: 'Durban Central', slug: 'durban-central', isAvailable: true, stockQuantity: 10, availableQuantity: 10 }],
   }) as ProductVO;
 
 describe('TactilePressable UI Variants, Layout & Haptic Transitions (White-Box)', () => {

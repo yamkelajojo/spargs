@@ -49,7 +49,7 @@ const vo = (): ProductVO =>
     isActive: true,
     stockLabel: '',
     storeCount: 1,
-    stores: [{ storeProductId: 1, id: 1, name: 'Canna Collective Umgeni', slug: 'umgeni', isAvailable: true, stockQuantity: 10 }],
+    stores: [{ storeProductId: 1, id: 1, name: 'Canna Collective Umgeni', slug: 'umgeni', isAvailable: true, stockQuantity: 10, availableQuantity: 10 }],
   }) as ProductVO;
 
 beforeEach(() => {
@@ -180,7 +180,7 @@ describe('availability and out-of-stock states (White-Box)', () => {
   it('renders nearest-store availability alert when product is only stocked at another store', async () => {
     const otherStoreProduct = vo();
     otherStoreProduct.stores = [
-      { storeProductId: 9, id: 2, name: 'Canna Collective Umhlanga', slug: 'umhlanga', isAvailable: true, stockQuantity: 5 },
+      { storeProductId: 9, id: 2, name: 'Canna Collective Umhlanga', slug: 'umhlanga', isAvailable: true, stockQuantity: 5, availableQuantity: 5 },
     ];
     mockUseProduct.mockReturnValue({ data: otherStoreProduct, isLoading: false });
     await renderDetail();
