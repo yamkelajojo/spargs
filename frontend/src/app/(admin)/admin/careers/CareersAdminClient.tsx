@@ -12,6 +12,7 @@ import ConfirmDialog from '@/components/admin/ConfirmDialog'
 import EmptyState from '@/components/admin/EmptyState'
 import ErrorState from '@/components/admin/ErrorState'
 import Select from '@/components/ui/select'
+import Checkbox from '@/components/ui/checkbox'
 import type { CareerListing } from '@/types'
 
 function slugify(s: string) { return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') }
@@ -208,7 +209,7 @@ export default function CareersAdminClient() {
             </div>
           </div>
           <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-            <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/30" />
+            <Checkbox checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
             Active
           </label>
         </div>

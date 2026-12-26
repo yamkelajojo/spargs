@@ -20,6 +20,7 @@ import OrderConfirmation from './OrderConfirmation'
 import { spring, ease } from '@/lib/motion/tokens'
 import { formatAmount, formatZar } from '@/lib/money'
 import Select from '@/components/ui/select'
+import Checkbox from '@/components/ui/checkbox'
 
 export default function CartClient() {
   const queryClient = useQueryClient()
@@ -850,11 +851,10 @@ export default function CartClient() {
                           {coords && (
                             <div className="text-[11px] text-gray-500 space-y-2">
                               <label className="flex items-center gap-2 cursor-pointer">
-                                <input
-                                  type="checkbox"
+                                <Checkbox
+                                  size="sm"
                                   checked={saveAddress}
                                   onChange={e => setSaveAddress(e.target.checked)}
-                                  className="h-3.5 w-3.5 accent-primary rounded"
                                 />
                                 Save this address for next time
                               </label>
@@ -966,11 +966,11 @@ export default function CartClient() {
 
                       {hasAgeRestricted && (
                         <label className="flex items-start gap-2 rounded-sm border border-amber-100 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
-                          <input
-                            type="checkbox"
+                          <Checkbox
+                            size="sm"
+                            className="mt-0.5"
                             checked={ageConfirmed}
                             onChange={(e) => setAgeConfirmed(e.target.checked)}
-                            className="mt-0.5 h-3.5 w-3.5 accent-gray-900"
                           />
                           <span>This order contains age-restricted items. I confirm I am 18 or older.</span>
                         </label>

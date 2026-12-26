@@ -10,6 +10,7 @@ import SearchInput from '@/components/admin/SearchInput'
 import Modal from '@/components/admin/Modal'
 import ConfirmDialog from '@/components/admin/ConfirmDialog'
 import Select from '@/components/ui/select'
+import Checkbox from '@/components/ui/checkbox'
 import EmptyState from '@/components/admin/EmptyState'
 import ErrorState from '@/components/admin/ErrorState'
 import type { CommunityPost } from '@/types'
@@ -195,7 +196,7 @@ export default function CommunityAdminClient() {
             />
           </div>
           <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-            <input type="checkbox" checked={isPublished} onChange={(e) => setIsPublished(e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/30" />
+            <Checkbox checked={isPublished} onChange={(e) => setIsPublished(e.target.checked)} />
             Published
           </label>
         </div>

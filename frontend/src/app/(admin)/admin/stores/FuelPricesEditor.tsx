@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import Checkbox from '@/components/ui/checkbox'
 
 type FuelPrice = { grade: string; label: string; price_cents: number; is_active: boolean }
 
@@ -53,7 +54,7 @@ export default function FuelPricesEditor({ storeId }: { storeId: number }) {
           <input aria-label={`${price.label} price in rand`} type="number" step="0.01" value={amounts[price.grade] ?? ''}
             onChange={e => setAmounts(old => ({ ...old, [price.grade]: e.target.value }))}
             className="w-20 rounded border px-2 py-1" />
-          <label><input type="checkbox" checked={price.is_active} onChange={e => setPrices(old => old.map(p => p.grade === price.grade ? { ...p, is_active: e.target.checked } : p))} /> Active</label>
+          <label className="flex items-center gap-1.5"><Checkbox size="sm" checked={price.is_active} onChange={e => setPrices(old => old.map(p => p.grade === price.grade ? { ...p, is_active: e.target.checked } : p))} /> Active</label>
           <button type="button" onClick={() => void save({ ...price, price_cents: Math.round(Number(amounts[price.grade]) * 100) })} className="text-primary">Save</button>
         </div>
       ))}

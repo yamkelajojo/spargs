@@ -12,6 +12,7 @@ import Link from 'next/link'
 import type { Product } from '@/types'
 import { formatZar } from '@/lib/money'
 import Select from '@/components/ui/select'
+import Checkbox from '@/components/ui/checkbox'
 
 const ROLES = ['developer']
 
@@ -244,8 +245,8 @@ export default function ProductsClient() {
                   <textarea value={allergens} onChange={e => setAllergens(e.target.value)} placeholder="Allergens (or state 'Not specified' only when confirmed)" rows={2} className="w-full border rounded-lg px-3 py-2 text-sm" />
                 </fieldset>
                 <div className="flex gap-4">
-                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={isFeatured} onChange={e => setIsFeatured(e.target.checked)} /> Featured</label>
-                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={isActive} onChange={e => setIsActive(e.target.checked)} /> Active</label>
+                  <label className="flex items-center gap-2 text-sm"><Checkbox checked={isFeatured} onChange={e => setIsFeatured(e.target.checked)} /> Featured</label>
+                  <label className="flex items-center gap-2 text-sm"><Checkbox checked={isActive} onChange={e => setIsActive(e.target.checked)} /> Active</label>
                 </div>
                 {formError && <p className="text-sm text-red-600 flex items-center gap-1"><AlertCircle size={12} />{formError}</p>}
                 <div className="flex justify-end gap-2 pt-2">

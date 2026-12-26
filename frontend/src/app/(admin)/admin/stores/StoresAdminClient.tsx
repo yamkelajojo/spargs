@@ -10,6 +10,7 @@ import { fadeUpTight as fadeUp, staggerTight as stagger } from '@/lib/motion/var
 import Link from 'next/link'
 import type { Store as StoreType } from '@/types'
 import FuelPricesEditor from './FuelPricesEditor'
+import Checkbox from '@/components/ui/checkbox'
 
 function slugify(s: string) { return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') }
 
@@ -126,13 +127,13 @@ export default function StoresAdminClient() {
                 <input value={address} onChange={e => setAddress(e.target.value)} placeholder="Address *" className="w-full border rounded-lg px-3 py-2 text-sm" />
                 <div className="grid grid-cols-3 gap-3"><input value={city} onChange={e => setCity(e.target.value)} placeholder="City *" className="border rounded-lg px-3 py-2 text-sm" /><input value={province} onChange={e => setProvince(e.target.value)} placeholder="Province" className="border rounded-lg px-3 py-2 text-sm" /><input value={postalCode} onChange={e => setPostalCode(e.target.value)} placeholder="Postal code" className="border rounded-lg px-3 py-2 text-sm" /></div>
                 <div className="grid grid-cols-3 gap-3"><input value={phone} onChange={e => setPhone(e.target.value)} placeholder="Phone *" className="border rounded-lg px-3 py-2 text-sm" /><input value={lat} onChange={e => setLat(e.target.value)} placeholder="Latitude" className="border rounded-lg px-3 py-2 text-sm" /><input value={lng} onChange={e => setLng(e.target.value)} placeholder="Longitude" className="border rounded-lg px-3 py-2 text-sm" /></div>
-                <div className="grid grid-cols-2 gap-3"><input value={radius} onChange={e => setRadius(e.target.value)} placeholder="Delivery radius km" type="number" className="border rounded-lg px-3 py-2 text-sm" /><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={isActive} onChange={e => setIsActive(e.target.checked)} /> Active</label></div>
+                <div className="grid grid-cols-2 gap-3"><input value={radius} onChange={e => setRadius(e.target.value)} placeholder="Delivery radius km" type="number" className="border rounded-lg px-3 py-2 text-sm" /><label className="flex items-center gap-2 text-sm"><Checkbox checked={isActive} onChange={e => setIsActive(e.target.checked)} /> Active</label></div>
                 <fieldset className="space-y-2">
                   <legend className="text-sm font-semibold">Store services</legend>
                   <div className="flex flex-wrap gap-3">
                     {['grocery', 'nxiba', 'fuel'].map(service => (
-                      <label key={service} className="flex items-center gap-1 text-sm">
-                        <input type="checkbox" checked={services.includes(service)} onChange={e => setServices(old => e.target.checked ? [...old, service] : old.filter(s => s !== service))} />
+                      <label key={service} className="flex items-center gap-1.5 text-sm">
+                        <Checkbox size="sm" checked={services.includes(service)} onChange={e => setServices(old => e.target.checked ? [...old, service] : old.filter(s => s !== service))} />
                         {service === 'nxiba' ? 'Nxiba' : service[0].toUpperCase() + service.slice(1)}
                       </label>
                     ))}

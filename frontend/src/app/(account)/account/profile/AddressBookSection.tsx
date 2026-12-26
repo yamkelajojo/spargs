@@ -8,6 +8,7 @@ import { api, ApiError } from '@/lib/api'
 import { getDeliveryCoords } from '@/lib/delivery-coords'
 import { searchAddressSuggestions, resolveAddressCoordinates, reverseResolveAddress } from '@/lib/address-suggestions'
 import type { UserAddress } from '@/types'
+import Checkbox from '@/components/ui/checkbox'
 
 interface FormState {
   id: number | null
@@ -344,11 +345,9 @@ export default function AddressBookSection() {
                 </div>
 
                 <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={form.is_default}
                     onChange={e => setForm({ ...form, is_default: e.target.checked })}
-                    className="h-4 w-4 accent-primary"
                   />
                   Make this my default address
                 </label>

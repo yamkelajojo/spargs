@@ -46,6 +46,7 @@ import {
 import { formatZar } from '@/lib/money';
 import { formatDate } from '@/lib/dates'
 import Select from '@/components/ui/select'
+import Checkbox from '@/components/ui/checkbox'
 import DatePicker from '@/components/ui/date-picker'
 import ColorPicker from '@/components/ui/color-picker'
 
@@ -414,11 +415,9 @@ function SaleEditor({
               />
             </div>
             <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={active}
                 onChange={(e) => setActive(e.target.checked)}
-                className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/30"
               />
               Discount is active (unpause to show it on the site)
             </label>
@@ -466,12 +465,10 @@ function SaleEditor({
                   key={p.id}
                   className={`px-3 py-2 flex items-center gap-3 ${isSel ? "bg-primary/5" : ""}`}
                 >
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={isSel}
                     onChange={() => toggleProduct(p.id)}
                     aria-label={`Include ${p.name} in the discount`}
-                    className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/30 shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-800 truncate">
@@ -522,11 +519,9 @@ function SaleEditor({
           ) : (
             <>
               <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={withBanner}
                   onChange={(e) => setWithBanner(e.target.checked)}
-                  className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/30"
                 />
                 Also create a home-page banner for this discount
               </label>
