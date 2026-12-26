@@ -303,9 +303,9 @@ export default function ColorPicker({
         aria-label={ariaLabel ?? `Pick colour ${safeHex}`}
         aria-expanded={open}
         onClick={() => !disabled && setOpen((v) => !v)}
-        className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl border bg-white text-xs font-medium text-gray-800 transition-all shadow-sm ${
+        className={`inline-flex items-center gap-2 px-3 py-2.5 rounded-lg border bg-white text-sm font-medium text-gray-800 transition-all shadow-sm ${
           open
-            ? 'border-primary ring-2 ring-primary/25'
+            ? 'border-primary ring-2 ring-primary/30'
             : 'border-gray-200 hover:border-gray-300'
         } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
       >
@@ -495,7 +495,7 @@ export default function ColorPicker({
                       }
                     }}
                     placeholder="#00468B"
-                    className="flex-1 min-w-0 px-2.5 py-1.5 border border-gray-200 rounded-lg font-mono text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    className="flex-1 min-w-0 px-3 py-2.5 border border-gray-200 rounded-lg font-mono text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                   />
                   <button
                     type="button"

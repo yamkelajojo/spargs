@@ -306,7 +306,7 @@ export default function Select({
       aria-label={ariaLabel}
       onClick={() => (open ? closeMenu() : openMenu())}
       onKeyDown={onTriggerKeyDown}
-      className={`${className} ${sizes.trigger} ${icon ? sizes.icon : size === 'md' ? 'pl-3.5' : size === 'sm' ? 'pl-2.5' : 'pl-2'} pr-8 border border-gray-200 rounded-lg bg-white text-left flex items-center gap-2 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-shadow disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-50 relative`}
+      className={`${className} ${sizes.trigger} ${icon ? sizes.icon : size === 'md' ? 'pl-3.5' : size === 'sm' ? 'pl-2.5' : 'pl-2'} pr-8 border border-gray-200 rounded-lg bg-white text-left flex items-center gap-2 focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-shadow disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-50 relative`}
     >
       {icon && (
         <span className="absolute top-1/2 -translate-y-1/2 text-gray-400" style={{ left: size === 'md' ? '0.875rem' : '0.625rem' }} aria-hidden="true">

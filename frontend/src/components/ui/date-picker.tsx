@@ -348,9 +348,9 @@ export default function DatePicker({
         onClick={() => {
           if (!disabled) setOpen(true)
         }}
-        className={`group flex items-center gap-2 w-full border rounded-xl px-3 py-2 text-sm bg-white transition-all cursor-pointer ${
+        className={`group flex items-center gap-2 w-full border rounded-lg px-3 py-2.5 text-sm bg-white transition-all cursor-pointer ${
           open
-            ? 'border-primary ring-2 ring-primary/25 shadow-sm'
+            ? 'border-primary ring-2 ring-primary/30 shadow-sm'
             : 'border-gray-200 hover:border-gray-300'
         } ${disabled ? 'opacity-50 cursor-not-allowed bg-gray-50' : ''}`}
       >
