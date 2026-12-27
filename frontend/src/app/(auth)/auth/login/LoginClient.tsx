@@ -126,7 +126,7 @@ export default function LoginClient() {
                       <p className="font-medium">{error.message}</p>
                       {error.field === 'email' && (
                         <p className="mt-1 text-xs">
-                          Don't have an account?{' '}
+                          Don&apos;t have an account?{' '}
                           <Link
                             href="/auth/register"
                             className="text-primary font-medium hover:underline"

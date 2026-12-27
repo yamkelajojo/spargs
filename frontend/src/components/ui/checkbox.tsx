@@ -29,8 +29,8 @@ export interface CheckboxProps
 }
 
 const boxSize: Record<CheckboxSize, string> = {
-  sm: 'h-3.5 w-3.5 rounded-[4px]',
-  md: 'h-4 w-4 rounded-[5px]',
+  sm: 'h-3.5 w-3.5 rounded',
+  md: 'h-4 w-4 rounded-md',
   lg: 'h-5 w-5 rounded-md',
 }
 
