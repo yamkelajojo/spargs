@@ -102,7 +102,7 @@ export interface Banner {
 // Spargs service definitions
 export const SERVICE_GROUPS = {
   main: { key: 'main', label: 'Main Basket (Grocery + Express)', allowsDelivery: true, allowsPickup: true },
-  nxiba: { key: 'nxiba', label: 'Nxiba Basket', allowsDelivery: false, allowsPickup: true },
+  nxiba: { key: 'nxiba', label: 'Nxiba Basket', allowsDelivery: true, allowsPickup: true },
 } as const
 
 export type ServiceGroupKey = keyof typeof SERVICE_GROUPS
@@ -110,7 +110,7 @@ export type ServiceGroupKey = keyof typeof SERVICE_GROUPS
 export const SERVICES = [
   { key: 'grocery', title: 'Groceries', department: 'grocery', group: 'main', allowsDelivery: true, allowsPickup: true },
   { key: 'express', title: '24-hour Express', department: 'express', group: 'main', allowsDelivery: true, allowsPickup: true },
-  { key: 'nxiba', title: 'Nxiba Clothing', department: 'nxiba', group: 'nxiba', allowsDelivery: false, allowsPickup: true },
+  { key: 'nxiba', title: 'Nxiba Clothing', department: 'nxiba', group: 'nxiba', allowsDelivery: true, allowsPickup: true },
   { key: 'fuel', title: 'Spargs Fuel', department: 'fuel', group: 'main', allowsDelivery: false, allowsPickup: true },
   { key: 'homeware', title: 'Homeware', department: 'homeware', group: 'main', allowsDelivery: true, allowsPickup: true },
 ] as const

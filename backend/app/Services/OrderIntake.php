@@ -100,7 +100,7 @@ class OrderIntake
             } else {
                 $customerLat = (float) $validated['delivery_latitude'];
                 $customerLng = (float) $validated['delivery_longitude'];
-                $fulfillmentResult = $this->fulfillmentService->resolve($consolidated, $customerLat, $customerLng, $retail['service']);
+                $fulfillmentResult = $this->fulfillmentService->resolve($consolidated, $customerLat, $customerLng, $retail['required_services']);
             }
 
             if (! $fulfillmentResult->success) {
@@ -175,7 +175,9 @@ class OrderIntake
                             'promotion_id' => $promotion?->id,
                             'promotion_code' => $promotion?->code,
                             'fulfilment_method' => $fulfilmentMethod,
-                            ...$retail,
+                            'service' => $retail['service'],
+                            'service_group' => $retail['service_group'],
+                            'pickup_point' => $retail['pickup_point'],
                             'delivery_address' => $fulfilmentMethod === 'delivery' ? $validated['delivery_address'] : null,
                             'delivery_latitude' => $fulfilmentMethod === 'delivery' ? $validated['delivery_latitude'] : null,
                             'delivery_longitude' => $fulfilmentMethod === 'delivery' ? $validated['delivery_longitude'] : null,

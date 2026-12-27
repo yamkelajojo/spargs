@@ -25,19 +25,12 @@ import Checkbox from '@/components/ui/checkbox'
 export default function CartClient() {
   const queryClient = useQueryClient()
   const { items: allItems, removeItem, restoreItem, updateQuantity, decrementItem, addItem, clearCart, syncToServer } = useCartStore()
-  const [selectedGroup, setSelectedGroup] = useState<'main' | 'nxiba'>('main')
-  const hasNxiba = allItems.some(i => i.product.department === 'nxiba')
-  const hasMain = allItems.some(i => i.product.department !== 'nxiba')
-  const group = hasNxiba && !hasMain ? 'nxiba' : !hasNxiba ? 'main' : selectedGroup
-  const items = allItems.filter(i => (i.product.department === 'nxiba') === (group === 'nxiba'))
+  // One basket for everything: groceries and clothing share a single list and
+  // a single order (clothes can be delivered too — see RetailOrderService).
+  const items = allItems
   const itemCount = items.reduce((n, i) => n + i.quantity, 0)
   const total = items.reduce((n, i) => n + Number(i.product.effective_price ?? i.product.sale_price ?? i.product.price) * i.quantity, 0)
-  const clearPlacedItems = () => {
-    if (items.length === allItems.length) clearCart()
-    else {
-      items.forEach(i => removeItem(i.product.id))
-    }
-  }
+  const clearPlacedItems = () => clearCart()
   // Removing an item (trash or decrement to zero) offers a 5s undo so a
   // mis-tap does not force a trip back to the catalogue.
   const [undoItem, setUndoItem] = useState<CartItem | null>(null)
@@ -143,21 +136,34 @@ export default function CartClient() {
   // Shares the ['stores'] cache entry with every other screen: caching the
   // raw envelope here while useStores caches Store[] corrupted the cache
   // for whichever screen loaded second.
-  const { data: allStores } = useStores()
+  const { data: allStores, isLoading: storesLoading } = useStores()
   const { data: pricing } = usePricing()
   const savedAddresses: UserAddress[] = useMemo(() => addressesData?.data ?? [], [addressesData])
-  const stores: StoreType[] = useMemo(() => (allStores ?? []).filter(s => s.is_active &&
-    (group !== 'nxiba' || (s.services?.includes('nxiba') && items.every(i =>
-      i.product.stores?.some(p => p.id === s.id && p.is_available && p.available_quantity >= i.quantity)
-    )))
-  ), [allStores, group, items, fulfilment])
-
-  useEffect(() => {
-    if (group === 'nxiba') {
-      setFulfilment('pickup')
+  // One store list for the whole basket: a store qualifies when it offers
+  // every department the cart contains and can actually serve each line.
+  // Lines without per-store stock data (an older cached cart) don't
+  // constrain the list — the server is the final word either way.
+  const requiredServices = useMemo(() => {
+    const services = new Set<string>()
+    services.add(items.every(i => i.product.department === 'nxiba') ? 'nxiba' : 'grocery')
+    for (const item of items) {
+      const department = item.product.department
+      if (department === 'grocery' || department === 'nxiba' || department === 'fuel' || department === 'homeware') {
+        services.add(department)
+      }
     }
-  }, [group])
+    return Array.from(services)
+  }, [items])
 
+  const stores: StoreType[] = useMemo(() => (allStores ?? []).filter(s => {
+    if (!s.is_active) return false
+    const offered = s.services?.length ? s.services : ['grocery']
+    if (!requiredServices.every(service => offered.includes(service))) return false
+    return items.every(i =>
+      !i.product.stores?.length ||
+      i.product.stores.some(p => p.id === s.id && p.is_available && p.available_quantity >= i.quantity),
+    )
+  }), [allStores, items, requiredServices])
 
   useEffect(() => {
     if (selectedStoreId !== '' && !stores.some(s => s.id === selectedStoreId)) setSelectedStoreId('')
@@ -314,7 +320,6 @@ export default function CartClient() {
     let payload: Parameters<typeof api.placeOrder>[0] = {
       items: items.map(i => ({ product_id: i.product.id, quantity: i.quantity })),
       fulfilment_method: fulfilment,
-      ...(group === 'nxiba' ? { service: 'nxiba' as const } : {}),
       payment_method: paymentMethod,
       idempotency_key: checkoutKeyRef.current || (checkoutKeyRef.current = newIdempotencyKey()),
     }
@@ -513,18 +518,6 @@ export default function CartClient() {
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               <div className="lg:col-span-2">
-                {hasMain && hasNxiba && (
-                  <div role="group" aria-label="Shopping baskets" className="mb-3 flex gap-2">
-                    {(['main', 'nxiba'] as const).map(g => (
-                      <button key={g} type="button" disabled={pendingCardOrder != null} aria-pressed={group === g}
-                        onClick={() => { setSelectedGroup(g); setFulfilment(g === 'nxiba' ? 'pickup' : 'delivery'); setShowCheckoutForm(false); setPlaceError('') }}
-                        className={`rounded-full px-4 py-2 text-sm font-semibold ${group === g ? 'bg-primary text-white' : 'bg-gray-100 text-gray-700'}`}>
-                        {g === 'main' ? 'Spargs basket' : 'Nxiba basket'}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {group === 'nxiba' && <p className="mb-3 text-sm text-gray-600">Nxiba orders are collected from a store with all your selected items.</p>}
                 <motion.div
                   initial="hidden"
                   animate="visible"
@@ -723,7 +716,7 @@ export default function CartClient() {
                       )}
 
                       <div className="grid grid-cols-2 gap-1 p-1 bg-gray-100 rounded-full" role="group" aria-label="Fulfilment method">
-                        {(group === 'nxiba' ? ['pickup'] as const : ['delivery', 'pickup'] as const).map(method => (
+                        {(['delivery', 'pickup'] as const).map(method => (
                           <motion.button
                             key={method}
                             type="button"
@@ -779,7 +772,7 @@ export default function CartClient() {
                               value: String(s.id),
                               label: `${s.name} — ${s.address}`,
                             }))}
-                            placeholder={stores.length === 0 ? 'Loading stores…' : 'Select a store'}
+                            placeholder={storesLoading ? 'Loading stores…' : stores.length === 0 ? 'No store can serve this basket' : 'Select a store'}
                           />
                           <p className="text-[11px] text-gray-400 mt-2 leading-relaxed">We&apos;ll pack your order ready for you to collect. No delivery fee.</p>
                         </div>

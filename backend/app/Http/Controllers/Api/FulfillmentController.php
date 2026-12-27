@@ -31,19 +31,34 @@ class FulfillmentController extends Controller
             'items.*.quantity' => 'required|integer|min:1|max:8',
             'latitude' => 'required|numeric|between:-90,90',
             'longitude' => 'required|numeric|between:-180,180',
-            'service' => 'nullable|in:grocery',
+            'service' => 'nullable|string|in:grocery,express,nxiba,fuel,homeware',
         ]);
+
+        // Derive the services this cart needs from the products themselves so
+        // the preview store is one order placement would actually accept —
+        // a mixed grocery + clothing basket needs a store offering both.
+        try {
+            $retail = $this->retailOrders->describe(
+                array_column($validated['items'], 'product_id'),
+                array_filter(['fulfilment_method' => 'delivery', 'service' => $validated['service'] ?? null]),
+            );
+        } catch (InvalidArgumentException $e) {
+            return response()->json([
+                'success' => false, 'store' => null, 'eligible_stores' => [],
+                'unfulfillable_items' => [], 'reason' => $e->getMessage(),
+            ], 422);
+        }
 
         $result = $this->fulfillmentService->resolve(
             $validated['items'],
             (float) $validated['latitude'],
             (float) $validated['longitude'],
-            $validated['service'] ?? null,
+            $retail['required_services'],
         );
 
-        if ($result->success && isset($validated['service'])) {
+        if ($result->success) {
             try {
-                $this->retailOrders->checkStore($result->store, ['service' => $validated['service'], 'pickup_point' => null], 'delivery');
+                $this->retailOrders->checkStore($result->store, $retail, 'delivery');
             } catch (InvalidArgumentException $e) {
                 return response()->json([
                     'success' => false, 'store' => null, 'eligible_stores' => [],

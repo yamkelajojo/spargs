@@ -75,21 +75,26 @@ beforeEach(() => {
 });
 
 describe('Checkout flow integration', () => {
-  it('checks out Nxiba separately for collection and keeps the grocery basket', async () => {
+  it('places groceries and clothing in ONE order — there is no separate Nxiba basket', async () => {
     const clothing = { ...product(2, 5000), department: 'nxiba',
-      stores: [{ id: 3, storeProductId: 12, name: 'Hub', slug: 'hub', stockQuantity: 8, isAvailable: true }] };
+      stores: [{ id: 3, storeProductId: 12, name: 'Hub', slug: 'hub', stockQuantity: 8, availableQuantity: 8, isAvailable: true }] };
     mockUseAllProducts.mockReturnValue({ data: [product(1, 3000), clothing], isLoading: false });
     (fetchStores as jest.Mock).mockResolvedValueOnce([{ ...testStore, is_active: true, services: ['grocery', 'nxiba'] }]);
     (placeOrder as jest.Mock).mockResolvedValue({ data: { id: 22 }, dispatch: { status: 'pickup' } });
     useCart.setState({ items: [{ productId: '1', quantity: 1 }, { productId: '2', quantity: 1 }] });
     await renderScreen();
-    await fireEvent.press(screen.getByText('Nxiba basket'));
+
+    // One basket: no tab to switch between, both lines ride together.
+    expect(screen.queryByText('Nxiba basket')).toBeNull();
+
+    await fireEvent.press(screen.getByText('pickup'));
     await waitForButtonEnabled();
     await fireEvent.press(placeOrderButton());
     await waitFor(() => expect(placeOrder).toHaveBeenCalledWith(expect.objectContaining({
-      items: [{ product_id: 2, quantity: 1 }], service: 'nxiba', fulfilment_method: 'pickup', store_id: 3,
+      items: [{ product_id: 1, quantity: 1 }, { product_id: 2, quantity: 1 }],
+      fulfilment_method: 'pickup', store_id: 3,
     })));
-    await waitFor(() => expect(useCart.getState().items).toEqual([{ productId: '1', quantity: 1 }]));
+    await waitFor(() => expect(useCart.getState().items).toHaveLength(0));
   });
   it('retries payment on the existing order after a payment failure', async () => {
     useCart.setState({ items: [{ productId: '1', storeProductId: 11, quantity: 2 }] });

@@ -75,18 +75,10 @@ export function CheckoutScreen() {
   const removeCartItem = useCart((s) => s.remove);
   const clearCart = useCart((s) => s.clear);
   const { data: catalogue = [], isLoading: catalogueLoading } = useAllProducts({});
-  const [selectedGroup, setSelectedGroup] = useState<'main' | 'nxiba'>('main');
   const isNxiba = (id: string) => catalogue.find((p) => p.id === Number(id))?.department === 'nxiba';
-  const hasNxiba = allItems.some((i) => isNxiba(i.productId));
-  const hasMain = allItems.some((i) => !isNxiba(i.productId));
-  const group = hasNxiba && !hasMain ? 'nxiba' : !hasNxiba ? 'main' : selectedGroup;
-  const items = useMemo(
-    () =>
-      allItems.filter((i) =>
-        (catalogue.find((p) => p.id === Number(i.productId))?.department === 'nxiba') === (group === 'nxiba'),
-      ),
-    [allItems, catalogue, group],
-  );
+  // One basket for everything: groceries and clothing share a single list and
+  // a single order (clothes can be delivered too — see RetailOrderService).
+  const items = allItems;
   const status = useSession((s) => s.status);
   const toast = useToast();
   const topInset = useTopSafeArea(semanticSpacing.sm);
@@ -173,25 +165,42 @@ export function CheckoutScreen() {
     };
   }, []);
 
-  useEffect(() => {
-    if (group === 'nxiba') setFulfilment('pickup');
-    else setFulfilment('delivery');
-  }, [group]);
+  // Store list for the whole basket: a store qualifies when it offers every
+  // department the cart contains and can actually serve each line. Lines
+  // without per-store stock data (catalogue still loading) don't constrain
+  // the list — the server is the final word either way.
+  const nxibaOnly = items.length > 0 && items.every((i) => isNxiba(i.productId));
+  const requiredServices = useMemo(() => {
+    const services = new Set<string>([nxibaOnly ? 'nxiba' : 'grocery']);
+    for (const item of items) {
+      const department = catalogue.find((p) => p.id === Number(item.productId))?.department;
+      if (department && department !== 'sella') services.add(department);
+    }
+    return Array.from(services);
+  }, [items, catalogue, nxibaOnly]);
 
-  const eligibleStores = group === 'nxiba' ? stores.filter((store) =>
-    store.services?.includes('nxiba') && items.every((item) =>
-      catalogue.find((p) => p.id === Number(item.productId))?.stores.some((s) =>
-        s.id === store.id && s.isAvailable && s.availableQuantity >= item.quantity,
-      ),
-    ),
-  ) : stores;
+  const eligibleStores = useMemo(
+    () =>
+      stores.filter((store) => {
+        const offered = store.services?.length ? store.services : ['grocery'];
+        if (!requiredServices.every((service) => offered.includes(service))) return false;
+        return items.every((item) => {
+          const productStores = catalogue.find((p) => p.id === Number(item.productId))?.stores;
+          return (
+            !productStores?.length ||
+            productStores.some((s) => s.id === store.id && s.isAvailable && s.availableQuantity >= item.quantity)
+          );
+        });
+      }),
+    [stores, items, catalogue, requiredServices],
+  );
   useEffect(() => {
-    if (group === 'nxiba' && !eligibleStores.some((s) => s.id === selectedStoreId)) {
+    if (!eligibleStores.some((s) => s.id === selectedStoreId)) {
       setSelectedStoreId(eligibleStores[0]?.id ?? null);
     }
-  }, [group, fulfilment, selectedStoreId, eligibleStores]);
+  }, [fulfilment, selectedStoreId, eligibleStores]);
 
-  const isPickup = fulfilment === 'pickup' || group === 'nxiba';
+  const isPickup = fulfilment === 'pickup';
 
   const pricingStoreId = isPickup ? selectedStoreId : fulfillmentStore?.id ?? null;
   const { data: products = [], isLoading: pricingLoading } = useAllProducts({ storeId: pricingStoreId ?? undefined });
@@ -368,7 +377,6 @@ export function CheckoutScreen() {
         res = await placeOrder({
           items: items.map((i) => ({ product_id: Number(i.productId), quantity: i.quantity })),
           fulfilment_method: 'pickup',
-          ...(group === 'nxiba' ? { service: 'nxiba' as const } : {}),
           store_id: selectedStoreId!,
           delivery_notes: notes.trim() || undefined,
           payment_method: paymentMethod,

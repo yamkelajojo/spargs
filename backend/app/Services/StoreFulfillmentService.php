@@ -38,8 +38,9 @@ class StoreFulfillmentService
      * Resolve the best fulfillment store for a complete cart.
      *
      * @param  array<int, array{product_id: int, quantity: int}>  $cartItems
+     * @param  string|array<int, string>|null  $service  one store service, or every service the cart needs
      */
-    public function resolve(array $cartItems, float $customerLat, float $customerLng, ?string $service = null): FulfillmentResult
+    public function resolve(array $cartItems, float $customerLat, float $customerLng, string|array|null $service = null): FulfillmentResult
     {
         if (empty($cartItems)) {
             return new FulfillmentResult(
@@ -51,9 +52,11 @@ class StoreFulfillmentService
             );
         }
 
+        $requiredServices = $service === null ? [] : (array) $service;
+
         // Get all active stores within delivery radius of customer
         $eligibleStores = $this->dispatchPolicy->eligibleStores($customerLat, $customerLng)
-            ->filter(fn (array $entry) => $service === null || $entry['store']->offersService($service))
+            ->filter(fn (array $entry) => $this->offersEveryService($entry['store'], $requiredServices))
             ->values();
 
         if ($eligibleStores->isEmpty()) {
@@ -94,6 +97,23 @@ class StoreFulfillmentService
             unfulfillableItems: [],
             reason: null,
         );
+    }
+
+    /**
+     * A store qualifies when it offers every service the cart needs; an
+     * unconfigured list (or none at all) still means "grocery is on".
+     *
+     * @param  array<int, string>  $requiredServices
+     */
+    private function offersEveryService(Store $store, array $requiredServices): bool
+    {
+        foreach ($requiredServices as $service) {
+            if (! $store->offersService($service)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

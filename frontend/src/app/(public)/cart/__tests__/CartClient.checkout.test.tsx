@@ -218,7 +218,7 @@ describe('CartClient mobile row layout', () => {
 })
 
 describe('CartClient fulfilment (delivery vs pickup)', () => {
-  it('checks out Nxiba for collection and keeps the grocery basket', async () => {
+  it('places groceries and clothing in ONE order — there is no separate Nxiba basket', async () => {
     authState.authenticated = true
     storesState.current = [{ id: 3, name: 'Hub', is_active: true, services: ['grocery', 'nxiba'] }]
     useCartStore.setState({ items: [
@@ -229,14 +229,24 @@ describe('CartClient fulfilment (delivery vs pickup)', () => {
     ] } as never)
     mutateAsync.mockResolvedValue({ data: { id: 4, order_number: 'TEST-4' }, dispatch: { status: 'pickup' } })
     renderCart()
-    fireEvent.click(screen.getByRole('button', { name: 'Nxiba basket' }))
+
+    // One basket: both lines are listed and there is no tab to switch between.
+    expect(screen.getByText('Baby Spinach 500g')).toBeTruthy()
+    expect(screen.getByText('Tee')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Nxiba basket' })).toBeNull()
+
     fireEvent.click(screen.getByRole('button', { name: /proceed to checkout/i }))
     await screen.findByRole('group', { name: /fulfilment method/i })
+    fireEvent.click(screen.getByRole('button', { name: /pickup/i }))
     fireEvent.click(screen.getByRole('button', { name: /place order/i }))
+
+    // Both departments ride in the same order; the server derives the
+    // services it needs from the items, so no `service` field is sent.
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({
-      items: [{ product_id: 2, quantity: 1 }], service: 'nxiba', fulfilment_method: 'pickup', store_id: 3,
+      items: [{ product_id: 1, quantity: 1 }, { product_id: 2, quantity: 1 }],
+      fulfilment_method: 'pickup', store_id: 3,
     })))
-    await waitFor(() => expect(useCartStore.getState().items.map(i => i.product.id)).toEqual([1]))
+    await waitFor(() => expect(useCartStore.getState().items).toHaveLength(0))
   })
 
   it('prompts delivery customers with their saved addresses and uses the saved pin for the order', async () => {
