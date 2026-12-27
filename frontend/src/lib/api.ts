@@ -1,4 +1,4 @@
-import type { Category, Product, Store, Order, Rider, RiderDetail, Special, CommunityPost, CareerListing, User, CartItem, Paginated, OrderPlacementResult, Banner, UserAddress, FulfilmentMethod, FuelBoard, PaymentIntentRecord, PricingConfig, AnalyticsOverview, AdminSearchResults } from '@/types'
+import type { Category, Product, Store, Order, Rider, RiderDetail, Special, CommunityPost, CareerListing, User, CartItem, Paginated, OrderPlacementResult, Banner, UserAddress, FulfilmentMethod, FuelBoard, PaymentIntentRecord, PricingConfig, AnalyticsOverview, AnalyticsFilters, AdminSearchResults } from '@/types'
 import type { MapLayerData } from '@/components/operations/MapLayerToggles'
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || '/api'
@@ -230,10 +230,14 @@ export const api = {
     const suffix = qs.toString() ? `?${qs.toString()}` : ''
     return request<{ audit_logs: unknown[] }>(`/operations/audit-logs${suffix}`)
   },
-  /** One consolidated analytics payload for a store and period. */
-  getAnalyticsOverview: (period?: string, storeId?: number) => {
+  /** One consolidated analytics payload for a store and set of filters. */
+  getAnalyticsOverview: (filters?: AnalyticsFilters, storeId?: number) => {
     const qs = new URLSearchParams()
-    if (period) qs.set('period', period)
+    if (filters?.period) qs.set('period', filters.period)
+    if (filters?.start) qs.set('start', filters.start)
+    if (filters?.end) qs.set('end', filters.end)
+    if (filters?.compare) qs.set('compare', filters.compare)
+    if (filters?.category_id != null) qs.set('category_id', String(filters.category_id))
     if (storeId != null) qs.set('store_id', String(storeId))
     return request<AnalyticsOverview>(`/operations/analytics${qs.toString() ? `?${qs.toString()}` : ''}`)
   },

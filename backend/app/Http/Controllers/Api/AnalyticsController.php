@@ -25,9 +25,13 @@ class AnalyticsController extends Controller
             $request->user(),
             $request->filled('store_id') ? (int) $request->input('store_id') : null,
         );
-        $period = (string) $request->input('period', '30d');
-
-        return response()->json($this->analyticsService->getOverview($store->id, $period));
+        return response()->json($this->analyticsService->getOverview($store->id, [
+            'period' => (string) $request->input('period', '30d'),
+            'start' => $request->input('start'),
+            'end' => $request->input('end'),
+            'compare' => (string) $request->input('compare', 'previous'),
+            'category_id' => $request->input('category_id'),
+        ]));
     }
 
     public function sales(Request $request): JsonResponse

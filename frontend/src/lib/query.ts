@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
-import type { Category, Product, Store, Order, Rider, Special, CommunityPost, CareerListing, User, CartItem, Banner, Paginated } from '@/types'
+import type { Category, Product, Store, Order, Rider, Special, CommunityPost, CareerListing, User, CartItem, Banner, Paginated, AnalyticsFilters } from '@/types'
 
 /**
  * Why this file has a single normalizePaginated helper:
@@ -342,10 +342,18 @@ export function useOperationsAuditLogs(params?: Record<string, string>, storeId?
   })
 }
 
-export function useAnalyticsOverview(period: string, storeId?: number, enabled = true) {
+export function useAnalyticsOverview(filters: AnalyticsFilters, storeId?: number, enabled = true) {
   return useQuery({
-    queryKey: ['analytics-overview', period, storeId],
-    queryFn: () => api.getAnalyticsOverview(period, storeId),
+    queryKey: [
+      'analytics-overview',
+      filters.period ?? '',
+      filters.start ?? '',
+      filters.end ?? '',
+      filters.compare ?? 'previous',
+      filters.category_id ?? '',
+      storeId,
+    ],
+    queryFn: () => api.getAnalyticsOverview(filters, storeId),
     enabled,
   })
 }

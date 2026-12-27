@@ -9,6 +9,10 @@ export interface ExportContext {
   storeName: string
   period: string
   generatedAt: Date
+  /** What the change columns are measured against; 'none' drops them. */
+  compare?: 'previous' | 'year' | 'none'
+  /** Active single-category filter, when one is on. */
+  categoryName?: string
 }
 
 type Cell = string | number | null
@@ -23,15 +27,19 @@ const money = (value: number) => Math.round(value * 100) / 100
  */
 export function analyticsSheets(data: AnalyticsOverview, context: ExportContext): ExportSheet[] {
   const { kpis, order_mix, cancellations, delivery, fleet, search, search_zero, top_products, categories, timeseries } = data
+  const compare = context.compare ?? 'previous'
+  const showComparison = compare !== 'none'
+  const previousLabel = compare === 'year' ? 'Same days last year' : 'Previous period'
 
   const summary: Cell[][] = [
     ['Metric', 'Value'],
     ['Store', context.storeName],
     ['Period', context.period],
+    ['Category filter', context.categoryName ?? 'All products'],
     ['Generated at', context.generatedAt.toISOString()],
     ['Revenue (R)', money(kpis.revenue)],
-    ['Revenue previous period (R)', money(kpis.revenue_previous)],
-    ['Revenue change (%)', kpis.revenue_delta_pct],
+    ...(showComparison ? [['Revenue ' + previousLabel.toLowerCase() + ' (R)', money(kpis.revenue_previous)] as Cell[]] : []),
+    ...(showComparison ? [['Revenue change (%)', kpis.revenue_delta_pct] as Cell[]] : []),
     ['Orders', kpis.orders],
     ['Units sold', kpis.units],
     ['Average basket (R)', kpis.orders > 0 ? money(kpis.revenue / kpis.orders) : 0],
@@ -62,8 +70,14 @@ export function analyticsSheets(data: AnalyticsOverview, context: ExportContext)
     {
       name: 'Sales over time',
       rows: [
-        ['Date', 'Revenue (R)', 'Units', 'Orders', 'Previous revenue (R)'],
-        ...timeseries.map((point) => [point.date, money(point.revenue), point.units, point.orders, money(point.revenue_previous)] as Cell[]),
+        showComparison
+          ? (['Date', 'Revenue (R)', 'Units', 'Orders', `${previousLabel} revenue (R)`] as Cell[])
+          : (['Date', 'Revenue (R)', 'Units', 'Orders'] as Cell[]),
+        ...timeseries.map((point) =>
+          showComparison
+            ? ([point.date, money(point.revenue), point.units, point.orders, money(point.revenue_previous)] as Cell[])
+            : ([point.date, money(point.revenue), point.units, point.orders] as Cell[]),
+        ),
       ],
     },
     {
@@ -76,8 +90,14 @@ export function analyticsSheets(data: AnalyticsOverview, context: ExportContext)
     {
       name: 'Categories',
       rows: [
-        ['Category', 'Revenue (R)', 'Share (%)', 'Change vs previous (%)'],
-        ...categories.map((category) => [category.name, money(category.revenue), category.share, category.delta_pct] as Cell[]),
+        showComparison
+          ? (['Category', 'Revenue (R)', 'Share (%)', `Change vs ${compare === 'year' ? 'last year' : 'previous'} (%)`] as Cell[])
+          : (['Category', 'Revenue (R)', 'Share (%)'] as Cell[]),
+        ...categories.map((category) =>
+          showComparison
+            ? ([category.name, money(category.revenue), category.share, category.delta_pct] as Cell[])
+            : ([category.name, money(category.revenue), category.share] as Cell[]),
+        ),
       ],
     },
     { name: 'Order mix', rows: orderMix },
@@ -136,7 +156,7 @@ export async function downloadAnalyticsWorkbook(data: AnalyticsOverview, context
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url
-  anchor.download = `spargs-analytics-${context.period}-${context.generatedAt.toISOString().slice(0, 10)}.xlsx`
+  anchor.download = `spargs-analytics-${context.period.replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '')}-${context.generatedAt.toISOString().slice(0, 10)}.xlsx`
   anchor.click()
   URL.revokeObjectURL(url)
 }

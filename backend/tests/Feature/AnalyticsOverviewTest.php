@@ -357,12 +357,126 @@ class AnalyticsOverviewTest extends TestCase
 
         $this->assertCount(30, $json['timeseries']);
 
-        $entry = collect($json['timeseries'])->firstWhere('date', $day->toDateString());
+        // Buckets are retail days (Africa/Johannesburg), so the order lands on
+        // its South African date, not its UTC one.
+        $retailDate = $day->copy()->timezone('Africa/Johannesburg')->toDateString();
+        $entry = collect($json['timeseries'])->firstWhere('date', $retailDate);
         $this->assertEqualsWithDelta(100.0, $entry['revenue'], 0.001);
         $this->assertSame(1, $entry['units']);
         $this->assertSame(1, $entry['orders']);
 
         // The previous period's order is overlaid on the same timeline.
         $this->assertEqualsWithDelta(50.0, collect($json['timeseries'])->sum('revenue_previous'), 0.001);
+    }
+
+    public function test_overview_accepts_a_custom_date_window(): void
+    {
+        $inside = $this->makeOrder('AO-CUSTOM-1', 100, 'delivered', ['created_at' => now()->subDays(3)]);
+        $this->makeItem($inside, $this->product, 1, 100);
+
+        $outside = $this->makeOrder('AO-CUSTOM-2', 70, 'delivered', ['created_at' => now()->subDays(20)]);
+        $this->makeItem($outside, $this->product, 1, 70);
+
+        $start = now()->subDays(5)->toDateString();
+        $end = now()->subDays(1)->toDateString();
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=custom&start={$start}&end={$end}")
+            ->assertOk()
+            ->json();
+
+        $this->assertEqualsWithDelta(100.0, $json['kpis']['revenue'], 0.001);
+        $this->assertSame(1, $json['kpis']['orders']);
+        $this->assertSame('custom', $json['meta']['period']);
+        $this->assertSame($start, $json['meta']['start']);
+        $this->assertSame($end, $json['meta']['end']);
+    }
+
+    public function test_overview_can_switch_comparison_off(): void
+    {
+        $current = $this->makeOrder('AO-NONE-1', 100, 'delivered', ['created_at' => now()->subDays(2)]);
+        $this->makeItem($current, $this->product, 1, 100);
+        $this->makeOrder('AO-NONE-0', 50, 'delivered', ['created_at' => now()->subDays(35)]);
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d&compare=none")
+            ->assertOk()
+            ->json();
+
+        $this->assertNull($json['kpis']['revenue_delta_pct']);
+        $this->assertEqualsWithDelta(0.0, $json['kpis']['revenue_previous'], 0.001);
+        $this->assertSame('none', $json['meta']['compare']);
+        $this->assertEqualsWithDelta(0.0, collect($json['timeseries'])->sum('revenue_previous'), 0.001);
+        $this->assertNull($json['categories'][0]['delta_pct']);
+    }
+
+    public function test_overview_can_compare_against_the_same_days_last_year(): void
+    {
+        $current = $this->makeOrder('AO-YEAR-1', 100, 'delivered', ['created_at' => now()->subDays(2)]);
+        $this->makeItem($current, $this->product, 1, 100);
+
+        $lastYear = $this->makeOrder('AO-YEAR-0', 40, 'delivered', ['created_at' => now()->subYear()->subDays(2)]);
+        $this->makeItem($lastYear, $this->product, 1, 40);
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d&compare=year")
+            ->assertOk()
+            ->json();
+
+        $this->assertEqualsWithDelta(40.0, $json['kpis']['revenue_previous'], 0.001);
+        $this->assertEqualsWithDelta(150.0, $json['kpis']['revenue_delta_pct'], 0.1);
+        $this->assertEqualsWithDelta(40.0, collect($json['timeseries'])->sum('revenue_previous'), 0.001);
+    }
+
+    public function test_overview_filters_to_one_product_category(): void
+    {
+        $drinks = Category::create(['name' => 'Drinks', 'slug' => 'analytics-drinks']);
+        $coke = new Product([
+            'category_id' => $drinks->id, 'name' => 'Coke 500ml', 'slug' => 'coke-500ml',
+            'price' => 20, 'is_active' => true, 'department' => 'grocery',
+        ]);
+        $coke->unit = 'each';
+        $coke->save();
+
+        $order = $this->makeOrder('AO-CAT-1', 70, 'delivered', ['created_at' => now()->subDays(2)]);
+        $this->makeItem($order, $this->product, 1, 50);   // Bakery
+        $this->makeItem($order, $coke, 1, 20);            // Drinks
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d&category_id={$drinks->id}")
+            ->assertOk()
+            ->json();
+
+        // Only the drinks line counts: R20 of R70, one unit, one order.
+        $this->assertEqualsWithDelta(20.0, $json['kpis']['revenue'], 0.001);
+        $this->assertSame(1, $json['kpis']['units']);
+        $this->assertSame(1, $json['kpis']['orders']);
+        $this->assertSame($drinks->id, $json['meta']['category_id']);
+        $this->assertCount(1, $json['categories']);
+        $this->assertSame('Drinks', $json['categories'][0]['name']);
+    }
+
+    public function test_overview_collapses_sizes_of_one_garment_into_a_single_product_row(): void
+    {
+        $small = $this->makeProduct('Nxiba Heritage Tee — Grey / S', 'nxiba-tee-grey-s', 100, 'each');
+        $large = $this->makeProduct('Nxiba Heritage Tee — Grey / L', 'nxiba-tee-grey-l', 100, 'each');
+        $small->forceFill(['variant_group' => 'nxiba-heritage-tee', 'variant_label' => 'Grey / S'])->save();
+        $large->forceFill(['variant_group' => 'nxiba-heritage-tee', 'variant_label' => 'Grey / L'])->save();
+
+        $order = $this->makeOrder('AO-STYLE-1', 200, 'delivered', ['created_at' => now()->subDays(2)]);
+        $this->makeItem($order, $small, 1, 100);
+        $this->makeItem($order, $large, 1, 100);
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d")
+            ->assertOk()
+            ->json();
+
+        $this->assertCount(1, $json['top_products']);
+        $this->assertSame('Nxiba Heritage Tee', $json['top_products'][0]['name']);
+        $this->assertEqualsWithDelta(200.0, $json['top_products'][0]['revenue'], 0.001);
+        $this->assertSame(2, $json['top_products'][0]['units']);
+        // One order, one row — not two.
+        $this->assertSame(1, $json['top_products'][0]['orders']);
     }
 }

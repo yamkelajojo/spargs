@@ -173,11 +173,39 @@ export interface Banner {
 
 // ---- Analytics overview (GET /api/operations/analytics) ----
 /** Consolidated per-store, per-period analytics payload (see the 2026-12-21 design brief). */
+/** Filters the analytics overview is read under. */
+export interface AnalyticsFilters {
+  /** Preset window; ignored when both dates are set. */
+  period?: string
+  /** Inclusive start date (YYYY-MM-DD) of a custom window. */
+  start?: string
+  /** Inclusive end date (YYYY-MM-DD) of a custom window. */
+  end?: string
+  /** What the deltas are measured against. */
+  compare?: 'previous' | 'year' | 'none'
+  /** One product category at a time; null/undefined means everything. */
+  category_id?: number | null
+}
+
+/** The window a payload was built for, echoed back so the UI can label it. */
+export interface AnalyticsMeta {
+  period: string
+  start: string
+  end: string
+  days: number
+  granularity: 'day' | 'week'
+  compare: 'previous' | 'year' | 'none'
+  category_id: number | null
+  timezone: string
+}
+
 export interface AnalyticsOverview {
+  /** Window and grouping the payload was built for. Absent on older payloads. */
+  meta?: AnalyticsMeta
   kpis: {
     revenue: number
     revenue_previous: number
-    /** null when the previous period had no revenue to compare with. */
+    /** null when there is nothing to compare with (or comparison is off). */
     revenue_delta_pct: number | null
     orders: number
     units: number

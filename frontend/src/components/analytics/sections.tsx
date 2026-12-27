@@ -52,7 +52,18 @@ interface AnalyticsSectionsProps {
   data?: AnalyticsOverview
   loading: boolean
   error: unknown
+  /** What the deltas are measured against; 'none' hides every comparison. */
+  compare?: 'previous' | 'year' | 'none'
+  /** Bucket size the backend chose (daily up to a month, weekly beyond). */
+  granularity?: 'day' | 'week'
+  /** The window actually loaded, e.g. "1 Dec – 30 Dec 2026". */
+  rangeLabel?: string
+  /** Active single-category filter, when one is on. */
+  categoryName?: string
 }
+
+const compareSuffix = (compare: 'previous' | 'year' | 'none') =>
+  compare === 'year' ? 'vs last year' : 'vs previous'
 
 /**
  * The nine analytics sections as a desktop-first bento: money leads across the
@@ -61,9 +72,19 @@ interface AnalyticsSectionsProps {
  * table closes as a wide band. Inner layouts use container queries so they
  * stack when a tile is narrow instead of trusting the viewport.
  */
-export function AnalyticsSections({ data, loading, error }: AnalyticsSectionsProps) {
+export function AnalyticsSections({
+  data,
+  loading,
+  error,
+  compare = 'previous',
+  granularity = 'day',
+  rangeLabel = '',
+  categoryName = '',
+}: AnalyticsSectionsProps) {
   const [salesMode, setSalesMode] = useState<Mode>('revenue')
   const [productMode, setProductMode] = useState<Mode>('revenue')
+  const showComparison = compare !== 'none'
+  const bucketWord = granularity === 'week' ? 'Weekly' : 'Daily'
 
   const kpis = data?.kpis
   const avgBasket = kpis && kpis.orders > 0 ? kpis.revenue / kpis.orders : 0
@@ -93,9 +114,10 @@ export function AnalyticsSections({ data, loading, error }: AnalyticsSectionsPro
                 <p className="font-display text-4xl font-bold tracking-tight text-foreground tabular-nums sm:text-[42px]">
                   {formatZar(kpis.revenue)}
                 </p>
-                <p className="mt-1.5 flex items-center gap-2 text-xs text-slate-500">
-                  Revenue this period
-                  <DeltaChip value={kpis.revenue_delta_pct} />
+                <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                  <span>Revenue{categoryName ? ` · ${categoryName}` : ''}</span>
+                  {rangeLabel && <span className="text-slate-400">· {rangeLabel}</span>}
+                  {showComparison && <DeltaChip value={kpis.revenue_delta_pct} suffix={compareSuffix(compare)} />}
                 </p>
               </div>
               <dl className="grid grid-cols-2 gap-x-10 gap-y-3 sm:grid-cols-4">
@@ -118,7 +140,13 @@ export function AnalyticsSections({ data, loading, error }: AnalyticsSectionsPro
         id="sales"
         className="md:col-span-2 xl:col-span-8"
         title="Sales over time"
-        description="Daily revenue or units. The dashed line is the same day in the previous period."
+        description={
+          showComparison
+            ? `${bucketWord} revenue or units. The dashed line is ${
+                compare === 'year' ? 'the same days last year' : 'the previous period'
+              }.`
+            : `${bucketWord} revenue or units for the selected window.`
+        }
         loading={loading}
         error={error}
         isEmpty={!data?.timeseries.some((point) => point.revenue > 0 || point.units > 0)}
@@ -131,7 +159,8 @@ export function AnalyticsSections({ data, loading, error }: AnalyticsSectionsPro
             points={data.timeseries.map((point) => ({
               date: point.date,
               value: salesMode === 'revenue' ? point.revenue : point.units,
-              previous: salesMode === 'revenue' ? point.revenue_previous : undefined,
+              previous:
+                showComparison && salesMode === 'revenue' ? point.revenue_previous : undefined,
             }))}
             color={salesMode === 'revenue' ? CHART.primary : CHART.orange}
             format={salesMode === 'revenue' ? formatZar : (value) => `${value} units`}
@@ -146,7 +175,7 @@ export function AnalyticsSections({ data, loading, error }: AnalyticsSectionsPro
         id="products"
         className="xl:col-span-4"
         title="Top products"
-        description="Best-performing items in the catalogue for this period."
+        description="Best-performing styles in the catalogue for this period — every size of one garment counts as a single row."
         loading={loading}
         error={error}
         isEmpty={!data?.top_products.length}
@@ -173,7 +202,13 @@ export function AnalyticsSections({ data, loading, error }: AnalyticsSectionsPro
         id="categories"
         className="xl:col-span-5"
         title="Sales by category"
-        description="Where the money comes from, and how each category moved against the previous period."
+        description={
+          showComparison
+            ? `Where the money comes from, and how each category moved against the ${
+                compare === 'year' ? 'same days last year' : 'previous period'
+              }.`
+            : 'Where the money comes from in the selected window.'
+        }
         loading={loading}
         error={error}
         isEmpty={!data?.categories.length}
