@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useReducedMotion } from 'motion/react'
-import { CheckCircle, Clock, Package, Truck, XCircle } from '@/components/icons'
+import { CheckCircle, ClipboardCheck, Clock, Doorstep, Motorcycle, XCircle } from '@/components/icons'
 import type { OrderStatus } from '@/types'
 import { spring, ease } from '@/lib/motion/tokens'
 
@@ -15,9 +15,9 @@ interface TimelineStep {
 const steps: TimelineStep[] = [
   { status: 'pending', label: 'Order Placed', icon: Clock },
   { status: 'confirmed', label: 'Confirmed', icon: CheckCircle },
-  { status: 'preparing', label: 'Preparing', icon: Package },
-  { status: 'out_for_delivery', label: 'Out for Delivery', icon: Truck },
-  { status: 'delivered', label: 'Delivered', icon: CheckCircle },
+  { status: 'preparing', label: 'Preparing', icon: ClipboardCheck },
+  { status: 'out_for_delivery', label: 'Out for Delivery', icon: Motorcycle },
+  { status: 'delivered', label: 'Delivered', icon: Doorstep },
 ]
 
 interface Props {

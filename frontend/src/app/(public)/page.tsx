@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, ShoppingBag, Bike, Store, Shield, Star, Search, MapPin, Fuel, Shirt } from '@/components/icons'
+import { ArrowRight, ShoppingBag, Bike, Store, Shield, Star, Search, MapPin, Fuel, Shirt, ClipboardCheck } from '@/components/icons'
 import { AirtimeTicker } from '@/components/AirtimeTicker'
 import { DownloadTheApp } from '@/components/DownloadTheApp'
 import { CommunityBanner } from '@/components/CommunityBanner'
@@ -223,7 +223,7 @@ export default function HomePage() {
                 href={href}
                 className="group rounded-card border border-border bg-white p-5 shadow-sm transition-all hover:border-primary/30 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)]"
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-powder text-primary transition-transform group-hover:scale-105"><Icon size={20} /></span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-powder text-primary transition-transform group-hover:scale-105"><Icon size={24} treatment="accent" motion="hover" /></span>
                 <h3 className="mt-4 font-semibold text-foreground">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>
               </Link>
@@ -249,7 +249,7 @@ export default function HomePage() {
             >
               {[
                 { icon: ShoppingBag, title: 'Build your basket', desc: 'Browse the aisles and add your household favourites to one easy order.', accent: 'bg-gray-900', light: 'bg-gray-50' },
-                { icon: Store, title: 'We pick your order', desc: 'Your Spargs team selects your groceries and packs them with care.', accent: 'bg-primary', light: 'bg-primary-light' },
+                { icon: ClipboardCheck, title: 'We pick your order', desc: 'Your Spargs team selects your groceries and packs them with care.', accent: 'bg-primary', light: 'bg-primary-light' },
                 { icon: Bike, title: 'Choose delivery', desc: 'Arrange delivery or collection with your local store.', accent: 'bg-success', light: 'bg-green-50' },
               ].map((item, i) => (
                 <motion.div
@@ -268,7 +268,7 @@ export default function HomePage() {
                       transition={{ type: 'spring', ...spring.appleBounce, delay: i * 0.08 + 0.2 }}
                       className={`w-12 h-12 rounded-button ${item.light} border border-gray-100 flex items-center justify-center mx-auto md:mx-0 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)] group-hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] transition-shadow`}
                     >
-                      <item.icon className={i === 1 ? 'text-primary' : i === 2 ? 'text-success' : 'text-gray-900'} size={20} strokeWidth={2} />
+                      <item.icon className={i === 1 ? 'text-primary' : i === 2 ? 'text-success' : 'text-gray-900'} size={24} motion="hover" />
                     </motion.div>
                     <div className={`hidden md:flex absolute -top-1 -left-1 w-6 h-6 rounded-full ${item.accent} text-white text-[11px] font-bold items-center justify-center shadow-[0_2px_6px_rgba(0,0,0,0.15)] border-2 border-white`}>{i + 1}</div>
                   </div>

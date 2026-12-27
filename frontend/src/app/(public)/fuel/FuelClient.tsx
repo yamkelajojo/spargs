@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'motion/react'
-import { ArrowRight, Clock3, CreditCard, Fuel, MapPin, Phone, RefreshCw } from '@/components/icons'
+import { ArrowRight, Clock3, CreditCard, Fuel, MapPin, Paraffin, Phone, RefreshCw } from '@/components/icons'
 import MapContainer from '@/components/MapContainer'
 import { useFuelPrices } from '@/lib/query'
 import { formatZar } from '@/lib/money'
@@ -11,7 +11,7 @@ import { ease } from '@/lib/motion/tokens'
 
 const SERVICES = [
   { icon: Fuel, title: 'Petrol & diesel', text: 'Unleaded 93 and 95, plus 50ppm and 500ppm diesel.' },
-  { icon: Fuel, title: 'Paraffin', text: 'Illuminating paraffin sold by the litre at the forecourt.' },
+  { icon: Paraffin, title: 'Paraffin', text: 'Illuminating paraffin sold by the litre at the forecourt.' },
   { icon: CreditCard, title: 'Card & cash', text: 'Pay at the pump counter with card or cash.' },
 ]
 
@@ -176,7 +176,7 @@ export default function FuelClient() {
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {SERVICES.map(({ icon: Icon, title, text }) => (
               <article key={title} className="rounded-card border border-border bg-white p-5 shadow-sm">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-powder text-primary"><Icon size={20} /></span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-powder text-primary"><Icon size={24} treatment="accent" /></span>
                 <h3 className="mt-4 font-semibold text-foreground">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">{text}</p>
               </article>

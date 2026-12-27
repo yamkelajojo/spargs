@@ -5,7 +5,7 @@ import Animated, { FadeIn, ZoomInEasyDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme';
 import { DEPARTMENTS, useDepartment, type DepartmentId } from '../../stores/department';
-import { Ionicons } from '@expo/vector-icons';
+import { NxibaIcon, SellaIcon } from '../../icons/spargs';
 import { useTheme as useIconTheme } from '../../theme';
 import { SpargsLogo } from '../brand/SpargsLogo';
 import { TactilePressable } from './TactilePressable';
@@ -18,7 +18,8 @@ const PANEL_WIDTH = 56;
 function DepartmentMark({ id, size = 30 }: { id: DepartmentId; size?: number }) {
   const theme = useIconTheme();
   if (id === 'grocery') return <SpargsLogo variant="monogram-mark" state="idle" size={size} decorative />;
-  return <Ionicons name={id === 'sella' ? 'wine-outline' : 'shirt-outline'} size={size} color={theme.colors.text.primary} />;
+  const Mark = id === 'sella' ? SellaIcon : NxibaIcon;
+  return <Mark size={size} color={theme.colors.text.primary} treatment="accent" />;
 }
 
 /**

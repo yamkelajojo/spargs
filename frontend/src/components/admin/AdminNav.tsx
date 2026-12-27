@@ -29,12 +29,12 @@ type Role = 'developer' | 'store_owner' | 'store_manager' | 'logistics_officer'
 
 /**
  * A row's mark. Dedicated Spargs admin worlds come first; the rider family
- * covers the Riders tab; Phosphor stays only for screens with no world yet.
+ * covers the Riders tab; the front glyph family stays for screens with no world yet.
  */
 type NavGlyph =
   | { kind: 'world'; name: WorldName }
   | { kind: 'rider' }
-  | { kind: 'phosphor'; icon: React.ElementType }
+  | { kind: 'glyph'; icon: React.ElementType }
 
 interface NavItem {
   href: string
@@ -83,7 +83,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: '/admin/inventory', label: 'Inventory', glyph: { kind: 'world', name: 'inventory' }, roles: OPS_ROLES },
       { href: '/admin/specials', label: 'Discounts', glyph: { kind: 'world', name: 'discounts' }, roles: ['developer', 'store_owner', 'store_manager'] },
       { href: '/admin/banners', label: 'Banners', glyph: { kind: 'world', name: 'banners' }, roles: ['developer', 'store_owner', 'store_manager'] },
-      { href: '/admin/staff', label: 'Staff', glyph: { kind: 'phosphor', icon: Users }, roles: ['developer', 'store_owner'] },
+      { href: '/admin/staff', label: 'Staff', glyph: { kind: 'glyph', icon: Users }, roles: ['developer', 'store_owner'] },
     ],
   },
   {
@@ -95,31 +95,31 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Catalog',
     items: [
-      { href: '/admin/products', label: 'Products', glyph: { kind: 'phosphor', icon: Package }, roles: ['developer'] },
-      { href: '/admin/categories', label: 'Categories', glyph: { kind: 'phosphor', icon: Tags }, roles: ['developer'] },
-      { href: '/admin/stores', label: 'Stores', glyph: { kind: 'phosphor', icon: Store }, roles: ['developer'] },
+      { href: '/admin/products', label: 'Products', glyph: { kind: 'glyph', icon: Package }, roles: ['developer'] },
+      { href: '/admin/categories', label: 'Categories', glyph: { kind: 'glyph', icon: Tags }, roles: ['developer'] },
+      { href: '/admin/stores', label: 'Stores', glyph: { kind: 'glyph', icon: Store }, roles: ['developer'] },
     ],
   },
   {
     label: 'People',
     items: [
-      { href: '/admin/users', label: 'Users', glyph: { kind: 'phosphor', icon: UserCog }, roles: ['developer'] },
+      { href: '/admin/users', label: 'Users', glyph: { kind: 'glyph', icon: UserCog }, roles: ['developer'] },
       { href: '/admin/riders', label: 'Riders', glyph: { kind: 'rider' }, roles: OPS_ROLES },
     ],
   },
   {
     label: 'Content',
     items: [
-      { href: '/admin/community', label: 'Community', glyph: { kind: 'phosphor', icon: HeartHandshake }, roles: ['developer'] },
-      { href: '/admin/careers', label: 'Careers', glyph: { kind: 'phosphor', icon: Briefcase }, roles: ['developer'] },
+      { href: '/admin/community', label: 'Community', glyph: { kind: 'glyph', icon: HeartHandshake }, roles: ['developer'] },
+      { href: '/admin/careers', label: 'Careers', glyph: { kind: 'glyph', icon: Briefcase }, roles: ['developer'] },
     ],
   },
   {
     label: 'System',
     items: [
-      { href: '/admin/messages', label: 'Messages', glyph: { kind: 'phosphor', icon: MessageSquare }, roles: ['developer'] },
+      { href: '/admin/messages', label: 'Messages', glyph: { kind: 'glyph', icon: MessageSquare }, roles: ['developer'] },
       { href: '/operations/audit-logs', label: 'Audit Logs', glyph: { kind: 'world', name: 'audit' }, roles: OPS_ROLES },
-      { href: '/admin/health', label: 'Health', glyph: { kind: 'phosphor', icon: HeartPulse }, roles: ['developer'] },
+      { href: '/admin/health', label: 'Health', glyph: { kind: 'glyph', icon: HeartPulse }, roles: ['developer'] },
     ],
   },
 ]

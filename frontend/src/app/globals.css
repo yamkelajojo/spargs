@@ -3,6 +3,7 @@
 @import "../styles/spargs-brand.css";
 @import "../icons/spargs/spargs-riders.css";
 @import "../icons/spargs/spargs-worlds.css";
+@import "../icons/spargs/spargs-front.css";
 @config "../../tailwind.config.ts";
 @import "leaflet/dist/leaflet.css";
 
