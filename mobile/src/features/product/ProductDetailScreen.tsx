@@ -29,6 +29,7 @@ import { SaveHeart } from '../../components/shared/SaveHeart';
 import { haptic } from '../../lib/haptics';
 import { SpargsLogo } from '../../components/brand/SpargsLogo';
 import { brandStateForDepartment } from '../../brand/departments';
+import { nxibaSize, nxibaStyleName } from '../../lib/nxiba';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, withSpring, interpolate } from 'react-native-reanimated';
 
 function RelatedCard({ item, index }: { item: ProductVO; index: number }) {
@@ -208,6 +209,14 @@ export function ProductDetailScreen() {
   const showAvailabilityAlert = !isAvailableAtCurrentStore && hasAlternativeStores;
   const isOutOfStockEverywhere = product.stores.length === 0 || !product.stores.some((s) => s.isAvailable && s.availableQuantity > 0);
 
+  // One title per garment: "Nxiba Heritage Tee — Grey / S" reads as the clean
+  // style name with the selected size on the grey line underneath — the size
+  // never lives in the heading.
+  const title = nxibaStyleName(product);
+  const sizeFromLabel = product.variantLabel ? nxibaSize(product.variantLabel) || product.variantLabel : '';
+  const sizeLine = title !== product.name || (product.variants?.length ?? 0) > 1 ? sizeFromLabel : '';
+  const unitLabel = sizeLine || product.unit;
+
   const toast = useToast();
   const handleAddToCart = () => {
     if (isOutOfStockEverywhere) return;
@@ -321,7 +330,14 @@ export function ProductDetailScreen() {
           </FadeSlideIn>
 
           <FadeSlideIn delay={160} distance={8}>
-            <Text style={[textStyle.h2, { color: theme.colors.text.primary, letterSpacing: -0.3, lineHeight: 26 }]}>{product.name}</Text>
+            <View>
+              <Text style={[textStyle.h2, { color: theme.colors.text.primary, letterSpacing: -0.3, lineHeight: 26 }]}>{title}</Text>
+              {sizeLine ? (
+                <Text style={{ marginTop: 4, fontSize: 11, fontWeight: fontWeight.medium, letterSpacing: 1, textTransform: 'uppercase', color: theme.colors.text.secondary }}>
+                  {sizeLine}
+                </Text>
+              ) : null}
+            </View>
           </FadeSlideIn>
 
           {product.variants && product.variants.length > 1 ? (
@@ -362,9 +378,9 @@ export function ProductDetailScreen() {
 
           <FadeSlideIn delay={180} distance={8}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <PriceLabel priceCents={product.basePriceCents} salePriceCents={product.salePriceCents} unit={product.unit} size={26} />
+              <PriceLabel priceCents={product.basePriceCents} salePriceCents={product.salePriceCents} unit={unitLabel} size={26} />
               <View style={{ backgroundColor: theme.colors.surface.elevated, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1, borderColor: theme.colors.border.subtle }}>
-                <Text style={{ color: theme.colors.text.secondary, fontSize: 10, letterSpacing: 0.2 }}>{product.unit} per unit</Text>
+                <Text style={{ color: theme.colors.text.secondary, fontSize: 10, letterSpacing: 0.2 }}>{sizeLine ? unitLabel : `${product.unit} per unit`}</Text>
               </View>
             </View>
           </FadeSlideIn>

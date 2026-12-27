@@ -1,8 +1,10 @@
+import { useMemo } from 'react';
 import { FlatList, View } from 'react-native';
 import type { ComponentType, ReactElement } from 'react';
 import { ProductCard } from './ProductCard';
 import type { ProductCardOptions } from './ProductGrid';
 import { getGridMetrics } from '../../lib/grid';
+import { groupNxibaStyles } from '../../lib/nxiba';
 import { semanticSpacing } from '../../theme/spacing';
 import type { ProductVO } from '../../lib/product';
 
@@ -30,10 +32,12 @@ export function ProductCarousel({
   ListEmptyComponent,
 }: ProductCarouselProps) {
   const { columnWidth, screenPadding, gap } = getGridMetrics();
+  // Same rule as the grid: one card per Nxiba style, sizes in the caption.
+  const rows = useMemo(() => groupNxibaStyles(data), [data]);
 
   return (
     <FlatList
-      data={data}
+      data={rows}
       keyExtractor={keyExtractor}
       horizontal
       showsHorizontalScrollIndicator={false}

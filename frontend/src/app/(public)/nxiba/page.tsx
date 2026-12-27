@@ -3,7 +3,7 @@ import NxibaClient from './NxibaClient'
 
 export const metadata: Metadata = {
   title: 'Nxiba Clothing',
-  description: 'Shop the Nxiba clothing range from Spargs — click & collect at Kokstad.',
+  description: 'Shop the Nxiba clothing range from Spargs — delivered or collected from Kokstad.',
 }
 
 export default function NxibaPage() {

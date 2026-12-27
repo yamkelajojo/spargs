@@ -33,6 +33,10 @@ export interface ApiProduct {
   category_id: number;
   /** Retail vertical: grocery (default), nxiba, sella or fuel. */
   department?: string | null;
+  /** Sibling grouping key: every size/colour of one style shares it. */
+  variant_group?: string | null;
+  /** "Grey / S" — the size/colour of this specific SKU. */
+  variant_label?: string | null;
   /** True for 18+ goods (Sella alcohol); checkout must confirm age. */
   age_restricted?: boolean;
   /** Sibling SKUs of the same style, appended by the product detail endpoint. */

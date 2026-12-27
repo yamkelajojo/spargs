@@ -7,6 +7,7 @@ import { RefreshCw, Shirt, Store } from '@/components/icons'
 import ProductCard from '@/components/ProductCard'
 import { useAllProducts, useCategories } from '@/lib/query'
 import { ease } from '@/lib/motion/tokens'
+import { groupNxibaStyles } from '@/lib/nxiba'
 
 const GRID = 'grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4'
 
@@ -27,17 +28,11 @@ export default function NxibaClient() {
     [allCategories],
   )
 
-  // Every size/colour is its own SKU. The grid shows one card per style; the
-  // detail page owns the variant picker.
+  // Every size/colour is its own SKU. The Nxiba display service collapses
+  // them into one style per garment: clean title, sizes in the grey line.
   const visible = useMemo(() => {
     const scoped = activeCategory ? products.filter(p => p.category?.slug === activeCategory) : products
-    const seen = new Set<string>()
-    return scoped.filter(product => {
-      const key = product.variant_group ?? `product-${product.id}`
-      if (seen.has(key)) return false
-      seen.add(key)
-      return true
-    })
+    return groupNxibaStyles(scoped)
   }, [products, activeCategory])
 
   const selectedCategory = categories.find(category => category.slug === activeCategory)
@@ -59,7 +54,7 @@ export default function NxibaClient() {
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
               Tops, bottoms, footwear and accessories in the sizes and colours we carry in store.
-              Nxiba is click &amp; collect: we prepare your order at the clothing counter.
+              Have it delivered to your door or collected at the clothing counter.
             </p>
           </motion.div>
         </div>
@@ -127,8 +122,16 @@ export default function NxibaClient() {
           </div>
         ) : (
           <div className={GRID}>
-            {visible.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index} hrefBase="/nxiba" />
+            {visible.map((style, index) => (
+              <ProductCard
+                key={style.id}
+                product={style.product}
+                displayName={style.name}
+                displayUnit={style.sizeLine}
+                chooseSize={style.sizes.length > 1}
+                index={index}
+                hrefBase="/nxiba"
+              />
             ))}
           </div>
         )}
@@ -139,9 +142,9 @@ export default function NxibaClient() {
               <Store size={18} aria-hidden="true" />
             </span>
             <div>
-              <p className="font-semibold text-foreground">Click &amp; collect at Spargs Kokstad</p>
+              <p className="font-semibold text-foreground">Delivery or collection from Spargs Kokstad</p>
               <p className="mt-0.5 text-sm text-slate-600">
-                Choose <strong>Pickup</strong> at checkout and select the Kokstad store. No delivery on Nxiba items.
+                Choose <strong>Delivery</strong> or <strong>Pickup</strong> at checkout — both are available on Nxiba items.
               </p>
             </div>
           </div>

@@ -1,8 +1,10 @@
 import { FlatList, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useMemo } from 'react';
 import { ProductCard } from './ProductCard';
 import type { BadgeRect } from './ProductCard';
 import { FadeSlideIn } from './FadeSlideIn';
 import { getGridMetrics } from '../../lib/grid';
+import { groupNxibaStyles } from '../../lib/nxiba';
 import { semanticSpacing } from '../../theme/spacing';
 import type { ProductVO } from '../../lib/product';
 import type { ComponentType, ReactElement } from 'react';
@@ -48,10 +50,14 @@ export function ProductGrid({
   scrollEnabled = true,
 }: ProductGridProps) {
   const { columnWidth, screenPadding, gap } = getGridMetrics();
+  // One card per Nxiba style: sibling size/colour SKUs collapse into the
+  // representative row carrying the clean title and the size list. Groceries
+  // have no variant_group, so they pass through untouched.
+  const rows = useMemo(() => groupNxibaStyles(data), [data]);
 
   return (
     <FlatList
-      data={data}
+      data={rows}
       keyExtractor={keyExtractor}
       numColumns={2}
       scrollEnabled={scrollEnabled}

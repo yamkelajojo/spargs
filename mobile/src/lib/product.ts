@@ -40,6 +40,15 @@ export interface ProductVO {
   categoryName: string | null;
   department?: string | null;
   ageRestricted?: boolean;
+  /** Sibling grouping key: every size/colour of one style shares it. */
+  variantGroup?: string | null;
+  /** "Grey / S" — the size/colour of this specific SKU. */
+  variantLabel?: string | null;
+  /** Presentation overrides set by the Nxiba style grouping (one card per style). */
+  displayName?: string;
+  displayUnit?: string;
+  /** A style with several sizes must be opened, not blindly added. */
+  chooseSize?: boolean;
   variants?: ProductVariantVO[];
   tags: string[];
   cannabinoidProfile?: ApiProduct['cannabinoid_profile'];
@@ -95,6 +104,8 @@ export function mapProduct(api: ApiProduct): ProductVO {
     categoryId: api.category_id,
     categoryName: api.category?.name ?? null,
     department: api.department ?? null,
+    variantGroup: api.variant_group ?? null,
+    variantLabel: api.variant_label ?? null,
     ageRestricted: api.age_restricted === true,
     variants: (api.variants ?? []).map((v: ApiProductVariant) => ({
       id: v.id,

@@ -140,13 +140,21 @@ export function ProductCard({ product, storeProductId = null, style, onRequestSu
   const pctOff = isOnSaleOrSpecial ? savingsPercent(product.basePriceCents, effectiveSalePrice!) : 0;
   const imageTint = theme.name === 'dark' ? 'rgba(23,33,29,0.4)' : 'rgba(255,255,255,0.9)';
 
+  // One card per Nxiba style: the title is already size-less and the grey
+  // caption lists every size, so a garment with four sizes cannot be blindly
+  // added — it opens the product page where the size is chosen.
+  const title = product.displayName ?? productDisplayName(product.name, product.unit);
+  const caption = product.displayUnit ?? product.unit;
+  const chooseSize = product.chooseSize === true;
+  const openDetail = () => navigation.navigate('ProductDetail', { slug: product.slug, source });
+
   return (
     <TactilePressable
       variant="card"
       haptic="selection"
-      onPress={() => navigation.navigate('ProductDetail', { slug: product.slug, source })}
+      onPress={openDetail}
       accessibilityRole="button"
-      accessibilityLabel={product.name}
+      accessibilityLabel={title}
       style={[{ borderRadius: semanticRadius.card, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2, width: '100%' }, style]}
     >
       <View style={{ width: '100%', backgroundColor: theme.colors.surface.primary, borderRadius: semanticRadius.card, padding: semanticSpacing.cardPadding, gap: semanticSpacing.elementGap, height: 270, borderWidth: 1, borderColor: theme.colors.border.subtle, flexDirection: 'column' }}>
@@ -209,10 +217,10 @@ export function ProductCard({ product, storeProductId = null, style, onRequestSu
         <View style={{ gap: 2, flex: 1, justifyContent: 'flex-start' }}>
           <View style={{ height: 40, justifyContent: 'flex-start' }}>
             <Text numberOfLines={2} style={{ ...textStyle.title, lineHeight: 19, color: theme.colors.text.primary }}>
-              {productDisplayName(product.name, product.unit)}
+              {title}
             </Text>
           </View>
-          {onRequestSummary ? (
+          {onRequestSummary && !chooseSize ? (
             <Pressable
               ref={badgeRef}
               onPress={() => {
@@ -239,25 +247,48 @@ export function ProductCard({ product, storeProductId = null, style, onRequestSu
                 fallback();
               }}
               accessibilityRole="button"
-              accessibilityLabel={`About ${product.name}`}
+              accessibilityLabel={`About ${title}`}
               testID={`summary-trigger-${product.id}`}
               hitSlop={4}
               style={{ alignSelf: 'flex-start' }}
             >
               <Text numberOfLines={1} style={{ ...textStyle.caption, color: theme.colors.text.secondary }}>
-                {formatZar(product.effectivePriceCents)} / {product.unit}
+                {formatZar(product.effectivePriceCents)} / {caption}
               </Text>
             </Pressable>
           ) : (
             <Text numberOfLines={1} style={{ ...textStyle.caption, color: theme.colors.text.secondary }}>
-              {formatZar(product.effectivePriceCents)} / {product.unit}
+              {formatZar(product.effectivePriceCents)} / {caption}
             </Text>
           )}
         </View>
 
         <View style={{ height: 30, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto' }}>
           <Animated.View style={[{ flexDirection: 'row', alignItems: 'center' }, actionTransitionStyle]}>
-            {quantity === 0 ? (
+            {chooseSize ? (
+              <TactilePressable
+                variant="compact"
+                onPress={openDetail}
+                haptic="tap"
+                accessibilityRole="button"
+                accessibilityLabel={`Choose a size for ${title}`}
+                style={{
+                  backgroundColor: theme.colors.accent.soft,
+                  borderColor: theme.colors.accent.primary,
+                  borderWidth: 1,
+                  borderRadius: semanticRadius.buttonPill,
+                  height: 30,
+                  paddingHorizontal: 12,
+                  minWidth: 68,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Text style={{ color: theme.colors.accent.primary, fontWeight: fontWeight.bold, textTransform: 'uppercase', fontSize: 11, letterSpacing: 0.3 }}>
+                  Sizes
+                </Text>
+              </TactilePressable>
+            ) : quantity === 0 ? (
               <TactilePressable
                 variant="compact"
                 onPress={() => add(String(product.id), 1, storeProductId)}

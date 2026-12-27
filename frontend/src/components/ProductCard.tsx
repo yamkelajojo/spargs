@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import SafeImage from '@/components/SafeImage'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Minus, Plus, ShoppingCart } from '@/components/icons'
+import { ChevronRight, Minus, Plus, ShoppingCart } from '@/components/icons'
 import type { Product } from '@/types'
 import { useCartStore } from '@/stores/cart-store'
 import { emitCartAdded } from '@/lib/cart-events'
@@ -17,6 +17,12 @@ interface Props {
   index?: number
   /** Catalogue a card belongs to: Nxiba items live under /nxiba, groceries under /products. */
   hrefBase?: string
+  /** Title override for grouped styles (the Nxiba style name without its size suffix). */
+  displayName?: string
+  /** Grey subtitle override for grouped styles (the Nxiba size list, e.g. "7 · 8 · 9"). */
+  displayUnit?: string
+  /** A style with several sizes cannot be quick-added blindly: link to the product page instead. */
+  chooseSize?: boolean
 }
 
 /**
@@ -25,7 +31,9 @@ interface Props {
  * Image has its own parallax scale, button has press spring.
  * Hover lifts with shadow, not just translate.
  */
-export default function ProductCard({ product, compact = false, index = 0, hrefBase = '/products' }: Props) {
+export default function ProductCard({ product, compact = false, index = 0, hrefBase = '/products', displayName, displayUnit, chooseSize = false }: Props) {
+  const title = displayName ?? product.name
+  const subtitle = displayUnit ?? product.unit
   const addItem = useCartStore(s => s.addItem)
   const decrementItem = useCartStore(s => s.decrementItem)
   const quantity = useCartStore(s => s.items.find(item => item.product.id === product.id)?.quantity ?? 0)
@@ -64,7 +72,7 @@ export default function ProductCard({ product, compact = false, index = 0, hrefB
           >
             <SafeImage
               src={product.image}
-              alt={product.name}
+              alt={title}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               className="object-contain transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.08]"
@@ -86,14 +94,14 @@ export default function ProductCard({ product, compact = false, index = 0, hrefB
 
       <div className={compact ? 'p-2.5' : 'p-3 sm:p-3.5'}>
         <Link href={`${hrefBase}/${product.slug}`}>
-          {!compact && product.unit && (
-            <p className="text-xs uppercase tracking-wider text-gray-500/80 mb-1.5 truncate font-medium">{product.unit}</p>
+          {!compact && subtitle && (
+            <p className="text-xs uppercase tracking-wider text-gray-500/80 mb-1.5 truncate font-medium">{subtitle}</p>
           )}
           {/* Reserve exactly two lines (leading-snug = 1.375 × 2 = 2.75em) in
               every mode so cards stay the same height whether the title wraps
               or not — long names must not make a card taller than its
               neighbours in carousels and grids. */}
-          <h3 className={`font-semibold ${compact ? 'text-xs' : 'text-[13px] sm:text-sm'} text-gray-900 line-clamp-2 leading-snug min-h-[2.75em] group-hover:text-primary transition-colors duration-200`}>{product.name}</h3>
+          <h3 className={`font-semibold ${compact ? 'text-xs' : 'text-[13px] sm:text-sm'} text-gray-900 line-clamp-2 leading-snug min-h-[2.75em] group-hover:text-primary transition-colors duration-200`}>{title}</h3>
         </Link>
 
         <div className="flex items-end justify-between gap-2 mt-2">
@@ -118,6 +126,15 @@ export default function ProductCard({ product, compact = false, index = 0, hrefB
 
           {!compact && (
             <motion.div layout transition={{ type: 'spring', ...spring.press }} className="shrink-0">
+              {chooseSize ? (
+                <Link
+                  href={`${hrefBase}/${product.slug}`}
+                  aria-label={`Choose a size for ${title}`}
+                  className="bg-primary text-white w-11 h-11 sm:w-10 sm:h-10 flex items-center justify-center rounded-button hover:bg-primary-dark shadow-[0_2px_8px_rgba(37,75,59,0.25)] hover:shadow-[0_4px_12px_rgba(37,75,59,0.35)] transition-all duration-200"
+                >
+                  <ChevronRight size={18} strokeWidth={1.75} />
+                </Link>
+              ) : (
               <AnimatePresence initial={false} mode="wait">
                 {quantity === 0 ? (
                   <motion.button
@@ -184,6 +201,7 @@ export default function ProductCard({ product, compact = false, index = 0, hrefB
                   </motion.div>
                 )}
               </AnimatePresence>
+              )}
             </motion.div>
           )}
         </div>

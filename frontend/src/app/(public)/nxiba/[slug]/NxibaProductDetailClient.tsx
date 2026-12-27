@@ -11,6 +11,7 @@ import { useProduct } from '@/lib/query'
 import { formatZar } from '@/lib/money'
 import { ease } from '@/lib/motion/tokens'
 import { cn } from '@/lib/cn'
+import { nxibaSize, nxibaStyleName } from '@/lib/nxiba'
 import type { Product, ProductVariant } from '@/types'
 
 /**
@@ -109,8 +110,13 @@ export default function NxibaProductDetailClient({ slug }: { slug: string }) {
   const compareAt = currentVariant ? Number(currentVariant.price) : Number(product.price)
   const hasSale = price < compareAt
 
-  const displayName = currentVariant?.name ?? product.name
-  const displayUnit = currentVariant?.unit ?? product.unit
+  // Clean style name (no "— Grey / S"): the size lives in the grey line below.
+  const displayName = nxibaStyleName(currentVariant ?? product)
+  // The grey line carries the size only — "S", not "Grey / S": the colour is
+  // already picked in the chips underneath.
+  const displayUnit = currentVariant
+    ? nxibaSize(currentVariant.variant_label ?? currentVariant.unit) || currentVariant.unit
+    : product.unit
 
   // One <SafeImage> per distinct photo, stacked and crossfaded: the sizes
   // you have not clicked yet are already loaded and painted behind the open
@@ -285,13 +291,13 @@ export default function NxibaProductDetailClient({ slug }: { slug: string }) {
           <div className="mt-6 flex items-start gap-3 rounded-card border border-border bg-white p-4 shadow-sm">
             <Store size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
             <div className="text-sm">
-              <p className="font-semibold text-foreground">Click &amp; collect</p>
+              <p className="font-semibold text-foreground">Delivery or collection</p>
               {collectionStores.length > 0 ? (
-                <p className="mt-0.5 text-slate-600">Collect at {collectionStores.join(', ')}. Choose Pickup at checkout.</p>
+                <p className="mt-0.5 text-slate-600">Collect at {collectionStores.join(', ')}, or have it delivered — choose at checkout.</p>
               ) : (
-                <p className="mt-0.5 text-slate-600">Check stock at checkout. Choose Pickup and select a store.</p>
+                <p className="mt-0.5 text-slate-600">Delivery or collection both available — choose at checkout.</p>
               )}
-              <p className="mt-1 text-xs text-gray-500">Nxiba items are not delivered in v1.</p>
+              <p className="mt-1 text-xs text-gray-500">Pickup orders are packed at the clothing counter.</p>
             </div>
           </div>
         </motion.div>
