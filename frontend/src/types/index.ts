@@ -1,3 +1,5 @@
+import type { BannerDesignSpec } from '@/components/banner-engine/types'
+
 export type UserRole = 'developer' | 'store_owner' | 'store_manager' | 'logistics_officer' | 'customer' | 'rider'
 export type OrderStatus = 'pending' | 'confirmed' | 'retrying' | 'preparing' | 'ready' | 'out_for_delivery' | 'delivered' | 'cancelled'
 export type FulfilmentMethod = 'delivery' | 'pickup'
@@ -168,7 +170,13 @@ export interface Banner {
   created_at: string
   /** Set when this banner fronts a sale; the slide CTA points at the sale page. */
   special_id?: number | null
-  special?: { id: number; slug: string; title: string } | null
+  special?: { id: number; slug: string; title: string; store_id?: number | null } | null
+  /** New-format designed banner. Null/undefined on legacy slide banners. */
+  design?: BannerDesignSpec | null
+  format?: 'design' | 'slides'
+  /** Anonymous counters (new-format and legacy banners). */
+  views?: number
+  clicks?: number
 }
 
 // ---- Analytics overview (GET /api/operations/analytics) ----

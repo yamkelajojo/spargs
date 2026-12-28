@@ -1,0 +1,6006 @@
+{
+ "1": {
+  "id": 1,
+  "slug": "banting-revolution-lime-flavoured-cordial-48ml",
+  "name": "Banting Revolution Lime Flavoured Cordial 48ml",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/banting-revolution-lime-flavoured-cordial-48ml.webp",
+  "width": 422,
+  "height": 570,
+  "aspect": 0.74,
+  "footprint": [
+   0.057,
+   0.936
+  ],
+  "size": 26,
+  "color": "#b81f25",
+  "method": "rembg"
+ },
+ "2": {
+  "id": 2,
+  "slug": "banting-revolution-strawberry-flavoured-cordial-48ml",
+  "name": "Banting Revolution Strawberry Flavoured Cordial 48ml",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/banting-revolution-strawberry-flavoured-cordial-48ml.webp",
+  "width": 427,
+  "height": 576,
+  "aspect": 0.741,
+  "footprint": [
+   0.073,
+   0.93
+  ],
+  "size": 26,
+  "color": "#b92024",
+  "method": "rembg"
+ },
+ "3": {
+  "id": 3,
+  "slug": "simply-great-butternut-beetroot-and-feta-salad-250g",
+  "name": "Simply Great Butternut Beetroot & Feta Salad 250g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/simply-great-butternut-beetroot-and-feta-salad-250g.webp",
+  "width": 600,
+  "height": 411,
+  "aspect": 1.46,
+  "footprint": [
+   0.327,
+   0.638
+  ],
+  "size": 25,
+  "color": "#f4f4f4",
+  "method": "alpha"
+ },
+ "4": {
+  "id": 4,
+  "slug": "simple-truth-barbecue-bread-crisps-85g",
+  "name": "Simple Truth Barbecue Bread Crisps 85g",
+  "category": "snacks-treats",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/snacks-treats/simple-truth-barbecue-bread-crisps-85g.webp",
+  "width": 344,
+  "height": 600,
+  "aspect": 0.573,
+  "footprint": [
+   0.012,
+   0.988
+  ],
+  "size": 24,
+  "color": "#e3dac6",
+  "method": "alpha"
+ },
+ "5": {
+  "id": 5,
+  "slug": "simple-truth-sour-cream-and-red-onion-bread-crisps-85g",
+  "name": "Simple Truth Sour Cream & Red Onion Bread Crisps 85g",
+  "category": "snacks-treats",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/snacks-treats/simple-truth-sour-cream-and-red-onion-bread-crisps-85g.webp",
+  "width": 330,
+  "height": 600,
+  "aspect": 0.55,
+  "footprint": [
+   0.009,
+   0.997
+  ],
+  "size": 24,
+  "color": "#e9e7dd",
+  "method": "alpha"
+ },
+ "6": {
+  "id": 6,
+  "slug": "simply-great-broccoli-cranberry-and-bacon-salad-250g",
+  "name": "Simply Great Broccoli, Cranberry & Bacon Salad 250g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/simply-great-broccoli-cranberry-and-bacon-salad-250g.webp",
+  "width": 504,
+  "height": 600,
+  "aspect": 0.84,
+  "footprint": [
+   0.036,
+   0.962
+  ],
+  "size": 25,
+  "color": "#e7e6df",
+  "method": "alpha"
+ },
+ "7": {
+  "id": 7,
+  "slug": "lemons-7-pack",
+  "name": "Lemons 7 Pack",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/lemons-7-pack.webp",
+  "width": 367,
+  "height": 598,
+  "aspect": 0.614,
+  "footprint": [
+   0.003,
+   0.992
+  ],
+  "size": 23,
+  "color": "#e2e3e3",
+  "method": "alpha"
+ },
+ "8": {
+  "id": 8,
+  "slug": "whiskas-dry-cat-food-ocean-fish-and-meat-nuggets-1kg",
+  "name": "Whiskas Dry Cat Food Ocean Fish and Meat Nuggets 1kg",
+  "category": "pet-supplies",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/pet-supplies/whiskas-dry-cat-food-ocean-fish-and-meat-nuggets-1kg.webp",
+  "width": 433,
+  "height": 600,
+  "aspect": 0.722,
+  "footprint": [
+   0.136,
+   0.882
+  ],
+  "size": 31,
+  "color": "#cd1185",
+  "method": "alpha"
+ },
+ "9": {
+  "id": 9,
+  "slug": "usn-core-series-testo-tribulus-male-performance-aid-100-caps",
+  "name": "USN Core Series Testo Tribulus Male Performance Aid 100 Caps",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/usn-core-series-testo-tribulus-male-performance-aid-100-caps.webp",
+  "width": 322,
+  "height": 600,
+  "aspect": 0.537,
+  "footprint": [
+   0.003,
+   0.997
+  ],
+  "size": 23,
+  "color": "#332681",
+  "method": "alpha"
+ },
+ "10": {
+  "id": 10,
+  "slug": "elastoplast-extra-flexible-breathable-fabric-plasters-20-pack",
+  "name": "Elastoplast Extra Flexible Breathable Fabric Plasters 20 Pack",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/elastoplast-extra-flexible-breathable-fabric-plasters-20-pack.webp",
+  "width": 368,
+  "height": 595,
+  "aspect": 0.618,
+  "footprint": [
+   0.0,
+   0.997
+  ],
+  "size": 23,
+  "color": "#f6f6f7",
+  "method": "alpha"
+ },
+ "11": {
+  "id": 11,
+  "slug": "band-aid-sterile-plastic-strips-25-pack",
+  "name": "Band-Aid Sterile Plastic Strips 25 Pack",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/band-aid-sterile-plastic-strips-25-pack.webp",
+  "width": 366,
+  "height": 600,
+  "aspect": 0.61,
+  "footprint": [
+   0.008,
+   0.997
+  ],
+  "size": 23,
+  "color": "#eae8e6",
+  "method": "alpha"
+ },
+ "12": {
+  "id": 12,
+  "slug": "nectarines-1kg",
+  "name": "Nectarines 1kg",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/nectarines-1kg.webp",
+  "width": 262,
+  "height": 598,
+  "aspect": 0.438,
+  "footprint": [
+   0.008,
+   0.996
+  ],
+  "size": 23,
+  "color": "#e9e4e4",
+  "method": "alpha"
+ },
+ "13": {
+  "id": 13,
+  "slug": "top-red-apples-1-5kg",
+  "name": "Top Red Apples 1.5kg",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/top-red-apples-1-5kg.webp",
+  "width": 266,
+  "height": 600,
+  "aspect": 0.443,
+  "footprint": [
+   0.015,
+   0.977
+  ],
+  "size": 23,
+  "color": "#6b0813",
+  "method": "alpha"
+ },
+ "14": {
+  "id": 14,
+  "slug": "elastoplast-clear-plasters-20-pack",
+  "name": "Elastoplast Clear Plasters 20 Pack",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/elastoplast-clear-plasters-20-pack.webp",
+  "width": 364,
+  "height": 595,
+  "aspect": 0.612,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 23,
+  "color": "#f6f6f7",
+  "method": "alpha"
+ },
+ "15": {
+  "id": 15,
+  "slug": "white-seedless-grapes-500g",
+  "name": "White Seedless Grapes 500g",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/white-seedless-grapes-500g.webp",
+  "width": 356,
+  "height": 600,
+  "aspect": 0.593,
+  "footprint": [
+   0.042,
+   0.997
+  ],
+  "size": 23,
+  "color": "#d1d1c9",
+  "method": "alpha"
+ },
+ "16": {
+  "id": 16,
+  "slug": "whiskas-lamb-in-gravy-cat-food-85g",
+  "name": "Whiskas Lamb In Gravy Cat Food 85g",
+  "category": "pet-supplies",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/pet-supplies/whiskas-lamb-in-gravy-cat-food-85g.webp",
+  "width": 397,
+  "height": 598,
+  "aspect": 0.664,
+  "footprint": [
+   0.023,
+   0.99
+  ],
+  "size": 31,
+  "color": "#ae2186",
+  "method": "alpha"
+ },
+ "17": {
+  "id": 17,
+  "slug": "white-flesh-nectarines-750g",
+  "name": "White Flesh Nectarines 750g",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/white-flesh-nectarines-750g.webp",
+  "width": 356,
+  "height": 598,
+  "aspect": 0.595,
+  "footprint": [
+   0.003,
+   1.0
+  ],
+  "size": 23,
+  "color": "#f5f3f5",
+  "method": "alpha"
+ },
+ "18": {
+  "id": 18,
+  "slug": "celery-fingers-150g",
+  "name": "Celery Fingers 150g",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/celery-fingers-150g.webp",
+  "width": 436,
+  "height": 565,
+  "aspect": 0.772,
+  "footprint": [
+   0.067,
+   0.956
+  ],
+  "size": 23,
+  "color": "#a19869",
+  "method": "alpha"
+ },
+ "19": {
+  "id": 19,
+  "slug": "red-seedless-grapes-500g",
+  "name": "Red Seedless Grapes 500g",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/red-seedless-grapes-500g.webp",
+  "width": 354,
+  "height": 600,
+  "aspect": 0.59,
+  "footprint": [
+   0.025,
+   0.994
+  ],
+  "size": 23,
+  "color": "#e3e0df",
+  "method": "alpha"
+ },
+ "20": {
+  "id": 20,
+  "slug": "spanspek",
+  "name": "Spanspek",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/spanspek.webp",
+  "width": 600,
+  "height": 479,
+  "aspect": 1.253,
+  "footprint": [
+   0.343,
+   0.782
+  ],
+  "size": 23,
+  "color": "#ec893b",
+  "method": "alpha"
+ },
+ "21": {
+  "id": 21,
+  "slug": "blueberries-125g",
+  "name": "Blueberries 125g",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/blueberries-125g.webp",
+  "width": 590,
+  "height": 495,
+  "aspect": 1.192,
+  "footprint": [
+   0.146,
+   0.849
+  ],
+  "size": 23,
+  "color": "#f7f6f7",
+  "method": "alpha"
+ },
+ "22": {
+  "id": 22,
+  "slug": "starking-apples-1-5kg",
+  "name": "Starking Apples 1.5kg",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/starking-apples-1-5kg.webp",
+  "width": 284,
+  "height": 600,
+  "aspect": 0.473,
+  "footprint": [
+   0.018,
+   0.989
+  ],
+  "size": 23,
+  "color": "#ad101d",
+  "method": "alpha"
+ },
+ "23": {
+  "id": 23,
+  "slug": "usn-fast-grow-all-in-one-anabolic-strawberry-flavour-1kg",
+  "name": "USN Fast Grow All-in-One Anabolic Strawberry Flavour 1kg",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/usn-fast-grow-all-in-one-anabolic-strawberry-flavour-1kg.webp",
+  "width": 484,
+  "height": 600,
+  "aspect": 0.807,
+  "footprint": [
+   0.043,
+   0.963
+  ],
+  "size": 23,
+  "color": "#070707",
+  "method": "alpha"
+ },
+ "24": {
+  "id": 24,
+  "slug": "elastoplast-assorted-water-resistant-plasters-20-pack",
+  "name": "Elastoplast Assorted Water Resistant Plasters 20 Pack",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/elastoplast-assorted-water-resistant-plasters-20-pack.webp",
+  "width": 369,
+  "height": 596,
+  "aspect": 0.619,
+  "footprint": [
+   0.003,
+   0.997
+  ],
+  "size": 23,
+  "color": "#f6f6f7",
+  "method": "alpha"
+ },
+ "25": {
+  "id": 25,
+  "slug": "nivea-sun-spf-50-kids-sun-spray-200ml",
+  "name": "NIVEA SUN SPF 50 Kids Sun Spray 200ml",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/nivea-sun-spf-50-kids-sun-spray-200ml.webp",
+  "width": 239,
+  "height": 598,
+  "aspect": 0.4,
+  "footprint": [
+   0.017,
+   0.979
+  ],
+  "size": 23,
+  "color": "#e2e3df",
+  "method": "alpha"
+ },
+ "26": {
+  "id": 26,
+  "slug": "nivea-sun-protect-and-moisture-spf30-sun-spray-200ml",
+  "name": "NIVEA SUN Protect & Moisture SPF30 Sun Spray 200ml",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/nivea-sun-protect-and-moisture-spf30-sun-spray-200ml.webp",
+  "width": 238,
+  "height": 598,
+  "aspect": 0.398,
+  "footprint": [
+   0.008,
+   0.992
+  ],
+  "size": 23,
+  "color": "#02519d",
+  "method": "alpha"
+ },
+ "27": {
+  "id": 27,
+  "slug": "nivea-sun-kids-spf50-caring-roll-on-50ml",
+  "name": "NIVEA SUN Kids SPF50+ Caring Roll-On 50ml",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/nivea-sun-kids-spf50-caring-roll-on-50ml.webp",
+  "width": 280,
+  "height": 595,
+  "aspect": 0.471,
+  "footprint": [
+   0.011,
+   0.986
+  ],
+  "size": 23,
+  "color": "#074185",
+  "method": "alpha"
+ },
+ "28": {
+  "id": 28,
+  "slug": "nivea-sun-spf50-protect-and-moisture-sun-spray-300ml",
+  "name": "NIVEA SUN SPF50+ Protect & Moisture Sun Spray 300ml",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/nivea-sun-spf50-protect-and-moisture-sun-spray-300ml.webp",
+  "width": 298,
+  "height": 598,
+  "aspect": 0.498,
+  "footprint": [
+   0.242,
+   0.96
+  ],
+  "size": 23,
+  "color": "#044e9c",
+  "method": "alpha"
+ },
+ "29": {
+  "id": 29,
+  "slug": "nivea-protect-and-refresh-spf30-invisible-sun-spray-200ml",
+  "name": "NIVEA Protect & Refresh SPF30 Invisible Sun Spray 200ml",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/nivea-protect-and-refresh-spf30-invisible-sun-spray-200ml.webp",
+  "width": 245,
+  "height": 600,
+  "aspect": 0.408,
+  "footprint": [
+   0.069,
+   0.927
+  ],
+  "size": 23,
+  "color": "#3671b1",
+  "method": "alpha"
+ },
+ "30": {
+  "id": 30,
+  "slug": "nivea-sun-after-sun-sos-instant-relief-lotion-200ml",
+  "name": "NIVEA SUN After Sun SOS Instant Relief Lotion 200ml",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/nivea-sun-after-sun-sos-instant-relief-lotion-200ml.webp",
+  "width": 207,
+  "height": 600,
+  "aspect": 0.345,
+  "footprint": [
+   0.048,
+   0.932
+  ],
+  "size": 23,
+  "color": "#b0cae3",
+  "method": "alpha"
+ },
+ "31": {
+  "id": 31,
+  "slug": "nivea-sun-kids-caring-spf50-sun-spray-300ml",
+  "name": "NIVEA SUN Kids Caring SPF50+ Sun Spray 300ml",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/nivea-sun-kids-caring-spf50-sun-spray-300ml.webp",
+  "width": 274,
+  "height": 600,
+  "aspect": 0.457,
+  "footprint": [
+   0.215,
+   0.964
+  ],
+  "size": 23,
+  "color": "#015ba2",
+  "method": "alpha"
+ },
+ "32": {
+  "id": 32,
+  "slug": "everysun-spf-50-kids-sunscreen-spray-200ml",
+  "name": "Everysun SPF 50 Kids Sunscreen Spray 200ml",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/everysun-spf-50-kids-sunscreen-spray-200ml.webp",
+  "width": 181,
+  "height": 600,
+  "aspect": 0.302,
+  "footprint": [
+   0.006,
+   0.994
+  ],
+  "size": 23,
+  "color": "#04b5e4",
+  "method": "alpha"
+ },
+ "33": {
+  "id": 33,
+  "slug": "renew-spf-50-sunscreen-stick-30g",
+  "name": "Renew SPF 50 Sunscreen Stick 30g",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/renew-spf-50-sunscreen-stick-30g.webp",
+  "width": 234,
+  "height": 600,
+  "aspect": 0.39,
+  "footprint": [
+   0.0,
+   0.996
+  ],
+  "size": 23,
+  "color": "#f6b827",
+  "method": "alpha"
+ },
+ "34": {
+  "id": 34,
+  "slug": "nivea-sun-kids-protect-and-sensitive-spf50-sun-lotion-200ml",
+  "name": "NIVEA SUN Kids Protect & Sensitive SPF50+ Sun Lotion 200ml",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/nivea-sun-kids-protect-and-sensitive-spf50-sun-lotion-200ml.webp",
+  "width": 208,
+  "height": 598,
+  "aspect": 0.348,
+  "footprint": [
+   0.048,
+   0.952
+  ],
+  "size": 23,
+  "color": "#e1e2e2",
+  "method": "alpha"
+ },
+ "35": {
+  "id": 35,
+  "slug": "everysun-spf50-sport-sun-spray-200ml",
+  "name": "Everysun SPF50 Sport Sun Spray 200ml",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/everysun-spf50-sport-sun-spray-200ml.webp",
+  "width": 182,
+  "height": 600,
+  "aspect": 0.303,
+  "footprint": [
+   0.0,
+   0.995
+  ],
+  "size": 23,
+  "color": "#84c7d0",
+  "method": "alpha"
+ },
+ "36": {
+  "id": 36,
+  "slug": "piz-buin-ultra-light-spf-30-sun-spray-200ml",
+  "name": "Piz Buin Ultra Light SPF 30 Sun Spray 200ml",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/piz-buin-ultra-light-spf-30-sun-spray-200ml.webp",
+  "width": 188,
+  "height": 600,
+  "aspect": 0.313,
+  "footprint": [
+   0.101,
+   0.936
+  ],
+  "size": 23,
+  "color": "#413b35",
+  "method": "alpha"
+ },
+ "37": {
+  "id": 37,
+  "slug": "nivea-sun-protect-and-refresh-spf50-invisible-sun-spray-200ml",
+  "name": "NIVEA SUN Protect & Refresh SPF50 Invisible Sun Spray 200ml",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/nivea-sun-protect-and-refresh-spf50-invisible-sun-spray-200ml.webp",
+  "width": 231,
+  "height": 600,
+  "aspect": 0.385,
+  "footprint": [
+   0.013,
+   0.983
+  ],
+  "size": 23,
+  "color": "#039dcc",
+  "method": "alpha"
+ },
+ "38": {
+  "id": 38,
+  "slug": "usn-muscle-fuel-chocolate-flavoured-protein-powder-454g",
+  "name": "USN Muscle Fuel Chocolate Flavoured Protein Powder 454g",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/usn-muscle-fuel-chocolate-flavoured-protein-powder-454g.webp",
+  "width": 554,
+  "height": 600,
+  "aspect": 0.923,
+  "footprint": [
+   0.083,
+   0.931
+  ],
+  "size": 23,
+  "color": "#2c2680",
+  "method": "alpha"
+ },
+ "39": {
+  "id": 39,
+  "slug": "yellow-cling-peaches-1kg",
+  "name": "Yellow Cling Peaches 1kg",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/yellow-cling-peaches-1kg.webp",
+  "width": 260,
+  "height": 600,
+  "aspect": 0.433,
+  "footprint": [
+   0.004,
+   1.0
+  ],
+  "size": 23,
+  "color": "#cb520b",
+  "method": "alpha"
+ },
+ "40": {
+  "id": 40,
+  "slug": "nivea-sun-kids-spf-50-ultra-protect-and-play-sun-cream-150ml",
+  "name": "NIVEA SUN Kids SPF 50+ Ultra Protect & Play Sun Cream 150ml",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/nivea-sun-kids-spf-50-ultra-protect-and-play-sun-cream-150ml.webp",
+  "width": 300,
+  "height": 595,
+  "aspect": 0.504,
+  "footprint": [
+   0.21,
+   0.793
+  ],
+  "size": 23,
+  "color": "#0556a1",
+  "method": "alpha"
+ },
+ "41": {
+  "id": 41,
+  "slug": "banting-revolution-almond-flour-350g",
+  "name": "Banting Revolution Almond Flour 350g",
+  "category": "pantry-staples",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/pantry-staples/banting-revolution-almond-flour-350g.webp",
+  "width": 428,
+  "height": 600,
+  "aspect": 0.713,
+  "footprint": [
+   0.084,
+   0.928
+  ],
+  "size": 27,
+  "color": "#e8e8e8",
+  "method": "alpha"
+ },
+ "42": {
+  "id": 42,
+  "slug": "checkers-housebrand-lightweight-aluminium-foil-refill-5m",
+  "name": "Checkers Housebrand Lightweight Aluminium Foil Refill 5m",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/checkers-housebrand-lightweight-aluminium-foil-refill-5m.webp",
+  "width": 600,
+  "height": 49,
+  "aspect": 12.245,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 33,
+  "color": "#f6f5f8",
+  "method": "alpha"
+ },
+ "43": {
+  "id": 43,
+  "slug": "checkers-housebrand-aluminium-foil-5m",
+  "name": "Checkers Housebrand Aluminium Foil 5m",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/checkers-housebrand-aluminium-foil-5m.webp",
+  "width": 600,
+  "height": 44,
+  "aspect": 13.636,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 33,
+  "color": "#f6f6f8",
+  "method": "alpha"
+ },
+ "44": {
+  "id": 44,
+  "slug": "checkers-housebrand-heavyweight-aluminium-foil-20m",
+  "name": "Checkers Housebrand Heavyweight Aluminium Foil 20m",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/checkers-housebrand-heavyweight-aluminium-foil-20m.webp",
+  "width": 600,
+  "height": 58,
+  "aspect": 10.345,
+  "footprint": [
+   0.002,
+   0.998
+  ],
+  "size": 33,
+  "color": "#f6f5f7",
+  "method": "alpha"
+ },
+ "45": {
+  "id": 45,
+  "slug": "banting-revolution-breakfast-muffin-pre-mix-200g",
+  "name": "Banting Revolution Breakfast Muffin Pre-Mix 200g",
+  "category": "bakery",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/bakery/banting-revolution-breakfast-muffin-pre-mix-200g.webp",
+  "width": 427,
+  "height": 600,
+  "aspect": 0.712,
+  "footprint": [
+   0.131,
+   0.883
+  ],
+  "size": 24,
+  "color": "#b30a1e",
+  "method": "alpha"
+ },
+ "46": {
+  "id": 46,
+  "slug": "health-connection-wholefoods-almond-flour-300g",
+  "name": "Health Connection Wholefoods Almond Flour 300g",
+  "category": "pantry-staples",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/pantry-staples/health-connection-wholefoods-almond-flour-300g.webp",
+  "width": 424,
+  "height": 598,
+  "aspect": 0.709,
+  "footprint": [
+   0.002,
+   0.998
+  ],
+  "size": 27,
+  "color": "#e6dbc5",
+  "method": "alpha"
+ },
+ "47": {
+  "id": 47,
+  "slug": "banting-revolution-savoury-muffin-pre-mix-200g",
+  "name": "Banting Revolution Savoury Muffin Pre-Mix 200g",
+  "category": "bakery",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/bakery/banting-revolution-savoury-muffin-pre-mix-200g.webp",
+  "width": 420,
+  "height": 600,
+  "aspect": 0.7,
+  "footprint": [
+   0.057,
+   0.94
+  ],
+  "size": 24,
+  "color": "#e7e8e8",
+  "method": "alpha"
+ },
+ "48": {
+  "id": 48,
+  "slug": "banting-revolution-bread-pre-mix-250g",
+  "name": "Banting Revolution Bread Pre-Mix 250g",
+  "category": "bakery",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/bakery/banting-revolution-bread-pre-mix-250g.webp",
+  "width": 434,
+  "height": 600,
+  "aspect": 0.723,
+  "footprint": [
+   0.083,
+   0.929
+  ],
+  "size": 24,
+  "color": "#e8e8e7",
+  "method": "alpha"
+ },
+ "49": {
+  "id": 49,
+  "slug": "cape-point-frozen-linefish-dorado-portions-400g",
+  "name": "Cape Point Frozen Linefish Dorado Portions 400g",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/cape-point-frozen-linefish-dorado-portions-400g.webp",
+  "width": 440,
+  "height": 600,
+  "aspect": 0.733,
+  "footprint": [
+   0.002,
+   0.998
+  ],
+  "size": 27,
+  "color": "#09060a",
+  "method": "alpha"
+ },
+ "50": {
+  "id": 50,
+  "slug": "cape-point-frozen-king-giant-patagonian-red-prawns-800g",
+  "name": "Cape Point Frozen King Giant Patagonian Red Prawns 800g",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/cape-point-frozen-king-giant-patagonian-red-prawns-800g.webp",
+  "width": 600,
+  "height": 384,
+  "aspect": 1.562,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 27,
+  "color": "#090808",
+  "method": "alpha"
+ },
+ "51": {
+  "id": 51,
+  "slug": "cape-point-frozen-calamari-steaks-600g",
+  "name": "Cape Point Frozen Calamari Steaks 600g",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/cape-point-frozen-calamari-steaks-600g.webp",
+  "width": 356,
+  "height": 519,
+  "aspect": 0.686,
+  "footprint": [
+   0.003,
+   0.997
+  ],
+  "size": 27,
+  "color": "#99ccdc",
+  "method": "alpha"
+ },
+ "52": {
+  "id": 52,
+  "slug": "cape-point-frozen-tuna-steaks-400g",
+  "name": "Cape Point Frozen Tuna Steaks 400g",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/cape-point-frozen-tuna-steaks-400g.webp",
+  "width": 410,
+  "height": 600,
+  "aspect": 0.683,
+  "footprint": [
+   0.027,
+   0.941
+  ],
+  "size": 27,
+  "color": "#272523",
+  "method": "alpha"
+ },
+ "53": {
+  "id": 53,
+  "slug": "lurpak-salted-modified-cultured-butter-spread-500g",
+  "name": "Lurpak Salted Modified Cultured Butter Spread 500g",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/lurpak-salted-modified-cultured-butter-spread-500g.webp",
+  "width": 598,
+  "height": 285,
+  "aspect": 2.098,
+  "footprint": [
+   0.109,
+   0.911
+  ],
+  "size": 27,
+  "color": "#969795",
+  "method": "alpha"
+ },
+ "54": {
+  "id": 54,
+  "slug": "cape-point-frozen-hake-medallions-450g",
+  "name": "Cape Point Frozen Hake Medallions 450g",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/cape-point-frozen-hake-medallions-450g.webp",
+  "width": 598,
+  "height": 288,
+  "aspect": 2.076,
+  "footprint": [
+   0.002,
+   0.998
+  ],
+  "size": 27,
+  "color": "#cde0e5",
+  "method": "alpha"
+ },
+ "55": {
+  "id": 55,
+  "slug": "crystal-valley-salted-butter-brick-500g",
+  "name": "Crystal Valley Salted Butter Brick 500g",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/crystal-valley-salted-butter-brick-500g.webp",
+  "width": 598,
+  "height": 350,
+  "aspect": 1.709,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 27,
+  "color": "#e8dabc",
+  "method": "alpha"
+ },
+ "56": {
+  "id": 56,
+  "slug": "cape-point-frozen-white-clams-500g",
+  "name": "Cape Point Frozen White Clams 500g",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/cape-point-frozen-white-clams-500g.webp",
+  "width": 443,
+  "height": 600,
+  "aspect": 0.738,
+  "footprint": [
+   0.002,
+   0.998
+  ],
+  "size": 27,
+  "color": "#0b0b08",
+  "method": "alpha"
+ },
+ "57": {
+  "id": 57,
+  "slug": "ladismith-spreado-butter-spread-500g",
+  "name": "Ladismith Spreado Butter Spread 500g",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/ladismith-spreado-butter-spread-500g.webp",
+  "width": 598,
+  "height": 275,
+  "aspect": 2.175,
+  "footprint": [
+   0.08,
+   0.92
+  ],
+  "size": 27,
+  "color": "#262524",
+  "method": "alpha"
+ },
+ "58": {
+  "id": 58,
+  "slug": "cape-point-frozen-hake-fillets-with-skin-800g",
+  "name": "Cape Point Frozen Hake Fillets With Skin 800g",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/cape-point-frozen-hake-fillets-with-skin-800g.webp",
+  "width": 383,
+  "height": 514,
+  "aspect": 0.745,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 27,
+  "color": "#cae6e8",
+  "method": "alpha"
+ },
+ "59": {
+  "id": 59,
+  "slug": "cape-point-frozen-platter-prawns-700g",
+  "name": "Cape Point Frozen Platter Prawns 700g",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/cape-point-frozen-platter-prawns-700g.webp",
+  "width": 600,
+  "height": 405,
+  "aspect": 1.481,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 27,
+  "color": "#d10c1e",
+  "method": "alpha"
+ },
+ "60": {
+  "id": 60,
+  "slug": "kerrygold-butter-brick-250g",
+  "name": "Kerrygold Butter Brick 250g",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/kerrygold-butter-brick-250g.webp",
+  "width": 600,
+  "height": 455,
+  "aspect": 1.319,
+  "footprint": [
+   0.09,
+   0.52
+  ],
+  "size": 27,
+  "color": "#d4c28a",
+  "method": "alpha"
+ },
+ "61": {
+  "id": 61,
+  "slug": "cape-point-frozen-kingklip-fillets-400g",
+  "name": "Cape Point Frozen Kingklip Fillets 400g",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/cape-point-frozen-kingklip-fillets-400g.webp",
+  "width": 492,
+  "height": 600,
+  "aspect": 0.82,
+  "footprint": [
+   0.037,
+   0.943
+  ],
+  "size": 27,
+  "color": "#040405",
+  "method": "alpha"
+ },
+ "62": {
+  "id": 62,
+  "slug": "cape-point-frozen-pangasius-fillets-600g",
+  "name": "Cape Point Frozen Pangasius Fillets 600g",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/cape-point-frozen-pangasius-fillets-600g.webp",
+  "width": 396,
+  "height": 600,
+  "aspect": 0.66,
+  "footprint": [
+   0.028,
+   0.982
+  ],
+  "size": 27,
+  "color": "#3b3935",
+  "method": "alpha"
+ },
+ "63": {
+  "id": 63,
+  "slug": "cape-point-frozen-salmon-trout-portions-500g",
+  "name": "Cape Point Frozen Salmon Trout Portions 500g",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/cape-point-frozen-salmon-trout-portions-500g.webp",
+  "width": 491,
+  "height": 600,
+  "aspect": 0.818,
+  "footprint": [
+   0.128,
+   0.866
+  ],
+  "size": 27,
+  "color": "#0d0d0d",
+  "method": "alpha"
+ },
+ "64": {
+  "id": 64,
+  "slug": "cape-point-frozen-norwegian-salmon-2-x-125g",
+  "name": "Cape Point Frozen Norwegian Salmon 2 x 125g",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/cape-point-frozen-norwegian-salmon-2-x-125g.webp",
+  "width": 439,
+  "height": 600,
+  "aspect": 0.732,
+  "footprint": [
+   0.007,
+   0.991
+  ],
+  "size": 27,
+  "color": "#110d0b",
+  "method": "alpha"
+ },
+ "65": {
+  "id": 65,
+  "slug": "parmalat-garlic-and-parsley-butter-150g",
+  "name": "Parmalat Garlic & Parsley Butter 150g",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/parmalat-garlic-and-parsley-butter-150g.webp",
+  "width": 598,
+  "height": 164,
+  "aspect": 3.646,
+  "footprint": [
+   0.102,
+   0.88
+  ],
+  "size": 27,
+  "color": "#ddc899",
+  "method": "alpha"
+ },
+ "66": {
+  "id": 66,
+  "slug": "clover-butro-full-cream-modified-butter-spread-500g",
+  "name": "Clover Butro Full Cream Modified Butter Spread 500g",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/clover-butro-full-cream-modified-butter-spread-500g.webp",
+  "width": 596,
+  "height": 440,
+  "aspect": 1.355,
+  "footprint": [
+   0.148,
+   0.683
+  ],
+  "size": 27,
+  "color": "#e4e4e2",
+  "method": "alpha"
+ },
+ "67": {
+  "id": 67,
+  "slug": "cape-point-frozen-dressed-soles-400g",
+  "name": "Cape Point Frozen Dressed Soles 400g",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/cape-point-frozen-dressed-soles-400g.webp",
+  "width": 335,
+  "height": 600,
+  "aspect": 0.558,
+  "footprint": [
+   0.0,
+   0.991
+  ],
+  "size": 27,
+  "color": "#131413",
+  "method": "alpha"
+ },
+ "68": {
+  "id": 68,
+  "slug": "crystal-valley-easy-spread-medium-fat-modified-butter-500g",
+  "name": "Crystal Valley Easy Spread Medium Fat Modified Butter 500g",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/crystal-valley-easy-spread-medium-fat-modified-butter-500g.webp",
+  "width": 517,
+  "height": 237,
+  "aspect": 2.181,
+  "footprint": [
+   0.085,
+   0.917
+  ],
+  "size": 27,
+  "color": "#e7e5e4",
+  "method": "alpha"
+ },
+ "69": {
+  "id": 69,
+  "slug": "ladismith-unsalted-butter-500g",
+  "name": "Ladismith Unsalted Butter 500g",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/ladismith-unsalted-butter-500g.webp",
+  "width": 590,
+  "height": 306,
+  "aspect": 1.928,
+  "footprint": [
+   0.002,
+   0.998
+  ],
+  "size": 27,
+  "color": "#f4e7d2",
+  "method": "alpha"
+ },
+ "70": {
+  "id": 70,
+  "slug": "cape-point-frozen-knysna-half-shell-oysters-6-pack",
+  "name": "Cape Point Frozen Knysna Half Shell Oysters 6 Pack",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/cape-point-frozen-knysna-half-shell-oysters-6-pack.webp",
+  "width": 600,
+  "height": 290,
+  "aspect": 2.069,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 27,
+  "color": "#10100e",
+  "method": "alpha"
+ },
+ "71": {
+  "id": 71,
+  "slug": "cape-point-frozen-cooked-whole-west-coast-mussels-455g",
+  "name": "Cape Point Frozen Cooked Whole West Coast Mussels 455g",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/cape-point-frozen-cooked-whole-west-coast-mussels-455g.webp",
+  "width": 378,
+  "height": 600,
+  "aspect": 0.63,
+  "footprint": [
+   0.003,
+   1.0
+  ],
+  "size": 27,
+  "color": "#201d1e",
+  "method": "alpha"
+ },
+ "72": {
+  "id": 72,
+  "slug": "babybel-mini-semi-soft-cheese-pack-100g",
+  "name": "Babybel Mini Semi-Soft Cheese Pack 100g",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/babybel-mini-semi-soft-cheese-pack-100g.webp",
+  "width": 596,
+  "height": 406,
+  "aspect": 1.468,
+  "footprint": [
+   0.096,
+   0.52
+  ],
+  "size": 27,
+  "color": "#58a4cd",
+  "method": "alpha"
+ },
+ "73": {
+  "id": 73,
+  "slug": "clover-fresh-full-cream-milk-1l",
+  "name": "Clover Fresh Full Cream Milk 1L",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/clover-fresh-full-cream-milk-1l.webp",
+  "width": 176,
+  "height": 596,
+  "aspect": 0.295,
+  "footprint": [
+   0.006,
+   0.994
+  ],
+  "size": 27,
+  "color": "#f4f4f5",
+  "method": "alpha"
+ },
+ "74": {
+  "id": 74,
+  "slug": "fair-cape-dairies-ecofresh-full-cream-milk-3l",
+  "name": "Fair Cape Dairies Ecofresh Full Cream Milk 3L",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/fair-cape-dairies-ecofresh-full-cream-milk-3l.webp",
+  "width": 299,
+  "height": 600,
+  "aspect": 0.498,
+  "footprint": [
+   0.047,
+   0.957
+  ],
+  "size": 27,
+  "color": "#eaeae8",
+  "method": "alpha"
+ },
+ "75": {
+  "id": 75,
+  "slug": "fair-cape-dairies-ecofresh-full-cream-milk-2l",
+  "name": "Fair Cape Dairies Ecofresh Full Cream Milk 2L",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/fair-cape-dairies-ecofresh-full-cream-milk-2l.webp",
+  "width": 225,
+  "height": 600,
+  "aspect": 0.375,
+  "footprint": [
+   0.013,
+   0.991
+  ],
+  "size": 27,
+  "color": "#f5f5f1",
+  "method": "alpha"
+ },
+ "76": {
+  "id": 76,
+  "slug": "babybel-semi-soft-cheese-pack-110g",
+  "name": "Babybel Semi-Soft Cheese Pack 110g",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/babybel-semi-soft-cheese-pack-110g.webp",
+  "width": 596,
+  "height": 405,
+  "aspect": 1.472,
+  "footprint": [
+   0.097,
+   0.52
+  ],
+  "size": 27,
+  "color": "#ca011a",
+  "method": "alpha"
+ },
+ "77": {
+  "id": 77,
+  "slug": "clover-fresh-full-cream-milk-2l",
+  "name": "Clover Fresh Full Cream Milk 2L",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/clover-fresh-full-cream-milk-2l.webp",
+  "width": 199,
+  "height": 600,
+  "aspect": 0.332,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 27,
+  "color": "#e3e5e5",
+  "method": "alpha"
+ },
+ "78": {
+  "id": 78,
+  "slug": "checkers-housebrand-full-cream-milk-6-x-1l",
+  "name": "Checkers Housebrand Full Cream Milk 6 x 1L",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/checkers-housebrand-full-cream-milk-6-x-1l.webp",
+  "width": 598,
+  "height": 592,
+  "aspect": 1.01,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 27,
+  "color": "#f1f3f4",
+  "method": "alpha"
+ },
+ "79": {
+  "id": 79,
+  "slug": "crystal-valley-full-cream-milk-2l",
+  "name": "Crystal Valley Full Cream Milk 2L",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/crystal-valley-full-cream-milk-2l.webp",
+  "width": 230,
+  "height": 600,
+  "aspect": 0.383,
+  "footprint": [
+   0.07,
+   0.974
+  ],
+  "size": 27,
+  "color": "#dfe3e3",
+  "method": "alpha"
+ },
+ "80": {
+  "id": 80,
+  "slug": "douglasdale-full-cream-milk-2l",
+  "name": "Douglasdale Full Cream Milk 2L",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/douglasdale-full-cream-milk-2l.webp",
+  "width": 214,
+  "height": 598,
+  "aspect": 0.358,
+  "footprint": [
+   0.014,
+   0.981
+  ],
+  "size": 27,
+  "color": "#e5e5e5",
+  "method": "alpha"
+ },
+ "81": {
+  "id": 81,
+  "slug": "douglasdale-full-cream-milk-1l",
+  "name": "Douglasdale Full Cream Milk 1L",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/douglasdale-full-cream-milk-1l.webp",
+  "width": 380,
+  "height": 599,
+  "aspect": 0.634,
+  "footprint": [
+   0.003,
+   0.995
+  ],
+  "size": 27,
+  "color": "#36a935",
+  "method": "alpha"
+ },
+ "82": {
+  "id": 82,
+  "slug": "galbani-mozzarella-cheese-300g",
+  "name": "Galbani Mozzarella Cheese 300g",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/galbani-mozzarella-cheese-300g.webp",
+  "width": 546,
+  "height": 596,
+  "aspect": 0.916,
+  "footprint": [
+   0.057,
+   0.971
+  ],
+  "size": 27,
+  "color": "#f2e8d2",
+  "method": "alpha"
+ },
+ "83": {
+  "id": 83,
+  "slug": "checkers-housebrand-fresh-full-cream-milk-2l",
+  "name": "Checkers Housebrand Fresh Full Cream Milk 2L",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/checkers-housebrand-fresh-full-cream-milk-2l.webp",
+  "width": 224,
+  "height": 598,
+  "aspect": 0.375,
+  "footprint": [
+   0.049,
+   0.969
+  ],
+  "size": 27,
+  "color": "#eae7e3",
+  "method": "alpha"
+ },
+ "84": {
+  "id": 84,
+  "slug": "clover-fresh-full-cream-milk-2l-2",
+  "name": "Clover Fresh Full Cream Milk 2L",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/clover-fresh-full-cream-milk-2l-2.webp",
+  "width": 217,
+  "height": 599,
+  "aspect": 0.362,
+  "footprint": [
+   0.028,
+   0.972
+  ],
+  "size": 27,
+  "color": "#e2e2e2",
+  "method": "alpha"
+ },
+ "85": {
+  "id": 85,
+  "slug": "happy-cow-natural-cheese-spread-wedges-8-x-15g",
+  "name": "Happy Cow Natural Cheese Spread Wedges 8 x 15g",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/happy-cow-natural-cheese-spread-wedges-8-x-15g.webp",
+  "width": 598,
+  "height": 593,
+  "aspect": 1.008,
+  "footprint": [
+   0.253,
+   0.747
+  ],
+  "size": 27,
+  "color": "#f4f4f4",
+  "method": "alpha"
+ },
+ "86": {
+  "id": 86,
+  "slug": "lancewood-medium-fat-mozzarella-cheese-250g",
+  "name": "LANCEWOOD Medium Fat Mozzarella Cheese 250g",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/lancewood-medium-fat-mozzarella-cheese-250g.webp",
+  "width": 596,
+  "height": 528,
+  "aspect": 1.129,
+  "footprint": [
+   0.235,
+   0.742
+  ],
+  "size": 27,
+  "color": "#001f60",
+  "method": "alpha"
+ },
+ "87": {
+  "id": 87,
+  "slug": "ile-de-france-mini-brie-soft-cheese-5-x-25g",
+  "name": "Ile De France Mini Brie Soft Cheese 5 x 25g",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/ile-de-france-mini-brie-soft-cheese-5-x-25g.webp",
+  "width": 548,
+  "height": 600,
+  "aspect": 0.913,
+  "footprint": [
+   0.124,
+   0.52
+  ],
+  "size": 27,
+  "color": "#e7e5e3",
+  "method": "alpha"
+ },
+ "88": {
+  "id": 88,
+  "slug": "crystal-valley-fresh-full-cream-milk-2l",
+  "name": "Crystal Valley Fresh Full Cream Milk 2L",
+  "category": "dairy-eggs",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/dairy-eggs/crystal-valley-fresh-full-cream-milk-2l.webp",
+  "width": 200,
+  "height": 598,
+  "aspect": 0.334,
+  "footprint": [
+   0.005,
+   1.0
+  ],
+  "size": 27,
+  "color": "#f4f4f7",
+  "method": "alpha"
+ },
+ "89": {
+  "id": 89,
+  "slug": "labello-cherry-shine-lip-balm-4-8g",
+  "name": "Labello Cherry Shine Lip Balm 4.8g",
+  "category": "health-beauty",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/health-beauty/labello-cherry-shine-lip-balm-4-8g.webp",
+  "width": 396,
+  "height": 594,
+  "aspect": 0.667,
+  "footprint": [
+   0.003,
+   0.997
+  ],
+  "size": 23,
+  "color": "#e8b1cd",
+  "method": "alpha"
+ },
+ "90": {
+  "id": 90,
+  "slug": "pringles-sour-cream-and-onion-flavoured-chips-100g",
+  "name": "Pringles Sour Cream & Onion Flavoured Chips 100g",
+  "category": "snacks-treats",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/snacks-treats/pringles-sour-cream-and-onion-flavoured-chips-100g.webp",
+  "width": 212,
+  "height": 594,
+  "aspect": 0.357,
+  "footprint": [
+   0.038,
+   0.972
+  ],
+  "size": 24,
+  "color": "#66e258",
+  "method": "alpha"
+ },
+ "91": {
+  "id": 91,
+  "slug": "tropika-pineapple-dairy-fruit-mix-500ml",
+  "name": "Tropika Pineapple Dairy Fruit Mix 500ml",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/tropika-pineapple-dairy-fruit-mix-500ml.webp",
+  "width": 229,
+  "height": 598,
+  "aspect": 0.383,
+  "footprint": [
+   0.031,
+   0.969
+  ],
+  "size": 26,
+  "color": "#fde736",
+  "method": "alpha"
+ },
+ "92": {
+  "id": 92,
+  "slug": "tropika-orange-dairy-fruit-mix-500ml",
+  "name": "Tropika Orange Dairy Fruit Mix 500ml",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/tropika-orange-dairy-fruit-mix-500ml.webp",
+  "width": 229,
+  "height": 598,
+  "aspect": 0.383,
+  "footprint": [
+   0.031,
+   0.969
+  ],
+  "size": 26,
+  "color": "#fcce40",
+  "method": "alpha"
+ },
+ "93": {
+  "id": 93,
+  "slug": "tropika-mixed-berries-dairy-fruit-mix-500ml",
+  "name": "Tropika Mixed Berries Dairy Fruit Mix 500ml",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/tropika-mixed-berries-dairy-fruit-mix-500ml.webp",
+  "width": 232,
+  "height": 600,
+  "aspect": 0.387,
+  "footprint": [
+   0.034,
+   0.966
+  ],
+  "size": 26,
+  "color": "#e63738",
+  "method": "alpha"
+ },
+ "94": {
+  "id": 94,
+  "slug": "zip-cola-flavoured-soft-drink-2l",
+  "name": "Zip Cola Flavoured Soft Drink 2L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/zip-cola-flavoured-soft-drink-2l.webp",
+  "width": 185,
+  "height": 600,
+  "aspect": 0.308,
+  "footprint": [
+   0.07,
+   0.903
+  ],
+  "size": 26,
+  "color": "#252421",
+  "method": "alpha"
+ },
+ "95": {
+  "id": 95,
+  "slug": "zip-zero-cola-flavoured-soft-drink-2l",
+  "name": "Zip Zero Cola Flavoured Soft Drink 2L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/zip-zero-cola-flavoured-soft-drink-2l.webp",
+  "width": 185,
+  "height": 600,
+  "aspect": 0.308,
+  "footprint": [
+   0.07,
+   0.903
+  ],
+  "size": 26,
+  "color": "#252420",
+  "method": "alpha"
+ },
+ "96": {
+  "id": 96,
+  "slug": "scholar-a4-quad-and-margin-hardcover-book-192-page",
+  "name": "Scholar A4 Quad & Margin Hardcover Book 192 Page",
+  "category": "stationery-school",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/stationery-school/scholar-a4-quad-and-margin-hardcover-book-192-page.webp",
+  "width": 418,
+  "height": 598,
+  "aspect": 0.699,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 26,
+  "color": "#1b1b1b",
+  "method": "alpha"
+ },
+ "97": {
+  "id": 97,
+  "slug": "scholar-a4-feint-and-margin-hardcover-counter-book-288-page",
+  "name": "Scholar A4 Feint & Margin Hardcover Counter Book 288 Page",
+  "category": "stationery-school",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/stationery-school/scholar-a4-feint-and-margin-hardcover-counter-book-288-page.webp",
+  "width": 424,
+  "height": 598,
+  "aspect": 0.709,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 26,
+  "color": "#252321",
+  "method": "alpha"
+ },
+ "98": {
+  "id": 98,
+  "slug": "scholar-a4-1-quire-feint-and-margin-hardcover-counter-book-96",
+  "name": "Scholar A4 1 Quire Feint & Margin Hardcover Counter Book 96",
+  "category": "stationery-school",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/stationery-school/scholar-a4-1-quire-feint-and-margin-hardcover-counter-book-96.webp",
+  "width": 412,
+  "height": 600,
+  "aspect": 0.687,
+  "footprint": [
+   0.0,
+   0.998
+  ],
+  "size": 26,
+  "color": "#1d1d15",
+  "method": "alpha"
+ },
+ "99": {
+  "id": 99,
+  "slug": "scholar-a4-feint-and-margin-hardcover-counter-book-192-page",
+  "name": "Scholar A4 Feint & Margin Hardcover Counter Book 192 Page",
+  "category": "stationery-school",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/stationery-school/scholar-a4-feint-and-margin-hardcover-counter-book-192-page.webp",
+  "width": 424,
+  "height": 598,
+  "aspect": 0.709,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 26,
+  "color": "#242320",
+  "method": "alpha"
+ },
+ "100": {
+  "id": 100,
+  "slug": "bananas-1-2kg",
+  "name": "Bananas 1.2kg",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/bananas-1-2kg.webp",
+  "width": 565,
+  "height": 288,
+  "aspect": 1.962,
+  "footprint": [
+   0.023,
+   0.963
+  ],
+  "size": 23,
+  "color": "#baa27b",
+  "method": "alpha"
+ },
+ "101": {
+  "id": 101,
+  "slug": "simple-truth-gluten-free-lightly-salted-pretzel-knots-30g",
+  "name": "Simple Truth Gluten Free Lightly Salted Pretzel Knots 30g",
+  "category": "snacks-treats",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/snacks-treats/simple-truth-gluten-free-lightly-salted-pretzel-knots-30g.webp",
+  "width": 462,
+  "height": 600,
+  "aspect": 0.77,
+  "footprint": [
+   0.03,
+   0.996
+  ],
+  "size": 24,
+  "color": "#e2ded3",
+  "method": "alpha"
+ },
+ "102": {
+  "id": 102,
+  "slug": "simple-truth-gluten-free-lime-and-coriander-chutney-flavoured-ancient-grain-rice-chips-85g",
+  "name": "Simple Truth Gluten Free Lime & Coriander Chutney Flavoured Ancient Grain Rice Chips 85g",
+  "category": "snacks-treats",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/snacks-treats/simple-truth-gluten-free-lime-and-coriander-chutney-flavoured-ancient-grain-rice-chips-85g.webp",
+  "width": 371,
+  "height": 600,
+  "aspect": 0.618,
+  "footprint": [
+   0.0,
+   0.997
+  ],
+  "size": 24,
+  "color": "#eae6dc",
+  "method": "alpha"
+ },
+ "103": {
+  "id": 103,
+  "slug": "pepsi-cola-flavoured-soft-drink-2l",
+  "name": "Pepsi Cola Flavoured Soft Drink 2L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/pepsi-cola-flavoured-soft-drink-2l.webp",
+  "width": 173,
+  "height": 598,
+  "aspect": 0.289,
+  "footprint": [
+   0.075,
+   0.954
+  ],
+  "size": 26,
+  "color": "#292728",
+  "method": "alpha"
+ },
+ "104": {
+  "id": 104,
+  "slug": "simple-truth-gluten-free-parmesan-flavoured-ancient-grain-rice-chips-85g",
+  "name": "Simple Truth Gluten Free Parmesan Flavoured Ancient Grain Rice Chips 85g",
+  "category": "snacks-treats",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/snacks-treats/simple-truth-gluten-free-parmesan-flavoured-ancient-grain-rice-chips-85g.webp",
+  "width": 369,
+  "height": 600,
+  "aspect": 0.615,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 24,
+  "color": "#e9e5dc",
+  "method": "alpha"
+ },
+ "105": {
+  "id": 105,
+  "slug": "celery-75g",
+  "name": "Celery 75g",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/celery-75g.webp",
+  "width": 168,
+  "height": 598,
+  "aspect": 0.281,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 23,
+  "color": "#e6e8e4",
+  "method": "alpha"
+ },
+ "106": {
+  "id": 106,
+  "slug": "tait-s-white-cheddar-flavour-microwave-popcorn-6-x-91g",
+  "name": "Tait's White Cheddar Flavour Microwave Popcorn 6 x 91g",
+  "category": "snacks-treats",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/snacks-treats/tait-s-white-cheddar-flavour-microwave-popcorn-6-x-91g.webp",
+  "width": 391,
+  "height": 600,
+  "aspect": 0.652,
+  "footprint": [
+   0.003,
+   0.99
+  ],
+  "size": 24,
+  "color": "#ea6e03",
+  "method": "alpha"
+ },
+ "107": {
+  "id": 107,
+  "slug": "tait-s-white-cheddar-flavour-microwave-popcorn-3-x-91g",
+  "name": "Tait's White Cheddar Flavour Microwave Popcorn 3 x 91g",
+  "category": "snacks-treats",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/snacks-treats/tait-s-white-cheddar-flavour-microwave-popcorn-3-x-91g.webp",
+  "width": 399,
+  "height": 598,
+  "aspect": 0.667,
+  "footprint": [
+   0.055,
+   0.782
+  ],
+  "size": 24,
+  "color": "#f6b439",
+  "method": "alpha"
+ },
+ "108": {
+  "id": 108,
+  "slug": "simple-truth-gluten-free-sour-cream-and-chives-flavoured-ancient-grain-rice-chips-85g",
+  "name": "Simple Truth Gluten Free Sour Cream & Chives Flavoured Ancient Grain Rice Chips 85g",
+  "category": "snacks-treats",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/snacks-treats/simple-truth-gluten-free-sour-cream-and-chives-flavoured-ancient-grain-rice-chips-85g.webp",
+  "width": 371,
+  "height": 600,
+  "aspect": 0.618,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 24,
+  "color": "#eae7dd",
+  "method": "alpha"
+ },
+ "109": {
+  "id": 109,
+  "slug": "tait-s-white-cheddar-flavour-microwave-popcorn-100g",
+  "name": "Tait's White Cheddar Flavour Microwave Popcorn 100g",
+  "category": "snacks-treats",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/snacks-treats/tait-s-white-cheddar-flavour-microwave-popcorn-100g.webp",
+  "width": 86,
+  "height": 74,
+  "aspect": 1.162,
+  "footprint": [
+   0.209,
+   0.52
+  ],
+  "size": 24,
+  "color": "#e3d3b4",
+  "method": "rembg"
+ },
+ "110": {
+  "id": 110,
+  "slug": "tait-s-white-cheddar-flavoured-microwave-popcorn-91g",
+  "name": "Tait's White Cheddar Flavoured Microwave Popcorn 91g",
+  "category": "snacks-treats",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/snacks-treats/tait-s-white-cheddar-flavoured-microwave-popcorn-91g.webp",
+  "width": 600,
+  "height": 338,
+  "aspect": 1.775,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 24,
+  "color": "#b7662c",
+  "method": "alpha"
+ },
+ "111": {
+  "id": 111,
+  "slug": "checkers-housebrand-heavyweight-aluminium-foil-5m",
+  "name": "Checkers Housebrand Heavyweight Aluminium Foil 5m",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/checkers-housebrand-heavyweight-aluminium-foil-5m.webp",
+  "width": 600,
+  "height": 49,
+  "aspect": 12.245,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 33,
+  "color": "#f5f6f6",
+  "method": "alpha"
+ },
+ "112": {
+  "id": 112,
+  "slug": "checkers-housebrand-lightweight-aluminium-foil-5m",
+  "name": "Checkers Housebrand Lightweight Aluminium Foil 5m",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/checkers-housebrand-lightweight-aluminium-foil-5m.webp",
+  "width": 600,
+  "height": 72,
+  "aspect": 8.333,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 33,
+  "color": "#f5f4f3",
+  "method": "alpha"
+ },
+ "113": {
+  "id": 113,
+  "slug": "goldi-chicken-frozen-chicken-mixed-portions-with-brine-based-mixture-2kg",
+  "name": "Goldi Chicken Frozen Chicken Mixed Portions with Brine-Based Mixture 2kg",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/goldi-chicken-frozen-chicken-mixed-portions-with-brine-based-mixture-2kg.webp",
+  "width": 445,
+  "height": 553,
+  "aspect": 0.805,
+  "footprint": [
+   0.02,
+   0.993
+  ],
+  "size": 27,
+  "color": "#fbf9f9",
+  "method": "alpha"
+ },
+ "114": {
+  "id": 114,
+  "slug": "beef-potjiekos-per-kg",
+  "name": "Beef Potjiekos (per kg)",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/beef-potjiekos-per-kg.webp",
+  "width": 598,
+  "height": 460,
+  "aspect": 1.3,
+  "footprint": [
+   0.032,
+   0.962
+  ],
+  "size": 27,
+  "color": "#9b3e3c",
+  "method": "alpha"
+ },
+ "115": {
+  "id": 115,
+  "slug": "festive-fresh-chicken-thighs-per-kg",
+  "name": "Festive Fresh Chicken Thighs Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/festive-fresh-chicken-thighs-per-kg.webp",
+  "width": 572,
+  "height": 286,
+  "aspect": 2.0,
+  "footprint": [
+   0.203,
+   0.52
+  ],
+  "size": 27,
+  "color": "#e6e5e2",
+  "method": "alpha"
+ },
+ "116": {
+  "id": 116,
+  "slug": "health-connection-wholefoods-goji-berries-100g",
+  "name": "Health Connection Wholefoods Goji Berries 100g",
+  "category": "snacks-treats",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/snacks-treats/health-connection-wholefoods-goji-berries-100g.webp",
+  "width": 365,
+  "height": 598,
+  "aspect": 0.61,
+  "footprint": [
+   0.093,
+   0.929
+  ],
+  "size": 24,
+  "color": "#e5e5e5",
+  "method": "alpha"
+ },
+ "117": {
+  "id": 117,
+  "slug": "farmer-s-choice-individually-quick-frozen-mixed-chicken-portions-2kg",
+  "name": "Farmer's Choice Individually Quick Frozen Mixed Chicken Portions 2kg",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/farmer-s-choice-individually-quick-frozen-mixed-chicken-portions-2kg.webp",
+  "width": 485,
+  "height": 512,
+  "aspect": 0.947,
+  "footprint": [
+   0.004,
+   0.99
+  ],
+  "size": 27,
+  "color": "#9b223a",
+  "method": "alpha"
+ },
+ "118": {
+  "id": 118,
+  "slug": "sasko-premium-slices-brown-bread-700g",
+  "name": "SASKO Premium Slices Brown Bread 700g",
+  "category": "bakery",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/bakery/sasko-premium-slices-brown-bread-700g.webp",
+  "width": 245,
+  "height": 553,
+  "aspect": 0.443,
+  "footprint": [
+   0.037,
+   0.906
+  ],
+  "size": 24,
+  "color": "#cd9d81",
+  "method": "alpha"
+ },
+ "119": {
+  "id": 119,
+  "slug": "frooties-mini-red-apples-8-pack",
+  "name": "Frooties Mini Red Apples 8 Pack",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/frooties-mini-red-apples-8-pack.webp",
+  "width": 598,
+  "height": 310,
+  "aspect": 1.929,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 23,
+  "color": "#f1f1f1",
+  "method": "alpha"
+ },
+ "120": {
+  "id": 120,
+  "slug": "tropika-tropical-dairy-fruit-mix-2l",
+  "name": "Tropika Tropical Dairy Fruit Mix 2L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/tropika-tropical-dairy-fruit-mix-2l.webp",
+  "width": 221,
+  "height": 596,
+  "aspect": 0.371,
+  "footprint": [
+   0.041,
+   0.959
+  ],
+  "size": 26,
+  "color": "#fc8550",
+  "method": "alpha"
+ },
+ "121": {
+  "id": 121,
+  "slug": "tropika-mango-and-peach-flavoured-dairy-fruit-mix-2l",
+  "name": "Tropika Mango & Peach Flavoured Dairy Fruit Mix 2L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/tropika-mango-and-peach-flavoured-dairy-fruit-mix-2l.webp",
+  "width": 221,
+  "height": 596,
+  "aspect": 0.371,
+  "footprint": [
+   0.041,
+   0.959
+  ],
+  "size": 26,
+  "color": "#fca136",
+  "method": "alpha"
+ },
+ "122": {
+  "id": 122,
+  "slug": "tropika-pineapple-flavoured-dairy-fruit-mix-2l",
+  "name": "Tropika Pineapple Flavoured Dairy Fruit Mix 2L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/tropika-pineapple-flavoured-dairy-fruit-mix-2l.webp",
+  "width": 221,
+  "height": 596,
+  "aspect": 0.371,
+  "footprint": [
+   0.041,
+   0.959
+  ],
+  "size": 26,
+  "color": "#fee62d",
+  "method": "alpha"
+ },
+ "123": {
+  "id": 123,
+  "slug": "tropika-orange-dairy-fruit-mix-2l",
+  "name": "Tropika Orange Dairy Fruit Mix 2L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/tropika-orange-dairy-fruit-mix-2l.webp",
+  "width": 221,
+  "height": 596,
+  "aspect": 0.371,
+  "footprint": [
+   0.041,
+   0.959
+  ],
+  "size": 26,
+  "color": "#fdd02a",
+  "method": "alpha"
+ },
+ "124": {
+  "id": 124,
+  "slug": "tropika-peach-dairy-fruit-mix-2l",
+  "name": "Tropika Peach Dairy Fruit Mix 2L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/tropika-peach-dairy-fruit-mix-2l.webp",
+  "width": 221,
+  "height": 596,
+  "aspect": 0.371,
+  "footprint": [
+   0.036,
+   0.955
+  ],
+  "size": 26,
+  "color": "#fb8570",
+  "method": "alpha"
+ },
+ "125": {
+  "id": 125,
+  "slug": "albany-superior-sliced-white-bread-loaf-700g",
+  "name": "Albany Superior Sliced White Bread Loaf 700g",
+  "category": "bakery",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/bakery/albany-superior-sliced-white-bread-loaf-700g.webp",
+  "width": 189,
+  "height": 595,
+  "aspect": 0.318,
+  "footprint": [
+   0.005,
+   1.0
+  ],
+  "size": 24,
+  "color": "#f7f6f8",
+  "method": "alpha"
+ },
+ "126": {
+  "id": 126,
+  "slug": "sasko-premium-slices-white-bread-700g",
+  "name": "SASKO Premium Slices White Bread 700g",
+  "category": "bakery",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/bakery/sasko-premium-slices-white-bread-700g.webp",
+  "width": 243,
+  "height": 553,
+  "aspect": 0.439,
+  "footprint": [
+   0.037,
+   0.914
+  ],
+  "size": 24,
+  "color": "#0a0507",
+  "method": "alpha"
+ },
+ "127": {
+  "id": 127,
+  "slug": "chemico-granular-drain-cleaner-bottle-250ml",
+  "name": "Chemico Granular Drain Cleaner Bottle 250ml",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/chemico-granular-drain-cleaner-bottle-250ml.webp",
+  "width": 328,
+  "height": 600,
+  "aspect": 0.547,
+  "footprint": [
+   0.052,
+   0.96
+  ],
+  "size": 33,
+  "color": "#e22225",
+  "method": "alpha"
+ },
+ "128": {
+  "id": 128,
+  "slug": "simple-truth-gouda-cheese-bread-crisps-85g",
+  "name": "Simple Truth Gouda Cheese Bread Crisps 85g",
+  "category": "snacks-treats",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/snacks-treats/simple-truth-gouda-cheese-bread-crisps-85g.webp",
+  "width": 344,
+  "height": 600,
+  "aspect": 0.573,
+  "footprint": [
+   0.012,
+   0.988
+  ],
+  "size": 24,
+  "color": "#e3dbc6",
+  "method": "alpha"
+ },
+ "129": {
+  "id": 129,
+  "slug": "simple-truth-free-range-skinless-chicken-thighs-and-drumsticks-per-kg",
+  "name": "Simple Truth Free-Range Skinless Chicken Thighs & Drumsticks Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/simple-truth-free-range-skinless-chicken-thighs-and-drumsticks-per-kg.webp",
+  "width": 594,
+  "height": 598,
+  "aspect": 0.993,
+  "footprint": [
+   0.01,
+   0.985
+  ],
+  "size": 27,
+  "color": "#c6887f",
+  "method": "alpha"
+ },
+ "130": {
+  "id": 130,
+  "slug": "simple-truth-uht-unsweetened-almond-milk-1l",
+  "name": "Simple Truth UHT Unsweetened Almond Milk 1L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/simple-truth-uht-unsweetened-almond-milk-1l.webp",
+  "width": 214,
+  "height": 598,
+  "aspect": 0.358,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 26,
+  "color": "#e4e1cb",
+  "method": "alpha"
+ },
+ "131": {
+  "id": 131,
+  "slug": "krush-100-mango-fruit-juice-blend-1-5l",
+  "name": "Krush 100% Mango Fruit Juice Blend 1.5L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/krush-100-mango-fruit-juice-blend-1-5l.webp",
+  "width": 210,
+  "height": 598,
+  "aspect": 0.351,
+  "footprint": [
+   0.043,
+   0.957
+  ],
+  "size": 26,
+  "color": "#f99d27",
+  "method": "alpha"
+ },
+ "132": {
+  "id": 132,
+  "slug": "krush-100-orange-fruit-juice-blend-1-5l",
+  "name": "Krush 100% Orange Fruit Juice Blend 1.5L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/krush-100-orange-fruit-juice-blend-1-5l.webp",
+  "width": 212,
+  "height": 598,
+  "aspect": 0.355,
+  "footprint": [
+   0.052,
+   0.943
+  ],
+  "size": 26,
+  "color": "#f4b636",
+  "method": "alpha"
+ },
+ "133": {
+  "id": 133,
+  "slug": "krush-100-6-fruit-and-wheat-fibre-fruit-juice-1-5l",
+  "name": "Krush 100% 6 Fruit & Wheat Fibre Fruit Juice 1.5L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/krush-100-6-fruit-and-wheat-fibre-fruit-juice-1-5l.webp",
+  "width": 210,
+  "height": 598,
+  "aspect": 0.351,
+  "footprint": [
+   0.043,
+   0.957
+  ],
+  "size": 26,
+  "color": "#213868",
+  "method": "alpha"
+ },
+ "134": {
+  "id": 134,
+  "slug": "krush-100-apple-fruit-juice-1-5l",
+  "name": "Krush 100% Apple Fruit Juice 1.5L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/krush-100-apple-fruit-juice-1-5l.webp",
+  "width": 210,
+  "height": 598,
+  "aspect": 0.351,
+  "footprint": [
+   0.043,
+   0.957
+  ],
+  "size": 26,
+  "color": "#fae283",
+  "method": "alpha"
+ },
+ "135": {
+  "id": 135,
+  "slug": "krush-tropical-punch-100-fruit-juice-blend-1-5l",
+  "name": "Krush Tropical Punch 100% Fruit Juice Blend 1.5L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/krush-tropical-punch-100-fruit-juice-blend-1-5l.webp",
+  "width": 213,
+  "height": 598,
+  "aspect": 0.356,
+  "footprint": [
+   0.047,
+   0.953
+  ],
+  "size": 26,
+  "color": "#fd9a38",
+  "method": "alpha"
+ },
+ "136": {
+  "id": 136,
+  "slug": "krush-cranberry-100-fruit-juice-blend-1-5l",
+  "name": "Krush Cranberry 100% Fruit Juice Blend 1.5L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/krush-cranberry-100-fruit-juice-blend-1-5l.webp",
+  "width": 213,
+  "height": 598,
+  "aspect": 0.356,
+  "footprint": [
+   0.047,
+   0.953
+  ],
+  "size": 26,
+  "color": "#53383b",
+  "method": "alpha"
+ },
+ "137": {
+  "id": 137,
+  "slug": "krush-100-guava-fruit-juice-blend-1-5l",
+  "name": "Krush 100% Guava Fruit Juice Blend 1.5L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/krush-100-guava-fruit-juice-blend-1-5l.webp",
+  "width": 211,
+  "height": 598,
+  "aspect": 0.353,
+  "footprint": [
+   0.033,
+   0.962
+  ],
+  "size": 26,
+  "color": "#e1a06a",
+  "method": "alpha"
+ },
+ "138": {
+  "id": 138,
+  "slug": "krush-grape-100-fruit-juice-blend-1-5l",
+  "name": "Krush Grape 100% Fruit Juice Blend 1.5L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/krush-grape-100-fruit-juice-blend-1-5l.webp",
+  "width": 213,
+  "height": 598,
+  "aspect": 0.356,
+  "footprint": [
+   0.047,
+   0.953
+  ],
+  "size": 26,
+  "color": "#6e3c3f",
+  "method": "alpha"
+ },
+ "139": {
+  "id": 139,
+  "slug": "krush-100-berries-fruit-juice-blend-1-5l",
+  "name": "Krush 100% Berries Fruit Juice Blend 1.5L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/krush-100-berries-fruit-juice-blend-1-5l.webp",
+  "width": 210,
+  "height": 598,
+  "aspect": 0.351,
+  "footprint": [
+   0.043,
+   0.957
+  ],
+  "size": 26,
+  "color": "#6c1e28",
+  "method": "alpha"
+ },
+ "140": {
+  "id": 140,
+  "slug": "krush-6-fruits-and-6-vitamins-100-fruit-juice-blend-1-5l",
+  "name": "Krush 6 Fruits & 6 Vitamins 100% Fruit Juice Blend 1.5L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/krush-6-fruits-and-6-vitamins-100-fruit-juice-blend-1-5l.webp",
+  "width": 213,
+  "height": 598,
+  "aspect": 0.356,
+  "footprint": [
+   0.047,
+   0.953
+  ],
+  "size": 26,
+  "color": "#fd9b37",
+  "method": "alpha"
+ },
+ "141": {
+  "id": 141,
+  "slug": "baby-soft-2-ply-fresh-white-toilet-paper-roll-18-pack",
+  "name": "Baby Soft 2 Ply Fresh White Toilet Paper Roll 18 Pack",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/baby-soft-2-ply-fresh-white-toilet-paper-roll-18-pack.webp",
+  "width": 596,
+  "height": 573,
+  "aspect": 1.04,
+  "footprint": [
+   0.002,
+   0.998
+  ],
+  "size": 33,
+  "color": "#04ade5",
+  "method": "alpha"
+ },
+ "142": {
+  "id": 142,
+  "slug": "simply-great-pesto-and-bulgur-wheat-salad-250g",
+  "name": "Simply Great Pesto & Bulgur Wheat Salad 250g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/simply-great-pesto-and-bulgur-wheat-salad-250g.webp",
+  "width": 497,
+  "height": 598,
+  "aspect": 0.831,
+  "footprint": [
+   0.018,
+   0.974
+  ],
+  "size": 25,
+  "color": "#e5e6e3",
+  "method": "alpha"
+ },
+ "143": {
+  "id": 143,
+  "slug": "gourmade-pumpkin-fritters-380g",
+  "name": "Gourmade Pumpkin Fritters 380g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/gourmade-pumpkin-fritters-380g.webp",
+  "width": 367,
+  "height": 598,
+  "aspect": 0.614,
+  "footprint": [
+   0.065,
+   0.932
+  ],
+  "size": 25,
+  "color": "#e9e6e1",
+  "method": "alpha"
+ },
+ "144": {
+  "id": 144,
+  "slug": "blue-ribbon-classic-brown-bread-700g",
+  "name": "Blue Ribbon Classic Brown Bread 700g",
+  "category": "bakery",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/bakery/blue-ribbon-classic-brown-bread-700g.webp",
+  "width": 596,
+  "height": 241,
+  "aspect": 2.473,
+  "footprint": [
+   0.003,
+   0.842
+  ],
+  "size": 24,
+  "color": "#9e2239",
+  "method": "alpha"
+ },
+ "145": {
+  "id": 145,
+  "slug": "albany-superior-brown-bread-700g",
+  "name": "Albany Superior Brown Bread 700g",
+  "category": "bakery",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/bakery/albany-superior-brown-bread-700g.webp",
+  "width": 190,
+  "height": 595,
+  "aspect": 0.319,
+  "footprint": [
+   0.011,
+   0.995
+  ],
+  "size": 24,
+  "color": "#f7f6f8",
+  "method": "alpha"
+ },
+ "146": {
+  "id": 146,
+  "slug": "gourmade-cottage-pie-1kg",
+  "name": "Gourmade Cottage Pie 1kg",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/gourmade-cottage-pie-1kg.webp",
+  "width": 367,
+  "height": 598,
+  "aspect": 0.614,
+  "footprint": [
+   0.065,
+   0.932
+  ],
+  "size": 25,
+  "color": "#f2ece5",
+  "method": "alpha"
+ },
+ "147": {
+  "id": 147,
+  "slug": "simply-great-prego-steak-sandwich-170g",
+  "name": "Simply Great Prego Steak Sandwich 170g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/simply-great-prego-steak-sandwich-170g.webp",
+  "width": 320,
+  "height": 600,
+  "aspect": 0.533,
+  "footprint": [
+   0.0,
+   0.978
+  ],
+  "size": 25,
+  "color": "#e4e3e1",
+  "method": "alpha"
+ },
+ "148": {
+  "id": 148,
+  "slug": "blue-ribbon-classic-white-bread-700g",
+  "name": "Blue Ribbon Classic White Bread 700g",
+  "category": "bakery",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/bakery/blue-ribbon-classic-white-bread-700g.webp",
+  "width": 596,
+  "height": 241,
+  "aspect": 2.473,
+  "footprint": [
+   0.003,
+   0.842
+  ],
+  "size": 24,
+  "color": "#0966bb",
+  "method": "alpha"
+ },
+ "149": {
+  "id": 149,
+  "slug": "simply-great-club-sandwich-190g",
+  "name": "Simply Great Club Sandwich 190g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/simply-great-club-sandwich-190g.webp",
+  "width": 360,
+  "height": 600,
+  "aspect": 0.6,
+  "footprint": [
+   0.031,
+   0.997
+  ],
+  "size": 25,
+  "color": "#e5e5e2",
+  "method": "alpha"
+ },
+ "150": {
+  "id": 150,
+  "slug": "simply-great-chicken-and-bacon-pasta-salad-250g",
+  "name": "Simply Great Chicken & Bacon Pasta Salad 250g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/simply-great-chicken-and-bacon-pasta-salad-250g.webp",
+  "width": 495,
+  "height": 597,
+  "aspect": 0.829,
+  "footprint": [
+   0.024,
+   0.976
+  ],
+  "size": 25,
+  "color": "#e4e5e1",
+  "method": "alpha"
+ },
+ "151": {
+  "id": 151,
+  "slug": "simply-great-chicken-and-bacon-caesar-fill-wrap-200g",
+  "name": "Simply Great Chicken & Bacon Caesar Fill Wrap 200g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/simply-great-chicken-and-bacon-caesar-fill-wrap-200g.webp",
+  "width": 514,
+  "height": 600,
+  "aspect": 0.857,
+  "footprint": [
+   0.027,
+   0.996
+  ],
+  "size": 25,
+  "color": "#e3e2e5",
+  "method": "alpha"
+ },
+ "152": {
+  "id": 152,
+  "slug": "simply-great-chicken-caesar-pasta-salad-250g",
+  "name": "Simply Great Chicken Caesar Pasta Salad 250g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/simply-great-chicken-caesar-pasta-salad-250g.webp",
+  "width": 496,
+  "height": 598,
+  "aspect": 0.829,
+  "footprint": [
+   0.028,
+   0.972
+  ],
+  "size": 25,
+  "color": "#e4e6e2",
+  "method": "alpha"
+ },
+ "153": {
+  "id": 153,
+  "slug": "simply-great-fresh-bbq-chicken-and-bacon-wrap-200g",
+  "name": "Simply Great Fresh BBQ Chicken & Bacon Wrap 200g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/simply-great-fresh-bbq-chicken-and-bacon-wrap-200g.webp",
+  "width": 511,
+  "height": 600,
+  "aspect": 0.852,
+  "footprint": [
+   0.002,
+   0.994
+  ],
+  "size": 25,
+  "color": "#fafaf9",
+  "method": "alpha"
+ },
+ "154": {
+  "id": 154,
+  "slug": "gourmade-cottage-pie-350g",
+  "name": "Gourmade Cottage Pie 350g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/gourmade-cottage-pie-350g.webp",
+  "width": 446,
+  "height": 596,
+  "aspect": 0.748,
+  "footprint": [
+   0.063,
+   0.942
+  ],
+  "size": 25,
+  "color": "#ebe8e6",
+  "method": "alpha"
+ },
+ "155": {
+  "id": 155,
+  "slug": "bella-vita-bbq-chicken-pasta-300g",
+  "name": "Bella Vita BBQ Chicken Pasta 300g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/bella-vita-bbq-chicken-pasta-300g.webp",
+  "width": 452,
+  "height": 598,
+  "aspect": 0.756,
+  "footprint": [
+   0.082,
+   0.918
+  ],
+  "size": 25,
+  "color": "#eae7e1",
+  "method": "alpha"
+ },
+ "156": {
+  "id": 156,
+  "slug": "simply-great-barbecue-chicken-and-bacon-sandwich-155g",
+  "name": "Simply Great Barbecue Chicken & Bacon Sandwich 155g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/simply-great-barbecue-chicken-and-bacon-sandwich-155g.webp",
+  "width": 338,
+  "height": 600,
+  "aspect": 0.563,
+  "footprint": [
+   0.006,
+   0.962
+  ],
+  "size": 25,
+  "color": "#e6e6e4",
+  "method": "alpha"
+ },
+ "157": {
+  "id": 157,
+  "slug": "caf-culture-spinach-and-feta-slices-420g",
+  "name": "Café Culture Spinach & Feta Slices 420g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/caf-culture-spinach-and-feta-slices-420g.webp",
+  "width": 381,
+  "height": 600,
+  "aspect": 0.635,
+  "footprint": [
+   0.018,
+   0.982
+  ],
+  "size": 25,
+  "color": "#f4f2ec",
+  "method": "alpha"
+ },
+ "158": {
+  "id": 158,
+  "slug": "simply-great-halloumi-butternut-and-grain-salad-250g",
+  "name": "Simply Great Halloumi, Butternut & Grain Salad 250g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/simply-great-halloumi-butternut-and-grain-salad-250g.webp",
+  "width": 496,
+  "height": 598,
+  "aspect": 0.829,
+  "footprint": [
+   0.018,
+   0.974
+  ],
+  "size": 25,
+  "color": "#e6e6e3",
+  "method": "alpha"
+ },
+ "159": {
+  "id": 159,
+  "slug": "sasko-low-g-i-wholewheat-brown-bread-800g",
+  "name": "SASKO Low G.I Wholewheat Brown Bread 800g",
+  "category": "bakery",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/bakery/sasko-low-g-i-wholewheat-brown-bread-800g.webp",
+  "width": 235,
+  "height": 598,
+  "aspect": 0.393,
+  "footprint": [
+   0.009,
+   0.991
+  ],
+  "size": 24,
+  "color": "#525353",
+  "method": "alpha"
+ },
+ "160": {
+  "id": 160,
+  "slug": "spice-indian-butter-chicken-ready-meal-300g",
+  "name": "Spice Indian Butter Chicken Ready Meal 300g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/spice-indian-butter-chicken-ready-meal-300g.webp",
+  "width": 479,
+  "height": 600,
+  "aspect": 0.798,
+  "footprint": [
+   0.046,
+   0.952
+  ],
+  "size": 25,
+  "color": "#28211d",
+  "method": "alpha"
+ },
+ "161": {
+  "id": 161,
+  "slug": "simply-great-greek-pasta-salad-450g",
+  "name": "Simply Great Greek Pasta Salad 450g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/simply-great-greek-pasta-salad-450g.webp",
+  "width": 496,
+  "height": 597,
+  "aspect": 0.831,
+  "footprint": [
+   0.018,
+   0.974
+  ],
+  "size": 25,
+  "color": "#e5e6e3",
+  "method": "alpha"
+ },
+ "162": {
+  "id": 162,
+  "slug": "blue-ribbon-toaster-white-bread-700g",
+  "name": "Blue Ribbon Toaster White Bread 700g",
+  "category": "bakery",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/bakery/blue-ribbon-toaster-white-bread-700g.webp",
+  "width": 596,
+  "height": 178,
+  "aspect": 3.348,
+  "footprint": [
+   0.003,
+   0.857
+  ],
+  "size": 24,
+  "color": "#dd2387",
+  "method": "alpha"
+ },
+ "163": {
+  "id": 163,
+  "slug": "simply-great-toasted-bacon-and-cheddar-sandwich-130g",
+  "name": "Simply Great Toasted Bacon & Cheddar Sandwich 130g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/simply-great-toasted-bacon-and-cheddar-sandwich-130g.webp",
+  "width": 297,
+  "height": 600,
+  "aspect": 0.495,
+  "footprint": [
+   0.024,
+   1.0
+  ],
+  "size": 25,
+  "color": "#e8e8e4",
+  "method": "alpha"
+ },
+ "164": {
+  "id": 164,
+  "slug": "stewing-beef-per-kg",
+  "name": "Stewing Beef Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/stewing-beef-per-kg.webp",
+  "width": 598,
+  "height": 468,
+  "aspect": 1.278,
+  "footprint": [
+   0.022,
+   0.98
+  ],
+  "size": 27,
+  "color": "#b45351",
+  "method": "alpha"
+ },
+ "165": {
+  "id": 165,
+  "slug": "baby-soft-fresh-white-2-ply-toilet-tissue-roll-9-pack",
+  "name": "Baby Soft Fresh White 2 Ply Toilet Tissue Roll 9 Pack",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/baby-soft-fresh-white-2-ply-toilet-tissue-roll-9-pack.webp",
+  "width": 596,
+  "height": 574,
+  "aspect": 1.038,
+  "footprint": [
+   0.002,
+   0.998
+  ],
+  "size": 33,
+  "color": "#02aee6",
+  "method": "alpha"
+ },
+ "166": {
+  "id": 166,
+  "slug": "baby-soft-fresh-white-2-ply-toilet-tissue-roll-4-pack",
+  "name": "Baby Soft Fresh White 2 Ply Toilet Tissue Roll 4 Pack",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/baby-soft-fresh-white-2-ply-toilet-tissue-roll-4-pack.webp",
+  "width": 596,
+  "height": 570,
+  "aspect": 1.046,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 33,
+  "color": "#02ade6",
+  "method": "alpha"
+ },
+ "167": {
+  "id": 167,
+  "slug": "almond-breeze-original-unsweetened-almond-milk-1l",
+  "name": "Almond Breeze Original Unsweetened Almond Milk 1L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/almond-breeze-original-unsweetened-almond-milk-1l.webp",
+  "width": 216,
+  "height": 598,
+  "aspect": 0.361,
+  "footprint": [
+   0.037,
+   0.958
+  ],
+  "size": 26,
+  "color": "#fafbfb",
+  "method": "alpha"
+ },
+ "168": {
+  "id": 168,
+  "slug": "almond-breeze-original-sweetened-almond-milk-1l",
+  "name": "Almond Breeze Original Sweetened Almond Milk 1L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/almond-breeze-original-sweetened-almond-milk-1l.webp",
+  "width": 216,
+  "height": 598,
+  "aspect": 0.361,
+  "footprint": [
+   0.037,
+   0.958
+  ],
+  "size": 26,
+  "color": "#f4f5f7",
+  "method": "alpha"
+ },
+ "169": {
+  "id": 169,
+  "slug": "simply-great-potato-salad-500g",
+  "name": "Simply Great Potato Salad 500g",
+  "category": "ready-meals-deli",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/ready-meals-deli/simply-great-potato-salad-500g.webp",
+  "width": 496,
+  "height": 597,
+  "aspect": 0.831,
+  "footprint": [
+   0.018,
+   0.974
+  ],
+  "size": 25,
+  "color": "#e7e7e0",
+  "method": "alpha"
+ },
+ "170": {
+  "id": 170,
+  "slug": "golden-delicious-apples-1-5kg",
+  "name": "Golden Delicious Apples 1.5kg",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/golden-delicious-apples-1-5kg.webp",
+  "width": 280,
+  "height": 600,
+  "aspect": 0.467,
+  "footprint": [
+   0.032,
+   0.996
+  ],
+  "size": 23,
+  "color": "#b6b351",
+  "method": "alpha"
+ },
+ "171": {
+  "id": 171,
+  "slug": "purity-from-6-months-banana-apple-and-yoghurt-yogi-110ml",
+  "name": "PURITY From 6 Months Banana, Apple & Yoghurt Yogi 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-from-6-months-banana-apple-and-yoghurt-yogi-110ml.webp",
+  "width": 295,
+  "height": 600,
+  "aspect": 0.492,
+  "footprint": [
+   0.051,
+   0.946
+  ],
+  "size": 25,
+  "color": "#e4e7e8",
+  "method": "alpha"
+ },
+ "172": {
+  "id": 172,
+  "slug": "windolene-trigger-window-cleaner-750ml",
+  "name": "Windolene Trigger Window Cleaner 750ml",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/windolene-trigger-window-cleaner-750ml.webp",
+  "width": 208,
+  "height": 598,
+  "aspect": 0.348,
+  "footprint": [
+   0.043,
+   0.995
+  ],
+  "size": 33,
+  "color": "#e7e7e7",
+  "method": "alpha"
+ },
+ "173": {
+  "id": 173,
+  "slug": "mr-muscle-mountain-fresh-tile-cleaner-750ml",
+  "name": "Mr Muscle Mountain Fresh Tile Cleaner 750ml",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/mr-muscle-mountain-fresh-tile-cleaner-750ml.webp",
+  "width": 279,
+  "height": 600,
+  "aspect": 0.465,
+  "footprint": [
+   0.007,
+   0.996
+  ],
+  "size": 33,
+  "color": "#e9f3f5",
+  "method": "alpha"
+ },
+ "174": {
+  "id": 174,
+  "slug": "purity-from-6-months-sweet-potato-sweetcorn-and-apple-veggie-110ml",
+  "name": "PURITY From 6 Months Sweet Potato, Sweetcorn & Apple Veggie 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-from-6-months-sweet-potato-sweetcorn-and-apple-veggie-110ml.webp",
+  "width": 270,
+  "height": 600,
+  "aspect": 0.45,
+  "footprint": [
+   0.004,
+   0.996
+  ],
+  "size": 25,
+  "color": "#f4f4f4",
+  "method": "alpha"
+ },
+ "175": {
+  "id": 175,
+  "slug": "purity-from-6-months-yoghurt-with-mixed-berries-and-apple-yogi-110ml",
+  "name": "PURITY From 6 Months Yoghurt with Mixed Berries & Apple Yogi 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-from-6-months-yoghurt-with-mixed-berries-and-apple-yogi-110ml.webp",
+  "width": 295,
+  "height": 600,
+  "aspect": 0.492,
+  "footprint": [
+   0.051,
+   0.946
+  ],
+  "size": 25,
+  "color": "#e5e8ea",
+  "method": "alpha"
+ },
+ "176": {
+  "id": 176,
+  "slug": "purity-from-8-months-mango-granadilla-and-yogurt-with-vanilla-yogi-110ml",
+  "name": "PURITY From 8 Months Mango, Granadilla & Yogurt with Vanilla Yogi 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-from-8-months-mango-granadilla-and-yogurt-with-vanilla-yogi-110ml.webp",
+  "width": 344,
+  "height": 598,
+  "aspect": 0.575,
+  "footprint": [
+   0.052,
+   0.942
+  ],
+  "size": 25,
+  "color": "#f7f6f5",
+  "method": "alpha"
+ },
+ "177": {
+  "id": 177,
+  "slug": "purity-chicken-and-apricot-curry-meal-puree-7-months-110ml",
+  "name": "PURITY Chicken & Apricot Curry Meal Puree 7 Months+ 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-chicken-and-apricot-curry-meal-puree-7-months-110ml.webp",
+  "width": 310,
+  "height": 598,
+  "aspect": 0.518,
+  "footprint": [
+   0.077,
+   0.939
+  ],
+  "size": 25,
+  "color": "#e5e5e5",
+  "method": "alpha"
+ },
+ "178": {
+  "id": 178,
+  "slug": "purity-from-6-months-yoghurt-with-tropical-fruit-yogi-110ml",
+  "name": "PURITY From 6 Months Yoghurt with Tropical Fruit Yogi 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-from-6-months-yoghurt-with-tropical-fruit-yogi-110ml.webp",
+  "width": 295,
+  "height": 600,
+  "aspect": 0.492,
+  "footprint": [
+   0.034,
+   0.963
+  ],
+  "size": 25,
+  "color": "#e9e8e5",
+  "method": "alpha"
+ },
+ "179": {
+  "id": 179,
+  "slug": "whiskas-salmon-in-gravy-cat-food-85g",
+  "name": "Whiskas Salmon In Gravy Cat Food 85g",
+  "category": "pet-supplies",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/pet-supplies/whiskas-salmon-in-gravy-cat-food-85g.webp",
+  "width": 410,
+  "height": 596,
+  "aspect": 0.688,
+  "footprint": [
+   0.007,
+   0.998
+  ],
+  "size": 31,
+  "color": "#a22280",
+  "method": "alpha"
+ },
+ "180": {
+  "id": 180,
+  "slug": "purity-from-6-months-creamy-sweet-potato-with-cinnamon-veggie-110ml",
+  "name": "PURITY From 6 Months Creamy Sweet Potato with Cinnamon Veggie 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-from-6-months-creamy-sweet-potato-with-cinnamon-veggie-110ml.webp",
+  "width": 295,
+  "height": 600,
+  "aspect": 0.492,
+  "footprint": [
+   0.034,
+   0.963
+  ],
+  "size": 25,
+  "color": "#ebebe7",
+  "method": "alpha"
+ },
+ "181": {
+  "id": 181,
+  "slug": "purity-custard-and-prune-with-vanilla-flavour-puree-8-months-110ml",
+  "name": "PURITY Custard & Prune With Vanilla Flavour Puree 8 Months+ 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-custard-and-prune-with-vanilla-flavour-puree-8-months-110ml.webp",
+  "width": 287,
+  "height": 598,
+  "aspect": 0.48,
+  "footprint": [
+   0.073,
+   0.944
+  ],
+  "size": 25,
+  "color": "#e2e2e3",
+  "method": "alpha"
+ },
+ "182": {
+  "id": 182,
+  "slug": "purity-butternut-and-peas-vegetable-puree-7-months-110ml",
+  "name": "PURITY Butternut & Peas Vegetable Puree 7 Months+ 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-butternut-and-peas-vegetable-puree-7-months-110ml.webp",
+  "width": 288,
+  "height": 598,
+  "aspect": 0.482,
+  "footprint": [
+   0.021,
+   0.941
+  ],
+  "size": 25,
+  "color": "#e4e5e4",
+  "method": "alpha"
+ },
+ "183": {
+  "id": 183,
+  "slug": "squish-summer-berries-100-fruit-puree-110g",
+  "name": "Squish Summer Berries 100% Fruit Puree 110g",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/squish-summer-berries-100-fruit-puree-110g.webp",
+  "width": 303,
+  "height": 595,
+  "aspect": 0.509,
+  "footprint": [
+   0.003,
+   0.99
+  ],
+  "size": 25,
+  "color": "#b50765",
+  "method": "alpha"
+ },
+ "184": {
+  "id": 184,
+  "slug": "purity-yoghurt-with-apple-granadilla-kiwi-and-vanilla-flavour-yogi-110ml",
+  "name": "PURITY Yoghurt With Apple, Granadilla, Kiwi & Vanilla Flavour Yogi 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-yoghurt-with-apple-granadilla-kiwi-and-vanilla-flavour-yogi-110ml.webp",
+  "width": 344,
+  "height": 598,
+  "aspect": 0.575,
+  "footprint": [
+   0.067,
+   0.933
+  ],
+  "size": 25,
+  "color": "#e6e5e4",
+  "method": "alpha"
+ },
+ "185": {
+  "id": 185,
+  "slug": "purity-from-8-months-pear-and-yoghurt-yogi-200ml",
+  "name": "PURITY From 8 Months Pear & Yoghurt Yogi 200ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-from-8-months-pear-and-yoghurt-yogi-200ml.webp",
+  "width": 352,
+  "height": 597,
+  "aspect": 0.59,
+  "footprint": [
+   0.031,
+   0.974
+  ],
+  "size": 25,
+  "color": "#e9eae8",
+  "method": "alpha"
+ },
+ "186": {
+  "id": 186,
+  "slug": "purity-from-7-months-mixed-fruit-and-oats-brekki-110ml",
+  "name": "PURITY From 7 Months Mixed Fruit & Oats Brekki 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-from-7-months-mixed-fruit-and-oats-brekki-110ml.webp",
+  "width": 275,
+  "height": 598,
+  "aspect": 0.46,
+  "footprint": [
+   0.018,
+   0.978
+  ],
+  "size": 25,
+  "color": "#e5e7e7",
+  "method": "alpha"
+ },
+ "187": {
+  "id": 187,
+  "slug": "aquell-sparkling-natural-spring-water-bottle-500ml",
+  "name": "aQuellé Sparkling Natural Spring Water Bottle 500ml",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/aquell-sparkling-natural-spring-water-bottle-500ml.webp",
+  "width": 187,
+  "height": 598,
+  "aspect": 0.313,
+  "footprint": [
+   0.043,
+   0.936
+  ],
+  "size": 26,
+  "color": "#e0e7e8",
+  "method": "alpha"
+ },
+ "188": {
+  "id": 188,
+  "slug": "purity-from-6-months-pear-banana-and-mango-fruiti-110ml",
+  "name": "PURITY From 6 Months Pear, Banana & Mango Fruiti 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-from-6-months-pear-banana-and-mango-fruiti-110ml.webp",
+  "width": 295,
+  "height": 598,
+  "aspect": 0.493,
+  "footprint": [
+   0.034,
+   0.963
+  ],
+  "size": 25,
+  "color": "#f7f6f6",
+  "method": "alpha"
+ },
+ "189": {
+  "id": 189,
+  "slug": "purity-mixed-berries-fruit-puree-6-months-110ml",
+  "name": "PURITY Mixed Berries Fruit Puree 6 Months+ 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-mixed-berries-fruit-puree-6-months-110ml.webp",
+  "width": 289,
+  "height": 598,
+  "aspect": 0.483,
+  "footprint": [
+   0.059,
+   0.962
+  ],
+  "size": 25,
+  "color": "#f1edec",
+  "method": "alpha"
+ },
+ "190": {
+  "id": 190,
+  "slug": "mr-muscle-5-in-1-lavender-fields-tile-cleaner-750ml",
+  "name": "Mr Muscle 5-In-1 Lavender Fields Tile Cleaner 750ml",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/mr-muscle-5-in-1-lavender-fields-tile-cleaner-750ml.webp",
+  "width": 284,
+  "height": 596,
+  "aspect": 0.477,
+  "footprint": [
+   0.014,
+   0.989
+  ],
+  "size": 33,
+  "color": "#7d3f6a",
+  "method": "alpha"
+ },
+ "191": {
+  "id": 191,
+  "slug": "purity-from-8-months-fruit-and-yoghurt-delight-yogi-200ml",
+  "name": "PURITY From 8 Months Fruit & Yoghurt Delight Yogi 200ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-from-8-months-fruit-and-yoghurt-delight-yogi-200ml.webp",
+  "width": 352,
+  "height": 596,
+  "aspect": 0.591,
+  "footprint": [
+   0.034,
+   0.969
+  ],
+  "size": 25,
+  "color": "#e9eae8",
+  "method": "alpha"
+ },
+ "192": {
+  "id": 192,
+  "slug": "squish-butternut-carrot-100-fruit-vegetable-puree-110ml",
+  "name": "Squish Butternut + Carrot 100% Fruit + Vegetable Puree 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/squish-butternut-carrot-100-fruit-vegetable-puree-110ml.webp",
+  "width": 303,
+  "height": 595,
+  "aspect": 0.509,
+  "footprint": [
+   0.003,
+   0.99
+  ],
+  "size": 25,
+  "color": "#c95403",
+  "method": "alpha"
+ },
+ "193": {
+  "id": 193,
+  "slug": "dettol-pine-4-in-1-floor-and-all-purpose-cleaner-1-5l",
+  "name": "Dettol Pine 4-In-1 Floor and All Purpose Cleaner 1.5L",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/dettol-pine-4-in-1-floor-and-all-purpose-cleaner-1-5l.webp",
+  "width": 347,
+  "height": 598,
+  "aspect": 0.58,
+  "footprint": [
+   0.009,
+   0.991
+  ],
+  "size": 33,
+  "color": "#9cb105",
+  "method": "alpha"
+ },
+ "194": {
+  "id": 194,
+  "slug": "granny-smith-apples-1-5kg",
+  "name": "Granny Smith Apples 1.5kg",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/granny-smith-apples-1-5kg.webp",
+  "width": 313,
+  "height": 600,
+  "aspect": 0.522,
+  "footprint": [
+   0.0,
+   0.994
+  ],
+  "size": 23,
+  "color": "#68861d",
+  "method": "alpha"
+ },
+ "195": {
+  "id": 195,
+  "slug": "purity-from-6-months-pear-and-berry-fruiti-110ml",
+  "name": "PURITY From 6 Months Pear & Berry Fruiti 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-from-6-months-pear-and-berry-fruiti-110ml.webp",
+  "width": 281,
+  "height": 600,
+  "aspect": 0.468,
+  "footprint": [
+   0.004,
+   0.989
+  ],
+  "size": 25,
+  "color": "#f4f3f2",
+  "method": "alpha"
+ },
+ "196": {
+  "id": 196,
+  "slug": "bananas-650g",
+  "name": "Bananas 650g",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/bananas-650g.webp",
+  "width": 392,
+  "height": 565,
+  "aspect": 0.694,
+  "footprint": [
+   0.0,
+   0.98
+  ],
+  "size": 23,
+  "color": "#ca9f3e",
+  "method": "alpha"
+ },
+ "197": {
+  "id": 197,
+  "slug": "purity-from-6-months-yoghurt-with-pear-and-mango-yogi-110ml",
+  "name": "PURITY From 6 Months Yoghurt with Pear & Mango Yogi 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-from-6-months-yoghurt-with-pear-and-mango-yogi-110ml.webp",
+  "width": 295,
+  "height": 600,
+  "aspect": 0.492,
+  "footprint": [
+   0.034,
+   0.963
+  ],
+  "size": 25,
+  "color": "#eaeae9",
+  "method": "alpha"
+ },
+ "198": {
+  "id": 198,
+  "slug": "pepsi-max-cola-flavoured-sugar-free-soft-drink-2l",
+  "name": "Pepsi MAX Cola Flavoured Sugar Free Soft Drink 2L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/pepsi-max-cola-flavoured-sugar-free-soft-drink-2l.webp",
+  "width": 169,
+  "height": 600,
+  "aspect": 0.282,
+  "footprint": [
+   0.047,
+   0.959
+  ],
+  "size": 26,
+  "color": "#242426",
+  "method": "alpha"
+ },
+ "199": {
+  "id": 199,
+  "slug": "cobra-active-2-in-1-lavender-gardens-tile-cleaner-1-5l",
+  "name": "Cobra Active 2-In-1 Lavender Gardens Tile Cleaner 1.5L",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/cobra-active-2-in-1-lavender-gardens-tile-cleaner-1-5l.webp",
+  "width": 322,
+  "height": 552,
+  "aspect": 0.583,
+  "footprint": [
+   0.025,
+   0.994
+  ],
+  "size": 33,
+  "color": "#e4e5e5",
+  "method": "alpha"
+ },
+ "200": {
+  "id": 200,
+  "slug": "squish-pear-banana-strawberry-100-fruit-puree-110ml",
+  "name": "Squish Pear, Banana + Strawberry 100% Fruit Puree 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/squish-pear-banana-strawberry-100-fruit-puree-110ml.webp",
+  "width": 302,
+  "height": 595,
+  "aspect": 0.508,
+  "footprint": [
+   0.003,
+   0.993
+  ],
+  "size": 25,
+  "color": "#b40129",
+  "method": "alpha"
+ },
+ "201": {
+  "id": 201,
+  "slug": "farmer-s-choice-frozen-chicken-mixed-portions-5kg",
+  "name": "Farmer's Choice Frozen Chicken Mixed Portions 5kg",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/farmer-s-choice-frozen-chicken-mixed-portions-5kg.webp",
+  "width": 495,
+  "height": 598,
+  "aspect": 0.828,
+  "footprint": [
+   0.014,
+   0.972
+  ],
+  "size": 27,
+  "color": "#861b22",
+  "method": "alpha"
+ },
+ "202": {
+  "id": 202,
+  "slug": "plush-supreme-oven-cleaner-275ml",
+  "name": "Plush Supreme Oven Cleaner 275ml",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/plush-supreme-oven-cleaner-275ml.webp",
+  "width": 150,
+  "height": 598,
+  "aspect": 0.251,
+  "footprint": [
+   0.007,
+   0.993
+  ],
+  "size": 33,
+  "color": "#b5253f",
+  "method": "alpha"
+ },
+ "203": {
+  "id": 203,
+  "slug": "purity-from-6-months-apple-mango-and-oats-brekki-110ml",
+  "name": "PURITY From 6 Months Apple, Mango & Oats Brekki 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-from-6-months-apple-mango-and-oats-brekki-110ml.webp",
+  "width": 294,
+  "height": 600,
+  "aspect": 0.49,
+  "footprint": [
+   0.034,
+   0.963
+  ],
+  "size": 25,
+  "color": "#ebeae6",
+  "method": "alpha"
+ },
+ "204": {
+  "id": 204,
+  "slug": "purity-from-6-months-apple-and-guava-fruiti-110ml",
+  "name": "PURITY From 6 Months Apple & Guava Fruiti 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/purity-from-6-months-apple-and-guava-fruiti-110ml.webp",
+  "width": 295,
+  "height": 600,
+  "aspect": 0.492,
+  "footprint": [
+   0.034,
+   0.963
+  ],
+  "size": 25,
+  "color": "#f5f4f3",
+  "method": "alpha"
+ },
+ "205": {
+  "id": 205,
+  "slug": "cobra-lavender-wax-polish-350ml",
+  "name": "Cobra Lavender Wax Polish 350ml",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/cobra-lavender-wax-polish-350ml.webp",
+  "width": 596,
+  "height": 596,
+  "aspect": 1.0,
+  "footprint": [
+   0.252,
+   0.748
+  ],
+  "size": 33,
+  "color": "#421c2c",
+  "method": "alpha"
+ },
+ "206": {
+  "id": 206,
+  "slug": "lean-beef-mince-per-kg",
+  "name": "Lean Beef Mince (per kg)",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/lean-beef-mince-per-kg.webp",
+  "width": 596,
+  "height": 501,
+  "aspect": 1.19,
+  "footprint": [
+   0.055,
+   0.946
+  ],
+  "size": 27,
+  "color": "#13100f",
+  "method": "alpha"
+ },
+ "207": {
+  "id": 207,
+  "slug": "beef-mince-per-kg",
+  "name": "Beef Mince (per kg)",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/beef-mince-per-kg.webp",
+  "width": 596,
+  "height": 504,
+  "aspect": 1.183,
+  "footprint": [
+   0.084,
+   0.926
+  ],
+  "size": 27,
+  "color": "#110d0c",
+  "method": "alpha"
+ },
+ "208": {
+  "id": 208,
+  "slug": "beef-oxtail-per-kg",
+  "name": "Beef Oxtail Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/beef-oxtail-per-kg.webp",
+  "width": 598,
+  "height": 428,
+  "aspect": 1.397,
+  "footprint": [
+   0.01,
+   0.997
+  ],
+  "size": 27,
+  "color": "#f5f5f6",
+  "method": "alpha"
+ },
+ "209": {
+  "id": 209,
+  "slug": "tab-original-soft-drink-bottle-2l",
+  "name": "Tab Original Soft Drink Bottle 2L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/tab-original-soft-drink-bottle-2l.webp",
+  "width": 182,
+  "height": 600,
+  "aspect": 0.303,
+  "footprint": [
+   0.088,
+   0.89
+  ],
+  "size": 26,
+  "color": "#0b0809",
+  "method": "alpha"
+ },
+ "210": {
+  "id": 210,
+  "slug": "coca-cola-no-sugar-light-taste-soft-drink-bottle-2-25l",
+  "name": "Coca-Cola No Sugar Light Taste Soft Drink Bottle 2.25L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/coca-cola-no-sugar-light-taste-soft-drink-bottle-2-25l.webp",
+  "width": 177,
+  "height": 598,
+  "aspect": 0.296,
+  "footprint": [
+   0.056,
+   0.944
+  ],
+  "size": 26,
+  "color": "#fbfaf9",
+  "method": "alpha"
+ },
+ "211": {
+  "id": 211,
+  "slug": "eastern-highlands-sparkling-spring-water-bottle-500ml",
+  "name": "Eastern Highlands Sparkling Spring Water Bottle 500ml",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/eastern-highlands-sparkling-spring-water-bottle-500ml.webp",
+  "width": 172,
+  "height": 598,
+  "aspect": 0.288,
+  "footprint": [
+   0.064,
+   0.953
+  ],
+  "size": 26,
+  "color": "#e0e1e0",
+  "method": "alpha"
+ },
+ "212": {
+  "id": 212,
+  "slug": "tim-tam-original-biscuits-200g",
+  "name": "Tim Tam Original Biscuits 200g",
+  "category": "snacks-treats",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/snacks-treats/tim-tam-original-biscuits-200g.webp",
+  "width": 600,
+  "height": 182,
+  "aspect": 3.297,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 24,
+  "color": "#863b1e",
+  "method": "alpha"
+ },
+ "213": {
+  "id": 213,
+  "slug": "tim-tam-classic-dark-chocolate-biscuits-200g",
+  "name": "Tim Tam Classic Dark Chocolate Biscuits 200g",
+  "category": "snacks-treats",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/snacks-treats/tim-tam-classic-dark-chocolate-biscuits-200g.webp",
+  "width": 600,
+  "height": 186,
+  "aspect": 3.226,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 24,
+  "color": "#0b0806",
+  "method": "alpha"
+ },
+ "214": {
+  "id": 214,
+  "slug": "tim-tam-double-coat-biscuits-200g",
+  "name": "Tim Tam Double Coat Biscuits 200g",
+  "category": "snacks-treats",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/snacks-treats/tim-tam-double-coat-biscuits-200g.webp",
+  "width": 600,
+  "height": 175,
+  "aspect": 3.429,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 24,
+  "color": "#999dcc",
+  "method": "alpha"
+ },
+ "215": {
+  "id": 215,
+  "slug": "coca-cola-zero-sugar-soft-drink-2-25l",
+  "name": "Coca-Cola Zero Sugar Soft Drink 2.25L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/coca-cola-zero-sugar-soft-drink-2-25l.webp",
+  "width": 181,
+  "height": 598,
+  "aspect": 0.303,
+  "footprint": [
+   0.05,
+   0.95
+  ],
+  "size": 26,
+  "color": "#230302",
+  "method": "alpha"
+ },
+ "216": {
+  "id": 216,
+  "slug": "coca-cola-original-taste-less-sugar-soft-drink-2l",
+  "name": "Coca-Cola Original Taste Less Sugar Soft Drink 2L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/coca-cola-original-taste-less-sugar-soft-drink-2l.webp",
+  "width": 176,
+  "height": 598,
+  "aspect": 0.294,
+  "footprint": [
+   0.034,
+   0.96
+  ],
+  "size": 26,
+  "color": "#230603",
+  "method": "alpha"
+ },
+ "217": {
+  "id": 217,
+  "slug": "sunbake-white-bread-700g",
+  "name": "Sunbake White Bread 700g",
+  "category": "bakery",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/bakery/sunbake-white-bread-700g.webp",
+  "width": 208,
+  "height": 598,
+  "aspect": 0.348,
+  "footprint": [
+   0.005,
+   0.995
+  ],
+  "size": 24,
+  "color": "#b2d0e2",
+  "method": "alpha"
+ },
+ "218": {
+  "id": 218,
+  "slug": "krush-orange-100-fruit-juice-blend-500ml",
+  "name": "Krush Orange 100% Fruit Juice Blend 500ml",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/krush-orange-100-fruit-juice-blend-500ml.webp",
+  "width": 226,
+  "height": 596,
+  "aspect": 0.379,
+  "footprint": [
+   0.071,
+   0.916
+  ],
+  "size": 26,
+  "color": "#fdb523",
+  "method": "alpha"
+ },
+ "219": {
+  "id": 219,
+  "slug": "anca-fresh-chicken-drumsticks-and-thighs-per-kg",
+  "name": "Anca Fresh Chicken Drumsticks & Thighs Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/anca-fresh-chicken-drumsticks-and-thighs-per-kg.webp",
+  "width": 596,
+  "height": 598,
+  "aspect": 0.997,
+  "footprint": [
+   0.005,
+   0.995
+  ],
+  "size": 27,
+  "color": "#e3c9b2",
+  "method": "alpha"
+ },
+ "220": {
+  "id": 220,
+  "slug": "fresh-choice-chicken-drumsticks-per-kg",
+  "name": "Fresh Choice Chicken Drumsticks Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/fresh-choice-chicken-drumsticks-per-kg.webp",
+  "width": 566,
+  "height": 431,
+  "aspect": 1.313,
+  "footprint": [
+   0.028,
+   0.973
+  ],
+  "size": 27,
+  "color": "#e7e4e2",
+  "method": "alpha"
+ },
+ "221": {
+  "id": 221,
+  "slug": "fresh-choice-16-piece-chicken-braai-pack-per-kg",
+  "name": "Fresh Choice 16 Piece Chicken Braai Pack Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/fresh-choice-16-piece-chicken-braai-pack-per-kg.webp",
+  "width": 600,
+  "height": 470,
+  "aspect": 1.277,
+  "footprint": [
+   0.018,
+   0.977
+  ],
+  "size": 27,
+  "color": "#e2cdcc",
+  "method": "alpha"
+ },
+ "222": {
+  "id": 222,
+  "slug": "festive-fresh-chicken-drumsticks-and-thighs-per-kg",
+  "name": "Festive Fresh Chicken Drumsticks & Thighs Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/festive-fresh-chicken-drumsticks-and-thighs-per-kg.webp",
+  "width": 242,
+  "height": 336,
+  "aspect": 0.72,
+  "footprint": [
+   0.0,
+   1.0
+  ],
+  "size": 27,
+  "color": "#f5f5f5",
+  "method": "rembg"
+ },
+ "223": {
+  "id": 223,
+  "slug": "extra-lean-beef-mince-per-kg",
+  "name": "Extra Lean Beef Mince (per kg)",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/extra-lean-beef-mince-per-kg.webp",
+  "width": 596,
+  "height": 505,
+  "aspect": 1.18,
+  "footprint": [
+   0.069,
+   0.936
+  ],
+  "size": 27,
+  "color": "#1f1e1d",
+  "method": "alpha"
+ },
+ "224": {
+  "id": 224,
+  "slug": "grain-field-chickens-fresh-chicken-breast-fillets-per-kg",
+  "name": "Grain Field Chickens Fresh Chicken Breast Fillets Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/grain-field-chickens-fresh-chicken-breast-fillets-per-kg.webp",
+  "width": 595,
+  "height": 461,
+  "aspect": 1.291,
+  "footprint": [
+   0.018,
+   0.98
+  ],
+  "size": 27,
+  "color": "#023d7e",
+  "method": "alpha"
+ },
+ "225": {
+  "id": 225,
+  "slug": "festive-fresh-chicken-drumsticks-per-kg",
+  "name": "Festive Fresh Chicken Drumsticks Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/festive-fresh-chicken-drumsticks-per-kg.webp",
+  "width": 571,
+  "height": 300,
+  "aspect": 1.903,
+  "footprint": [
+   0.203,
+   0.52
+  ],
+  "size": 27,
+  "color": "#d2b29c",
+  "method": "alpha"
+ },
+ "226": {
+  "id": 226,
+  "slug": "goldi-chicken-fresh-chicken-breast-fillets-per-kg",
+  "name": "Goldi Chicken Fresh Chicken Breast Fillets Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/goldi-chicken-fresh-chicken-breast-fillets-per-kg.webp",
+  "width": 600,
+  "height": 473,
+  "aspect": 1.268,
+  "footprint": [
+   0.007,
+   0.988
+  ],
+  "size": 27,
+  "color": "#de9e83",
+  "method": "alpha"
+ },
+ "227": {
+  "id": 227,
+  "slug": "krush-100-apple-fruit-juice-500ml",
+  "name": "Krush 100% Apple Fruit Juice 500ml",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/krush-100-apple-fruit-juice-500ml.webp",
+  "width": 249,
+  "height": 599,
+  "aspect": 0.416,
+  "footprint": [
+   0.04,
+   0.964
+  ],
+  "size": 26,
+  "color": "#fce77f",
+  "method": "alpha"
+ },
+ "228": {
+  "id": 228,
+  "slug": "krush-mango-100-fruit-juice-blend-500ml",
+  "name": "Krush Mango 100% Fruit Juice Blend 500ml",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/krush-mango-100-fruit-juice-blend-500ml.webp",
+  "width": 232,
+  "height": 598,
+  "aspect": 0.388,
+  "footprint": [
+   0.034,
+   0.97
+  ],
+  "size": 26,
+  "color": "#fdaf3a",
+  "method": "alpha"
+ },
+ "229": {
+  "id": 229,
+  "slug": "krush-cranberry-100-fruit-juice-blend-500ml",
+  "name": "Krush Cranberry 100% Fruit Juice Blend 500ml",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/krush-cranberry-100-fruit-juice-blend-500ml.webp",
+  "width": 224,
+  "height": 596,
+  "aspect": 0.376,
+  "footprint": [
+   0.08,
+   0.924
+  ],
+  "size": 26,
+  "color": "#6a2326",
+  "method": "alpha"
+ },
+ "230": {
+  "id": 230,
+  "slug": "grain-field-chickens-fresh-chicken-drumsticks-and-thighs-per-kg",
+  "name": "Grain Field Chickens Fresh Chicken Drumsticks & Thighs Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/grain-field-chickens-fresh-chicken-drumsticks-and-thighs-per-kg.webp",
+  "width": 600,
+  "height": 598,
+  "aspect": 1.003,
+  "footprint": [
+   0.007,
+   0.983
+  ],
+  "size": 27,
+  "color": "#212121",
+  "method": "alpha"
+ },
+ "231": {
+  "id": 231,
+  "slug": "grain-field-chickens-fresh-chicken-wings-per-kg",
+  "name": "Grain Field Chickens Fresh Chicken Wings Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/grain-field-chickens-fresh-chicken-wings-per-kg.webp",
+  "width": 595,
+  "height": 453,
+  "aspect": 1.313,
+  "footprint": [
+   0.018,
+   0.98
+  ],
+  "size": 27,
+  "color": "#023d7e",
+  "method": "alpha"
+ },
+ "232": {
+  "id": 232,
+  "slug": "tropika-peach-dairy-fruit-mix-500ml",
+  "name": "Tropika Peach Dairy Fruit Mix 500ml",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/tropika-peach-dairy-fruit-mix-500ml.webp",
+  "width": 229,
+  "height": 598,
+  "aspect": 0.383,
+  "footprint": [
+   0.031,
+   0.969
+  ],
+  "size": 26,
+  "color": "#fc8a74",
+  "method": "alpha"
+ },
+ "233": {
+  "id": 233,
+  "slug": "grain-field-chickens-fresh-chicken-drumsticks-per-kg",
+  "name": "Grain Field Chickens Fresh Chicken Drumsticks Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/grain-field-chickens-fresh-chicken-drumsticks-per-kg.webp",
+  "width": 595,
+  "height": 456,
+  "aspect": 1.305,
+  "footprint": [
+   0.024,
+   0.985
+  ],
+  "size": 27,
+  "color": "#013d7e",
+  "method": "alpha"
+ },
+ "234": {
+  "id": 234,
+  "slug": "fresh-choice-fresh-chicken-fillet-breast-per-kg",
+  "name": "Fresh Choice Fresh Chicken Fillet Breast Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/fresh-choice-fresh-chicken-fillet-breast-per-kg.webp",
+  "width": 600,
+  "height": 464,
+  "aspect": 1.293,
+  "footprint": [
+   0.017,
+   0.985
+  ],
+  "size": 27,
+  "color": "#c6a084",
+  "method": "alpha"
+ },
+ "235": {
+  "id": 235,
+  "slug": "festive-fresh-chicken-wings-per-kg",
+  "name": "Festive Fresh Chicken Wings Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/festive-fresh-chicken-wings-per-kg.webp",
+  "width": 594,
+  "height": 448,
+  "aspect": 1.326,
+  "footprint": [
+   0.024,
+   0.981
+  ],
+  "size": 27,
+  "color": "#e9c9b2",
+  "method": "alpha"
+ },
+ "236": {
+  "id": 236,
+  "slug": "anca-fresh-whole-chicken-with-giblets-per-kg",
+  "name": "Anca Fresh Whole Chicken With Giblets Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/anca-fresh-whole-chicken-with-giblets-per-kg.webp",
+  "width": 455,
+  "height": 592,
+  "aspect": 0.769,
+  "footprint": [
+   0.002,
+   0.998
+  ],
+  "size": 27,
+  "color": "#e7e2dd",
+  "method": "alpha"
+ },
+ "237": {
+  "id": 237,
+  "slug": "festive-fresh-chicken-breast-fillets-per-kg",
+  "name": "Festive Fresh Chicken Breast Fillets Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/festive-fresh-chicken-breast-fillets-per-kg.webp",
+  "width": 586,
+  "height": 280,
+  "aspect": 2.093,
+  "footprint": [
+   0.186,
+   0.52
+  ],
+  "size": 27,
+  "color": "#e2b69d",
+  "method": "alpha"
+ },
+ "238": {
+  "id": 238,
+  "slug": "grain-field-chickens-fresh-chicken-braaipack-per-kg",
+  "name": "Grain Field Chickens Fresh Chicken Braaipack Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/grain-field-chickens-fresh-chicken-braaipack-per-kg.webp",
+  "width": 470,
+  "height": 594,
+  "aspect": 0.791,
+  "footprint": [
+   0.023,
+   0.981
+  ],
+  "size": 27,
+  "color": "#271f1f",
+  "method": "alpha"
+ },
+ "239": {
+  "id": 239,
+  "slug": "lean-beef-mince-bulk-pack-per-kg",
+  "name": "Lean Beef Mince Bulk Pack (per kg)",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/lean-beef-mince-bulk-pack-per-kg.webp",
+  "width": 598,
+  "height": 416,
+  "aspect": 1.438,
+  "footprint": [
+   0.018,
+   0.982
+  ],
+  "size": 27,
+  "color": "#230f09",
+  "method": "alpha"
+ },
+ "240": {
+  "id": 240,
+  "slug": "grain-field-chickens-frozen-whole-chicken-in-brine-with-giblets",
+  "name": "Grain Field Chickens Frozen Whole Chicken in Brine with Giblets",
+  "category": "frozen-foods",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/frozen-foods/grain-field-chickens-frozen-whole-chicken-in-brine-with-giblets.webp",
+  "width": 393,
+  "height": 598,
+  "aspect": 0.657,
+  "footprint": [
+   0.109,
+   0.901
+  ],
+  "size": 27,
+  "color": "#e4e6e7",
+  "method": "alpha"
+ },
+ "241": {
+  "id": 241,
+  "slug": "county-fair-fresh-chicken-breasts-fillets-per-kg",
+  "name": "County Fair Fresh Chicken Breasts Fillets Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/county-fair-fresh-chicken-breasts-fillets-per-kg.webp",
+  "width": 600,
+  "height": 457,
+  "aspect": 1.313,
+  "footprint": [
+   0.027,
+   0.973
+  ],
+  "size": 27,
+  "color": "#deb3ad",
+  "method": "alpha"
+ },
+ "242": {
+  "id": 242,
+  "slug": "grain-field-chickens-fresh-chicken-thighs-per-kg",
+  "name": "Grain Field Chickens Fresh Chicken Thighs Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/grain-field-chickens-fresh-chicken-thighs-per-kg.webp",
+  "width": 594,
+  "height": 454,
+  "aspect": 1.308,
+  "footprint": [
+   0.024,
+   0.98
+  ],
+  "size": 27,
+  "color": "#023d7e",
+  "method": "alpha"
+ },
+ "243": {
+  "id": 243,
+  "slug": "fresh-choice-fresh-drumsticks-and-thighs-mixed-chicken-portions-per-kg",
+  "name": "Fresh Choice Fresh Drumsticks & Thighs Mixed Chicken Portions Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/fresh-choice-fresh-drumsticks-and-thighs-mixed-chicken-portions-per-kg.webp",
+  "width": 600,
+  "height": 598,
+  "aspect": 1.003,
+  "footprint": [
+   0.01,
+   0.993
+  ],
+  "size": 27,
+  "color": "#eae8e6",
+  "method": "alpha"
+ },
+ "244": {
+  "id": 244,
+  "slug": "county-fair-riverside-whole-fresh-chicken-with-giblets-per-kg",
+  "name": "County Fair Riverside Whole Fresh Chicken With Giblets Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/county-fair-riverside-whole-fresh-chicken-with-giblets-per-kg.webp",
+  "width": 518,
+  "height": 598,
+  "aspect": 0.866,
+  "footprint": [
+   0.06,
+   0.917
+  ],
+  "size": 27,
+  "color": "#d0b7b3",
+  "method": "alpha"
+ },
+ "245": {
+  "id": 245,
+  "slug": "fresh-choice-fresh-no-giblet-whole-chicken-per-kg",
+  "name": "Fresh Choice Fresh No Giblet Whole Chicken Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/fresh-choice-fresh-no-giblet-whole-chicken-per-kg.webp",
+  "width": 478,
+  "height": 600,
+  "aspect": 0.797,
+  "footprint": [
+   0.046,
+   0.981
+  ],
+  "size": 27,
+  "color": "#f8e1ce",
+  "method": "alpha"
+ },
+ "246": {
+  "id": 246,
+  "slug": "tab-caffeine-free-low-kilojoule-soft-drink-bottle-2-25l",
+  "name": "Tab Caffeine Free Low Kilojoule Soft Drink Bottle 2.25L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/tab-caffeine-free-low-kilojoule-soft-drink-bottle-2-25l.webp",
+  "width": 175,
+  "height": 598,
+  "aspect": 0.293,
+  "footprint": [
+   0.103,
+   0.931
+  ],
+  "size": 26,
+  "color": "#060505",
+  "method": "alpha"
+ },
+ "247": {
+  "id": 247,
+  "slug": "fresh-choice-5-individually-wrapped-chicken-fillets-per-kg",
+  "name": "Fresh Choice 5 Individually Wrapped Chicken Fillets Per kg",
+  "category": "meat-poultry",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/meat-poultry/fresh-choice-5-individually-wrapped-chicken-fillets-per-kg.webp",
+  "width": 600,
+  "height": 447,
+  "aspect": 1.342,
+  "footprint": [
+   0.037,
+   0.988
+  ],
+  "size": 27,
+  "color": "#e89784",
+  "method": "alpha"
+ },
+ "248": {
+  "id": 248,
+  "slug": "coca-cola-original-taste-soft-drink-440ml",
+  "name": "Coca-Cola Original Taste Soft Drink 440ml",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/coca-cola-original-taste-soft-drink-440ml.webp",
+  "width": 199,
+  "height": 598,
+  "aspect": 0.333,
+  "footprint": [
+   0.015,
+   0.985
+  ],
+  "size": 26,
+  "color": "#240403",
+  "method": "alpha"
+ },
+ "249": {
+  "id": 249,
+  "slug": "coca-cola-original-taste-soft-drink-1l",
+  "name": "Coca-Cola Original Taste Soft Drink 1L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/coca-cola-original-taste-soft-drink-1l.webp",
+  "width": 166,
+  "height": 598,
+  "aspect": 0.278,
+  "footprint": [
+   0.024,
+   0.976
+  ],
+  "size": 26,
+  "color": "#230905",
+  "method": "alpha"
+ },
+ "250": {
+  "id": 250,
+  "slug": "queen-pineapple",
+  "name": "Queen Pineapple",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/queen-pineapple.webp",
+  "width": 412,
+  "height": 582,
+  "aspect": 0.708,
+  "footprint": [
+   0.369,
+   0.879
+  ],
+  "size": 23,
+  "color": "#cd8223",
+  "method": "alpha"
+ },
+ "251": {
+  "id": 251,
+  "slug": "dettol-lavender-all-purpose-disinfectant-and-floor-cleaner-1-5l",
+  "name": "Dettol Lavender All Purpose Disinfectant & Floor Cleaner 1.5L",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/dettol-lavender-all-purpose-disinfectant-and-floor-cleaner-1-5l.webp",
+  "width": 346,
+  "height": 598,
+  "aspect": 0.579,
+  "footprint": [
+   0.009,
+   0.991
+  ],
+  "size": 33,
+  "color": "#e6e6e6",
+  "method": "alpha"
+ },
+ "252": {
+  "id": 252,
+  "slug": "strawberries-250g",
+  "name": "Strawberries 250g",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/strawberries-250g.webp",
+  "width": 600,
+  "height": 374,
+  "aspect": 1.604,
+  "footprint": [
+   0.013,
+   0.987
+  ],
+  "size": 23,
+  "color": "#ebe8e6",
+  "method": "alpha"
+ },
+ "253": {
+  "id": 253,
+  "slug": "cobra-citrus-shine-wood-and-laminate-floor-cleaner-750ml",
+  "name": "Cobra Citrus Shine Wood & Laminate Floor Cleaner 750ml",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/cobra-citrus-shine-wood-and-laminate-floor-cleaner-750ml.webp",
+  "width": 250,
+  "height": 598,
+  "aspect": 0.418,
+  "footprint": [
+   0.012,
+   0.992
+  ],
+  "size": 33,
+  "color": "#e8e501",
+  "method": "alpha"
+ },
+ "254": {
+  "id": 254,
+  "slug": "valpr-sparkling-spring-water-500ml",
+  "name": "Valpré Sparkling Spring Water 500ml",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/valpr-sparkling-spring-water-500ml.webp",
+  "width": 184,
+  "height": 598,
+  "aspect": 0.308,
+  "footprint": [
+   0.038,
+   0.962
+  ],
+  "size": 26,
+  "color": "#84caca",
+  "method": "alpha"
+ },
+ "255": {
+  "id": 255,
+  "slug": "valpr-sparkling-spring-water-1l",
+  "name": "Valpré Sparkling Spring Water 1L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/valpr-sparkling-spring-water-1l.webp",
+  "width": 187,
+  "height": 598,
+  "aspect": 0.313,
+  "footprint": [
+   0.037,
+   0.968
+  ],
+  "size": 26,
+  "color": "#84cacb",
+  "method": "alpha"
+ },
+ "256": {
+  "id": 256,
+  "slug": "coca-cola-zero-sugar-soft-drink-1l",
+  "name": "Coca-Cola Zero Sugar Soft Drink 1L",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/coca-cola-zero-sugar-soft-drink-1l.webp",
+  "width": 166,
+  "height": 598,
+  "aspect": 0.278,
+  "footprint": [
+   0.024,
+   0.976
+  ],
+  "size": 26,
+  "color": "#230805",
+  "method": "alpha"
+ },
+ "257": {
+  "id": 257,
+  "slug": "rose-s-passion-fruit-flavoured-cordial-750ml",
+  "name": "Rose's Passion Fruit Flavoured Cordial 750ml",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/rose-s-passion-fruit-flavoured-cordial-750ml.webp",
+  "width": 168,
+  "height": 597,
+  "aspect": 0.281,
+  "footprint": [
+   0.012,
+   0.994
+  ],
+  "size": 26,
+  "color": "#ebe7e2",
+  "method": "alpha"
+ },
+ "258": {
+  "id": 258,
+  "slug": "squish-mango-and-banana-fruit-puree-6-months-pouch-110ml",
+  "name": "Squish Mango & Banana Fruit Puree 6 Months+ Pouch 110ml",
+  "category": "baby-toddler",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/baby-toddler/squish-mango-and-banana-fruit-puree-6-months-pouch-110ml.webp",
+  "width": 258,
+  "height": 516,
+  "aspect": 0.5,
+  "footprint": [
+   0.008,
+   0.988
+  ],
+  "size": 25,
+  "color": "#b42a22",
+  "method": "alpha"
+ },
+ "259": {
+  "id": 259,
+  "slug": "drain-power-drain-unblocker-granules-500g",
+  "name": "Drain Power Drain Unblocker Granules 500g",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/drain-power-drain-unblocker-granules-500g.webp",
+  "width": 431,
+  "height": 598,
+  "aspect": 0.721,
+  "footprint": [
+   0.0,
+   0.979
+  ],
+  "size": 33,
+  "color": "#fefb01",
+  "method": "alpha"
+ },
+ "260": {
+  "id": 260,
+  "slug": "plush-supreme-orange-blossom-wood-and-laminate-floor-cleaner-750ml",
+  "name": "Plush Supreme Orange Blossom Wood & Laminate Floor Cleaner 750ml",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/plush-supreme-orange-blossom-wood-and-laminate-floor-cleaner-750ml.webp",
+  "width": 209,
+  "height": 598,
+  "aspect": 0.349,
+  "footprint": [
+   0.086,
+   0.995
+  ],
+  "size": 33,
+  "color": "#fde905",
+  "method": "alpha"
+ },
+ "261": {
+  "id": 261,
+  "slug": "mr-muscle-sink-and-drain-cleaner-500ml",
+  "name": "Mr Muscle Sink & Drain Cleaner 500ml",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/mr-muscle-sink-and-drain-cleaner-500ml.webp",
+  "width": 258,
+  "height": 564,
+  "aspect": 0.457,
+  "footprint": [
+   0.074,
+   0.93
+  ],
+  "size": 33,
+  "color": "#e35502",
+  "method": "alpha"
+ },
+ "262": {
+  "id": 262,
+  "slug": "drain-power-3-in-1-drain-cleaner-and-deodoriser-liquid-750ml",
+  "name": "Drain Power 3-in-1 Drain Cleaner & Deodoriser Liquid 750ml",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/drain-power-3-in-1-drain-cleaner-and-deodoriser-liquid-750ml.webp",
+  "width": 348,
+  "height": 598,
+  "aspect": 0.582,
+  "footprint": [
+   0.02,
+   0.974
+  ],
+  "size": 33,
+  "color": "#cb0535",
+  "method": "alpha"
+ },
+ "263": {
+  "id": 263,
+  "slug": "plush-supreme-spring-fresh-window-cleaner-750ml",
+  "name": "Plush Supreme Spring Fresh Window Cleaner 750ml",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/plush-supreme-spring-fresh-window-cleaner-750ml.webp",
+  "width": 216,
+  "height": 600,
+  "aspect": 0.36,
+  "footprint": [
+   0.13,
+   0.986
+  ],
+  "size": 33,
+  "color": "#f5f5f5",
+  "method": "alpha"
+ },
+ "264": {
+  "id": 264,
+  "slug": "mr-muscle-high-speed-oven-cleaner-300ml",
+  "name": "Mr Muscle High Speed Oven Cleaner 300ml",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/mr-muscle-high-speed-oven-cleaner-300ml.webp",
+  "width": 134,
+  "height": 600,
+  "aspect": 0.223,
+  "footprint": [
+   0.0,
+   0.993
+  ],
+  "size": 33,
+  "color": "#e75022",
+  "method": "alpha"
+ },
+ "265": {
+  "id": 265,
+  "slug": "cobra-zeb-high-speed-oven-and-braai-cleaner-275ml",
+  "name": "Cobra Zeb High Speed Oven & Braai Cleaner 275ml",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/cobra-zeb-high-speed-oven-and-braai-cleaner-275ml.webp",
+  "width": 136,
+  "height": 599,
+  "aspect": 0.227,
+  "footprint": [
+   0.015,
+   0.993
+  ],
+  "size": 33,
+  "color": "#00963b",
+  "method": "alpha"
+ },
+ "266": {
+  "id": 266,
+  "slug": "mr-sheen-spring-fresh-carpet-cleaner-275ml",
+  "name": "Mr. Sheen Spring Fresh Carpet Cleaner 275ml",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/mr-sheen-spring-fresh-carpet-cleaner-275ml.webp",
+  "width": 147,
+  "height": 600,
+  "aspect": 0.245,
+  "footprint": [
+   0.15,
+   0.959
+  ],
+  "size": 33,
+  "color": "#e1e1e1",
+  "method": "alpha"
+ },
+ "267": {
+  "id": 267,
+  "slug": "plush-supreme-carpet-shampoo-1l",
+  "name": "Plush Supreme Carpet Shampoo 1L",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/plush-supreme-carpet-shampoo-1l.webp",
+  "width": 248,
+  "height": 600,
+  "aspect": 0.413,
+  "footprint": [
+   0.06,
+   0.927
+  ],
+  "size": 33,
+  "color": "#fb3bb0",
+  "method": "alpha"
+ },
+ "268": {
+  "id": 268,
+  "slug": "cobra-zeb-fume-free-oven-cleaner-275ml",
+  "name": "Cobra Zeb Fume Free Oven Cleaner 275ml",
+  "category": "household",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/household/cobra-zeb-fume-free-oven-cleaner-275ml.webp",
+  "width": 151,
+  "height": 594,
+  "aspect": 0.254,
+  "footprint": [
+   0.0,
+   0.993
+  ],
+  "size": 33,
+  "color": "#e2e4e4",
+  "method": "alpha"
+ },
+ "269": {
+  "id": 269,
+  "slug": "rose-s-lime-cordial-750ml",
+  "name": "Rose's Lime Cordial 750ml",
+  "category": "beverages",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/beverages/rose-s-lime-cordial-750ml.webp",
+  "width": 168,
+  "height": 598,
+  "aspect": 0.281,
+  "footprint": [
+   0.006,
+   0.994
+  ],
+  "size": 26,
+  "color": "#e4e8ca",
+  "method": "alpha"
+ },
+ "270": {
+  "id": 270,
+  "slug": "papaya-1-5kg",
+  "name": "Papaya 1.5kg",
+  "category": "fruits-vegetables",
+  "department": "grocery",
+  "ageRestricted": false,
+  "src": "/cutouts/products/fruits-vegetables/papaya-1-5kg.webp",
+  "width": 582,
+  "height": 482,
+  "aspect": 1.207,
+  "footprint": [
+   0.48,
+   0.919
+  ],
+  "size": 23,
+  "color": "#fac71f",
+  "method": "alpha"
+ },
+ "271": {
+  "id": 271,
+  "slug": "nxiba-heritage-tee-navy-s",
+  "name": "Nxiba Heritage Tee — Navy / S",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-heritage-tee.webp",
+  "width": 531,
+  "height": 620,
+  "aspect": 0.856,
+  "footprint": [
+   0.156,
+   0.811
+  ],
+  "size": 54,
+  "color": "#1c3527",
+  "method": "rembg"
+ },
+ "272": {
+  "id": 272,
+  "slug": "nxiba-heritage-tee-navy-m",
+  "name": "Nxiba Heritage Tee — Navy / M",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-heritage-tee.webp",
+  "width": 531,
+  "height": 620,
+  "aspect": 0.856,
+  "footprint": [
+   0.156,
+   0.811
+  ],
+  "size": 54,
+  "color": "#1c3527",
+  "method": "rembg"
+ },
+ "273": {
+  "id": 273,
+  "slug": "nxiba-heritage-tee-navy-l",
+  "name": "Nxiba Heritage Tee — Navy / L",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-heritage-tee.webp",
+  "width": 531,
+  "height": 620,
+  "aspect": 0.856,
+  "footprint": [
+   0.156,
+   0.811
+  ],
+  "size": 54,
+  "color": "#1c3527",
+  "method": "rembg"
+ },
+ "274": {
+  "id": 274,
+  "slug": "nxiba-heritage-tee-white-m",
+  "name": "Nxiba Heritage Tee — White / M",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-heritage-tee.webp",
+  "width": 531,
+  "height": 620,
+  "aspect": 0.856,
+  "footprint": [
+   0.156,
+   0.811
+  ],
+  "size": 54,
+  "color": "#1c3527",
+  "method": "rembg"
+ },
+ "275": {
+  "id": 275,
+  "slug": "nxiba-heritage-tee-white-l",
+  "name": "Nxiba Heritage Tee — White / L",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-heritage-tee.webp",
+  "width": 531,
+  "height": 620,
+  "aspect": 0.856,
+  "footprint": [
+   0.156,
+   0.811
+  ],
+  "size": 54,
+  "color": "#1c3527",
+  "method": "rembg"
+ },
+ "280": {
+  "id": 280,
+  "slug": "nxiba-court-sneaker-white-7",
+  "name": "Nxiba Court Sneaker — White / 7",
+  "category": "nxiba-footwear",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-court-sneaker.webp",
+  "width": 620,
+  "height": 335,
+  "aspect": 1.851,
+  "footprint": [
+   0.198,
+   0.679
+  ],
+  "size": 24,
+  "color": "#e6e3e0",
+  "method": "rembg"
+ },
+ "281": {
+  "id": 281,
+  "slug": "nxiba-court-sneaker-white-8",
+  "name": "Nxiba Court Sneaker — White / 8",
+  "category": "nxiba-footwear",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-court-sneaker.webp",
+  "width": 620,
+  "height": 335,
+  "aspect": 1.851,
+  "footprint": [
+   0.198,
+   0.679
+  ],
+  "size": 24,
+  "color": "#e6e3e0",
+  "method": "rembg"
+ },
+ "282": {
+  "id": 282,
+  "slug": "nxiba-court-sneaker-white-9",
+  "name": "Nxiba Court Sneaker — White / 9",
+  "category": "nxiba-footwear",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-court-sneaker.webp",
+  "width": 620,
+  "height": 335,
+  "aspect": 1.851,
+  "footprint": [
+   0.198,
+   0.679
+  ],
+  "size": 24,
+  "color": "#e6e3e0",
+  "method": "rembg"
+ },
+ "283": {
+  "id": 283,
+  "slug": "nxiba-court-sneaker-black-8",
+  "name": "Nxiba Court Sneaker — Black / 8",
+  "category": "nxiba-footwear",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-court-sneaker.webp",
+  "width": 620,
+  "height": 335,
+  "aspect": 1.851,
+  "footprint": [
+   0.198,
+   0.679
+  ],
+  "size": 24,
+  "color": "#e6e3e0",
+  "method": "rembg"
+ },
+ "284": {
+  "id": 284,
+  "slug": "nxiba-court-sneaker-black-9",
+  "name": "Nxiba Court Sneaker — Black / 9",
+  "category": "nxiba-footwear",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-court-sneaker.webp",
+  "width": 620,
+  "height": 335,
+  "aspect": 1.851,
+  "footprint": [
+   0.198,
+   0.679
+  ],
+  "size": 24,
+  "color": "#e6e3e0",
+  "method": "rembg"
+ },
+ "321": {
+  "id": 321,
+  "slug": "nxiba-classic-hoodie-navy-s",
+  "name": "Nxiba Classic Hoodie — Navy / S",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-classic-hoodie.webp",
+  "width": 501,
+  "height": 620,
+  "aspect": 0.808,
+  "footprint": [
+   0.012,
+   0.985
+  ],
+  "size": 54,
+  "color": "#385341",
+  "method": "rembg"
+ },
+ "322": {
+  "id": 322,
+  "slug": "nxiba-classic-hoodie-navy-m",
+  "name": "Nxiba Classic Hoodie — Navy / M",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-classic-hoodie.webp",
+  "width": 501,
+  "height": 620,
+  "aspect": 0.808,
+  "footprint": [
+   0.012,
+   0.985
+  ],
+  "size": 54,
+  "color": "#385341",
+  "method": "rembg"
+ },
+ "323": {
+  "id": 323,
+  "slug": "nxiba-classic-hoodie-navy-l",
+  "name": "Nxiba Classic Hoodie — Navy / L",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-classic-hoodie.webp",
+  "width": 501,
+  "height": 620,
+  "aspect": 0.808,
+  "footprint": [
+   0.012,
+   0.985
+  ],
+  "size": 54,
+  "color": "#385341",
+  "method": "rembg"
+ },
+ "324": {
+  "id": 324,
+  "slug": "nxiba-classic-hoodie-grey-m",
+  "name": "Nxiba Classic Hoodie — Grey / M",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-classic-hoodie.webp",
+  "width": 501,
+  "height": 620,
+  "aspect": 0.808,
+  "footprint": [
+   0.012,
+   0.985
+  ],
+  "size": 54,
+  "color": "#385341",
+  "method": "rembg"
+ },
+ "325": {
+  "id": 325,
+  "slug": "nxiba-classic-hoodie-grey-l",
+  "name": "Nxiba Classic Hoodie — Grey / L",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-classic-hoodie.webp",
+  "width": 501,
+  "height": 620,
+  "aspect": 0.808,
+  "footprint": [
+   0.012,
+   0.985
+  ],
+  "size": 54,
+  "color": "#385341",
+  "method": "rembg"
+ },
+ "326": {
+  "id": 326,
+  "slug": "nxiba-pique-polo-white-m",
+  "name": "Nxiba Pique Polo — White / M",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-pique-polo.webp",
+  "width": 500,
+  "height": 620,
+  "aspect": 0.806,
+  "footprint": [
+   0.229,
+   0.757
+  ],
+  "size": 54,
+  "color": "#07223d",
+  "method": "rembg"
+ },
+ "327": {
+  "id": 327,
+  "slug": "nxiba-pique-polo-white-l",
+  "name": "Nxiba Pique Polo — White / L",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-pique-polo.webp",
+  "width": 500,
+  "height": 620,
+  "aspect": 0.806,
+  "footprint": [
+   0.229,
+   0.757
+  ],
+  "size": 54,
+  "color": "#07223d",
+  "method": "rembg"
+ },
+ "328": {
+  "id": 328,
+  "slug": "nxiba-pique-polo-navy-m",
+  "name": "Nxiba Pique Polo — Navy / M",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-pique-polo.webp",
+  "width": 500,
+  "height": 620,
+  "aspect": 0.806,
+  "footprint": [
+   0.229,
+   0.757
+  ],
+  "size": 54,
+  "color": "#07223d",
+  "method": "rembg"
+ },
+ "329": {
+  "id": 329,
+  "slug": "nxiba-linen-shirt-sand-m",
+  "name": "Nxiba Linen Shirt — Sand / M",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-linen-shirt.webp",
+  "width": 473,
+  "height": 620,
+  "aspect": 0.763,
+  "footprint": [
+   0.048,
+   0.751
+  ],
+  "size": 54,
+  "color": "#0a0807",
+  "method": "rembg"
+ },
+ "330": {
+  "id": 330,
+  "slug": "nxiba-linen-shirt-sand-l",
+  "name": "Nxiba Linen Shirt — Sand / L",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-linen-shirt.webp",
+  "width": 473,
+  "height": 620,
+  "aspect": 0.763,
+  "footprint": [
+   0.048,
+   0.751
+  ],
+  "size": 54,
+  "color": "#0a0807",
+  "method": "rembg"
+ },
+ "331": {
+  "id": 331,
+  "slug": "nxiba-linen-shirt-white-m",
+  "name": "Nxiba Linen Shirt — White / M",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-linen-shirt.webp",
+  "width": 473,
+  "height": 620,
+  "aspect": 0.763,
+  "footprint": [
+   0.048,
+   0.751
+  ],
+  "size": 54,
+  "color": "#0a0807",
+  "method": "rembg"
+ },
+ "337": {
+  "id": 337,
+  "slug": "nxiba-cargo-shorts-khaki-30",
+  "name": "Nxiba Cargo Shorts — Khaki / 30",
+  "category": "nxiba-bottoms",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-cargo-shorts.webp",
+  "width": 546,
+  "height": 478,
+  "aspect": 1.142,
+  "footprint": [
+   0.07,
+   0.932
+  ],
+  "size": 58,
+  "color": "#325d41",
+  "method": "rembg"
+ },
+ "338": {
+  "id": 338,
+  "slug": "nxiba-cargo-shorts-khaki-32",
+  "name": "Nxiba Cargo Shorts — Khaki / 32",
+  "category": "nxiba-bottoms",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-cargo-shorts.webp",
+  "width": 546,
+  "height": 478,
+  "aspect": 1.142,
+  "footprint": [
+   0.07,
+   0.932
+  ],
+  "size": 58,
+  "color": "#325d41",
+  "method": "rembg"
+ },
+ "339": {
+  "id": 339,
+  "slug": "nxiba-cargo-shorts-khaki-34",
+  "name": "Nxiba Cargo Shorts — Khaki / 34",
+  "category": "nxiba-bottoms",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-cargo-shorts.webp",
+  "width": 546,
+  "height": 478,
+  "aspect": 1.142,
+  "footprint": [
+   0.07,
+   0.932
+  ],
+  "size": 58,
+  "color": "#325d41",
+  "method": "rembg"
+ },
+ "343": {
+  "id": 343,
+  "slug": "nxiba-trail-runner-grey-7",
+  "name": "Nxiba Trail Runner — Grey / 7",
+  "category": "nxiba-footwear",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-trail-runner.webp",
+  "width": 617,
+  "height": 274,
+  "aspect": 2.252,
+  "footprint": [
+   0.25,
+   0.781
+  ],
+  "size": 24,
+  "color": "#b6b2b1",
+  "method": "rembg"
+ },
+ "344": {
+  "id": 344,
+  "slug": "nxiba-trail-runner-grey-8",
+  "name": "Nxiba Trail Runner — Grey / 8",
+  "category": "nxiba-footwear",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-trail-runner.webp",
+  "width": 617,
+  "height": 274,
+  "aspect": 2.252,
+  "footprint": [
+   0.25,
+   0.781
+  ],
+  "size": 24,
+  "color": "#b6b2b1",
+  "method": "rembg"
+ },
+ "345": {
+  "id": 345,
+  "slug": "nxiba-trail-runner-grey-9",
+  "name": "Nxiba Trail Runner — Grey / 9",
+  "category": "nxiba-footwear",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-trail-runner.webp",
+  "width": 617,
+  "height": 274,
+  "aspect": 2.252,
+  "footprint": [
+   0.25,
+   0.781
+  ],
+  "size": 24,
+  "color": "#b6b2b1",
+  "method": "rembg"
+ },
+ "346": {
+  "id": 346,
+  "slug": "nxiba-trail-runner-black-8",
+  "name": "Nxiba Trail Runner — Black / 8",
+  "category": "nxiba-footwear",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-trail-runner.webp",
+  "width": 617,
+  "height": 274,
+  "aspect": 2.252,
+  "footprint": [
+   0.25,
+   0.781
+  ],
+  "size": 24,
+  "color": "#b6b2b1",
+  "method": "rembg"
+ },
+ "347": {
+  "id": 347,
+  "slug": "nxiba-slip-on-sandal-black-7",
+  "name": "Nxiba Slip-On Sandal — Black / 7",
+  "category": "nxiba-footwear",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-slip-on-sandal.webp",
+  "width": 521,
+  "height": 618,
+  "aspect": 0.843,
+  "footprint": [
+   0.142,
+   0.862
+  ],
+  "size": 24,
+  "color": "#3a3b39",
+  "method": "rembg"
+ },
+ "348": {
+  "id": 348,
+  "slug": "nxiba-slip-on-sandal-black-8",
+  "name": "Nxiba Slip-On Sandal — Black / 8",
+  "category": "nxiba-footwear",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-slip-on-sandal.webp",
+  "width": 521,
+  "height": 618,
+  "aspect": 0.843,
+  "footprint": [
+   0.142,
+   0.862
+  ],
+  "size": 24,
+  "color": "#3a3b39",
+  "method": "rembg"
+ },
+ "349": {
+  "id": 349,
+  "slug": "nxiba-slip-on-sandal-black-9",
+  "name": "Nxiba Slip-On Sandal — Black / 9",
+  "category": "nxiba-footwear",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-slip-on-sandal.webp",
+  "width": 521,
+  "height": 618,
+  "aspect": 0.843,
+  "footprint": [
+   0.142,
+   0.862
+  ],
+  "size": 24,
+  "color": "#3a3b39",
+  "method": "rembg"
+ },
+ "350": {
+  "id": 350,
+  "slug": "nxiba-knit-beanie-one-size-navy",
+  "name": "Nxiba Knit Beanie — One size / Navy",
+  "category": "nxiba-accessories",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-knit-beanie.webp",
+  "width": 595,
+  "height": 620,
+  "aspect": 0.96,
+  "footprint": [
+   0.006,
+   0.994
+  ],
+  "size": 28,
+  "color": "#395551",
+  "method": "rembg"
+ },
+ "351": {
+  "id": 351,
+  "slug": "nxiba-knit-beanie-one-size-orange",
+  "name": "Nxiba Knit Beanie — One size / Orange",
+  "category": "nxiba-accessories",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-knit-beanie.webp",
+  "width": 595,
+  "height": 620,
+  "aspect": 0.96,
+  "footprint": [
+   0.006,
+   0.994
+  ],
+  "size": 28,
+  "color": "#395551",
+  "method": "rembg"
+ },
+ "355": {
+  "id": 355,
+  "slug": "nxiba-everyday-joggers-stone-30",
+  "name": "Nxiba Everyday Joggers — Stone / 30",
+  "category": "nxiba-bottoms",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-daily-chino.webp",
+  "width": 247,
+  "height": 620,
+  "aspect": 0.398,
+  "footprint": [
+   0.158,
+   0.845
+  ],
+  "size": 58,
+  "color": "#253829",
+  "method": "rembg"
+ },
+ "356": {
+  "id": 356,
+  "slug": "nxiba-everyday-joggers-stone-32",
+  "name": "Nxiba Everyday Joggers — Stone / 32",
+  "category": "nxiba-bottoms",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-daily-chino.webp",
+  "width": 247,
+  "height": 620,
+  "aspect": 0.398,
+  "footprint": [
+   0.158,
+   0.845
+  ],
+  "size": 58,
+  "color": "#253829",
+  "method": "rembg"
+ },
+ "357": {
+  "id": 357,
+  "slug": "nxiba-everyday-joggers-stone-34",
+  "name": "Nxiba Everyday Joggers — Stone / 34",
+  "category": "nxiba-bottoms",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-daily-chino.webp",
+  "width": 247,
+  "height": 620,
+  "aspect": 0.398,
+  "footprint": [
+   0.158,
+   0.845
+  ],
+  "size": 58,
+  "color": "#253829",
+  "method": "rembg"
+ },
+ "358": {
+  "id": 358,
+  "slug": "nxiba-everyday-joggers-navy-32",
+  "name": "Nxiba Everyday Joggers — Navy / 32",
+  "category": "nxiba-bottoms",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-daily-chino.webp",
+  "width": 247,
+  "height": 620,
+  "aspect": 0.398,
+  "footprint": [
+   0.158,
+   0.845
+  ],
+  "size": 58,
+  "color": "#253829",
+  "method": "rembg"
+ },
+ "359": {
+  "id": 359,
+  "slug": "nxiba-puffer-jacket-navy-m",
+  "name": "Nxiba Puffer Jacket — Navy / M",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-varsity-jacket.webp",
+  "width": 533,
+  "height": 620,
+  "aspect": 0.86,
+  "footprint": [
+   0.007,
+   0.995
+  ],
+  "size": 54,
+  "color": "#06240d",
+  "method": "rembg"
+ },
+ "360": {
+  "id": 360,
+  "slug": "nxiba-puffer-jacket-navy-l",
+  "name": "Nxiba Puffer Jacket — Navy / L",
+  "category": "nxiba-tops",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-varsity-jacket.webp",
+  "width": 533,
+  "height": 620,
+  "aspect": 0.86,
+  "footprint": [
+   0.007,
+   0.995
+  ],
+  "size": 54,
+  "color": "#06240d",
+  "method": "rembg"
+ },
+ "361": {
+  "id": 361,
+  "slug": "nxiba-training-leggings-navy-s",
+  "name": "Nxiba Training Leggings — Navy / S",
+  "category": "nxiba-bottoms",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-track-pants.webp",
+  "width": 330,
+  "height": 620,
+  "aspect": 0.532,
+  "footprint": [
+   0.198,
+   0.808
+  ],
+  "size": 58,
+  "color": "#2a5336",
+  "method": "rembg"
+ },
+ "362": {
+  "id": 362,
+  "slug": "nxiba-training-leggings-navy-m",
+  "name": "Nxiba Training Leggings — Navy / M",
+  "category": "nxiba-bottoms",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-track-pants.webp",
+  "width": 330,
+  "height": 620,
+  "aspect": 0.532,
+  "footprint": [
+   0.198,
+   0.808
+  ],
+  "size": 58,
+  "color": "#2a5336",
+  "method": "rembg"
+ },
+ "363": {
+  "id": 363,
+  "slug": "nxiba-training-leggings-navy-l",
+  "name": "Nxiba Training Leggings — Navy / L",
+  "category": "nxiba-bottoms",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-track-pants.webp",
+  "width": 330,
+  "height": 620,
+  "aspect": 0.532,
+  "footprint": [
+   0.198,
+   0.808
+  ],
+  "size": 58,
+  "color": "#2a5336",
+  "method": "rembg"
+ },
+ "364": {
+  "id": 364,
+  "slug": "nxiba-everyday-tote-one-size-natural",
+  "name": "Nxiba Everyday Tote — One size / Natural",
+  "category": "nxiba-accessories",
+  "department": "nxiba",
+  "ageRestricted": false,
+  "src": "/cutouts/products/nxiba/nxiba-canvas-tote.webp",
+  "width": 513,
+  "height": 620,
+  "aspect": 0.827,
+  "footprint": [
+   0.019,
+   0.981
+  ],
+  "size": 28,
+  "color": "#7e4324",
+  "method": "rembg"
+ },
+ "extra:fuel-barista-coffee": {
+  "id": "extra:fuel-barista-coffee",
+  "slug": "fuel-barista-coffee",
+  "name": "Barista coffee",
+  "category": "fuel",
+  "department": "fuel",
+  "ageRestricted": false,
+  "src": "/cutouts/extras/fuel-barista-coffee.webp",
+  "width": 620,
+  "height": 455,
+  "aspect": 1.363,
+  "footprint": [
+   0.262,
+   0.759
+  ],
+  "size": 28,
+  "color": "#b33901",
+  "method": "supplied"
+ },
+ "extra:fuel-car-wash-kit": {
+  "id": "extra:fuel-car-wash-kit",
+  "slug": "fuel-car-wash-kit",
+  "name": "Car wash kit",
+  "category": "fuel",
+  "department": "fuel",
+  "ageRestricted": false,
+  "src": "/cutouts/extras/fuel-car-wash-kit.webp",
+  "width": 222,
+  "height": 620,
+  "aspect": 0.358,
+  "footprint": [
+   0.084,
+   0.984
+  ],
+  "size": 28,
+  "color": "#003cb2",
+  "method": "supplied"
+ },
+ "extra:fuel-synthetic-oil": {
+  "id": "extra:fuel-synthetic-oil",
+  "slug": "fuel-synthetic-oil",
+  "name": "Synthetic oil",
+  "category": "fuel",
+  "department": "fuel",
+  "ageRestricted": false,
+  "src": "/cutouts/extras/fuel-synthetic-oil.webp",
+  "width": 409,
+  "height": 620,
+  "aspect": 0.66,
+  "footprint": [
+   0.0,
+   0.986
+  ],
+  "size": 28,
+  "color": "#050a10",
+  "method": "supplied"
+ }
+}

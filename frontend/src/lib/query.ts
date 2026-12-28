@@ -64,10 +64,11 @@ export function useCategories() {
   })
 }
 
-export function useAllProducts(params?: Record<string, string>) {
+export function useAllProducts(params?: Record<string, string>, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ['products', 'all', stableKey(params)],
     queryFn: () => api.getAllProducts(params),
+    enabled: options?.enabled,
   })
 }
 
@@ -118,6 +119,7 @@ export function useCreateBanner() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-banners'] })
       qc.invalidateQueries({ queryKey: ['banners'] })
+      qc.invalidateQueries({ queryKey: ['admin-specials'] })
     },
   })
 }
@@ -130,6 +132,7 @@ export function useUpdateBanner() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-banners'] })
       qc.invalidateQueries({ queryKey: ['banners'] })
+      qc.invalidateQueries({ queryKey: ['admin-specials'] })
     },
   })
 }
@@ -142,6 +145,7 @@ export function useDeleteBanner() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-banners'] })
       qc.invalidateQueries({ queryKey: ['banners'] })
+      qc.invalidateQueries({ queryKey: ['admin-specials'] })
     },
   })
 }
@@ -500,30 +504,35 @@ export function useSaleDetail(slug: string | undefined) {
     staleTime: 30_000,
   })
 }
+function invalidateSaleAndBanners(qc: ReturnType<typeof useQueryClient>) {
+  qc.invalidateQueries({ queryKey: ['admin-specials'] })
+  qc.invalidateQueries({ queryKey: ['admin-special'] })
+  qc.invalidateQueries({ queryKey: ['specials'] })
+  qc.invalidateQueries({ queryKey: ['sale'] })
+  // Linked sale banners auto-follow products/dates.
+  qc.invalidateQueries({ queryKey: ['admin-banners'] })
+  qc.invalidateQueries({ queryKey: ['banners'] })
+}
+
 export function useCreateAdminSpecial() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (data: Record<string, unknown>) => api.createAdminSpecial(data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-specials'] }),
+    onSuccess: () => invalidateSaleAndBanners(qc),
   })
 }
 export function useUpdateAdminSpecial() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ id, ...data }: { id: number } & Record<string, unknown>) => api.updateAdminSpecial(id, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-specials'] }),
+    onSuccess: () => invalidateSaleAndBanners(qc),
   })
 }
 export function useDeleteAdminSpecial() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => api.deleteAdminSpecial(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['admin-specials'] })
-      qc.invalidateQueries({ queryKey: ['admin-special'] })
-      qc.invalidateQueries({ queryKey: ['specials'] })
-      qc.invalidateQueries({ queryKey: ['sale'] })
-    },
+    onSuccess: () => invalidateSaleAndBanners(qc),
   })
 }
 
@@ -532,12 +541,7 @@ export function useSyncSaleProducts() {
   return useMutation({
     mutationFn: ({ id, products }: { id: number; products: Array<{ product_id: number; special_price?: number | null }> }) =>
       api.syncSaleProducts(id, products),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['admin-specials'] })
-      qc.invalidateQueries({ queryKey: ['admin-special'] })
-      qc.invalidateQueries({ queryKey: ['specials'] })
-      qc.invalidateQueries({ queryKey: ['sale'] })
-    },
+    onSuccess: () => invalidateSaleAndBanners(qc),
   })
 }
 

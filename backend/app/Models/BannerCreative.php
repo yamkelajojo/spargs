@@ -13,6 +13,7 @@ class BannerCreative extends Model
         'special_id',
         'created_by',
         'slides',
+        'design',
         'status',
         'start_date',
         'end_date',
@@ -20,9 +21,20 @@ class BannerCreative extends Model
 
     protected $casts = [
         'slides' => 'array',
+        'design' => 'array',
+        'views' => 'integer',
+        'clicks' => 'integer',
         'start_date' => 'datetime',
         'end_date' => 'datetime',
     ];
+
+    /** `design` for new-format banners, `slides` for legacy ones. */
+    protected $appends = ['format'];
+
+    public function getFormatAttribute(): string
+    {
+        return is_array($this->design) && $this->design !== [] ? 'design' : 'slides';
+    }
 
     public function store(): BelongsTo
     {

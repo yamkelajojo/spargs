@@ -223,6 +223,7 @@ Route::get('/recipes/{slug}', [RecipeController::class, 'show']);
 Route::get('/community-posts', [CommunityPostController::class, 'index']);
 Route::get('/careers', [CareerController::class, 'index']);
 Route::get('/banners', [BannerController::class, 'index']);
+Route::post('/banners/{banner}/event', [BannerController::class, 'trackEvent'])->middleware('throttle:120,1');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:10,1');
 // Stripe webhook receiver: signature verification and reconciliation are
 // wired but disabled until the real Stripe driver is enabled.

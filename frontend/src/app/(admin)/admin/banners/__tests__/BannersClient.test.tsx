@@ -13,6 +13,9 @@ import BannersClient from "../BannersClient";
  * the payload is trimmed/normalised, edits go to the right banner id, and a
  * failed save is reported *in the form* (the modal must stay open so the
  * editor does not lose what they typed).
+ *
+ * Creating a banner now opens a grouped template gallery first, then the
+ * design editor. The tests reflect that two-step flow.
  */
 
 const { authState, setAuth, apiMocks } = vi.hoisted(() => {
@@ -32,6 +35,22 @@ const { authState, setAuth, apiMocks } = vi.hoisted(() => {
       createBanner: vi.fn(),
       updateBanner: vi.fn(),
       deleteBanner: vi.fn(),
+      // New-format editor fetches the full catalogue pool for the template
+      // gallery and product picker.
+      getAllProducts: vi.fn().mockResolvedValue([
+        {
+          id: 7,
+          name: "Lemons 7 Pack",
+          slug: "lemons-7-pack",
+          price: 25.00,
+          sale_price: null,
+          effective_price: 25.00,
+          unit: "pack",
+          department: "grocery",
+          age_restricted: false,
+          category: { slug: "fruits-vegetables" },
+        },
+      ]),
       // not used by this component — keep the mocked api surface complete
       getMessages: vi.fn(),
       getAdminHealth: vi.fn(),
@@ -100,10 +119,26 @@ function renderClient() {
   );
 }
 
-/** Opens the create form from the list header. */
+/** Opens the create form: New Banner → template gallery → pick a template → editor. */
 async function openCreateForm() {
   fireEvent.click(screen.getByRole("button", { name: /New Banner/i }));
+  // The gallery lists one button per template ("Use <name> template"). Wait
+  // for the catalogue pool to load so the gallery actually renders.
+  const templates = await screen.findAllByRole("button", {
+    name: /Use .* template/i,
+  });
+  expect(templates.length).toBeGreaterThan(0);
+  fireEvent.click(templates[0]);
   return await screen.findByPlaceholderText("Banner name *");
+}
+
+/** Click the single catalogue product button in the editor's product picker. */
+function pickCatalogProduct() {
+  const pickButtons = screen
+    .getAllByRole("button")
+    .filter((b) => b.textContent?.includes("Lemons 7 Pack"));
+  expect(pickButtons.length).toBeGreaterThan(0);
+  fireEvent.click(pickButtons[0]);
 }
 
 beforeEach(() => {
@@ -141,12 +176,15 @@ describe("BannersClient — access", () => {
 
     expect(await screen.findByText("No banners yet")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Create Banner/i }));
+    // Goes via the template gallery: click a template to reach the editor.
+    await screen.findAllByRole("button", { name: /Use .* template/i });
+    fireEvent.click(screen.getAllByRole("button", { name: /Use .* template/i })[0]);
     expect(await screen.findByPlaceholderText("Banner name *")).toBeInTheDocument();
   });
 });
 
 describe("BannersClient — create validation", () => {
-  it("keeps Save disabled until a name is typed", async () => {
+  it("keeps Create disabled until a name is typed", async () => {
     renderClient();
     await openCreateForm();
 
@@ -166,56 +204,48 @@ describe("BannersClient — create validation", () => {
     fireEvent.change(screen.getByPlaceholderText("Banner name *"), {
       target: { value: "   " },
     });
-    fireEvent.change(screen.getByPlaceholderText("Title *"), {
-      target: { value: "Citrus" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Banner name is required",
-    );
+    // Create stays disabled until a non-empty name is typed.
+    expect(screen.getByRole("button", { name: "Create" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
     expect(apiMocks.createBanner).not.toHaveBeenCalled();
   });
 
-  it("requires every slide to have a title", async () => {
+  it("requires a headline", async () => {
     renderClient();
     await openCreateForm();
 
     fireEvent.change(screen.getByPlaceholderText("Banner name *"), {
       target: { value: "Weekend Specials" },
     });
-    // Slide title left blank (EMPTY_SLIDE default).
+    // The sample spec pre-fills a headline — clear it to trigger validation.
+    fireEvent.change(screen.getByPlaceholderText("Headline *"), {
+      target: { value: "" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Slide 1 needs a title",
+      "Headline is required",
     );
     expect(apiMocks.createBanner).not.toHaveBeenCalled();
   });
 
-  it("rejects an end date before the start date", async () => {
+  it("requires at least one product", async () => {
     renderClient();
     await openCreateForm();
 
     fireEvent.change(screen.getByPlaceholderText("Banner name *"), {
       target: { value: "Weekend Specials" },
     });
-    fireEvent.change(screen.getByPlaceholderText("Title *"), {
+    fireEvent.change(screen.getByPlaceholderText("Headline *"), {
       target: { value: "Citrus" },
     });
-    // Status is now the styled Select (not a native <select>): open it and pick.
-    fireEvent.click(screen.getByLabelText("Status"));
-    fireEvent.click(screen.getByRole("option", { name: "Published" }));
-    fireEvent.change(screen.getByPlaceholderText("Start date"), {
-      target: { value: "2026-09-30" },
-    });
-    fireEvent.change(screen.getByPlaceholderText("End date"), {
-      target: { value: "2026-09-01" },
-    });
+    // The sample spec pre-selects a product — remove it to trigger validation.
+    pickCatalogProduct();
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "End date cannot be before the start date",
+      "Pick at least one product",
     );
     expect(apiMocks.createBanner).not.toHaveBeenCalled();
   });
@@ -229,24 +259,22 @@ describe("BannersClient — saving", () => {
     fireEvent.change(screen.getByPlaceholderText("Banner name *"), {
       target: { value: "  Weekend Specials  " },
     });
-    fireEvent.change(screen.getByPlaceholderText("Title *"), {
+    fireEvent.change(screen.getByPlaceholderText("Headline *"), {
       target: { value: "Citrus" },
     });
-    fireEvent.click(screen.getByLabelText("Status"));
-    fireEvent.click(screen.getByRole("option", { name: "Published" }));
-    fireEvent.change(screen.getByPlaceholderText("Start date"), {
-      target: { value: "2026-09-01" },
-    });
+    // The sample spec already pre-selects product 7 — no extra pick needed.
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() =>
-      expect(apiMocks.createBanner).toHaveBeenCalledWith({
-        name: "Weekend Specials",
-        slides: [expect.objectContaining({ title: "Citrus" })],
-        status: "published",
-        start_date: "2026-09-01",
-        end_date: undefined,
-      }),
+      expect(apiMocks.createBanner).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: "Weekend Specials",
+          design: expect.objectContaining({
+            title: "Citrus",
+            productIds: [7],
+          }),
+        }),
+      ),
     );
     expect(toast.success).toHaveBeenCalledWith("Banner created");
     // The modal closes on success.
@@ -266,9 +294,10 @@ describe("BannersClient — saving", () => {
     fireEvent.change(screen.getByPlaceholderText("Banner name *"), {
       target: { value: "Weekend Specials" },
     });
-    fireEvent.change(screen.getByPlaceholderText("Title *"), {
+    fireEvent.change(screen.getByPlaceholderText("Headline *"), {
       target: { value: "Citrus" },
     });
+    // Product 7 is pre-selected from the sample spec.
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -281,7 +310,7 @@ describe("BannersClient — saving", () => {
     expect(toast.success).not.toHaveBeenCalled();
   });
 
-  it("prefills an existing banner and updates it by id", async () => {
+  it("prefills an existing legacy banner and updates it by id", async () => {
     renderClient();
     await screen.findByText("Spring Freshness");
 
@@ -342,3 +371,7 @@ describe("BannersClient — saving", () => {
     expect(screen.getByRole("button", { name: /Delete banner/i })).toBeInTheDocument();
   });
 });
+
+
+
+

@@ -105,12 +105,15 @@ export const api = {
   getSpecials: () => request<{ data: Special[] }>('/specials'),
   getBanners: () => request<{ data: Banner[] }>('/banners'),
   getAdminBanners: () => request<{ data: Banner[] }>('/admin/banners'),
-  /** `special_id` links the banner to a sale; the backend then normalises the slide CTAs to the sale page. */
-  createBanner: (data: { name: string; slides: Banner['slides']; status?: string; store_id?: number; special_id?: number | null; start_date?: string; end_date?: string }) =>
+  /** `special_id` links the banner to a sale; the backend then normalises the CTA to the sale page. */
+  createBanner: (data: { name: string; slides?: Banner['slides']; design?: Banner['design']; status?: string; store_id?: number | null; special_id?: number | null; start_date?: string | null; end_date?: string | null }) =>
     request<{ data: Banner }>('/admin/banners', { method: 'POST', body: JSON.stringify(data) }),
-  updateBanner: (id: number, data: Partial<{ name: string; slides: Banner['slides']; status: string; store_id: number | null; special_id: number | null; start_date: string | null; end_date: string | null }>) =>
+  updateBanner: (id: number, data: Partial<{ name: string; slides: Banner['slides']; design: Banner['design']; status: string; store_id: number | null; special_id: number | null; start_date: string | null; end_date: string | null }>) =>
     request<{ data: Banner }>(`/admin/banners/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteBanner: (id: number) => request<{ message: string }>(`/admin/banners/${id}`, { method: 'DELETE' }),
+  /** Anonymous banner impression / CTA click counter. */
+  trackBannerEvent: (id: number, type: 'view' | 'click') =>
+    request<{ data: { id: number; views: number; clicks: number } }>(`/banners/${id}/event`, { method: 'POST', body: JSON.stringify({ type }) }),
   getStores: () => request<{ data: Store[] }>('/stores'),
   getPricing: () => request<{ data: PricingConfig }>('/pricing').then(r => r.data),
   getStore: (slug: string) => request<{ data: Store }>(`/stores/${slug}`),
