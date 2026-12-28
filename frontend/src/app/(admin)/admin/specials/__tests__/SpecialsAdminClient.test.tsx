@@ -403,18 +403,25 @@ describe("create", () => {
     );
     fireEvent.click(
       screen.getByRole("checkbox", {
-        name: "Also create a home-page banner for this discount",
+        name: "This sale needs a home-page banner",
       }),
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Create discount" }));
 
-    await waitFor(() => expect(apiMocks.createBanner).toHaveBeenCalledTimes(1));
-    const bannerPayload = apiMocks.createBanner.mock.calls[0][0];
-    expect(bannerPayload.special_id).toBe(2);
-    // The slug comes back from the API (the operator never types one).
-    expect(bannerPayload.slides[0].url).toBe("/specials/spring-freshness");
-    expect(bannerPayload.status).toBe("published");
+    await waitFor(() =>
+      expect(apiMocks.createAdminSpecial).toHaveBeenCalledTimes(1),
+    );
+    expect(apiMocks.createBanner).not.toHaveBeenCalled();
+    expect(
+      await screen.findByText("Discount saved. Create a banner for it now?"),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Create a banner for this sale" }),
+    );
+    expect(await screen.findByLabelText("Banner name *")).toBeInTheDocument();
+    expect(apiMocks.createBanner).not.toHaveBeenCalled();
   });
 
   it("scopes owners to their own store — no store_id in the payload", async () => {

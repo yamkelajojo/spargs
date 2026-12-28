@@ -34,6 +34,8 @@ export function BannerCarousel({ banners, onSlidePress }: BannerCarouselProps) {
   const activeSlides = useMemo(() => {
     const slides: (ApiBannerSlide & { bannerId: number; bannerName: string })[] = [];
     for (const banner of banners) {
+      // New-style designed banners are web-only for now.
+      if (banner.format === 'design' || banner.design) continue;
       if (banner.slides?.length) {
         for (const slide of banner.slides) {
           slides.push({ ...slide, bannerId: banner.id, bannerName: banner.name });

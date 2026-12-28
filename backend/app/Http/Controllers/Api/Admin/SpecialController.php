@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\BannerCreative;
 use App\Models\Special;
 use App\Services\StoreContext;
 use Illuminate\Http\JsonResponse;
@@ -31,7 +32,7 @@ class SpecialController extends Controller
         // No product column constraint: a constrained eager load drops the
         // product_special pivot (special_price), which the admin product
         // picker needs to prefill existing sale prices.
-        $query = Special::with(['products', 'store:id,name,slug']);
+        $query = Special::with(['products', 'store:id,name,slug', 'banner']);
 
         if ($user->role->value !== UserRole::Developer->value) {
             $query->where('store_id', $this->storeContext->resolve($user)->id);
@@ -124,6 +125,7 @@ class SpecialController extends Controller
         $special->update($validated);
         $special->load(['products:id,name,slug,price,sale_price,unit', 'store:id,name,slug']);
         $this->liftPivotPrices($special);
+        $this->syncLinkedBanner($special);
 
         return response()->json(['data' => $special]);
     }
@@ -185,6 +187,7 @@ class SpecialController extends Controller
 
         $special->load('products');
         $this->liftPivotPrices($special);
+        $this->syncLinkedBanner($special);
 
         return response()->json(['data' => $special]);
     }
@@ -211,6 +214,73 @@ class SpecialController extends Controller
         }
 
         return $slug;
+    }
+
+    /**
+     * Keep a linked new-format banner's product list, dates, CTA and
+     * automatic badge in step with the live sale. Legacy slide banners keep
+     * their own slides untouched.
+     */
+    private function syncLinkedBanner(Special $special): void
+    {
+        $banner = BannerCreative::where('special_id', $special->id)->first();
+        if (! $banner || ! is_array($banner->design) || $banner->design === []) {
+            return;
+        }
+
+        $products = $special->products()->get();
+        $design = $banner->design;
+
+        if ($products->isNotEmpty()) {
+            $saleIds = $products->pluck('id')->map(fn ($id) => (int) $id)->all();
+            $existing = array_values(array_map('intval', $design['productIds'] ?? []));
+            $keep = array_values(array_intersect($existing, $saleIds));
+            $add = array_values(array_diff($saleIds, $keep));
+            $design['productIds'] = array_slice(array_merge($keep, $add), 0, 7);
+        }
+
+        $design['dates'] = [
+            'start' => $special->start_date?->toDateString(),
+            'end' => $special->end_date?->toDateString(),
+        ];
+        $design['cta'] = is_array($design['cta'] ?? null) ? $design['cta'] : [];
+        $design['cta']['href'] = '/specials/'.$special->slug;
+
+        // Refresh the stored fallback badge; the live badge is still derived
+        // from resolved product prices on every render.
+        if (($design['badgeMode'] ?? 'auto') === 'auto') {
+            $best = 0;
+            $discounted = 0;
+            foreach ($products as $product) {
+                $base = (float) $product->price;
+                if ($base <= 0) {
+                    continue;
+                }
+                $candidates = [$base];
+                if ($product->sale_price !== null) {
+                    $candidates[] = (float) $product->sale_price;
+                }
+                if ($product->pivot?->special_price !== null) {
+                    $candidates[] = (float) $product->pivot->special_price;
+                }
+                $final = min($candidates);
+                $pct = (int) round((($base - $final) / $base) * 100);
+                if ($pct >= 1) {
+                    $discounted++;
+                }
+                $best = max($best, $pct);
+            }
+            if ($best >= 1) {
+                $design['badge'] = ($products->count() === 1 && $discounted === 1)
+                    ? ['value' => "{$best}% off"]
+                    : ['value' => "Up to {$best}% off", 'label' => 'selected items'];
+            }
+        }
+
+        $banner->design = $design;
+        $banner->start_date = $special->start_date;
+        $banner->end_date = $special->end_date;
+        $banner->save();
     }
 
     /**

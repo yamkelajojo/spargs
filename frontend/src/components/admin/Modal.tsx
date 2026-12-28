@@ -25,7 +25,7 @@ interface ModalProps {
   children: React.ReactNode
   /** Optional sticky action bar (Cancel / Save). */
   footer?: React.ReactNode
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg' | 'xl'
 }
 
 export default function Modal({ open, onClose, title, children, footer, size = 'md' }: ModalProps) {
@@ -37,7 +37,8 @@ export default function Modal({ open, onClose, title, children, footer, size = '
   // cannot drift apart on dialog behaviour.
   useDialogFocus({ open, onClose, panelRef })
 
-  const width = size === 'sm' ? 'max-w-sm' : size === 'lg' ? 'max-w-3xl' : 'max-w-md'
+  const width =
+    size === 'sm' ? 'max-w-sm' : size === 'lg' ? 'max-w-3xl' : size === 'xl' ? 'max-w-5xl' : 'max-w-md'
 
   if (typeof document === 'undefined') return null
 

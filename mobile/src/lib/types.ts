@@ -338,4 +338,11 @@ export interface ApiBanner {
   end_date?: string | null;
   store?: { id: number; name: string; slug: string } | null;
   created_at: string;
+  /**
+   * New-format designed banners (`format: 'design'`, `design` filled) are not
+   * rendered in the phone app yet; the phone keeps showing legacy slide
+   * banners only.
+   */
+  format?: 'design' | 'slides';
+  design?: unknown | null;
 }

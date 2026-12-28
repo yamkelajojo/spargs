@@ -19,10 +19,10 @@ import {
   useUpdateAdminSpecial,
   useDeleteAdminSpecial,
   useSyncSaleProducts,
-  useCreateBanner,
   useAllProducts,
   useStores,
 } from "@/lib/query";
+import { buildBannerPool } from "@/components/admin/BannerDesignEditor";
 import { useAuthStore } from "@/stores/auth-store";
 import { toast } from "sonner";
 import {
@@ -48,7 +48,13 @@ import { formatDate } from '@/lib/dates'
 import Select from '@/components/ui/select'
 import Checkbox from '@/components/ui/checkbox'
 import DatePicker from '@/components/ui/date-picker'
-import ColorPicker from '@/components/ui/color-picker'
+import {
+  BannerDesignEditor,
+  buildSaleBannerSeed,
+  type BannerEditorSeed,
+  type SaleBannerSource,
+} from '@/components/admin/BannerDesignEditor'
+import type { BannerProduct } from '@/components/banner-engine'
 
 const SALE_ROLES = ["developer", "store_owner", "store_manager"];
 
@@ -68,7 +74,43 @@ interface SaleEditorProps {
   myStore: Store | null;
   stores: Store[];
   products: Product[];
+  pool: BannerProduct[];
   onClose: () => void;
+}
+
+/** Shape the current sale form state into the banner-prefill source. */
+function saleSourceFromForm(args: {
+  id: number;
+  slug: string;
+  title: string;
+  description: string;
+  startDate: string;
+  endDate: string;
+  selected: Record<number, string>;
+  products: Product[];
+}): SaleBannerSource {
+  const { id, slug, title, description, startDate, endDate, selected, products } = args;
+  return {
+    id,
+    slug,
+    title: title.trim(),
+    description: description.trim() || null,
+    start_date: startDate,
+    end_date: endDate,
+    products: Object.entries(selected).map(([pid, price]) => {
+      const product = products.find((p) => p.id === Number(pid));
+      return {
+        id: Number(pid),
+        name: product?.name,
+        price: product?.price,
+        sale_price: product?.sale_price,
+        special_price: price !== "" ? Number(price) : null,
+        unit: product?.unit,
+        department: product?.department,
+        category: product?.category ? { slug: product.category.slug } : null,
+      };
+    }),
+  };
 }
 
 function SaleEditor({
@@ -77,12 +119,12 @@ function SaleEditor({
   myStore,
   stores,
   products,
+  pool,
   onClose,
 }: SaleEditorProps) {
   const createMut = useCreateAdminSpecial();
   const updateMut = useUpdateAdminSpecial();
   const syncMut = useSyncSaleProducts();
-  const createBannerMut = useCreateBanner();
 
   const [title, setTitle] = useState(initial?.title ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
@@ -103,14 +145,13 @@ function SaleEditor({
     }
     return map;
   });
-  const [withBanner, setWithBanner] = useState(false);
-  const [bannerColors, setBannerColors] = useState<string[]>([
-    "#00468B",
-    "#002B5C",
-  ]);
+  const [needsBanner, setNeedsBanner] = useState(false);
   const [productSearch, setProductSearch] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // After saving a sale that asked for a banner, offer a clear next step.
+  const [bannerPrompt, setBannerPrompt] = useState(false);
+  const [bannerSeed, setBannerSeed] = useState<BannerEditorSeed | null>(null);
   // The sale row this editor has already persisted. After a partial failure
   // (sale created, product sync failed) a retry must UPDATE that row instead
   // of creating a second sale.
@@ -208,34 +249,32 @@ function SaleEditor({
         }
       }
 
-      // Optional banner — the sale is already saved if this fails.
-      if (withBanner && !linkedBanner) {
-        try {
-          await createBannerMut.mutateAsync({
-            name: `${title.trim()} banner`,
-            status: "published",
-            start_date: startDate || undefined,
-            end_date: endDate || undefined,
-            special_id: saved.id,
-            slides: [
-              {
-                title: title.trim(),
-                subtitle: `${selectedCount} product${selectedCount === 1 ? "" : "s"} at special prices`,
-                ctaLabel: "View discount",
-                url: `/specials/${saved.slug}`,
-                bgType: "gradient",
-                colors: bannerColors,
-              },
-            ],
-          });
-        } catch (e) {
-          toast.warning(
-            `Discount saved — banner not created: ${(e as Error).message}`,
-          );
-        }
+      const wasExisting = Boolean(savedSale);
+      toast.success(wasExisting ? "Discount updated" : "Discount created");
+
+      // Nothing banner-related happens automatically: if the manager ticked
+      // "this sale needs a banner", offer the prefilled editor as the next
+      // step and let them publish explicitly.
+      if (needsBanner && !linkedBanner) {
+        setBannerSeed(
+          buildSaleBannerSeed(
+            saleSourceFromForm({
+              id: saved.id,
+              slug: saved.slug,
+              title,
+              description,
+              startDate,
+              endDate,
+              selected,
+              products,
+            }),
+            pool,
+          ),
+        );
+        setBannerPrompt(true);
+        return;
       }
 
-      toast.success(savedSale ? "Discount updated" : "Discount created");
       onClose();
     } catch (e) {
       setFormError((e as Error).message || "Could not save the discount");
@@ -520,48 +559,79 @@ function SaleEditor({
             <>
               <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                 <Checkbox
-                  checked={withBanner}
-                  onChange={(e) => setWithBanner(e.target.checked)}
+                  checked={needsBanner}
+                  onChange={(e) => setNeedsBanner(e.target.checked)}
                 />
-                Also create a home-page banner for this discount
+                This sale needs a home-page banner
               </label>
-              {withBanner && (
-                <div className="mt-3 space-y-2.5">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs text-gray-500 font-medium">
-                      Banner gradient:
-                    </span>
-                    {bannerColors.map((col, ci) => (
-                      <ColorPicker
-                        key={ci}
-                        value={col}
-                        ariaLabel={`Discount banner colour ${ci + 1}`}
-                        onChange={(nextHex) =>
-                          setBannerColors((prev) =>
-                            prev.map((c, idx) => (idx === ci ? nextHex : c)),
-                          )
-                        }
-                      />
-                    ))}
-                  </div>
-                  <div
-                    className="h-20 rounded-lg flex items-center justify-center text-white text-sm font-semibold"
-                    style={{
-                      background: `linear-gradient(135deg, ${bannerColors.join(", ")})`,
-                    }}
-                  >
-                    {title || "Discount title"} → View discount page
-                  </div>
-                </div>
-              )}
               <p className="text-[11px] text-gray-400 mt-2">
-                The banner links shoppers straight to this discount&rsquo;s page.
-                You can edit it later under Banners.
+                Optional. After you save the discount we&rsquo;ll offer a
+                ready-made banner to tweak and publish — nothing goes live by
+                itself.
               </p>
             </>
           )}
         </section>
       </div>
+
+      {/* After-save prompt: one clear next step for the optional banner */}
+      {bannerPrompt && savedSale && !linkedBanner && (
+        <div className="mt-6 rounded-xl border border-primary/25 bg-primary/5 p-4 flex flex-wrap items-center gap-3 justify-between">
+          <div>
+            <p className="text-sm font-medium text-gray-900">
+              Discount saved. Create a banner for it now?
+            </p>
+            <p className="text-xs text-gray-500 mt-0.5">
+              The banner starts as a draft — you choose whether to publish it.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setBannerSeed(
+                  buildSaleBannerSeed(
+                    saleSourceFromForm({
+                      id: savedSale.id,
+                      slug: savedSale.slug,
+                      title,
+                      description,
+                      startDate,
+                      endDate,
+                      selected,
+                      products,
+                    }),
+                    pool,
+                  ),
+                );
+                setBannerPrompt(false);
+              }}
+              className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-dark"
+            >
+              Create a banner for this sale
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-3 py-2 text-sm text-gray-600 hover:text-gray-900"
+            >
+              Not now
+            </button>
+          </div>
+        </div>
+      )}
+
+      {bannerSeed && (
+        <BannerDesignEditor
+          seed={bannerSeed}
+          pool={pool}
+          onClose={() => setBannerSeed(null)}
+          onSaved={() => {
+            setBannerSeed(null);
+            onClose();
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -585,13 +655,17 @@ export default function SpecialsAdminClient() {
   // useStores/useAllProducts hit public read endpoints (the catalogue and
   // /stores page use them) — no admin data is exposed by fetching them.
   const { data: stores = [] } = useStores();
-  const { data: products = [] } = useAllProducts();
+  const { data: products = [], isLoading: productsLoading } = useAllProducts();
   const deleteMut = useDeleteAdminSpecial();
+
+  const pool = useMemo(() => buildBannerPool(products), [products]);
 
   const [search, setSearch] = useState("");
   const [showEditor, setShowEditor] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState<Special | null>(null);
+  // Sale picked for the standalone "Create banner" action on the list.
+  const [bannerSale, setBannerSale] = useState<SaleBannerSource | null>(null);
 
   const { data: editingDetail } = useAdminSpecialDetail(
     showEditor && editingId != null ? editingId : null,
@@ -652,6 +726,7 @@ export default function SpecialsAdminClient() {
         myStore={myStore}
         stores={stores}
         products={products}
+        pool={pool}
         onClose={() => {
           setShowEditor(false);
           setEditingId(null);
@@ -761,13 +836,23 @@ export default function SpecialsAdminClient() {
                     {isDeveloper && (
                       <span>· {s.store?.name ?? "Chain-wide"}</span>
                     )}
-                    {s.banner && (
+                    {s.banner ? (
                       <Link
                         href="/admin/banners"
                         className="inline-flex items-center gap-1 text-primary hover:underline"
                       >
                         <ImageIcon size={11} /> {s.banner.name}
                       </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={productsLoading}
+                        onClick={() => setBannerSale(s as SaleBannerSource)}
+                        aria-label={`Create banner for ${s.title}`}
+                        className="inline-flex items-center gap-1 text-primary hover:underline disabled:opacity-50"
+                      >
+                        <ImageIcon size={11} /> Create banner
+                      </button>
                     )}
                   </div>
                 </div>
@@ -830,6 +915,16 @@ export default function SpecialsAdminClient() {
         }}
         onClose={() => setDeleting(null)}
       />
+
+      {bannerSale && (
+        <BannerDesignEditor
+          key={bannerSale.id}
+          seed={buildSaleBannerSeed(bannerSale, pool)}
+          pool={pool}
+          onClose={() => setBannerSale(null)}
+          onSaved={() => setBannerSale(null)}
+        />
+      )}
     </main>
   );
 }

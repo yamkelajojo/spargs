@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import {
   Image as ImageIcon,
@@ -13,13 +13,29 @@ import {
   Save,
   Loader2,
   Sparkles,
+  Copy,
 } from "@/components/icons";
 import {
   useAdminBanners,
   useCreateBanner,
   useUpdateBanner,
   useDeleteBanner,
+  useAllProducts,
 } from "@/lib/query";
+import {
+  BannerCanvas,
+  BANNER_DESIGN_META,
+  cloneSpec,
+  fromResolvedProduct,
+  resolveDesignProducts,
+  type BannerProduct,
+} from "@/components/banner-engine";
+import {
+  BannerDesignEditor,
+  NewBannerModal,
+  buildBannerPool,
+  buildProductLookup,
+} from "@/components/admin/BannerDesignEditor";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { toast } from "sonner";
@@ -489,6 +505,17 @@ function BannerForm({
 
 const BANNER_ROLES = ["developer", "store_owner", "store_manager"];
 
+function isDesignBanner(banner: Banner): boolean {
+  return Boolean(banner.design);
+}
+
+function designTemplateName(banner: Banner): string {
+  return (
+    BANNER_DESIGN_META.find((d) => d.id === banner.design?.template)?.name ??
+    "Custom design"
+  );
+}
+
 export default function BannersClient() {
   const { user } = useAuthStore();
   // Banner routes are role:developer,store_owner,store_manager — the (admin)
@@ -502,11 +529,66 @@ export default function BannersClient() {
     error,
     refetch,
   } = useAdminBanners({ enabled: canManage });
+  const { data: allProducts = [], isLoading: productsLoading } = useAllProducts(
+    undefined,
+    { enabled: canManage },
+  );
   const deleteBanner = useDeleteBanner();
+  const createBanner = useCreateBanner();
 
+  const [showGallery, setShowGallery] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingBanner, setEditingBanner] = useState<Banner | null>(null);
   const [deleting, setDeleting] = useState<Banner | null>(null);
+
+  const pool = useMemo(() => buildBannerPool(allProducts), [allProducts]);
+
+  // Catalogue pool plus live resolved prices for every design banner on screen.
+  const productLookup = useMemo(() => {
+    const resolved: BannerProduct[] = [];
+    for (const banner of banners) {
+      for (const raw of banner.design?.products ?? []) {
+        const mapped = fromResolvedProduct(raw);
+        if (mapped) resolved.push(mapped);
+      }
+    }
+    return buildProductLookup(pool, resolved);
+  }, [pool, banners]);
+
+  const duplicateBanner = (banner: Banner) => {
+    const payload = banner.design
+      ? {
+          name: `${banner.name} (copy)`,
+          status: "draft" as const,
+          start_date: banner.start_date ?? null,
+          end_date: banner.end_date ?? null,
+          design: (() => {
+            const copy = cloneSpec(banner.design);
+            delete copy.products;
+            return copy;
+          })(),
+          ...(banner.special_id ? { special_id: banner.special_id } : {}),
+        }
+      : {
+          name: `${banner.name} (copy)`,
+          status: "draft" as const,
+          start_date: banner.start_date ?? null,
+          end_date: banner.end_date ?? null,
+          slides: banner.slides ?? [],
+          ...(banner.special_id ? { special_id: banner.special_id } : {}),
+        };
+
+    createBanner.mutate(payload, {
+      onSuccess: () => toast.success("Banner duplicated"),
+      onError: (e) => toast.error((e as Error).message),
+    });
+  };
+
+  const openGallery = () => {
+    setEditingBanner(null);
+    setShowForm(false);
+    setShowGallery(true);
+  };
 
   if (!canManage) {
     return (
@@ -539,10 +621,7 @@ export default function BannersClient() {
             subtitle={`Create and manage promotional banners displayed on the home page · ${banners.length} banner${banners.length !== 1 ? "s" : ""}`}
             actions={
               <button
-                onClick={() => {
-                  setEditingBanner(null);
-                  setShowForm(true);
-                }}
+                onClick={openGallery}
                 className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 flex items-center gap-2"
               >
                 <Plus size={16} /> New Banner
@@ -581,10 +660,7 @@ export default function BannersClient() {
               hint="Create your first promotional banner to display on the home page — or create one from a discount."
               action={
                 <button
-                  onClick={() => {
-                    setEditingBanner(null);
-                    setShowForm(true);
-                  }}
+                  onClick={openGallery}
                   className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90"
                 >
                   Create Banner
@@ -599,16 +675,27 @@ export default function BannersClient() {
                 key={banner.id}
                 className="group flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition-shadow hover:shadow-md"
               >
-                {/* Campaign preview: the first slide fills the card top. */}
-                <div
-                  className="relative flex h-24 items-end p-3"
-                  style={{ background: slideBackground(banner.slides[0]) }}
-                >
-                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/5 to-transparent" />
-                  <p className="relative truncate text-sm font-medium text-white">
-                    {banner.slides[0]?.title ?? banner.name}
-                  </p>
-                </div>
+                {/* Campaign preview: the live banner canvas or first slide. */}
+                {isDesignBanner(banner) && banner.design ? (
+                  <div className="relative aspect-[16/6] w-full overflow-hidden bg-gray-900">
+                    <BannerCanvas
+                      spec={banner.design}
+                      products={resolveDesignProducts(banner.design, productLookup)}
+                      mode="thumb"
+                      className="h-full w-full"
+                    />
+                  </div>
+                ) : (
+                  <div
+                    className="relative flex h-24 items-end p-3"
+                    style={{ background: slideBackground(banner.slides?.[0]) }}
+                  >
+                    <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/5 to-transparent" />
+                    <p className="relative truncate text-sm font-medium text-white">
+                      {banner.slides?.[0]?.title ?? banner.name}
+                    </p>
+                  </div>
+                )}
 
                 <div className="flex flex-1 flex-col gap-2 p-4">
                   <div className="flex flex-wrap items-center gap-2">
@@ -619,9 +706,12 @@ export default function BannersClient() {
                   </div>
 
                   <p className="text-xs text-gray-500">
-                    {banner.slides.length} slide
-                    {banner.slides.length !== 1 ? "s" : ""}
+                    {isDesignBanner(banner)
+                      ? `${designTemplateName(banner)} · ${banner.design?.productIds?.length ?? 0} product${(banner.design?.productIds?.length ?? 0) === 1 ? "" : "s"}`
+                      : `${banner.slides?.length ?? 0} slide${(banner.slides?.length ?? 0) !== 1 ? "s" : ""}`}
                     {banner.store && ` · ${banner.store.name}`}
+                    {isDesignBanner(banner) &&
+                      ` · ${banner.views ?? 0} view${(banner.views ?? 0) === 1 ? "" : "s"} · ${banner.clicks ?? 0} click${(banner.clicks ?? 0) === 1 ? "" : "s"}`}
                   </p>
                   {(banner.start_date || banner.end_date) && (
                     <p className="text-xs text-gray-500">
@@ -642,25 +732,43 @@ export default function BannersClient() {
                   )}
 
                   <div className="mt-auto flex items-center justify-between pt-2">
-                    {/* Slide preview thumbnails */}
+                    {/* Slide preview thumbnails (legacy banners only) */}
                     <div className="flex gap-1.5">
-                      {banner.slides.slice(0, 4).map((slide, i) => (
-                        <Tooltip key={i} content={slide.title}>
-                          <div
-                            className="h-7 w-12 rounded-md border border-gray-100"
-                            style={{ background: slideBackground(slide) }}
-                          />
-                        </Tooltip>
-                      ))}
-                      {banner.slides.length > 4 && (
-                        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-gray-100 text-[10px] text-gray-500">
-                          +{banner.slides.length - 4}
-                        </div>
+                      {!isDesignBanner(banner) &&
+                        (banner.slides ?? []).slice(0, 4).map((slide, i) => (
+                          <Tooltip key={i} content={slide.title}>
+                            <div
+                              className="h-7 w-12 rounded-md border border-gray-100"
+                              style={{ background: slideBackground(slide) }}
+                            />
+                          </Tooltip>
+                        ))}
+                      {!isDesignBanner(banner) &&
+                        (banner.slides?.length ?? 0) > 4 && (
+                          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-gray-100 text-[10px] text-gray-500">
+                            +{(banner.slides?.length ?? 0) - 4}
+                          </div>
+                        )}
+                      {isDesignBanner(banner) && banner.special && (
+                        <span className="inline-flex items-center gap-1 text-[11px] text-gray-500">
+                          <Sparkles size={11} className="text-primary" />
+                          {banner.special.title}
+                        </span>
                       )}
                     </div>
 
                     {/* Actions */}
                     <div className="flex items-center gap-1">
+                      <Tooltip content="Duplicate">
+                        <button
+                          onClick={() => duplicateBanner(banner)}
+                          disabled={createBanner.isPending}
+                          aria-label={`Duplicate ${banner.name}`}
+                          className="p-2 text-gray-500 hover:text-primary rounded-lg hover:bg-primary/5 transition-colors disabled:opacity-50"
+                        >
+                          <Copy size={15} />
+                        </button>
+                      </Tooltip>
                       <Tooltip content="Edit">
                         <button
                           onClick={() => {
@@ -691,15 +799,35 @@ export default function BannersClient() {
         )}
       </motion.div>
 
-      {/* Create/Edit form modal */}
-      {showForm && (
-        <BannerForm
-          banner={editingBanner}
-          onClose={() => {
-            setShowForm(false);
-            setEditingBanner(null);
-          }}
+      {/* New banner: grouped template gallery → editor */}
+      {showGallery && (
+        <NewBannerModal
+          pool={pool}
+          loadingProducts={productsLoading}
+          onClose={() => setShowGallery(false)}
         />
+      )}
+
+      {/* Edit modal: new-format banners use the design editor, legacy keep slides */}
+      {showForm && editingBanner && (
+        editingBanner.design ? (
+          <BannerDesignEditor
+            banner={editingBanner}
+            pool={pool}
+            onClose={() => {
+              setShowForm(false);
+              setEditingBanner(null);
+            }}
+          />
+        ) : (
+          <BannerForm
+            banner={editingBanner}
+            onClose={() => {
+              setShowForm(false);
+              setEditingBanner(null);
+            }}
+          />
+        )
       )}
 
       {/* Delete confirmation */}
