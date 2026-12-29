@@ -107,6 +107,7 @@ const rider: ApiUser = {
 
 const CUSTOMER_STACK = [
   'Tabs',
+  'Fuel',
   'ProductDetail',
   'Search',
   'SaleDetail',

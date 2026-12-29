@@ -21,9 +21,9 @@ import { springs } from '../../theme/motion';
 import { SpargsLogo } from '../../components/brand/SpargsLogo';
 
 const TONE = {
-  assigned: { color: brand.success, bg: '#DCFCE7' },
+  assigned: { color: brand.successStrong, bg: '#DCFCE7' },
   retrying: { color: brand.warning, bg: '#FEF3C7' },
-  cancelled: { color: brand.error, bg: '#FEE2E2' },
+  cancelled: { color: brand.errorStrong, bg: '#FEE2E2' },
 } as const;
 
 export function OrderPlacedScreen() {

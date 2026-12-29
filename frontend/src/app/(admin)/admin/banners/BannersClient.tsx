@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion } from "motion/react";
+import { LayoutGroup, motion } from "motion/react";
 import {
   Image as ImageIcon,
   Plus,
@@ -45,6 +45,7 @@ import {
 } from "@/lib/motion/variants";
 import PageHeader from "@/components/admin/PageHeader";
 import Modal from "@/components/admin/Modal";
+import { MorphingModalTrigger } from "@/components/admin/MorphingModal";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import EmptyState from "@/components/admin/EmptyState";
 import ErrorState from "@/components/admin/ErrorState";
@@ -536,7 +537,10 @@ export default function BannersClient() {
   const deleteBanner = useDeleteBanner();
   const createBanner = useCreateBanner();
 
-  const [showGallery, setShowGallery] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [galleryTrigger, setGalleryTrigger] = useState<"header" | "empty">(
+    "header",
+  );
   const [showForm, setShowForm] = useState(false);
   const [editingBanner, setEditingBanner] = useState<Banner | null>(null);
   const [deleting, setDeleting] = useState<Banner | null>(null);
@@ -584,11 +588,23 @@ export default function BannersClient() {
     });
   };
 
-  const openGallery = () => {
+  const openGallery = (trigger: "header" | "empty") => {
     setEditingBanner(null);
     setShowForm(false);
-    setShowGallery(true);
+    setGalleryTrigger(trigger);
+    setGalleryOpen(true);
   };
+
+  const galleryLayout =
+    galleryTrigger === "empty"
+      ? {
+          panel: "new-banner-panel-empty",
+          label: "new-banner-label-empty",
+        }
+      : {
+          panel: "new-banner-panel-header",
+          label: "new-banner-label-header",
+        };
 
   if (!canManage) {
     return (
@@ -611,6 +627,7 @@ export default function BannersClient() {
   }
 
   return (
+    <LayoutGroup id="banners">
     <main className="max-w-6xl mx-auto px-4 py-8">
       <motion.div initial="hidden" animate="show" variants={stagger}>
         {/* Header */}
@@ -620,12 +637,16 @@ export default function BannersClient() {
             icon={<SpargsIcon name="banners" size={28} treatment="accent" />}
             subtitle={`Create and manage promotional banners displayed on the home page · ${banners.length} banner${banners.length !== 1 ? "s" : ""}`}
             actions={
-              <button
-                onClick={openGallery}
+              <MorphingModalTrigger
+                label="New Banner"
+                icon={<Plus size={16} />}
+                onClick={() => openGallery("header")}
+                active={galleryOpen && galleryTrigger === "header"}
+                panelLayoutId={galleryLayout.panel}
+                labelLayoutId={galleryLayout.label}
+                controlsId="new-banner-dialog"
                 className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 flex items-center gap-2"
-              >
-                <Plus size={16} /> New Banner
-              </button>
+              />
             }
           />
         </motion.div>
@@ -659,12 +680,15 @@ export default function BannersClient() {
               title="No banners yet"
               hint="Create your first promotional banner to display on the home page — or create one from a discount."
               action={
-                <button
-                  onClick={openGallery}
+                <MorphingModalTrigger
+                  label="Create Banner"
+                  onClick={() => openGallery("empty")}
+                  active={galleryOpen && galleryTrigger === "empty"}
+                  panelLayoutId="new-banner-panel-empty"
+                  labelLayoutId="new-banner-label-empty"
+                  controlsId="new-banner-dialog"
                   className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90"
-                >
-                  Create Banner
-                </button>
+                />
               }
             />
           </motion.div>
@@ -797,16 +821,18 @@ export default function BannersClient() {
             ))}
           </motion.div>
         )}
-      </motion.div>
-
-      {/* New banner: grouped template gallery → editor */}
-      {showGallery && (
+        {/* New banner: grouped template gallery → editor, morphed from its trigger.
+            Lives inside the page's motion tree so the trigger and the portalled
+            dialog share a projection root for their layoutId morph. */}
         <NewBannerModal
+          open={galleryOpen}
           pool={pool}
           loadingProducts={productsLoading}
-          onClose={() => setShowGallery(false)}
+          onClose={() => setGalleryOpen(false)}
+          panelLayoutId={galleryLayout.panel}
+          labelLayoutId={galleryLayout.label}
         />
-      )}
+      </motion.div>
 
       {/* Edit modal: new-format banners use the design editor, legacy keep slides */}
       {showForm && editingBanner && (
@@ -855,5 +881,6 @@ export default function BannersClient() {
         onClose={() => setDeleting(null)}
       />
     </main>
+    </LayoutGroup>
   );
 }

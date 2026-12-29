@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Special;
 use App\Services\PricingService;
 use App\Services\StoreContext;
+use App\Services\MediaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -30,6 +31,7 @@ class BannerController extends Controller
     public function __construct(
         private StoreContext $storeContext,
         private PricingService $pricingService,
+        private MediaService $media,
     ) {}
 
     /**
@@ -410,6 +412,8 @@ class BannerController extends Controller
                     'department' => $product->department,
                     'ageRestricted' => (bool) $product->age_restricted,
                     'category' => $product->category?->slug,
+                    'cutout_image' => $product->cutout_image ? $this->media->url($product->cutout_image, null) : null,
+                    'cutout_metadata' => $product->cutout_metadata,
                 ];
             }
 

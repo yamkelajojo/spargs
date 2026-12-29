@@ -16,7 +16,6 @@ use App\Models\User;
 use App\Services\ClaimResult;
 use App\Services\OrderClaim;
 use App\Services\OrderStateMachine;
-use App\Services\StockReservationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Tests\TestCase;
@@ -37,7 +36,7 @@ class OrderClaimTest extends TestCase
     {
         parent::setUp();
 
-        $this->orderClaim = new OrderClaim(new OrderStateMachine(new StockReservationService), new StockReservationService);
+        $this->orderClaim = new OrderClaim(new OrderStateMachine);
 
         $this->customer = User::create([
             'name' => 'Jane Customer',
@@ -118,13 +117,11 @@ class OrderClaimTest extends TestCase
         ]);
     }
 
-    private function createStoreProduct(Store $store, Product $product, int $stock = 10, int $reserved = 0): StoreProduct
+    private function createStoreProduct(Store $store, Product $product): StoreProduct
     {
         return StoreProduct::create([
             'store_id' => $store->id,
             'product_id' => $product->id,
-            'stock_quantity' => $stock,
-            'reserved_quantity' => $reserved,
             'is_available' => true,
         ]);
     }
@@ -140,32 +137,6 @@ class OrderClaimTest extends TestCase
             'total_price' => $product->price * $quantity,
             'product_snapshot' => ['name' => $product->name, 'price' => $product->price],
         ]);
-    }
-
-    public function test_reservation_is_clamped_to_stock_when_two_unclaimed_orders_share_stock(): void
-    {
-        // Two orders placed against the same 3 units (placement checks
-        // availability but does not reserve). Claiming both must never push
-        // reserved_quantity past stock_quantity (a hard CHECK failure on
-        // MySQL) — the second reservation clamps at stock.
-        $product = $this->createProduct('Clamp Milk');
-        $sp = $this->createStoreProduct($this->store, $product, 3);
-
-        $orderA = $this->createConfirmedOrder();
-        $this->createOrderItem($orderA, $product, 2);
-        $orderB = $this->createConfirmedOrder();
-        $this->createOrderItem($orderB, $product, 2);
-
-        $riderA = $this->createRider();
-        $riderB = $this->createRider();
-
-        $resultA = $this->orderClaim->claim($orderA, $riderA, $this->store);
-        $this->assertTrue($resultA->claimed);
-        $this->assertSame(2, $sp->fresh()->reserved_quantity);
-
-        $resultB = $this->orderClaim->claim($orderB, $riderB, $this->store);
-        $this->assertTrue($resultB->claimed);
-        $this->assertSame(3, $sp->fresh()->reserved_quantity); // clamped, not 4
     }
 
     public function test_successful_claim_assigns_rider_and_store(): void
@@ -295,11 +266,11 @@ class OrderClaimTest extends TestCase
         $this->assertFalse($result->claimed);
     }
 
-    public function test_claim_syncs_store_product_ids_on_order_items(): void
+    public function test_claim_leaves_store_product_resolution_to_the_rider_pick_step(): void
     {
         $order = $this->createConfirmedOrder();
         $product = $this->createProduct('Bread');
-        $storeProduct = $this->createStoreProduct($this->store, $product, stock: 20);
+        $storeProduct = $this->createStoreProduct($this->store, $product);
         $this->createOrderItem($order, $product, quantity: 3);
         $rider = $this->createRider();
 
@@ -309,16 +280,16 @@ class OrderClaimTest extends TestCase
 
         $item = $order->fresh()->items->first();
         $this->assertNotNull($item);
-        $this->assertSame($storeProduct->id, $item->store_product_id);
+        $this->assertNull($item->store_product_id);
     }
 
-    public function test_claim_syncs_multiple_order_items_to_correct_store_products(): void
+    public function test_claim_does_not_resolve_store_products_for_multiple_order_items(): void
     {
         $order = $this->createConfirmedOrder();
         $product1 = $this->createProduct('Milk 1L');
         $product2 = $this->createProduct('Bread Loaf');
-        $storeProduct1 = $this->createStoreProduct($this->store, $product1, stock: 15);
-        $storeProduct2 = $this->createStoreProduct($this->store, $product2, stock: 10);
+        $storeProduct1 = $this->createStoreProduct($this->store, $product1);
+        $storeProduct2 = $this->createStoreProduct($this->store, $product2);
         $this->createOrderItem($order, $product1, quantity: 2);
         $this->createOrderItem($order, $product2, quantity: 1);
         $rider = $this->createRider();
@@ -329,8 +300,8 @@ class OrderClaimTest extends TestCase
 
         $items = $order->fresh()->items->sortBy('id')->values();
         $this->assertCount(2, $items);
-        $this->assertSame($storeProduct1->id, $items[0]->store_product_id);
-        $this->assertSame($storeProduct2->id, $items[1]->store_product_id);
+        $this->assertNull($items[0]->store_product_id);
+        $this->assertNull($items[1]->store_product_id);
     }
 
     public function test_claim_does_not_sync_item_when_no_matching_store_product_exists(): void
@@ -338,55 +309,6 @@ class OrderClaimTest extends TestCase
         $order = $this->createConfirmedOrder();
         $product = $this->createProduct('Ghost Item');
         $this->createOrderItem($order, $product, quantity: 1);
-        $rider = $this->createRider();
-
-        $result = $this->orderClaim->claim($order, $rider, $this->store);
-
-        $this->assertTrue($result->claimed);
-
-        $item = $order->fresh()->items->first();
-        $this->assertNull($item->store_product_id);
-    }
-
-    public function test_claim_reserves_inventory(): void
-    {
-        $order = $this->createConfirmedOrder();
-        $product = $this->createProduct('Eggs 12pk');
-        $storeProduct = $this->createStoreProduct($this->store, $product, stock: 20, reserved: 0);
-        $this->createOrderItem($order, $product, quantity: 5);
-        $rider = $this->createRider();
-
-        $result = $this->orderClaim->claim($order, $rider, $this->store);
-
-        $this->assertTrue($result->claimed);
-
-        $freshSp = $storeProduct->fresh();
-        $this->assertSame(5, $freshSp->reserved_quantity);
-    }
-
-    public function test_claim_reserves_inventory_for_multiple_items(): void
-    {
-        $order = $this->createConfirmedOrder();
-        $product1 = $this->createProduct('Rice 2kg');
-        $product2 = $this->createProduct('Oil 1L');
-        $sp1 = $this->createStoreProduct($this->store, $product1, stock: 30, reserved: 2);
-        $sp2 = $this->createStoreProduct($this->store, $product2, stock: 15, reserved: 0);
-        $this->createOrderItem($order, $product1, quantity: 3);
-        $this->createOrderItem($order, $product2, quantity: 1);
-        $rider = $this->createRider();
-
-        $result = $this->orderClaim->claim($order, $rider, $this->store);
-
-        $this->assertTrue($result->claimed);
-        $this->assertSame(5, $sp1->fresh()->reserved_quantity);
-        $this->assertSame(1, $sp2->fresh()->reserved_quantity);
-    }
-
-    public function test_claim_does_not_reserve_when_store_product_id_is_null(): void
-    {
-        $order = $this->createConfirmedOrder();
-        $product = $this->createProduct('Untracked Item');
-        $this->createOrderItem($order, $product, quantity: 4);
         $rider = $this->createRider();
 
         $result = $this->orderClaim->claim($order, $rider, $this->store);
@@ -480,7 +402,7 @@ class OrderClaimTest extends TestCase
         $order = $this->createConfirmedOrder();
         $rider = $this->createRider();
         $product = $this->createProduct('Sugar 1kg');
-        $storeProduct = $this->createStoreProduct($this->store, $product, stock: 50, reserved: 0);
+        $storeProduct = $this->createStoreProduct($this->store, $product);
         $this->createOrderItem($order, $product, quantity: 4);
         $store = $this->store;
 
@@ -494,8 +416,7 @@ class OrderClaimTest extends TestCase
         $this->assertSame($store->id, $fresh->store_id);
 
         $item = $fresh->items->first();
-        $this->assertSame($storeProduct->id, $item->store_product_id);
-        $this->assertSame(4, $storeProduct->fresh()->reserved_quantity);
+        $this->assertNull($item->store_product_id);
     }
 
     public function test_claim_on_order_with_no_items_succeeds(): void

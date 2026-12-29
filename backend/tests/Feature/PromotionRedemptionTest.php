@@ -167,7 +167,7 @@ class PromotionRedemptionTest extends TestCase
 
         $store = $this->makeStore();
         $product = $this->makeProduct();
-        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'stock_quantity' => 10, 'is_available' => true]);
+        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'is_available' => true]);
         $promo = $this->makePromotion(['type' => 'fixed', 'value' => 500]);
 
         $response = $this->placeOrder($store, $product, ['promotion_code' => 'SAVE10'])
@@ -196,7 +196,7 @@ class PromotionRedemptionTest extends TestCase
         $store = $this->makeStore();
         $product = $this->makeProduct();
         $product->update(['sale_price' => 14.99]);
-        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'stock_quantity' => 10, 'is_available' => true]);
+        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'is_available' => true]);
 
         $orderId = $this->placeOrder($store, $product, ['payment_method' => 'card'])
             ->assertStatus(201)
@@ -230,7 +230,7 @@ class PromotionRedemptionTest extends TestCase
 
         $store = $this->makeStore();
         $product = $this->makeProduct();
-        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'stock_quantity' => 10, 'is_available' => true]);
+        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'is_available' => true]);
         $special = Special::create([
             'store_id' => $store->id,
             'title' => 'Weekend special',
@@ -273,7 +273,7 @@ class PromotionRedemptionTest extends TestCase
 
         $store = $this->makeStore();
         $product = $this->makeProduct();
-        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'stock_quantity' => 10, 'is_available' => true]);
+        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'is_available' => true]);
         $promo = $this->makePromotion(['type' => 'percentage', 'value' => 10]);
 
         $payload = ['promotion_code' => 'SAVE10', 'idempotency_key' => 'promo-replay-1'];
@@ -292,7 +292,7 @@ class PromotionRedemptionTest extends TestCase
 
         $store = $this->makeStore();
         $product = $this->makeProduct();
-        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'stock_quantity' => 10, 'is_available' => true]);
+        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'is_available' => true]);
         $this->makePromotion(['max_uses' => 1, 'used_count' => 1]);
 
         $this->placeOrder($store, $product, ['promotion_code' => 'SAVE10'])
@@ -308,7 +308,7 @@ class PromotionRedemptionTest extends TestCase
 
         $store = $this->makeStore();
         $product = $this->makeProduct();
-        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'stock_quantity' => 10, 'is_available' => true]);
+        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'is_available' => true]);
         $promo = $this->makePromotion(['type' => 'fixed', 'value' => 200]);
 
         $orderId = $this->placeOrder($store, $product, ['promotion_code' => 'SAVE10'])

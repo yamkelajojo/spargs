@@ -90,7 +90,6 @@ class SpecialController extends Controller
             // add-to-cart read it): only in-stock, available rows.
             $storeProducts = $product->storeProducts
                 ->where('is_available', true)
-                ->where('stock_quantity', '>', 0)
                 ->values();
 
             $product->store_count = $storeProducts->count();
@@ -99,8 +98,6 @@ class SpecialController extends Controller
                 'id' => $sp->store->id,
                 'name' => $sp->store->name,
                 'slug' => $sp->store->slug,
-                'stock_quantity' => $sp->stock_quantity,
-                'available_quantity' => max(0, $sp->stock_quantity - ($sp->reserved_quantity ?? 0)),
                 'is_available' => $sp->is_available,
             ])->values();
         }

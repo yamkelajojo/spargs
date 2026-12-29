@@ -10,12 +10,13 @@ Verification criteria:
 Validation: Token consistency improves cohesion, reduces maintenance cost, aligns with Johnny Ive's clarity principle.
 */
 import { brand } from '../colors';
+import { brandTokens } from '../../brand/tokens';
 
 describe('Design Token Audit (STLC P2 Verification)', () => {
   test('brand palette defines all required accent colors', () => {
     expect(brand.orange).toBe('#F37021');
-    expect(brand.success).toBe('#2D6A4F');
-    expect(brand.error).toBe('#B42318');
+    expect(brand.success).toBe(brandTokens.colors.success);
+    expect(brand.error).toBe(brandTokens.colors.error);
   });
 
   test('RouteMap uses only documented brand exceptions (orange/success markers)', () => {

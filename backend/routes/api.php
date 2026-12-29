@@ -137,6 +137,13 @@ Route::middleware(['auth:sanctum', 'active.user'])->group(function () {
         Route::post('riders/{id}/unsuspend', [Admin\RiderController::class, 'unsuspend'])->middleware('throttle:20,1');
     });
 
+    // Shared catalogue products are published by store managers/owners;
+    // logistics staff only receive the per-store availability controls above.
+    Route::prefix('admin')->middleware('role:developer,store_manager,store_owner')->group(function () {
+        Route::post('product-image-previews', [Admin\ProductImageController::class, 'store'])->middleware('throttle:10,1');
+        Route::post('products', [Admin\ProductController::class, 'createShared'])->middleware('throttle:10,1');
+    });
+
     // Staff management (Store Owner / Developer only)
     Route::middleware('role:store_owner,developer')->group(function () {
         Route::get('/store/staff', [StaffController::class, 'index'])->middleware('throttle:30,1');
@@ -146,7 +153,7 @@ Route::middleware(['auth:sanctum', 'active.user'])->group(function () {
 
     // Admin (developer role)
     Route::prefix('admin')->middleware('role:developer')->group(function () {
-        Route::apiResource('products', Admin\ProductController::class)->middleware('throttle:30,1');
+        Route::apiResource('products', Admin\ProductController::class)->except(['store'])->middleware('throttle:30,1');
         Route::apiResource('categories', Admin\CategoryController::class)->middleware('throttle:30,1');
         Route::apiResource('recipes', Admin\RecipeController::class)->middleware('throttle:30,1');
         Route::apiResource('community-posts', Admin\CommunityPostController::class)->middleware('throttle:30,1');

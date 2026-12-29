@@ -120,11 +120,11 @@ export function OrderSummary({
 
         {promo ? (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text style={{ color: brand.success, fontSize: 12, fontWeight: '600' }}>
+            <Text style={{ color: theme.colors.status.success.primary, fontSize: 12, fontWeight: '600' }}>
               {`Code ${promo.code}`}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={{ color: brand.success, fontSize: 12, fontWeight: '600' }}>
+              <Text style={{ color: theme.colors.status.success.primary, fontSize: 12, fontWeight: '600' }}>
                 {`-${formatZar(promo.discountCents)}`}
               </Text>
               <TactilePressable onPress={onRemovePromo} haptic="selection" accessibilityLabel="Remove promotion code">
@@ -172,7 +172,7 @@ export function OrderSummary({
             </TactilePressable>
           </View>
         )}
-        {promoError ? <Text style={{ color: brand.error, fontSize: 11 }}>{promoError}</Text> : null}
+        {promoError ? <Text style={{ color: theme.colors.status.error.primary, fontSize: 11 }}>{promoError}</Text> : null}
 
         <View style={{ height: 1, backgroundColor: theme.colors.border.subtle, marginVertical: 2 }} />
 

@@ -13,9 +13,9 @@ export interface StoreAvailabilityVO {
   id: number;
   name: string;
   slug: string;
-  stockQuantity: number;
-  /** Sellable units (stock − reserved). Stock checks gate on this, not raw stock. */
-  availableQuantity: number;
+  /** Legacy payload fields are accepted, but orderability uses isAvailable. */
+  stockQuantity?: number;
+  availableQuantity?: number;
   isAvailable: boolean;
 }
 
@@ -90,8 +90,6 @@ export function mapProduct(api: ApiProduct): ProductVO {
     id: s.id,
     name: s.name,
     slug: s.slug,
-    stockQuantity: s.stock_quantity,
-    availableQuantity: s.available_quantity ?? s.stock_quantity,
     isAvailable: s.is_available,
   }));
 
@@ -144,5 +142,5 @@ export function mapProduct(api: ApiProduct): ProductVO {
 
 export function findStoreAvailability(product: ProductVO, storeId: number | null): StoreAvailabilityVO | undefined {
   if (!storeId) return undefined;
-  return product.stores.find((s) => s.id === storeId && s.isAvailable && s.availableQuantity > 0);
+  return product.stores.find((s) => s.id === storeId && s.isAvailable);
 }

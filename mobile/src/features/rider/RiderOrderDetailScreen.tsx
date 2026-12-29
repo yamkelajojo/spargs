@@ -95,7 +95,20 @@ export function RiderOrderDetailScreen() {
   const onBought = async () => {
     const ids = boughtIds.length > 0 ? boughtIds : allItemIds(order.items);
     setBusy(true);
-    try { await markItemsBought(orderId, ids); setBoughtIds(ids); toast.show(copy.rider.markItemsBoughtShort, { tone: 'success' }); invalidate(); } catch (e) { toast.show(e instanceof Error ? e.message : 'Action failed.'); } finally { setBusy(false); }
+    try {
+      const updated = await markItemsBought(orderId, ids);
+      if (updated.status === 'cancelled') {
+        toast.show(copy.rider.unavailableCancelled, { tone: 'success' });
+      } else {
+        setBoughtIds(ids);
+        toast.show(copy.rider.markItemsBoughtShort, { tone: 'success' });
+      }
+      invalidate();
+    } catch (e) {
+      toast.show(e instanceof Error ? e.message : 'Action failed.');
+    } finally {
+      setBusy(false);
+    }
   };
   const onOutForDelivery = async () => { await run(() => markOutForDelivery(orderId), copy.rider.outForDeliveryShort); };
   const onDelivered = async () => { await run(() => markDelivered(orderId), copy.rider.delivered); };

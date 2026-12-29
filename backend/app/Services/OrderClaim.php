@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Models\Order;
 use App\Models\Rider;
 use App\Models\Store;
@@ -12,12 +13,9 @@ class OrderClaim
 {
     private OrderStateMachine $stateMachine;
 
-    private StockReservationService $reservations;
-
-    public function __construct(OrderStateMachine $stateMachine, StockReservationService $reservations)
+    public function __construct(OrderStateMachine $stateMachine)
     {
         $this->stateMachine = $stateMachine;
-        $this->reservations = $reservations;
     }
 
     public function claim(Order $order, Rider $rider, Store $store): ClaimResult
@@ -42,6 +40,9 @@ class OrderClaim
             if (! $fresh) {
                 return false;
             }
+            if ($fresh->payment_method === 'card' && $fresh->payment_status !== PaymentStatus::Paid) {
+                return false;
+            }
 
             // Lock the rider row and enforce the per-rider concurrency cap.
             // Without this, dispatch selects the same "available" rider for
@@ -60,8 +61,6 @@ class OrderClaim
             $fresh->rider_id = $lockedRider->id;
             $fresh->store_id = $store->id;
             $fresh->save();
-
-            $this->reservations->reserve($fresh, clamp: true);
 
             return true;
         });

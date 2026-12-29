@@ -44,7 +44,7 @@ export default function OperationsPage() {
   const { data: storeOrders = [], refetch: refetchOrders } = useStoreOrders(
     activeStoreId,
     { per_page: '30' },
-    { enabled: canQueryStore },
+    { enabled: canQueryStore, refetchInterval: 15_000 },
   )
   const [expanded, setExpanded] = useState(false)
   const [mapInstance, setMapInstance] = useState<import('leaflet').Map | null>(null)
@@ -64,7 +64,7 @@ export default function OperationsPage() {
   }, [refreshLayers])
 
   const mapMarkers = useMemo(() => {
-    const markers: Array<{ position: [number, number]; popup?: string; tooltip?: string; variant?: 'store' | 'delivery' }> = []
+    const markers: Array<{ position: [number, number]; popup?: string; tooltip?: string; variant?: 'store' | 'delivery' | 'rider' }> = []
     for (const s of stores as Array<{ id: number; name: string; address?: string; latitude?: number; longitude?: number }>) {
       if (activeStoreId && Number(s.id) !== Number(activeStoreId)) continue
       const lat = Number(s.latitude)
@@ -92,8 +92,21 @@ export default function OperationsPage() {
         })
       }
     }
+    for (const rider of mapLayerData?.riders ?? []) {
+      const lat = Number(rider.latitude)
+      const lng = Number(rider.longitude)
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue
+      const status = rider.is_stale ? 'Location is stale' : rider.is_available ? 'Available' : 'On delivery'
+      const seen = new Date(rider.recorded_at).toLocaleTimeString()
+      markers.push({
+        position: [lat, lng],
+        variant: 'rider',
+        tooltip: escapeHtml(rider.name),
+        popup: `<strong>${escapeHtml(rider.name)}</strong><br/>${status}<br/>Last location: ${escapeHtml(seen)}`,
+      })
+    }
     return markers
-  }, [stores, activeStoreId, storeOrders])
+  }, [stores, activeStoreId, storeOrders, mapLayerData])
 
   useEffect(() => {
     if (metrics) {

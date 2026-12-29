@@ -146,13 +146,13 @@ export type Department = 'grocery' | 'nxiba' | 'fuel' | 'homeware'
 
 /** A sibling SKU in a Nxiba variant group (size/colour), returned by GET /products/{slug}. */
 
-export interface ProductVariant { id: number; name: string; slug: string; variant_label: string | null; unit: string; price: number; effective_price: number | null; image: string | null; in_stock: boolean; stores?: Array<{ id: number; name: string; slug: string; stock_quantity: number; available_quantity: number; is_available: boolean }> }
+export interface ProductVariant { id: number; name: string; slug: string; variant_label: string | null; unit: string; price: number; effective_price: number | null; image: string | null; in_stock: boolean; stores?: Array<{ id: number; name: string; slug: string; is_available: boolean }> }
 
 
 
 export interface Product {
 
-  id: number; category_id: number; name: string; slug: string; description: string | null; image: string | null; images: string[] | null; unit: string; price: number; sale_price: number | null; effective_price?: number | null; special_price?: number | null; tags: string[] | null; ingredients?: string | null; allergens?: string | null; is_featured: boolean; age_restricted?: boolean; category?: Category; department?: Department; variant_group?: string | null; variant_label?: string | null; variants?: ProductVariant[]; store_count?: number; stores?: Array<{ id: number; name: string; slug: string; stock_quantity: number; available_quantity: number; is_available: boolean }>;
+  id: number; category_id: number; name: string; slug: string; description: string | null; image: string | null; images: string[] | null; cutout_image?: string | null; cutout_metadata?: Record<string, unknown> | null; sku?: string | null; barcode?: string | null; unit: string; price: number; sale_price: number | null; effective_price?: number | null; special_price?: number | null; tags: string[] | null; ingredients?: string | null; allergens?: string | null; is_featured: boolean; age_restricted?: boolean; category?: Category; department?: Department; variant_group?: string | null; variant_label?: string | null; variants?: ProductVariant[]; store_count?: number; stores?: Array<{ id: number; name: string; slug: string; is_available: boolean }>;
 
   /** Resolved discount metadata from PricingService::applyToProduct. */
 
@@ -210,13 +210,13 @@ export interface PaymentIntentRecord {
 
 }
 
-export interface StoreProduct { id: number; store_id: number; product_id: number; stock_quantity: number; is_available: boolean; product?: Product }
+export interface StoreProduct { id: number; store_id: number; product_id: number; is_available: boolean; product?: Product }
 
 export interface CartItem { product: Product; quantity: number; store_product_id?: number }
 
 export interface UserAddress { id: number; user_id: number; label: string; contact_name: string | null; contact_phone: string | null; address: string; latitude: number; longitude: number; is_default: boolean; created_at?: string; updated_at?: string }
 
-export interface Order { id: number; order_number: string; status: OrderStatus; payment_status: PaymentStatus; total: number; subtotal: number; delivery_fee: number; discount?: number; fulfilment_method?: FulfilmentMethod; delivery_latitude?: number | null; delivery_longitude?: number | null; delivery_address: string | null; created_at: string; can_cancel?: boolean; payment_method?: string; items?: OrderItem[]; rider?: Rider; store?: Store; activity_logs?: OrderActivityLog[]; rider_id?: number | null }
+export interface Order { id: number; order_number: string; status: OrderStatus; payment_status: PaymentStatus; total: number; subtotal: number; delivery_fee: number; discount?: number; fulfilment_method?: FulfilmentMethod; delivery_latitude?: number | null; delivery_longitude?: number | null; delivery_address: string | null; created_at: string; checkout_expires_at?: string | null; dispatch_escalated_at?: string | null; can_cancel?: boolean; payment_method?: string; items?: OrderItem[]; rider?: Rider; store?: Store; activity_logs?: OrderActivityLog[]; rider_id?: number | null }
 
 export interface OrderItem { id: number; product_id: number; quantity: number; unit_price: number; total_price: number; product_snapshot: { name: string; image: string; unit: string; slug: string } }
 
@@ -288,13 +288,13 @@ export interface CareerListing { id: number; title: string; slug: string; descri
 
 export interface Paginated<T> { current_page: number; data: T[]; per_page: number; total: number; last_page: number }
 
-export type DispatchStatus = 'assigned' | 'retrying' | 'cancelled' | 'pickup'
+export type DispatchStatus = 'assigned' | 'retrying' | 'cancelled' | 'pickup' | 'payment_required' | 'confirmed'
 
 export interface Dispatch {
 
   status: DispatchStatus
 
-  claim_latency_ms: number | null
+  claim_latency_ms?: number | null
 
   rider_id: number | null
 

@@ -228,7 +228,7 @@ describe('checkContrast helper', () => {
 
 describe('Semantic Color Usage Rules', () => {
   it('error color not used for decorative purposes', () => {
-    expect(light.status.error.primary).toBe(brand.error);
+    expect(light.status.error.primary).toBe(brand.errorStrong);
     expect(dark.status.error.primary).toBe('#F98070');
   });
 
@@ -243,7 +243,7 @@ describe('Semantic Color Usage Rules', () => {
   });
 
   it('success green reserved for confirmations/completions', () => {
-    expect(light.status.success.primary).toBe(brand.success);
+    expect(light.status.success.primary).toBe(brand.successStrong);
   });
 });
 

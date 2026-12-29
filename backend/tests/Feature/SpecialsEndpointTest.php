@@ -50,7 +50,7 @@ class SpecialsEndpointTest extends TestCase
             'category_id' => $category->id, 'name' => 'Cola', 'slug' => 'cola', 'unit' => 'each',
             'price' => 20.00, 'is_active' => true,
         ]);
-        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'stock_quantity' => 7, 'is_available' => true]);
+        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'is_available' => true]);
 
         $special = Special::create(['title' => 'Cola Week', 'slug' => 'cola-week', 'start_date' => now()->subDay(), 'end_date' => now()->addDay(), 'is_active' => true]);
         // Attach at a special price of R15 via the pivot.
@@ -62,7 +62,7 @@ class SpecialsEndpointTest extends TestCase
             ->assertJsonStructure(['data' => [['products' => [['effective_price', 'stores', 'category']]]]])
             ->assertJsonPath('data.0.products.0.effective_price', 15)
             ->assertJsonPath('data.0.products.0.stores.0.id', $store->id)
-            ->assertJsonPath('data.0.products.0.stores.0.stock_quantity', 7);
+            ->assertJsonPath('data.0.products.0.stores.0.is_available', true);
 
         $this->assertEqualsWithDelta(15.0, $response->json('data.0.products.0.effective_price'), 0.001);
     }

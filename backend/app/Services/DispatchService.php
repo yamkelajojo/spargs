@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Models\Order;
 use App\Models\Rider;
 use App\Models\Store;
@@ -26,6 +27,9 @@ class DispatchService
     {
         if ($order->status !== OrderStatus::Confirmed) {
             throw new \InvalidArgumentException('Order must be confirmed to dispatch');
+        }
+        if ($order->payment_method === 'card' && $order->payment_status !== PaymentStatus::Paid) {
+            throw new \InvalidArgumentException('Card payment must succeed before dispatch.');
         }
 
         return $this->attempt($order, isInitial: true);
@@ -93,8 +97,9 @@ class DispatchService
     {
         $order->dispatch_attempts += 1;
         $order->save();
+        $this->escalatePaidOrderIfNeeded($order);
 
-        if ($order->dispatch_attempts >= $this->policy->maxAttempts()) {
+        if ($order->dispatch_attempts >= $this->policy->maxAttempts() && $order->payment_method !== 'card') {
             $this->cancelOrder($order, 'No available riders after '.$this->policy->maxAttempts().' dispatch attempts');
             return $this->result(null, null, 'cancelled');
         }
@@ -113,8 +118,9 @@ class DispatchService
     {
         $order->dispatch_attempts += 1;
         $order->save();
+        $this->escalatePaidOrderIfNeeded($order);
 
-        if ($order->dispatch_attempts >= $this->policy->maxAttempts()) {
+        if ($order->dispatch_attempts >= $this->policy->maxAttempts() && $order->payment_method !== 'card') {
             $this->cancelOrder($order, 'No available riders after '.$this->policy->maxAttempts().' dispatch attempts');
             return $this->result(null, null, 'cancelled');
         }
@@ -135,6 +141,21 @@ class DispatchService
             'reason' => $reason,
             'source' => 'dispatch',
         ]);
+    }
+
+    private function escalatePaidOrderIfNeeded(Order $order): void
+    {
+        if ($order->payment_method !== 'card'
+            || $order->payment_status !== PaymentStatus::Paid
+            || $order->dispatch_attempts < $this->policy->maxAttempts()
+            || $order->dispatch_escalated_at !== null) {
+            return;
+        }
+
+        Order::whereKey($order->id)
+            ->whereNull('dispatch_escalated_at')
+            ->update(['dispatch_escalated_at' => now()]);
+        $order->refresh();
     }
 
     private function result(?int $storeId, ?int $riderId, string $status, ?int $claimLatencyMs = null, ?string $reason = null): array

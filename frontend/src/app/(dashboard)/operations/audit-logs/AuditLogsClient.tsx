@@ -36,6 +36,8 @@ import {
 
 import { formatDateTime } from '@/lib/dates';
 
+import { humanize } from '@/lib/labels';
+
 import Select from '@/components/ui/select';
 
 
@@ -51,7 +53,7 @@ function formatDetailValue(value: unknown): string {
     return Object.entries(value)
       .map(([key, item]) => {
         const detail = formatDetailValue(item);
-        const label = key.replace(/_/g, " ").replace(/^./, (letter) => letter.toUpperCase());
+        const label = humanize(key);
         return detail ? label + ": " + detail : "";
       })
       .filter(Boolean)

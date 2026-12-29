@@ -91,13 +91,12 @@ class PickupOrderTest extends TestCase
         ]);
     }
 
-    private function stockAt(Store $store, Product $product, int $qty): void
+    private function availableAt(Store $store, Product $product, bool $available = true): void
     {
         StoreProduct::create([
             'store_id' => $store->id,
             'product_id' => $product->id,
-            'stock_quantity' => $qty,
-            'is_available' => true,
+            'is_available' => $available,
         ]);
     }
 
@@ -107,7 +106,7 @@ class PickupOrderTest extends TestCase
 
         $store = $this->makeStore();
         $product = $this->makeProduct();
-        $this->stockAt($store, $product, 10);
+        $this->availableAt($store, $product);
         $customer = $this->makeCustomer();
 
         $response = $this->actingAs($customer)->postJson('/api/orders', [
@@ -142,7 +141,7 @@ class PickupOrderTest extends TestCase
         $store = $this->makeStore();
         $this->makeRider($store);
         $product = $this->makeProduct();
-        $this->stockAt($store, $product, 5);
+        $this->availableAt($store, $product);
         $customer = $this->makeCustomer();
         $customer->cartItems()->create(['product_id' => $product->id, 'quantity' => 2]);
 
@@ -173,7 +172,7 @@ class PickupOrderTest extends TestCase
     {
         $store = $this->makeStore();
         $product = $this->makeProduct();
-        $this->stockAt($store, $product, 0);
+        $this->availableAt($store, $product, false);
         $customer = $this->makeCustomer();
 
         $response = $this->actingAs($customer)->postJson('/api/orders', [
@@ -192,7 +191,7 @@ class PickupOrderTest extends TestCase
 
         $store = $this->makeStore();
         $product = $this->makeProduct();
-        $this->stockAt($store, $product, 5);
+        $this->availableAt($store, $product);
         $customer = $this->makeCustomer();
         $staff = User::create([
             'name' => 'Pickup Store Owner',
@@ -295,7 +294,7 @@ class PickupOrderTest extends TestCase
     {
         $store = $this->makeStore();
         $product = $this->makeProduct();
-        $this->stockAt($store, $product, 5);
+        $this->availableAt($store, $product);
         $customer = $this->makeCustomer();
         $rider = $this->makeRider($store);
         $owner = User::create([
@@ -326,13 +325,13 @@ class PickupOrderTest extends TestCase
         $this->assertNull($order->fresh()->rider_id);
     }
 
-    public function test_pickup_stock_is_held_at_placement_and_consumed_on_collection(): void
+    public function test_pickup_collection_marks_items_bought_without_changing_store_availability(): void
     {
         Queue::fake();
 
         $store = $this->makeStore();
         $product = $this->makeProduct();
-        $this->stockAt($store, $product, 5);
+        $this->availableAt($store, $product);
         $customer = $this->makeCustomer();
         $staff = User::create([
             'name' => 'Stock Owner',
@@ -350,9 +349,7 @@ class PickupOrderTest extends TestCase
         ])->assertStatus(201)->json('data.id');
 
         $stock = StoreProduct::where('store_id', $store->id)->where('product_id', $product->id)->first();
-        $this->assertSame(3, $stock->reserved_quantity, 'pickup placement must hold the units');
-        $this->assertSame(5, $stock->stock_quantity);
-        $this->assertNotNull(Order::find($orderId)->items()->first()->store_product_id);
+        $this->assertTrue($stock->is_available);
 
         foreach (['preparing', 'ready', 'delivered'] as $status) {
             $this->actingAs($staff)
@@ -361,18 +358,17 @@ class PickupOrderTest extends TestCase
         }
 
         $stock->refresh();
-        $this->assertSame(0, $stock->reserved_quantity, 'collection releases the hold');
-        $this->assertSame(2, $stock->stock_quantity, 'collection is the sale');
-        $this->assertNotNull(Order::find($orderId)->items()->first()->bought_at);
+        $this->assertTrue($stock->is_available);
+        $this->assertSame('delivered', Order::find($orderId)->status->value);
     }
 
-    public function test_cancelling_a_pickup_order_releases_the_held_stock(): void
+    public function test_cancelling_a_pickup_order_leaves_store_availability_unchanged(): void
     {
         Queue::fake();
 
         $store = $this->makeStore();
         $product = $this->makeProduct();
-        $this->stockAt($store, $product, 5);
+        $this->availableAt($store, $product);
         $customer = $this->makeCustomer();
         $staff = User::create([
             'name' => 'Cancel Owner',
@@ -394,15 +390,14 @@ class PickupOrderTest extends TestCase
             ->assertStatus(200);
 
         $stock = StoreProduct::where('store_id', $store->id)->where('product_id', $product->id)->first();
-        $this->assertSame(0, $stock->reserved_quantity);
-        $this->assertSame(5, $stock->stock_quantity, 'cancelling must not consume stock');
+        $this->assertTrue($stock->is_available);
     }
 
     public function test_pickup_orders_do_not_appear_in_the_store_dispatch_queue(): void
     {
         $store = $this->makeStore();
         $product = $this->makeProduct();
-        $this->stockAt($store, $product, 5);
+        $this->availableAt($store, $product);
         $customer = $this->makeCustomer();
         $owner = User::create([
             'name' => 'Pickup Owner 2',
@@ -429,7 +424,7 @@ class PickupOrderTest extends TestCase
     {
         $store = $this->makeStore();
         $product = $this->makeProduct();
-        $this->stockAt($store, $product, 5);
+        $this->availableAt($store, $product);
         $customer = $this->makeCustomer();
 
         $this->actingAs($customer)->postJson('/api/orders', [
@@ -451,7 +446,7 @@ class PickupOrderTest extends TestCase
     {
         $store = $this->makeStore();
         $product = $this->makeProduct();
-        $this->stockAt($store, $product, 50);
+        $this->availableAt($store, $product);
         $customer = $this->makeCustomer();
 
         $this->actingAs($customer)->postJson('/api/orders', [
@@ -469,7 +464,7 @@ class PickupOrderTest extends TestCase
         $store = $this->makeStore();
         $rider = $this->makeRider($store);
         $product = $this->makeProduct();
-        $this->stockAt($store, $product, 5);
+        $this->availableAt($store, $product);
         $customer = $this->makeCustomer();
 
         // One confirmed DELIVERY order (assigned rider on claim flow) and one
@@ -513,7 +508,7 @@ class PickupOrderTest extends TestCase
         $store = $this->makeStore();
         $rider = $this->makeRider($store);
         $product = $this->makeProduct();
-        $this->stockAt($store, $product, 5);
+        $this->availableAt($store, $product);
         $customer = $this->makeCustomer();
 
         $pickup = Order::create([

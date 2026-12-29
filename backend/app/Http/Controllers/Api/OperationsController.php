@@ -81,6 +81,25 @@ class OperationsController extends Controller
         $store = $this->storeContext->resolve($request->user(), $request->input('store_id'));
         $alerts = [];
 
+        $escalatedPaidOrders = Order::where('store_id', $store->id)
+            ->where('payment_method', 'card')
+            ->where('payment_status', 'paid')
+            ->where('status', OrderStatus::Retrying)
+            ->whereNull('rider_id')
+            ->whereNotNull('dispatch_escalated_at')
+            ->count();
+
+        if ($escalatedPaidOrders > 0) {
+            $alerts[] = [
+                'id' => 'paid-orders-needing-dispatch-help',
+                'type' => 'paid_dispatch_escalation',
+                'severity' => 'critical',
+                'message' => "{$escalatedPaidOrders} paid order(s) have not found a rider after repeated attempts. Assign a rider or contact the customer.",
+                'count' => $escalatedPaidOrders,
+                'href' => '/admin/orders',
+            ];
+        }
+
         // Orders awaiting a rider for over 5 minutes (auto-dispatch should
         // assign within seconds when riders exist — anything older means
         // dispatch is stuck)

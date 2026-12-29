@@ -17,6 +17,15 @@ const LAYERS: LayerToggle[] = [
 ]
 
 export interface MapLayerData {
+  riders: Array<{
+    rider_id: number
+    name: string
+    is_available: boolean
+    latitude: number
+    longitude: number
+    recorded_at: string
+    is_stale: boolean
+  }>
   traffic: Array<{ lat: number; lng: number; count: number }>
   /**
    * One path per active delivery. `points` follow the road network (routed),

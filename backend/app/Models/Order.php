@@ -53,6 +53,8 @@ class Order extends Model
             'total' => 'decimal:2',
             'rider_rating' => 'integer',
             'customer_confirmed_at' => 'datetime',
+            'checkout_expires_at' => 'datetime',
+            'dispatch_escalated_at' => 'datetime',
         ];
     }
 

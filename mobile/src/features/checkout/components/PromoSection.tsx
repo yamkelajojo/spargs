@@ -2,7 +2,6 @@ import { View, Text, TextInput } from 'react-native';
 import { TactilePressable } from '../../../components/shared/TactilePressable';
 import { FadeSlideIn } from '../../../components/shared/FadeSlideIn';
 import { useTheme } from '../../../theme';
-import { brand } from '../../../theme/colors';
 import { semanticRadius } from '../../../theme/spacing';
 import { fontWeight } from '../../../theme/typography';
 import { formatZar } from '../../../lib/currency';
@@ -33,11 +32,11 @@ export function PromoSection({
     <FadeSlideIn delay={260} distance={10}>
       {promo ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={{ color: brand.success, fontSize: 12, fontWeight: '600' }}>
+          <Text style={{ color: theme.colors.status.success.primary, fontSize: 12, fontWeight: '600' }}>
             {`Code ${promo.code}`}
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={{ color: brand.success, fontSize: 12, fontWeight: '600' }}>
+            <Text style={{ color: theme.colors.status.success.primary, fontSize: 12, fontWeight: '600' }}>
               {`-${formatZar(promo.discountCents)}`}
             </Text>
             <TactilePressable onPress={onRemovePromo} haptic="selection" accessibilityLabel="Remove promotion code">
@@ -85,7 +84,7 @@ export function PromoSection({
           </TactilePressable>
         </View>
       )}
-      {promoError ? <Text style={{ color: brand.error, fontSize: 11 }}>{promoError}</Text> : null}
+      {promoError ? <Text style={{ color: theme.colors.status.error.primary, fontSize: 11 }}>{promoError}</Text> : null}
     </FadeSlideIn>
   );
 }

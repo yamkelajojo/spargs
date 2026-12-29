@@ -113,7 +113,6 @@ class OrderPlacementTest extends TestCase
         StoreProduct::create([
             'store_id' => $store->id,
             'product_id' => $product->id,
-            'stock_quantity' => 10,
             'is_available' => true,
         ]);
         $customer = $this->makeCustomer();
@@ -147,7 +146,7 @@ class OrderPlacementTest extends TestCase
             ->assertJsonPath('data.items.0.total_price_cents', 4400);
     }
 
-    public function test_order_with_no_available_rider_enters_retrying_and_keeps_cart(): void
+    public function test_order_with_no_available_rider_enters_retrying_and_clears_cart(): void
     {
         Queue::fake();
 
@@ -156,7 +155,6 @@ class OrderPlacementTest extends TestCase
         StoreProduct::create([
             'store_id' => $store->id,
             'product_id' => $product->id,
-            'stock_quantity' => 10,
             'is_available' => true,
         ]);
         $customer = $this->makeCustomer();
@@ -175,11 +173,12 @@ class OrderPlacementTest extends TestCase
 
         Queue::assertPushed(RetryDispatch::class);
 
-        // Keep-on-cancel decision (#04): the cart survives so the Customer can re-checkout.
+        // The accepted order owns these lines while dispatch retries; do not
+        // leave the same items in the cart and invite a duplicate order.
         $this->actingAs($customer)
             ->getJson('/api/cart')
             ->assertStatus(200)
-            ->assertJsonCount(1, 'data');
+            ->assertJsonCount(0, 'data');
     }
 
     public function test_order_defaults_to_cash_on_delivery(): void
@@ -190,7 +189,6 @@ class OrderPlacementTest extends TestCase
         StoreProduct::create([
             'store_id' => $store->id,
             'product_id' => $product->id,
-            'stock_quantity' => 10,
             'is_available' => true,
         ]);
         $customer = $this->makeCustomer();
@@ -214,7 +212,6 @@ class OrderPlacementTest extends TestCase
         StoreProduct::create([
             'store_id' => $store->id,
             'product_id' => $product->id,
-            'stock_quantity' => 10,
             'is_available' => true,
         ]);
         $customer = $this->makeCustomer();

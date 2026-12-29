@@ -17,7 +17,6 @@ use App\Services\DispatchService;
 use App\Services\DispatchSuggestionService;
 use App\Services\OrderClaim;
 use App\Services\OrderStateMachine;
-use App\Services\StockReservationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Tests\TestCase;
@@ -39,9 +38,9 @@ class DispatchServiceTest extends TestCase
         parent::setUp();
 
         $this->service = new DispatchService(
-            new OrderStateMachine(new StockReservationService),
+            new OrderStateMachine,
             new DispatchPolicy,
-            new OrderClaim(new OrderStateMachine(new StockReservationService), new StockReservationService),
+            new OrderClaim(new OrderStateMachine),
         );
 
         Config::set('dispatch.max_fallback_stores', 10);
@@ -190,6 +189,19 @@ class DispatchServiceTest extends TestCase
         $fresh = $order->fresh();
         $this->assertEquals(OrderStatus::Retrying, $fresh->status);
         $this->assertSame(1, $fresh->dispatch_attempts);
+    }
+
+    public function test_paid_card_order_escalates_after_configured_dispatch_attempts(): void
+    {
+        Config::set('dispatch.max_attempts', 1);
+        $this->createRider($this->store1, false, 10);
+        $order = $this->createConfirmedOrder(-29.85, 31.02, $this->store1);
+        $order->forceFill(['payment_method' => 'card', 'payment_status' => PaymentStatus::Paid])->save();
+
+        $result = $this->service->dispatch($order);
+
+        $this->assertSame('retrying', $result['status']);
+        $this->assertNotNull($order->fresh()->dispatch_escalated_at);
     }
 
     public function test_dispatch_to_retrying_creates_activity_log(): void

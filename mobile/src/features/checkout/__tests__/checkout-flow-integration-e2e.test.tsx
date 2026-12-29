@@ -162,7 +162,7 @@ describe('Checkout flow integration', () => {
     await waitFor(() => expect(useCart.getState().items).toHaveLength(0));
   });
 
-  it('keeps cart when dispatch is retrying', async () => {
+  it('clears cart when dispatch is retrying after order acceptance', async () => {
     useCart.setState({ items: [{ productId: '1', storeProductId: 11, quantity: 2 }] });
     (placeOrder as jest.Mock).mockResolvedValue({
       data: { id: 11 },
@@ -176,7 +176,7 @@ describe('Checkout flow integration', () => {
     await waitForButtonEnabled();
     await fireEvent.press(placeOrderButton());
     await waitFor(() => expect(mockReplace).toHaveBeenCalled());
-    expect(useCart.getState().items).toHaveLength(1);
+    expect(useCart.getState().items).toHaveLength(0);
   });
 
   it('keeps cart when dispatch is cancelled', async () => {

@@ -72,10 +72,10 @@ class OrderCartPolicyTest extends TestCase
         $this->assertFalse($this->policy->shouldClearAfterPlacement($this->order->fresh()));
     }
 
-    public function test_cart_is_kept_while_dispatch_is_retrying(): void
+    public function test_cart_is_cleared_while_dispatch_is_retrying(): void
     {
         $this->order->update(['status' => OrderStatus::Retrying]);
 
-        $this->assertFalse($this->policy->shouldClearAfterPlacement($this->order->fresh()));
+        $this->assertTrue($this->policy->shouldClearAfterPlacement($this->order->fresh()));
     }
 }

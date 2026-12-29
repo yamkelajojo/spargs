@@ -31,8 +31,6 @@ class ProductAvailabilityTest extends TestCase
             StoreProduct::create([
                 'store_id' => $store->id,
                 'product_id' => $product->id,
-                'stock_quantity' => 5,
-                'reserved_quantity' => 0,
                 'is_available' => true,
             ]);
         }

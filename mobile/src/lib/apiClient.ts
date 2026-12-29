@@ -3,7 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { storage, STORAGE_KEYS } from './storage';
 import { isOnline } from './networkStatus';
-import type { ApiAuthResponse, ApiCartSyncResponse, ApiCategory, ApiOrder, ApiPagination, ApiPlaceOrderResponse, ApiProduct, ApiRiderLocation, ApiRiderTrail, ApiStore, ApiUser, ApiFulfillmentValidateResponse, ApiNearestStoreResponse, ApiRouteResponse, ApiRouteGeometryResponse, ApiBanner, ApiFulfilmentMethod, ApiUserAddress, ApiAddressInput, ApiPricingConfig } from './types';
+import type { ApiAuthResponse, ApiCartSyncResponse, ApiCategory, ApiOrder, ApiPagination, ApiPlaceOrderResponse, ApiProduct, ApiRiderLocation, ApiRiderTrail, ApiStore, ApiUser, ApiFulfillmentValidateResponse, ApiNearestStoreResponse, ApiRouteResponse, ApiRouteGeometryResponse, ApiBanner, ApiFulfilmentMethod, ApiUserAddress, ApiAddressInput, ApiPricingConfig, ApiDispatchStatus } from './types';
 import Constants from 'expo-constants';
 
 // Default fallback - user MUST configure this for their physical device
@@ -486,7 +486,7 @@ export async function createCheckoutPaymentIntent(orderId: number, key: string):
   return api.post('/payments/intent', { order_id: orderId, idempotency_key: key }, true);
 }
 
-export async function confirmCheckoutPayment(intentId: string, clientSecret: string): Promise<{ data: { status: string; last_error?: string | null } }> {
+export async function confirmCheckoutPayment(intentId: string, clientSecret: string): Promise<{ data: { status: string; last_error?: string | null }; dispatch?: { status: ApiDispatchStatus; rider_id?: number | null; store_id?: number | null } }> {
   const api = await getApi();
   return api.post('/payments/confirm', { payment_intent_id: intentId, client_secret: clientSecret }, true);
 }

@@ -158,7 +158,7 @@ export function CartScreen() {
                     <Text numberOfLines={2} style={{ fontWeight: fontWeight.semibold, color: theme.colors.text.primary, fontSize: 13, letterSpacing: -0.2, lineHeight: 16 }}>
                       {product?.name ?? `Product #${item.productId}`}
                     </Text>
-                    <Text style={{ ...textStyle.caption, color: product ? theme.colors.text.secondary : brand.error, fontSize: 11 }}>
+                    <Text style={{ ...textStyle.caption, color: product ? theme.colors.text.secondary : theme.colors.status.error.primary, fontSize: 11 }}>
                       {product ? `${formatZar(product.effectivePriceCents)} each` : 'Unavailable — will be removed at checkout'}
                     </Text>
                     <Text style={{ fontWeight: fontWeight.bold, color: theme.colors.text.primary, fontSize: 13, letterSpacing: -0.2, marginTop: 2 }}>
@@ -207,7 +207,7 @@ export function CartScreen() {
                         paddingVertical: 6,
                       }}
                     >
-                      <Text style={{ color: brand.error, fontSize: 11, fontWeight: fontWeight.semibold }}>Remove</Text>
+                      <Text style={{ color: theme.colors.status.error.primary, fontSize: 11, fontWeight: fontWeight.semibold }}>Remove</Text>
                     </TactilePressable>
                   )}
                 </View>
@@ -240,7 +240,7 @@ export function CartScreen() {
 
           {subtotal < MIN_ORDER_CENTS && (
             <View style={{ backgroundColor: brand.error + '10', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: brand.error + '20' }}>
-              <Text style={{ color: brand.error, fontSize: 11, fontWeight: '500', lineHeight: 14 }}>
+              <Text style={{ color: theme.colors.status.error.primary, fontSize: 11, fontWeight: '500', lineHeight: 14 }}>
                 {copy.cart.minOrder.replace('{minCents}', formatZar(MIN_ORDER_CENTS))}
               </Text>
             </View>

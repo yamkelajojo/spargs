@@ -388,7 +388,7 @@ export function useOrders(params?: Record<string, string>) {
 
 
 
-export function useStoreOrders(storeId?: number, params?: Record<string, string>, options?: { enabled?: boolean }) {
+export function useStoreOrders(storeId?: number, params?: Record<string, string>, options?: { enabled?: boolean; refetchInterval?: number }) {
 
   return useQuery({
 
@@ -415,6 +415,7 @@ export function useStoreOrders(storeId?: number, params?: Record<string, string>
     },
 
     enabled: options?.enabled,
+    refetchInterval: options?.refetchInterval,
 
   })
 
@@ -479,6 +480,8 @@ export function useOrder(id: number | string) {
     queryKey: ['order', id],
 
     queryFn: () => api.getOrder(Number(id)),
+
+    refetchInterval: (query) => query.state.data?.status === 'retrying' ? 30_000 : false,
 
     enabled: !!id,
 

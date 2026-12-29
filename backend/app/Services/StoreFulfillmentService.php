@@ -200,9 +200,7 @@ class StoreFulfillmentService
         );
     }
 
-    /**
-     * Check if a store has all cart items available and in sufficient stock.
-     */
+    /** Store availability is an explicit manager toggle; this app does not track quantities. */
     private function storeCanFulfillCart(Store $store, array $cartItems): bool
     {
         $normalizedItems = $this->normalizeCartItems($cartItems);
@@ -218,16 +216,9 @@ class StoreFulfillmentService
 
         foreach ($normalizedItems as $item) {
             $productId = $item['product_id'];
-            $quantity = $item['quantity'];
-
             $sp = $storeProducts->get($productId);
             if (! $sp) {
                 return false; // Product not available at this store
-            }
-            // Availability counts reservations held by other in-flight orders
-            $available = $sp->stock_quantity - ($sp->reserved_quantity ?? 0);
-            if ($available < $quantity) {
-                return false; // Insufficient unreserved stock
             }
         }
 
@@ -245,8 +236,6 @@ class StoreFulfillmentService
 
         foreach ($normalizedItems as $item) {
             $productId = $item['product_id'];
-            $quantity = $item['quantity'];
-
             $canFulfillAnywhere = false;
 
             foreach ($eligibleStores as $storeData) {
@@ -256,8 +245,7 @@ class StoreFulfillmentService
                     ->where('is_available', true)
                     ->first();
 
-                $available = $sp ? ($sp->stock_quantity - ($sp->reserved_quantity ?? 0)) : 0;
-                if ($available >= $quantity) {
+                if ($sp) {
                     $canFulfillAnywhere = true;
                     break;
                 }
@@ -268,8 +256,8 @@ class StoreFulfillmentService
                 $unfulfillable[] = [
                     'product_id' => $productId,
                     'product_name' => $product?->name ?? 'Unknown',
-                    'requested_quantity' => $quantity,
-                    'reason' => 'Not available in sufficient quantity at any eligible store',
+                    'requested_quantity' => (int) $item['quantity'],
+                    'reason' => 'Marked out of stock at every eligible store',
                 ];
             }
         }

@@ -90,6 +90,8 @@ export interface CatalogProductLike {
   unit?: string | null;
   department?: string | null;
   age_restricted?: boolean;
+  cutout_image?: string | null;
+  cutout_metadata?: { width?: number; height?: number; aspect_ratio?: number; footprint_ratio?: number; color?: string; cutout_method?: string } | null;
   category?: { slug?: string | null } | null;
 }
 
@@ -99,7 +101,23 @@ export interface CatalogProductLike {
  * real cutout (so the picker only offers products that will look right).
  */
 export function fromCatalogProduct(raw: CatalogProductLike): BannerProduct | null {
-  const cutout = getCutout(raw.id);
+  const metadata = raw.cutout_metadata ?? {};
+  const cutout = getCutout(raw.id) ?? (raw.cutout_image ? {
+    id: raw.id,
+    slug: raw.slug ?? String(raw.id),
+    name: raw.name,
+    category: raw.category?.slug ?? 'products',
+    department: raw.department ?? 'grocery',
+    ageRestricted: Boolean(raw.age_restricted),
+    src: raw.cutout_image,
+    width: Number(metadata.width) || 400,
+    height: Number(metadata.height) || 400,
+    aspect: Number(metadata.aspect_ratio) || 1,
+    footprint: [0.12, Number(metadata.footprint_ratio) || 0.88] as [number, number],
+    size: 26,
+    color: metadata.color ?? '#d9d4ca',
+    method: metadata.cutout_method ?? 'uploaded',
+  } : undefined);
   if (!cutout) return null;
   const base = toPrice(raw.price) ?? 0;
   const effective = toPrice(raw.effective_price);
@@ -123,7 +141,17 @@ export function fromCatalogProduct(raw: CatalogProductLike): BannerProduct | nul
 
 /** Enrich a product resolved by the banner API (price + was are authoritative). */
 export function fromResolvedProduct(raw: BannerProduct): BannerProduct | null {
-  const cutout = getCutout(raw.id);
+  const dynamic = raw as BannerProduct & { cutout_image?: string | null; cutout_metadata?: CatalogProductLike['cutout_metadata'] };
+  const cutout = getCutout(raw.id) ?? (dynamic.cutout_image ? {
+    id: raw.id, slug: raw.slug ?? String(raw.id), name: raw.name,
+    category: raw.category ?? 'products', department: raw.department ?? 'grocery',
+    ageRestricted: Boolean(raw.ageRestricted), src: dynamic.cutout_image,
+    width: Number(dynamic.cutout_metadata?.width) || 400,
+    height: Number(dynamic.cutout_metadata?.height) || 400,
+    aspect: Number(dynamic.cutout_metadata?.aspect_ratio) || 1,
+    footprint: [0.12, Number(dynamic.cutout_metadata?.footprint_ratio) || 0.88] as [number, number],
+    size: 26, color: dynamic.cutout_metadata?.color ?? '#d9d4ca', method: dynamic.cutout_metadata?.cutout_method ?? 'uploaded',
+  } : undefined);
   if (!cutout) return null;
   return withCutout(
     {

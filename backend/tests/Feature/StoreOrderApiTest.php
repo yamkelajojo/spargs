@@ -136,7 +136,6 @@ class StoreOrderApiTest extends TestCase
         StoreProduct::create([
             'store_id' => $this->storeA->id,
             'product_id' => $product->id,
-            'stock_quantity' => 5,
             'is_available' => true,
         ]);
     }

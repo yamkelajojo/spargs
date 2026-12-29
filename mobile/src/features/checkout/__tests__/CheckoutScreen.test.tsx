@@ -304,7 +304,7 @@ describe('placing the order', () => {
     await waitFor(() => expect(useCart.getState().items).toHaveLength(0));
   });
 
-  it('keeps the cart and warns when dispatch is retrying so the customer can re-submit', async () => {
+  it('clears the cart when dispatch is retrying because the order was accepted', async () => {
     (placeOrder as jest.Mock).mockResolvedValue({
       data: { id: 10 },
       dispatch: { status: 'retrying' },
@@ -318,7 +318,7 @@ describe('placing the order', () => {
     await fireEvent.press(placeOrderButton());
 
     await waitFor(() => expect(mockReplace).toHaveBeenCalled());
-    expect(useCart.getState().items).toHaveLength(2);
+    expect(useCart.getState().items).toHaveLength(0);
     expect(mockReplace).toHaveBeenCalledWith('OrderPlaced', expect.objectContaining({ orderId: 10 }));
   });
 

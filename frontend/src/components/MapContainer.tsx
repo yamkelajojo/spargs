@@ -15,7 +15,7 @@ export interface MapMarker {
    * for Spargs locations; `delivery` is the package pin for orders/riders so
    * the two are distinguishable on the map.
    */
-  variant?: 'store' | 'delivery';
+  variant?: 'store' | 'delivery' | 'rider';
 }
 
 export interface MapContainerProps {
@@ -99,6 +99,14 @@ function deliveryPinIcon(L: any) {
     iconAnchor: [15, 40],
     popupAnchor: [0, -38],
     tooltipAnchor: [0, -34],
+  });
+}
+
+function riderPinIcon(L: any) {
+  return L.divIcon({
+    className: 'spargs-map-pin',
+    html: `<svg width="34" height="34" viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rider location"><circle cx="17" cy="17" r="14" fill="${brandTokens.colors.primary}" stroke="${brandTokens.colors.white}" stroke-width="3"/><circle cx="17" cy="12" r="4" fill="${brandTokens.colors.white}"/><path d="M9 25c.8-4 3.7-6 8-6s7.2 2 8 6" fill="none" stroke="${brandTokens.colors.white}" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+    iconSize: [34, 34], iconAnchor: [17, 17], popupAnchor: [0, -16], tooltipAnchor: [0, -14],
   });
 }
 
@@ -248,7 +256,7 @@ export default function MapContainer({
 
     const valid = markers
       .map(({ position, popup, tooltip, variant }) => ({ latLng: toLatLng(position), popup, tooltip, variant: variant ?? 'store' }))
-      .filter((marker): marker is { latLng: [number, number]; popup: string | undefined; tooltip: string | undefined; variant: 'store' | 'delivery' } => marker.latLng !== null);
+      .filter((marker): marker is { latLng: [number, number]; popup: string | undefined; tooltip: string | undefined; variant: 'store' | 'delivery' | 'rider' } => marker.latLng !== null);
 
     // Same pin count and variants: move the existing markers instead of
     // recreating them, so an open popup survives the 5s rider poll.
@@ -273,7 +281,8 @@ export default function MapContainer({
           if (tooltip) marker.getTooltip() ? marker.setTooltipContent(tooltip) : marker.bindTooltip(tooltip);
           return;
         }
-        const marker = L.marker(latLng, { icon: variant === 'delivery' ? deliveryPinIcon(L) : spargsPinIcon(L) }).addTo(map);
+        const icon = variant === 'delivery' ? deliveryPinIcon(L) : variant === 'rider' ? riderPinIcon(L) : spargsPinIcon(L);
+        const marker = L.marker(latLng, { icon }).addTo(map);
         if (popup) marker.bindPopup(popup, { maxWidth: 340, minWidth: 260 });
         if (tooltip) marker.bindTooltip(tooltip);
         markersRef.current.push(marker);

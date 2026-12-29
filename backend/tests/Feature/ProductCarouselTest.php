@@ -57,7 +57,7 @@ class ProductCarouselTest extends TestCase
             'latitude' => -29.85, 'longitude' => 31.02, 'delivery_radius_km' => 10,
             'is_active' => true,
         ]);
-        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'stock_quantity' => 5, 'is_available' => true]);
+        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'is_available' => true]);
 
         $customer = User::create([
             'name' => 'C', 'email' => 'carousel@example.com', 'password' => Hash::make('password'),

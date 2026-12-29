@@ -16,6 +16,7 @@ import OrderTrackingMap from '@/components/OrderTrackingMap'
 import { formatZar } from '@/lib/money'
 import { formatDateTime } from '@/lib/dates'
 import { humanize } from '@/lib/labels'
+import { paymentService } from '@/lib/payment-service'
 
 function cancelReasonLabel(reason: string | null): string {
   if (reason === 'order_not_cancellable') return "Can't cancel — order already out for delivery"
@@ -75,6 +76,7 @@ export default function OrderDetailClient({ id }: { id: string }) {
   const [reviewComment, setReviewComment] = useState('')
   const [submittingReview, setSubmittingReview] = useState(false)
   const [reviewSubmitted, setReviewSubmitted] = useState(false)
+  const [retryingPayment, setRetryingPayment] = useState(false)
 
   useEffect(() => {
     if ((order as any)?.review || (order as any)?.rider_rating != null) {
@@ -108,6 +110,29 @@ export default function OrderDetailClient({ id }: { id: string }) {
       setMutationError(err.message)
     } finally {
       setConfirming(false)
+    }
+  }
+
+  const handleRetryPayment = async () => {
+    if (!order || retryingPayment) return
+    setRetryingPayment(true)
+    setMutationError('')
+    try {
+      const key = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `pay-${order.id}-${Date.now()}`
+      const payment = await paymentService.runPayment(order.id, key, '')
+      if (!payment.succeeded) {
+        const status = 'result' in payment && 'status' in payment.result ? payment.result.status : null
+        setMutationError(status === 'refunded'
+          ? 'The store could not fulfil this order. Your card payment was refunded.'
+          : 'The payment is still incomplete. Try again before the 15-minute payment window ends.')
+      }
+      queryClient.invalidateQueries({ queryKey: ['order', id] })
+    } catch (err: any) {
+      setMutationError(err.message || 'Could not retry this payment.')
+    } finally {
+      setRetryingPayment(false)
     }
   }
 
@@ -177,6 +202,13 @@ export default function OrderDetailClient({ id }: { id: string }) {
             </div>
           )}
 
+          {order.dispatch_escalated_at && order.status === 'retrying' && (
+            <div className="mb-4 rounded-xl border border-orange-300 bg-orange-50 px-4 py-3 text-sm text-orange-950">
+              <p className="font-semibold">Our team is helping with your delivery</p>
+              <p className="mt-1">We are still finding a rider and have alerted the store team. Your order is paid; we will update you as soon as we have a rider.</p>
+            </div>
+          )}
+
           <div className="bg-white border border-gray-100 rounded-xl p-6 mb-6">
             <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
               <div>
@@ -223,6 +255,12 @@ export default function OrderDetailClient({ id }: { id: string }) {
             </div>
 
             <div className="flex flex-wrap gap-3 mt-6">
+              {order.payment_method === 'card' && order.payment_status === 'pending' && order.status === 'pending' && order.checkout_expires_at && new Date(order.checkout_expires_at).getTime() > Date.now() && (
+                <button onClick={handleRetryPayment} disabled={retryingPayment} className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors disabled:opacity-60 flex items-center gap-1.5">
+                  {retryingPayment ? <Loader2 size={14} className="animate-spin" /> : <CreditCard size={14} />}
+                  Retry card payment
+                </button>
+              )}
               {isCancellable && (
                 <button
                   onClick={handleCancel}

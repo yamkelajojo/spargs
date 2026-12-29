@@ -23,6 +23,7 @@ class PaymentService
     public function __construct(
         private PaymentGateway $gateway,
         private PaymentStateMachine $paymentStateMachine,
+        private CardOrderActivation $activation,
     ) {}
 
     /**
@@ -32,10 +33,10 @@ class PaymentService
      */
     public function createIntent(Order $order, User $user, string $idempotencyKey, array $metadata = []): PaymentIntent
     {
-        if ((int) $order->customer_id !== (int) $user->id) {
-            throw new AuthorizationException('Not your order');
-        }
-
+        return DB::transaction(function () use ($order, $user, $idempotencyKey, $metadata) {
+        $order = Order::whereKey($order->getKey())->lockForUpdate()->firstOrFail();
+        if ((int) $order->customer_id !== (int) $user->id) throw new AuthorizationException('Not your order');
+        if ($order->payment_method !== 'card') throw new InvalidArgumentException('This order is not a card checkout.');
         $existing = PaymentIntent::where('idempotency_key', $idempotencyKey)->first();
         if ($existing !== null) {
             if ((int) $existing->order_id !== (int) $order->id) {
@@ -43,6 +44,30 @@ class PaymentService
             }
 
             return $existing->load('order');
+        }
+
+        $succeeded = PaymentIntent::where('order_id', $order->id)
+            ->where('status', 'succeeded')
+            ->latest('id')->first();
+        if ($succeeded !== null) {
+            return $succeeded->load('order');
+        }
+
+        if ($order->payment_status !== PaymentStatus::Pending || $order->status->value !== 'pending') {
+            throw new InvalidArgumentException('This order is no longer awaiting payment.');
+        }
+        if ($order->checkout_expires_at !== null && $order->checkout_expires_at->isPast()) {
+            throw new InvalidArgumentException('The payment window for this order has expired.');
+        }
+
+        // A retry with a lost response may arrive with a new client key. Reuse
+        // the current live intent for this order so it cannot create a second
+        // chargeable attempt.
+        $live = PaymentIntent::where('order_id', $order->id)
+            ->whereIn('status', ['requires_confirmation', 'processing'])
+            ->latest('id')->first();
+        if ($live !== null) {
+            return $live->load('order');
         }
 
         $amountCents = (int) round(((float) $order->total) * 100);
@@ -74,6 +99,7 @@ class PaymentService
         $order->forceFill(['payment_intent_id' => $intent->provider_intent_id])->save();
 
         return $intent->load('order');
+        });
     }
 
     /**
@@ -88,13 +114,21 @@ class PaymentService
             throw new InvalidArgumentException('The payment client secret does not match this intent.');
         }
 
-        // Two concurrent confirms must not both mark the order paid and write
-        // duplicate ledger rows: lock the intent and compare-and-set its status.
+        // Lock in the same order as createIntent (order then intent) so retries
+        // cannot race into two chargeable intents for the same order.
         return DB::transaction(function () use ($intent, $user) {
+            $order = Order::whereKey($intent->order_id)->lockForUpdate()->firstOrFail();
             $locked = PaymentIntent::whereKey($intent->getKey())->lockForUpdate()->firstOrFail();
 
             if ($locked->status === 'succeeded') {
                 return $locked->load('order');
+            }
+
+            if ($order->status->value !== 'pending' || $order->payment_status !== PaymentStatus::Pending) {
+                throw new InvalidArgumentException('This order is no longer awaiting payment.');
+            }
+            if ($order->checkout_expires_at !== null && $order->checkout_expires_at->isPast()) {
+                throw new InvalidArgumentException('The payment window for this order has expired.');
             }
 
             $result = $this->gateway->confirmIntent($locked->provider_intent_id);
@@ -106,9 +140,9 @@ class PaymentService
                     'confirmed_at' => now(),
                 ])->save();
 
-                $order = Order::whereKey($locked->order_id)->lockForUpdate()->firstOrFail();
                 if ($order->payment_status === PaymentStatus::Pending) {
                     $this->paymentStateMachine->transition($order, PaymentStatus::Paid, $user);
+                    $this->activation->activate($order, $user);
                 }
             } else {
                 $locked->forceFill([

@@ -131,7 +131,7 @@ class SpargsPlaceholderSeeder extends Seeder
         // 5. StoreProduct stock
         StoreProduct::firstOrCreate(
             ['store_id' => $kokstad->id, 'product_id' => $product->id],
-            ['stock_quantity' => 100, 'reserved_quantity' => 0, 'is_available' => true, 'price_override' => null]
+            ['is_available' => true]
         );
 
         // 6. Fuel prices (Petrol, Diesel, Paraffin)

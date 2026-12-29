@@ -161,7 +161,7 @@ describe('Semantic Tokens — Light Theme', () => {
   });
 
   it('status colors have primary/soft/strong variants', () => {
-    expect(light.status.success.primary).toBe(brand.success);
+    expect(light.status.success.primary).toBe(brand.successStrong);
     expect(light.status.success.soft).toBe(brand.successSoft);
     expect(light.status.success.strong).toBe(brand.successStrong);
 
@@ -169,7 +169,7 @@ describe('Semantic Tokens — Light Theme', () => {
     expect(light.status.warning.soft).toBe(brand.warningSoft);
     expect(light.status.warning.strong).toBe(brand.warningStrong);
 
-    expect(light.status.error.primary).toBe(brand.error);
+    expect(light.status.error.primary).toBe(brand.errorStrong);
     expect(light.status.error.soft).toBe(brand.errorSoft);
     expect(light.status.error.strong).toBe(brand.errorStrong);
 
@@ -235,10 +235,10 @@ describe('Semantic Tokens — Dark Theme', () => {
   });
 
   it('action.secondary uses dark-appropriate values', () => {
-    expect(dark.action.secondary.background).toBe('#2B2B28');
+    expect(dark.action.secondary.background).toBe(neutral.dark700);
     expect(dark.action.secondary.foreground).toBe('#88C9F7');
-    expect(dark.action.secondary.border).toBe('#555552');
-    expect(dark.action.secondary.pressedBackground).toBe('#3C3C39');
+    expect(dark.action.secondary.border).toBe(neutral.dark400);
+    expect(dark.action.secondary.pressedBackground).toBe(neutral.dark500);
   });
 
   it('action.destructive uses accessible error color', () => {
@@ -344,7 +344,7 @@ describe('Component Tokens', () => {
     const input = componentTokens.input;
     expect(input.background).toBe('{surface.sunken}');
     expect(input.border).toBe('{border.default}');
-    expect(input.focusBorder).toBe('{brand.focus}');
+    expect(input.focusBorder).toBe('{brand.primary}');
     expect(input.errorBorder).toBe('{status.error.primary}');
     expect(input.successBorder).toBe('{status.success.primary}');
     expect(input.text).toBe('{text.primary}');

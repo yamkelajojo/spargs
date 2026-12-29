@@ -63,8 +63,6 @@ class ProductSeeder extends Seeder
                 StoreProduct::firstOrCreate(
                     ['product_id' => $seededProduct->id, 'store_id' => $store->id],
                     [
-                        'stock_quantity' => $stock,
-                        'reserved_quantity' => 0,
                         'is_available' => true,
                     ]
                 );

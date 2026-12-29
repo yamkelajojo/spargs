@@ -203,11 +203,11 @@ export function ProductDetailScreen() {
   }
 
   const onSale = product.effectivePriceCents < product.basePriceCents;
-  const currentStoreAvail = currentStore ? product.stores.find((s) => s.id === currentStore.id && s.isAvailable && s.availableQuantity > 0) : undefined;
+  const currentStoreAvail = currentStore ? product.stores.find((s) => s.id === currentStore.id && s.isAvailable) : undefined;
   const isAvailableAtCurrentStore = !!currentStoreAvail;
-  const hasAlternativeStores = product.stores.some((s) => s.id !== currentStore?.id && s.isAvailable && s.availableQuantity > 0);
+  const hasAlternativeStores = product.stores.some((s) => s.id !== currentStore?.id && s.isAvailable);
   const showAvailabilityAlert = !isAvailableAtCurrentStore && hasAlternativeStores;
-  const isOutOfStockEverywhere = product.stores.length === 0 || !product.stores.some((s) => s.isAvailable && s.availableQuantity > 0);
+  const isOutOfStockEverywhere = product.stores.length === 0 || !product.stores.some((s) => s.isAvailable);
 
   // One title per garment: "Nxiba Heritage Tee — Grey / S" reads as the clean
   // style name with the selected size on the grey line underneath — the size

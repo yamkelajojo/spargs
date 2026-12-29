@@ -64,9 +64,6 @@ export interface ApiStoreAvailability {
   id: number;
   name: string;
   slug: string;
-  stock_quantity: number;
-  /** Sellable units: stock minus what pending orders have reserved. */
-  available_quantity?: number | null;
   is_available: boolean;
 }
 
@@ -134,6 +131,8 @@ export interface ApiOrder {
   status: string;
   payment_status: string;
   payment_method?: string | null;
+  checkout_expires_at?: string | null;
+  dispatch_escalated_at?: string | null;
   can_cancel?: boolean;
   delivery_address?: string | null;
   delivery_notes?: string | null;
@@ -199,7 +198,7 @@ export interface ApiAuthResponse {
   token?: string;
 }
 
-export type ApiDispatchStatus = 'assigned' | 'retrying' | 'cancelled';
+export type ApiDispatchStatus = 'assigned' | 'retrying' | 'cancelled' | 'pickup' | 'payment_required' | 'confirmed';
 
 /** Outcome of the dispatch attempt that followed order placement. */
 export interface ApiDispatchOutcome {

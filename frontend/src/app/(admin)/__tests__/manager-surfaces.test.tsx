@@ -244,7 +244,7 @@ describe("AdminDashboardClient", () => {
     );
     setRows(
       scratch,
-      [{ stock_quantity: 3 }, { stock_quantity: 0 }, { stock_quantity: 25 }],
+      [{ is_available: true }, { is_available: false }, { is_available: true }],
       "inventory",
     );
     setRows(scratch, [
@@ -254,9 +254,8 @@ describe("AdminDashboardClient", () => {
     renderWithProviders(<AdminDashboardClient />);
 
     expect(await screen.findByText("Needs Attention")).toBeInTheDocument();
-    // 1 awaiting dispatch, 1 low, 1 out of stock
+    // 1 order awaiting dispatch and 1 item marked out of stock
     expect(screen.getByText("orders awaiting dispatch")).toBeInTheDocument();
-    expect(screen.getByText("low on stock")).toBeInTheDocument();
     expect(screen.getByText("out of stock")).toBeInTheDocument();
 
     // Recent orders come from the store orders endpoint, linking to the staff view

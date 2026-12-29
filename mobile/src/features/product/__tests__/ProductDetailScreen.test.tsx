@@ -126,6 +126,7 @@ describe('specials display', () => {
   it('flags a special offer when the sale price beats the base price', async () => {
     const onSale = vo();
     onSale.salePriceCents = 2000;
+    onSale.effectivePriceCents = 2000;
     mockUseProduct.mockReturnValue({ data: onSale, isLoading: false });
     await renderDetail();
     // 2000 vs 2500 base → the hero shows a 20% OFF badge.

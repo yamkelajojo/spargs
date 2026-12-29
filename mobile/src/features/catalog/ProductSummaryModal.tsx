@@ -130,7 +130,7 @@ export function ProductSummaryModal({ product, storeProductId = null, sourceRect
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
                   <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: product.isActive ? brand.success : brand.accent }} />
                   <Text
-                    style={{ fontSize: typeScale.caption, color: product.isActive ? brand.success : brand.accent, fontWeight: weights.semibold }}
+                    style={{ fontSize: typeScale.caption, color: product.isActive ? theme.colors.status.success.primary : brand.accent, fontWeight: weights.semibold }}
                     accessibilityLabel={product.stockLabel}
                   >
                     {product.stockLabel}

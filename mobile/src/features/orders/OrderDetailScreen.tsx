@@ -15,6 +15,8 @@ import {
   reviewOrder,
   fetchOrderRiderTrail,
   downloadOrderRiderTrailGpx,
+  createCheckoutPaymentIntent,
+  confirmCheckoutPayment,
 } from '../../lib/apiClient';
 import { saveAndShareGpx } from '../../lib/gpxFile';
 import { apiErrorReason } from '../../lib/api';
@@ -94,6 +96,7 @@ export function OrderDetailScreen() {
   };
 
   const [cancelConflict, setCancelConflict] = useState<string | null>(null);
+  const [retryingPayment, setRetryingPayment] = useState(false);
 
   const onCancel = () => {
     Alert.alert(copy.orders.cancelThisOrder, copy.orders.cancelWarning, [
@@ -123,6 +126,29 @@ export function OrderDetailScreen() {
       invalidate();
     } catch {
       toast.show('Could not confirm the delivery.');
+    }
+  };
+
+  const onRetryPayment = async () => {
+    if (!order || retryingPayment) return;
+    setRetryingPayment(true);
+    try {
+      const key = `order-${order.id}-${Date.now()}`;
+      const intent = await createCheckoutPaymentIntent(order.id, key);
+      const confirmation = await confirmCheckoutPayment(intent.data.provider_intent_id, intent.data.client_secret);
+      if (confirmation.data.status !== 'succeeded') {
+        toast.show(confirmation.data.status === 'refunded'
+          ? 'The store could not fulfil this order. Your card payment was refunded.'
+          : confirmation.data.last_error ?? 'Payment is still incomplete. Try again before the payment window ends.');
+        invalidate();
+        return;
+      }
+      toast.show('Payment confirmed', { tone: 'success' });
+      invalidate();
+    } catch {
+      toast.show('Could not confirm payment. You can safely retry this order.');
+    } finally {
+      setRetryingPayment(false);
     }
   };
 
@@ -193,7 +219,7 @@ export function OrderDetailScreen() {
               {cancelled ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                   <SpargsLogo variant="monogram-mark" size={22} state="error" decorative />
-                  <Text style={[textStyle.body, { color: brand.error, fontWeight: fontWeight.bold }]}>{copy.orders.cancelled}</Text>
+                  <Text style={[textStyle.body, { color: theme.colors.status.error.primary, fontWeight: fontWeight.bold }]}>{copy.orders.cancelled}</Text>
                 </View>
               ) : (
                 STATUS_STEPS.map((step, i) => {
@@ -237,11 +263,20 @@ export function OrderDetailScreen() {
               {!cancelled && order.status === 'delivered' ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <SpargsLogo variant="monogram-mark" size={22} state="success" decorative />
-                  <Text style={[textStyle.body, { color: brand.success, fontWeight: fontWeight.bold }]}>{copy.orders.orderUpdates.delivered}</Text>
+                  <Text style={[textStyle.body, { color: theme.colors.status.success.primary, fontWeight: fontWeight.bold }]}>{copy.orders.orderUpdates.delivered}</Text>
                 </View>
               ) : null}
             </View>
           </FadeSlideIn>
+
+          {order.dispatch_escalated_at && order.status === 'retrying' ? (
+            <FadeSlideIn delay={140} distance={8}>
+              <View style={{ backgroundColor: '#FFF7ED', borderColor: '#FDBA74', borderWidth: 1, borderRadius: semanticRadius.card, padding: semanticSpacing.md }}>
+                <Text style={[textStyle.body, { color: '#9A3412', fontWeight: fontWeight.bold }]}>{copy.orders.dispatchEscalatedTitle}</Text>
+                <Text style={[textStyle.body, { color: '#9A3412', marginTop: 4 }]}>{copy.orders.dispatchEscalatedBody}</Text>
+              </View>
+            </FadeSlideIn>
+          ) : null}
 
           {['confirmed', 'preparing', 'out_for_delivery'].includes(order.status) && order.store && (
             <FadeSlideIn delay={160} distance={12}>
@@ -314,6 +349,14 @@ export function OrderDetailScreen() {
             </View>
           </FadeSlideIn>
 
+          {order.payment_method === 'card' && order.payment_status === 'pending' && order.status === 'pending' && order.checkout_expires_at != null && new Date(order.checkout_expires_at).getTime() > Date.now() && (
+            <FadeSlideIn delay={320} distance={8}>
+              <TactilePressable onPress={onRetryPayment} haptic="commit" accessibilityRole="button" disabled={retryingPayment} style={{ backgroundColor: brand.primary, borderRadius: semanticRadius.buttonPill, paddingVertical: 14, opacity: retryingPayment ? 0.6 : 1 }}>
+                <Text style={[textStyle.buttonPrimary, { color: theme.colors.text.inverse, textAlign: 'center' }]}>{retryingPayment ? 'Retrying payment…' : 'Retry card payment'}</Text>
+              </TactilePressable>
+            </FadeSlideIn>
+          )}
+
           {order.activity_logs != null && order.activity_logs.length > 0 && (
             <FadeSlideIn delay={340} distance={10}>
               <View style={{ backgroundColor: theme.colors.surface.primary, borderRadius: semanticRadius.card, padding: semanticSpacing.md, gap: semanticSpacing.xs, borderWidth: 1, borderColor: theme.colors.border.subtle }}>
@@ -359,7 +402,7 @@ export function OrderDetailScreen() {
                   alignSelf: 'flex-start',
                 }}
               >
-                <Text style={[textStyle.caption, { color: brand.error, fontWeight: fontWeight.semibold }]}>
+                <Text style={[textStyle.caption, { color: theme.colors.status.error.primary, fontWeight: fontWeight.semibold }]}>
                   {cancelConflictLabel(cancelConflict)}
                 </Text>
               </View>
@@ -371,7 +414,7 @@ export function OrderDetailScreen() {
             onPress={onConfirmReceived}
             haptic="commit"
             accessibilityRole="button"
-            style={{ backgroundColor: brand.success, borderRadius: semanticRadius.buttonPill, shadowColor: brand.success, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 8, elevation: 3 }}
+            style={{ backgroundColor: theme.colors.status.success.primary, borderRadius: semanticRadius.buttonPill, shadowColor: theme.colors.status.success.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 8, elevation: 3 }}
           >
             <Text style={[textStyle.buttonPrimary, { color: theme.colors.text.inverse, textAlign: 'center', fontWeight: fontWeight.bold, textTransform: 'uppercase', letterSpacing: 0.3 }]}>
               {copy.orders.confirmReceived}
@@ -380,7 +423,7 @@ export function OrderDetailScreen() {
         )}
         {cancellableNow && (
           <TactilePressable onPress={onCancel} haptic="warning" accessibilityRole="button">
-            <Text style={[textStyle.bodySmall, { textAlign: 'center', color: brand.error, fontWeight: fontWeight.semibold }]}>
+            <Text style={[textStyle.bodySmall, { textAlign: 'center', color: theme.colors.status.error.primary, fontWeight: fontWeight.semibold }]}>
               {copy.orders.cancel}
             </Text>
           </TactilePressable>

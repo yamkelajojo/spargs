@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\EventType;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Events\OrderStatusChanged;
 use App\Models\Order;
 use App\Models\OrderActivityLog;
@@ -17,7 +18,7 @@ class OrderStateMachine
 {
     private static array $transitions = [];
 
-    public function __construct(private StockReservationService $reservations) {}
+    public function __construct() {}
 
     private static function map(): array
     {
@@ -81,6 +82,10 @@ class OrderStateMachine
     {
         $from = $order->status;
 
+        if ($to === OrderStatus::Confirmed && $order->payment_method === 'card' && $order->payment_status !== PaymentStatus::Paid) {
+            throw new InvalidArgumentException('Card orders cannot be confirmed before payment succeeds.');
+        }
+
         if ($from === $to) {
             throw new InvalidArgumentException("Order is already in status: {$to->value}");
         }
@@ -117,20 +122,6 @@ class OrderStateMachine
         $order->updated_at = $now;
         $order->syncOriginalAttribute('status');
         $order->syncOriginalAttribute('updated_at');
-
-        // Release or consume reserved inventory for items never bought.
-        // Runs on cancellation AND delivery so reservations can never leak:
-        //  - Cancelled: unbought items go back to the sellable pool; bought
-        //    items keep their (already released) state.
-        //  - Delivered: a pickup order collects its held stock; any delivery
-        //    item that somehow reached delivery unbought releases its hold.
-        if (in_array($to, [OrderStatus::Cancelled, OrderStatus::Delivered], true)) {
-            if ($to === OrderStatus::Delivered && $order->fulfilment_method === 'pickup') {
-                DB::transaction(fn () => $this->reservations->consume($order));
-            } else {
-                $this->reservations->release($order);
-            }
-        }
 
         if ($to === OrderStatus::Cancelled) {
             $this->releasePromotionRedemption($order);

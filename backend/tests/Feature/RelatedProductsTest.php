@@ -52,12 +52,11 @@ class RelatedProductsTest extends TestCase
         ]);
     }
 
-    private function stock(Store $store, Product $product, int $qty = 10): void
+    private function availability(Store $store, Product $product): void
     {
         StoreProduct::create([
             'store_id' => $store->id,
             'product_id' => $product->id,
-            'stock_quantity' => $qty,
             'is_available' => true,
         ]);
     }
@@ -115,7 +114,7 @@ class RelatedProductsTest extends TestCase
         $this->makeProduct($dairy, 'Old Milk', 19.99, active: false);
 
         foreach ([$milk, $yogurt, $cheese, $chips] as $p) {
-            $this->stock($store, $p);
+            $this->availability($store, $p);
         }
 
         // Chips is hugely popular — proves category still outranks raw popularity.
@@ -169,7 +168,7 @@ class RelatedProductsTest extends TestCase
         $oats = $this->makeProduct($breakfast, 'Rolled Oats 1kg', 42.99);
 
         foreach ([$cereal, $longLifeMilk, $oats] as $p) {
-            $this->stock($store, $p);
+            $this->availability($store, $p);
         }
 
         // Oats is repeatedly bought WITH cereal; long life milk is not.
@@ -194,12 +193,12 @@ class RelatedProductsTest extends TestCase
         $cleaning = Category::create(['name' => 'Cleaning', 'slug' => 'cleaning-'.Str::random(4)]);
 
         $lonely = $this->makeProduct($pantry, 'Rare Jam 250g', 34.99);
-        $this->stock($store, $lonely);
+        $this->availability($store, $lonely);
 
         $popular = [];
         foreach (['Soap', 'Dishwash', 'Bleach', 'Sponge'] as $i => $name) {
             $popular[$name] = $this->makeProduct($cleaning, $name, 12.99 + $i);
-            $this->stock($store, $popular[$name]);
+            $this->availability($store, $popular[$name]);
         }
         // Bleach ordered the most.
         $customer = User::create([

@@ -166,7 +166,9 @@ export const light = {
   // Status / Feedback
   status: {
     success: {
-      primary: brand.success,        // #2D6A4F
+      // Use the contrast-safe shade for status text and actionable borders.
+      // brand.success remains the brighter cross-client accent color.
+      primary: brand.successStrong,
       soft: brand.successSoft,       // #E5F1EB
       strong: brand.successStrong,   // #1F513B
     },
@@ -176,7 +178,9 @@ export const light = {
       strong: brand.warningStrong,   // #744D00
     },
     error: {
-      primary: brand.error,          // #B42318
+      // Use the contrast-safe shade for status text and actionable borders.
+      // brand.error remains the brighter cross-client accent color.
+      primary: brand.errorStrong,
       soft: brand.errorSoft,         // #FDE8E7
       strong: brand.errorStrong,     // #8E1B12
     },
@@ -595,9 +599,9 @@ export function checkContrast(foreground: string, background: string, largeText 
  * - text.disabled (#7A8472) on background.primary (#F6F2E9): ~3.5:1 ✓ (large text only)
  * - action.primary.background (#254B3B) with foreground (#FFFFFF): ~9.8:1 ✓
  * - action.secondary.foreground (#142C22) on action.secondary.background (#E5EAE1): ~12.2:1 ✓
- * - status.success.primary (#2D6A4F) on status.success.soft (#E5F1EB): ~5.1:1 ✓
+ * - status.success.primary (#1F513B) on status.success.soft (#E5F1EB): 7.9:1 ✓
  * - status.warning.primary (#8A5A00) on status.warning.soft (#FFF4D6): ~4.9:1 ✓
- * - status.error.primary (#B42318) on status.error.soft (#FDE8E7): ~5.3:1 ✓
+ * - status.error.primary (#8E1B12) on status.error.soft (#FDE8E7): 7.7:1 ✓
  *
  * Verified pairs (dark theme):
  * - text.primary (#F7F4EC) on background.primary (#101712): ~16.6:1 ✓

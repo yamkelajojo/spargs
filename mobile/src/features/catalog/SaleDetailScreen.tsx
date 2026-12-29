@@ -213,7 +213,7 @@ export function SaleDetailScreen() {
         )}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: semanticSpacing.inlineGap, marginBottom: semanticSpacing.xxs }}>
           <View style={{ backgroundColor: isActive ? brand.success + '15' : theme.colors.text.tertiary + '15', borderRadius: semanticRadius.smallControl, paddingHorizontal: semanticSpacing.inlineGap, paddingVertical: semanticSpacing.xxs }}>
-            <Text style={{ fontSize: 10, fontWeight: '700', color: isActive ? brand.success : theme.colors.text.tertiary, letterSpacing: 0.5 }}>
+            <Text style={{ fontSize: 10, fontWeight: '700', color: isActive ? theme.colors.status.success.primary : theme.colors.text.tertiary, letterSpacing: 0.5 }}>
               {isActive ? 'ACTIVE' : 'ENDED'}
             </Text>
           </View>

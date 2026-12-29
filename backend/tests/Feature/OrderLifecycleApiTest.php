@@ -51,7 +51,7 @@ class OrderLifecycleApiTest extends TestCase
         ]);
         StoreProduct::create([
             'store_id' => $this->store->id, 'product_id' => $this->product->id,
-            'stock_quantity' => 10, 'reserved_quantity' => 0, 'is_available' => true,
+            'is_available' => true,
         ]);
     }
 

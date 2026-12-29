@@ -30,14 +30,12 @@ class ProductController extends Controller
             $product->load(['storeProducts' => fn ($q) => $q
                 ->whereHas('store', fn ($store) => $store->where('is_active', true))
                 ->where('is_available', true)
-                ->where('stock_quantity', '>', 0)
                 ->with('store:id,name,slug,is_active')]);
         }
 
         $storeProducts = $product->storeProducts
             ->filter(fn (StoreProduct $sp) => $sp->store !== null && $sp->store->is_active)
             ->where('is_available', true)
-            ->where('stock_quantity', '>', 0)
             ->values();
 
         $product->store_count = $storeProducts->count();
@@ -46,8 +44,6 @@ class ProductController extends Controller
             'id' => $sp->store->id,
             'name' => $sp->store->name,
             'slug' => $sp->store->slug,
-            'stock_quantity' => $sp->stock_quantity,
-            'available_quantity' => max(0, $sp->stock_quantity - ($sp->reserved_quantity ?? 0)),
             'is_available' => $sp->is_available,
         ])->values();
     }
@@ -207,7 +203,6 @@ class ProductController extends Controller
             ->where('is_active', true)
             ->with(['category', 'specials', 'storeProducts' => fn ($q) => $q
                 ->where('is_available', true)
-                ->where('stock_quantity', '>', 0)
                 ->whereHas('store', fn ($store) => $store->where('is_active', true))
                 ->with('store:id,name,slug,is_active')])
             ->firstOrFail();
@@ -239,7 +234,6 @@ class ProductController extends Controller
                 'specials',
                 'storeProducts' => fn ($q) => $q
                     ->where('is_available', true)
-                    ->where('stock_quantity', '>', 0)
                     ->whereHas('store', fn ($store) => $store->where('is_active', true))
                     ->with('store:id,name,slug,is_active'),
             ])
@@ -272,8 +266,6 @@ class ProductController extends Controller
                     'id' => $sp->store->id,
                     'name' => $sp->store->name,
                     'slug' => $sp->store->slug,
-                    'stock_quantity' => $sp->stock_quantity,
-                    'available_quantity' => max(0, $sp->stock_quantity - ($sp->reserved_quantity ?? 0)),
                     'is_available' => $sp->is_available,
                 ])->values(),
             ];

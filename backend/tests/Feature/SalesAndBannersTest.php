@@ -256,7 +256,7 @@ class SalesAndBannersTest extends TestCase
         $product = $this->makeProduct('Cola', 20.00);
         StoreProduct::create([
             'store_id' => $store->id, 'product_id' => $product->id,
-            'stock_quantity' => 5, 'is_available' => true,
+            'is_available' => true,
         ]);
 
         $sale = Special::create(array_merge($this->salePayload('cola-week'), ['store_id' => $store->id]));

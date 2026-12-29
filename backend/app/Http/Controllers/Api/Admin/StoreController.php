@@ -53,6 +53,9 @@ class StoreController extends Controller
         ]);
 
         $store = Store::create($validated);
+        if ($store->is_active) {
+            $this->attachSharedProducts($store);
+        }
 
         return response()->json($store, 201);
     }
@@ -61,6 +64,7 @@ class StoreController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         $store = Store::findOrFail($id);
+        $wasActive = (bool) $store->is_active;
         $validated = $request->validate([
             'name' => 'sometimes|string|max:255',
             'slug' => 'sometimes|string|unique:stores,slug,' . $id,
@@ -75,6 +79,9 @@ class StoreController extends Controller
         ]);
 
         $store->update($validated);
+        if (! $wasActive && $store->is_active) {
+            $this->attachSharedProducts($store);
+        }
 
         return response()->json($store);
     }
@@ -119,5 +126,22 @@ class StoreController extends Controller
         $store->delete();
 
         return response()->json(['message' => 'Deleted']);
+    }
+
+    /** New or reactivated stores inherit the shared catalogue as available. */
+    private function attachSharedProducts(Store $store): void
+    {
+        \App\Models\Product::where('is_active', true)
+            ->orderBy('id')
+            ->chunkById(500, function ($products) use ($store): void {
+                $rows = $products->map(fn ($product) => [
+                    'store_id' => $store->id,
+                    'product_id' => $product->id,
+                    'is_available' => true,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ])->all();
+                DB::table('store_product')->insertOrIgnore($rows);
+            });
     }
 }

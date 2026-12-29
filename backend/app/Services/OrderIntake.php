@@ -29,8 +29,6 @@ class OrderIntake
 
     private StoreFulfillmentService $fulfillmentService;
 
-    private StockReservationService $reservations;
-
     private RetailOrderService $retailOrders;
 
     public function __construct(
@@ -40,7 +38,6 @@ class OrderIntake
         DispatchPolicy $dispatchPolicy,
         OrderCartPolicy $cartPolicy,
         StoreFulfillmentService $fulfillmentService,
-        StockReservationService $reservations,
         RetailOrderService $retailOrders,
     ) {
         $this->pricingService = $pricingService;
@@ -49,7 +46,6 @@ class OrderIntake
         $this->dispatchPolicy = $dispatchPolicy;
         $this->cartPolicy = $cartPolicy;
         $this->fulfillmentService = $fulfillmentService;
-        $this->reservations = $reservations;
         $this->retailOrders = $retailOrders;
     }
 
@@ -110,10 +106,15 @@ class OrderIntake
             $fulfillmentStore = $fulfillmentResult->store;
             $this->retailOrders->checkStore($fulfillmentStore, $retail, $fulfilmentMethod);
 
+            $paymentMethod = $validated['payment_method'] ?? 'cash_on_delivery';
+
             foreach ($consolidated as $productId => $quantity) {
                 $product = Product::with('specials')->findOrFail($productId);
                 if (! $product->is_active) {
                     throw new \InvalidArgumentException("Product {$product->name} is not available");
+                }
+                if ($product->age_restricted && ! ($validated['age_confirmed'] ?? false)) {
+                    throw new \InvalidArgumentException('Confirm that you are 18 or older to order age-restricted items.');
                 }
                 if ($quantity > 8) {
                     throw new \InvalidArgumentException("Quantity for {$product->name} exceeds maximum of 8");
@@ -174,7 +175,7 @@ class OrderIntake
             do {
                 $orderNumber = 'CS-'.now()->format('Ymd').'-'.strtoupper(Str::random(4));
                 try {
-                    $order = DB::transaction(function () use ($orderNumber, $idempotencyKey, $customer, $fulfillmentStore, $validated, $subtotal, $deliveryFee, $discount, $total, $fulfilmentMethod, $promotion, $retail) {
+                    $order = DB::transaction(function () use ($orderNumber, $idempotencyKey, $customer, $fulfillmentStore, $validated, $subtotal, $deliveryFee, $discount, $total, $fulfilmentMethod, $promotion, $retail, $paymentMethod) {
                         return Order::create([
                             'order_number' => $orderNumber,
                             'idempotency_key' => $idempotencyKey ?: null,
@@ -182,7 +183,7 @@ class OrderIntake
                             'store_id' => $fulfillmentStore->id,
                             'status' => OrderStatus::Pending,
                             'payment_status' => PaymentStatus::Pending,
-                            'payment_method' => $validated['payment_method'] ?? 'cash_on_delivery',
+                            'payment_method' => $paymentMethod,
                             'promotion_id' => $promotion?->id,
                             'promotion_code' => $promotion?->code,
                             'fulfilment_method' => $fulfilmentMethod,
@@ -197,6 +198,7 @@ class OrderIntake
                             'delivery_fee' => $deliveryFee,
                             'discount' => $discount,
                             'total' => $total,
+                            'checkout_expires_at' => $paymentMethod === 'card' ? now()->addMinutes(15) : null,
                         ]);
                     });
                     break;
@@ -223,15 +225,21 @@ class OrderIntake
                 ]);
             }
 
-            // Validate real availability (stock minus reservations held by
-            // other in-flight orders) under a row lock. Pickup orders hold
-            // their stock from placement; delivery orders reserve at claim.
-            $stockViolations = $fulfilmentMethod === 'pickup'
-                ? $this->reservations->reserve($order)
-                : $this->reservations->availability($order);
+            // Recheck the manager-controlled availability flag while placing.
+            // Quantity is intentionally not tracked by this ordering gateway.
+            $freshAvailability = $fulfilmentMethod === 'pickup'
+                ? $this->fulfillmentService->resolveForPickup($consolidated, $fulfillmentStore->id)
+                : $this->fulfillmentService->resolve($consolidated, (float) $validated['delivery_latitude'], (float) $validated['delivery_longitude'], $retail['required_services']);
+            if (! $freshAvailability->success || (int) $freshAvailability->store?->id !== (int) $fulfillmentStore->id) {
+                throw new \InvalidArgumentException('An item was marked out of stock. Review your cart and try again.');
+            }
 
-            if (! empty($stockViolations)) {
-                throw new \InvalidArgumentException('Insufficient stock: '.implode('; ', $stockViolations));
+            if ($paymentMethod === 'card') {
+                return new OrderIntakeResult(
+                    order: $order->fresh()->load('items'),
+                    dispatchStatus: 'payment_required',
+                    storeId: $order->store_id,
+                );
             }
 
             $this->stateMachine->transition($order, OrderStatus::Confirmed, null, [
@@ -330,9 +338,11 @@ class OrderIntake
     {
         return new OrderIntakeResult(
             order: $order,
-            dispatchStatus: $order->fulfilment_method === 'pickup'
+            dispatchStatus: $order->status === OrderStatus::Pending
+                ? 'payment_required'
+                : ($order->fulfilment_method === 'pickup'
                 ? 'pickup'
-                : ($order->rider_id !== null ? 'assigned' : 'retrying'),
+                : ($order->rider_id !== null ? 'assigned' : 'retrying')),
             claimLatencyMs: null,
             riderId: $order->rider_id,
             storeId: $order->store_id,

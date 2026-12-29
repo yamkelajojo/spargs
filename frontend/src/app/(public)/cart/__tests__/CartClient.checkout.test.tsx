@@ -224,7 +224,7 @@ describe('CartClient fulfilment (delivery vs pickup)', () => {
     useCartStore.setState({ items: [
       { product: product({ department: 'grocery' }), quantity: 1 },
       { product: product({ id: 2, name: 'Tee', department: 'nxiba', stores: [
-        { id: 3, name: 'Hub', slug: 'hub', stock_quantity: 5, available_quantity: 5, is_available: true },
+        { id: 3, name: 'Hub', slug: 'hub', is_available: true },
       ] }), quantity: 1 },
     ] } as never)
     mutateAsync.mockResolvedValue({ data: { id: 4, order_number: 'TEST-4' }, dispatch: { status: 'pickup' } })

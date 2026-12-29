@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { minimumPrice, withinCap, discountPercent } from "@/lib/discount";
-import { motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Plus,
   Edit3,
@@ -12,6 +12,7 @@ import {
   Loader2,
   ExternalLink,
   Tag,
+  X,
   Image as ImageIcon,
 } from "@/components/icons";
 import Link from "next/link";
@@ -26,11 +27,14 @@ import {
   useStores,
 } from "@/lib/query";
 import { buildBannerPool } from "@/components/admin/BannerDesignEditor";
+import { getCutout } from "@/components/banner-engine";
+import { mediaUrl } from "@/lib/media";
 import { useAuthStore } from "@/stores/auth-store";
 import { toast } from "sonner";
 import {
   fadeUpTight as fadeUp,
   staggerTight as stagger,
+  trans,
 } from "@/lib/motion/variants";
 import PageHeader from "@/components/admin/PageHeader";
 import SearchInput from "@/components/admin/SearchInput";
@@ -125,6 +129,9 @@ function SaleEditor({
   pool,
   onClose,
 }: SaleEditorProps) {
+  const shouldReduce = useReducedMotion();
+  const pillsContentRef = useRef<HTMLDivElement>(null);
+  const [pillsHeight, setPillsHeight] = useState<number | null>(null);
   const createMut = useCreateAdminSpecial();
   const updateMut = useUpdateAdminSpecial();
   const syncMut = useSyncSaleProducts();
@@ -168,10 +175,35 @@ function SaleEditor({
       ? products.filter((p) => p.name.toLowerCase().includes(q))
       : products;
     // Selected products first, then the rest — the picker stays predictable.
+    // Selection values are stored as "" (empty string) so check key presence,
+    // not truthiness.
     return [...list].sort(
-      (a, b) => Number(!!selected[b.id]) - Number(!!selected[a.id]),
+      (a, b) =>
+        Number(selected[b.id] !== undefined) -
+        Number(selected[a.id] !== undefined),
     );
   }, [products, productSearch, selected]);
+
+  // The selection shown as pills at the top of the picker, mirroring the
+  // banner editor's product selection so chosen products are always visible.
+  const selectedProducts = useMemo(
+    () => products.filter((p) => selected[p.id] !== undefined),
+    [products, selected],
+  );
+
+  // Measure the pills row itself so the collapsing wrapper animates to its
+  // real height (including when the pills wrap onto another line), which
+  // reflows everything below in lockstep instead of jumping.
+  useLayoutEffect(() => {
+    const el = pillsContentRef.current;
+    if (!el) return;
+    const measure = () => setPillsHeight(el.getBoundingClientRect().height);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const toggleProduct = (id: number) => {
     setSelected((prev) => {
@@ -501,6 +533,88 @@ function SaleEditor({
             </div>
           )}
 
+          {/* Selected products as pills at the top of the picker, like the banner editor. */}
+          <motion.div
+            initial={false}
+            animate={{
+              height:
+                selectedProducts.length > 0
+                  ? (pillsHeight ?? "auto")
+                  : 0,
+            }}
+            transition={shouldReduce ? { duration: 0 } : trans.layout}
+            className="overflow-hidden"
+          >
+            <div
+              ref={pillsContentRef}
+              className={selectedProducts.length > 0 ? "pb-3" : undefined}
+            >
+              <div className="flex flex-wrap gap-1.5">
+                <AnimatePresence
+                  initial={false}
+                  mode={shouldReduce ? "sync" : "popLayout"}
+                >
+                  {selectedProducts.map((p) => {
+                    // Prefer the banner cutout so the pill matches the banner
+                    // editor's picker exactly; fall back to the catalogue image
+                    // normalised to a same-origin path (the API's absolute origin
+                    // may not be reachable from the browser).
+                    const imageSrc =
+                      getCutout(p.id)?.src || mediaUrl(p.image) || null;
+                    return (
+                      <motion.span
+                        key={p.id}
+                        layout={shouldReduce ? false : "position"}
+                        initial={
+                          shouldReduce ? false : { opacity: 0, scale: 0.88 }
+                        }
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={
+                          shouldReduce
+                            ? undefined
+                            : {
+                                opacity: 0,
+                                scale: 0.88,
+                                transition: trans.exit,
+                              }
+                        }
+                        transition={
+                          shouldReduce ? { duration: 0 } : trans.enter
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 py-1 pl-1 pr-1.5 text-xs text-gray-700"
+                      >
+                        {imageSrc && (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={imageSrc}
+                            alt=""
+                            className="h-5 w-5 object-contain"
+                            onError={(e) => {
+                              const img = e.currentTarget;
+                              if (!img.dataset.fallback) {
+                                img.dataset.fallback = "1";
+                                img.src = "/brand/product-placeholder-v2.webp";
+                              }
+                            }}
+                          />
+                        )}
+                        <span className="max-w-[130px] truncate">{p.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => toggleProduct(p.id)}
+                          aria-label={`Remove ${p.name}`}
+                          className="text-gray-400 hover:text-red-500"
+                        >
+                          <X size={12} />
+                        </button>
+                      </motion.span>
+                    );
+                  })}
+                </AnimatePresence>
+              </div>
+            </div>
+          </motion.div>
+
           <div className="relative mb-2">
             <input
               value={productSearch}
@@ -522,8 +636,10 @@ function SaleEditor({
               const base = Number(p.price);
               const blocked = isSel && priceStr !== "" && cap != null && !withinCap(base, Number(priceStr), cap);
               return (
-                <div
+                <motion.div
                   key={p.id}
+                  layout={shouldReduce ? false : "position"}
+                  transition={shouldReduce ? { duration: 0 } : trans.layout}
                   className={`px-3 py-2 flex flex-wrap items-center gap-3 ${blocked ? "bg-red-50" : isSel ? "bg-primary/5" : ""}`}
                 >
                   <Checkbox
@@ -576,7 +692,7 @@ function SaleEditor({
                     </label>
                   )}
                   {blocked && <p className="w-full text-xs text-red-700">Minimum price with the current cap is {formatZar(minimumPrice(base, cap!))}.</p>}
-                </div>
+                </motion.div>
               );
             })}
           </div>

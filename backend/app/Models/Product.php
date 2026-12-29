@@ -22,6 +22,7 @@ class Product extends Model
             'price' => 'decimal:2',
             'sale_price' => 'decimal:2',
             'images' => 'array',
+            'cutout_metadata' => 'array',
             'tags' => 'array',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
@@ -36,7 +37,8 @@ class Product extends Model
     protected $fillable = [
         'category_id', 'name', 'slug', 'description', 'price', 'sale_price',
         'image', 'images', 'tags', 'unit', 'is_featured', 'is_active', 'sort_order',
-        'department', 'variant_group', 'variant_label', 'express_available', 'data_source',
+        'department', 'variant_group', 'variant_label', 'express_available', 'data_source', 'age_restricted',
+        'sku', 'barcode', 'cutout_image', 'cutout_metadata',
     ];
 
     public function category(): BelongsTo

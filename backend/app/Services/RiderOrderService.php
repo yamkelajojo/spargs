@@ -20,18 +20,14 @@ class RiderOrderService
 
     private OrderClaim $orderClaim;
 
-    private StockReservationService $reservations;
-
     public function __construct(
         OrderStateMachine $stateMachine,
         GamificationService $gamification,
         OrderClaim $orderClaim,
-        StockReservationService $reservations,
     ) {
         $this->stateMachine = $stateMachine;
         $this->gamification = $gamification;
         $this->orderClaim = $orderClaim;
-        $this->reservations = $reservations;
     }
 
     public function claim(Rider $rider, int $orderId): ?Order
@@ -93,9 +89,8 @@ class RiderOrderService
      * Idempotency is per ITEM (order_items.bought_at flips from NULL inside a
      * conditional UPDATE), so:
      *  - partial batches can be continued in later calls,
-     *  - concurrent calls cannot double-decrement stock (the conditional
-     *    UPDATE only matches rows still unbought),
-     *  - reserved quantity is released and stock decremented atomically.
+     *  - concurrent calls cannot mark the same order item bought twice,
+     *  - store availability is locked and checked before any bought marker.
      */
     public function markItemsBought(Rider $rider, int $orderId, ?array $itemIds = null): Order
     {
@@ -111,7 +106,7 @@ class RiderOrderService
             return $order;
         }
 
-        $marked = DB::transaction(function () use ($order, $itemsToProcess) {
+        DB::transaction(function () use ($order, $itemsToProcess, $rider) {
             // Lock the order row and require it to still be actively picked.
             // Stock must never be decremented for a cancelled or already
             // delivered order. Locking serialises against OrderController::cancel
@@ -125,28 +120,61 @@ class RiderOrderService
                 );
             }
 
-            $marked = collect();
-            $insufficient = [];
+            $resolved = [];
+            $unavailable = [];
 
+            // Resolve every store-product row and inspect availability before
+            // writing bought markers. If any requested item is unavailable,
+            // the whole order is cancelled and the normal cancellation flow
+            // notifies the customer and refunds a captured card payment.
             foreach ($itemsToProcess as $item) {
-                // Resolve store_product_id if missing
                 if (! $item->store_product_id) {
-                    $spLookup = StoreProduct::where('store_id', $freshOrder->store_id)
+                    $sp = StoreProduct::where('store_id', $freshOrder->store_id)
                         ->where('product_id', $item->product_id)
+                        ->lockForUpdate()
                         ->first();
-                    if ($spLookup) {
-                        $item->store_product_id = $spLookup->id;
+                    if ($sp) {
+                        $item->store_product_id = $sp->id;
                         $item->save();
                     }
+                } else {
+                    $sp = StoreProduct::whereKey($item->store_product_id)->lockForUpdate()->first();
                 }
 
-                if (! $item->store_product_id) {
+                if (! $sp) {
+                    $unavailable[] = [
+                        'product_id' => $item->product_id,
+                        'name' => $item->product_snapshot['name'] ?? "Product {$item->product_id}",
+                    ];
                     continue;
                 }
 
+                if (! $sp->is_available) {
+                    $unavailable[] = [
+                        'product_id' => $sp->product_id,
+                        'name' => $item->product_snapshot['name'] ?? "Product {$sp->product_id}",
+                    ];
+                    continue;
+                }
+
+                $resolved[] = $item;
+            }
+
+            if ($unavailable !== []) {
+                $this->stateMachine->transition($freshOrder, OrderStatus::Cancelled, $rider->user, [
+                    'reason' => 'An ordered item was unavailable when the rider arrived at the store.',
+                    'source' => 'rider_item_unavailable',
+                    'unavailable_items' => $unavailable,
+                ]);
+
+                return ['cancelled' => true, 'items' => collect()];
+            }
+
+            $marked = collect();
+            foreach ($resolved as $item) {
                 // Claim the item atomically: the conditional UPDATE only matches
                 // rows still unbought, so concurrent calls and repeat calls can
-                // never decrement stock twice for the same item.
+                // never record the same item twice.
                 $claimed = OrderItem::where('id', $item->id)
                     ->whereNull('bought_at')
                     ->update(['bought_at' => now()]) > 0;
@@ -155,33 +183,7 @@ class RiderOrderService
                     continue; // Already bought (earlier call or lost race)
                 }
 
-                $sp = StoreProduct::where('id', $item->store_product_id)->lockForUpdate()->first();
-                if (! $sp) {
-                    continue;
-                }
-                if (! $sp->is_available) {
-                    $insufficient[] = "Product {$sp->product_id} is not available at this store";
-
-                    continue;
-                }
-                if ($sp->stock_quantity < $item->quantity) {
-                    $insufficient[] = "Insufficient stock for product {$sp->product_id}";
-
-                    continue;
-                }
-
-                // Release this item's reservation and take the stock together
-                // (the ledger service moves both counters in one save).
-                $this->reservations->consumeItem($sp, (int) $item->quantity);
-
                 $marked->push($item);
-            }
-
-            // Fail the whole batch if any requested item could not be bought —
-            // the rider needs to know the pick failed. Everything rolls back
-            // (bought_at flags included), so state stays consistent.
-            if (! empty($insufficient)) {
-                throw new \InvalidArgumentException(implode('; ', $insufficient));
             }
 
             if ($marked->isNotEmpty()) {
@@ -197,7 +199,7 @@ class RiderOrderService
                 ]);
             }
 
-            return $marked;
+            return ['cancelled' => false, 'items' => $marked];
         });
 
         return $order->fresh(['items']);
@@ -209,11 +211,8 @@ class RiderOrderService
             ->where('rider_id', $rider->id)
             ->firstOrFail();
 
-        // Riders must physically buy the items before leaving the store —
-        // this keeps stock decrements and the delivered state in sync and
-        // prevents reservations from being silently abandoned. Only items
-        // that map to store inventory are enforced (untracked items cannot
-        // be bought at a store).
+        // Riders must mark mapped items bought before leaving the store. The
+        // online gateway tracks store availability, not physical quantities.
         if ($to === OrderStatus::OutForDelivery) {
             $unbought = $order->items()
                 ->whereNull('bought_at')

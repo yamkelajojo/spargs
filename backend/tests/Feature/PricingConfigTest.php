@@ -105,7 +105,6 @@ class PricingConfigTest extends TestCase
         StoreProduct::create([
             'store_id' => $store->id,
             'product_id' => $product->id,
-            'stock_quantity' => 20,
             'is_available' => true,
         ]);
     }

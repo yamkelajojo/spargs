@@ -64,8 +64,7 @@ class ProductCarouselController extends Controller
                     'id' => $sp->store->id,
                     'name' => $sp->store->name,
                     'slug' => $sp->store->slug,
-                    'is_available' => (bool) $sp->is_available && ($sp->stock_quantity - ($sp->reserved_quantity ?? 0)) > 0,
-                    'stock_quantity' => max(0, $sp->stock_quantity - ($sp->reserved_quantity ?? 0)),
+                    'is_available' => (bool) $sp->is_available,
                 ])
                 ->values();
             $product->unsetRelation('storeProducts');

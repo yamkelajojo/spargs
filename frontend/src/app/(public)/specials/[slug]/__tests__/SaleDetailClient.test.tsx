@@ -106,7 +106,7 @@ const PRODUCT = (over: Record<string, unknown> = {}) => ({
 
   is_featured: false,
 
-  stores: [{ store_product_id: 1, id: 1, name: 'Durban Central', slug: 'durban-central', stock_quantity: 40, available_quantity: 40, is_available: true }],
+  stores: [{ store_product_id: 1, id: 1, name: 'Durban Central', slug: 'durban-central', is_available: true }],
 
   ...over,
 

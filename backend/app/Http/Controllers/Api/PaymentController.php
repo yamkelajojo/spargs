@@ -32,6 +32,10 @@ class PaymentController extends Controller
 
         $order = Order::findOrFail($validated['order_id']);
 
+        if ($order->payment_method !== 'card') {
+            return response()->json(['message' => 'This order is not a card checkout.'], 422);
+        }
+
         if ($request->user()->cannot('view', $order)) {
             return response()->json(['message' => 'Not your order'], 403);
         }
@@ -80,7 +84,21 @@ class PaymentController extends Controller
             return response()->json(['message' => $e->getMessage()], 403);
         }
 
-        return response()->json(['data' => $intent]);
+        $order = $intent->order;
+        $dispatchStatus = $order->fulfilment_method === 'pickup'
+            ? 'pickup'
+            : ($order->status->value === 'cancelled'
+                ? 'cancelled'
+                : ($order->status->value === 'retrying' ? 'retrying' : ($order->rider_id !== null ? 'assigned' : 'confirmed')));
+
+        return response()->json([
+            'data' => $intent,
+            'dispatch' => [
+                'status' => $dispatchStatus,
+                'rider_id' => $order->rider_id,
+                'store_id' => $order->store_id,
+            ],
+        ]);
     }
 
     public function show(Request $request, string $providerIntentId): JsonResponse

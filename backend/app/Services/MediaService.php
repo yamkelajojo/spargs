@@ -106,6 +106,9 @@ class MediaService
     public function applyToProduct(Product $product, ?string $origin = null): Product
     {
         $product->image = $this->url($product->image, self::PRODUCT_PLACEHOLDER, $origin);
+        $product->cutout_image = $product->cutout_image
+            ? $this->url($product->cutout_image, null, $origin)
+            : null;
 
         if ($product->images !== null) {
             $product->images = array_map(

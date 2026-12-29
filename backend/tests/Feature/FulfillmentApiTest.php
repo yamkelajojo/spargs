@@ -52,7 +52,7 @@ class FulfillmentApiTest extends TestCase
         $product = $this->makeProduct('f-product');
         StoreProduct::create([
             'store_id' => $store->id, 'product_id' => $product->id,
-            'stock_quantity' => 5, 'reserved_quantity' => 0, 'is_available' => true,
+            'is_available' => true,
         ]);
 
         $this->postJson('/api/fulfillment/validate', [
@@ -70,7 +70,7 @@ class FulfillmentApiTest extends TestCase
         $product = $this->makeProduct('dark-product');
         StoreProduct::create([
             'store_id' => $store->id, 'product_id' => $product->id,
-            'stock_quantity' => 5, 'reserved_quantity' => 0, 'is_available' => true,
+            'is_available' => true,
         ]);
 
         $this->postJson('/api/fulfillment/validate', [
@@ -97,7 +97,7 @@ class FulfillmentApiTest extends TestCase
         $product = $this->makeProduct('near-product');
         StoreProduct::create([
             'store_id' => $store->id, 'product_id' => $product->id,
-            'stock_quantity' => 5, 'reserved_quantity' => 0, 'is_available' => true,
+            'is_available' => true,
         ]);
 
         $this->getJson('/api/fulfillment/nearest-store?latitude=-29.851&longitude=31.021')

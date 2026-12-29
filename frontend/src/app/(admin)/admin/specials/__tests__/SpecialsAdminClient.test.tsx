@@ -495,6 +495,48 @@ describe("developer", () => {
   });
 });
 
+// ================= Selected pills & ordering =================
+
+describe("selected products", () => {
+  it("shows a pill with the product image and moves the selected product to the top of the picker", async () => {
+    setAuth(OWNER);
+    apiMocks.getAllProducts.mockResolvedValue([
+      {
+        ...CATALOG[0],
+        id: 901,
+        image: "http://localhost:8000/products/grocery/spring-mix.jpg",
+      },
+      {
+        ...CATALOG[1],
+        id: 902,
+        image: "http://localhost:8000/products/grocery/wild-honey.jpg",
+      },
+    ]);
+    renderWithProviders(<SpecialsClientUnderTest />);
+    fireEvent.click(await screen.findByRole("button", { name: "New discount" }));
+    await screen.findByRole("heading", { name: "New discount" });
+
+    // Select the second product (Wild Honey) — it must move above Spring Mix.
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "Include Wild Honey in the discount" }),
+    );
+
+    // Pill renders the same-origin catalogue image (mediaUrl normalises the API origin).
+    const pill = screen.getByRole("button", { name: "Remove Wild Honey" }).closest("span");
+    expect(pill).not.toBeNull();
+    const img = (pill as HTMLElement).querySelector("img");
+    expect(img).not.toBeNull();
+    expect(img?.getAttribute("src")).toBe("/products/grocery/wild-honey.jpg");
+
+    // Selected item is sorted above the unselected item in the picker.
+    const checkboxes = screen.getAllByRole("checkbox", {
+      name: /Include .* in the discount/,
+    });
+    expect(checkboxes[0]).toHaveAccessibleName("Include Wild Honey in the discount");
+    expect(checkboxes[1]).toHaveAccessibleName("Include Spring Mix in the discount");
+  });
+});
+
 // ================= Edit & delete =================
 
 describe("edit & delete", () => {

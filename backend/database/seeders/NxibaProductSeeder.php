@@ -196,8 +196,6 @@ class NxibaProductSeeder extends Seeder
                     StoreProduct::firstOrCreate(
                         ['product_id' => $product->id, 'store_id' => $store->id],
                         [
-                            'stock_quantity' => $stock,
-                            'reserved_quantity' => 0,
                             'is_available' => true,
                         ]
                     );

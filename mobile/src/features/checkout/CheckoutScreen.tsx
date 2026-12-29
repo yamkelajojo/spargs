@@ -188,7 +188,7 @@ export function CheckoutScreen() {
           const productStores = catalogue.find((p) => p.id === Number(item.productId))?.stores;
           return (
             !productStores?.length ||
-            productStores.some((s) => s.id === store.id && s.isAvailable && s.availableQuantity >= item.quantity)
+            productStores.some((s) => s.id === store.id && s.isAvailable)
           );
         });
       }),
@@ -420,21 +420,30 @@ export function CheckoutScreen() {
         const intent = await createCheckoutPaymentIntent(res.data.id, paymentKeyRef.current);
         const confirmation = await confirmCheckoutPayment(intent.data.provider_intent_id, intent.data.client_secret);
         if (confirmation.data.status !== 'succeeded') {
+          if (confirmation.data.status === 'refunded') {
+            paymentKeyRef.current = null;
+            checkoutKeyRef.current = null;
+            setPendingCardOrder(null);
+            setError('The store could not fulfil this order. Your card payment was refunded, and your cart is ready to try again.');
+            void queryClient.invalidateQueries({ queryKey: queryKeys.orders });
+            return;
+          }
           paymentKeyRef.current = null;
           setError(confirmation.data.last_error ?? 'Card payment could not be completed. Please retry.');
           return;
         }
+        if (confirmation.dispatch) res.dispatch = { ...res.dispatch, ...confirmation.dispatch };
       }
       setPendingCardOrder(null);
       paymentKeyRef.current = null;
       checkoutKeyRef.current = null;
-      const shouldClear = res.dispatch?.status !== 'retrying' && res.dispatch?.status !== 'cancelled';
+      const shouldClear = res.dispatch?.status !== 'cancelled';
       if (shouldClear) {
         if (items.length === allItems.length) clearCart();
         else items.forEach((item) => removeCartItem(item.productId, item.storeProductId));
         void syncCart([]).catch(() => {});
       } else {
-        toast.show('No riders available right now — your cart is kept so you can retry.');
+        toast.show('This order was cancelled. Your cart is kept so you can try again.');
       }
       void queryClient.invalidateQueries({ queryKey: queryKeys.orders });
       haptic.success();
@@ -516,10 +525,10 @@ export function CheckoutScreen() {
           savedAddresses={savedAddresses}
           address={address}
           locating={locating}
-          onAddressChange={setAddress}
+          onAddressChange={(value) => { setAddress(value); setSelectedSuggestionCoords(null) }}
           onAddressFocus={() => setShowSuggestions(true)}
           onSelectSavedAddress={setSelectedAddressId}
-          onSelectNewAddress={() => setSelectedAddressId('new')}
+          onSelectNewAddress={() => { setSelectedAddressId('new'); setSelectedSuggestionCoords(null) }}
           onUseCurrentLocation={useCurrentLocation}
           onSelectSuggestion={(suggestion) => {
             haptic.selection();

@@ -52,7 +52,7 @@ export function apiErrorReason(error: unknown): string | null {
 
 
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestInit, timeoutMs = 20_000): Promise<T> {
 
   const method = (init?.method || 'GET').toUpperCase()
 
@@ -94,7 +94,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   // bug). Composes with any caller-supplied abort signal.
 
-  const timeoutSignal = AbortSignal.timeout(20_000)
+  const timeoutSignal = AbortSignal.timeout(timeoutMs)
 
   let signal: AbortSignal | undefined
 
@@ -163,6 +163,18 @@ export const api = {
   // Public
 
   getCategories: () => request<{ data: Category[] }>('/categories'),
+  previewProductImage: (image: File) => {
+    const body = new FormData()
+    body.append('image', image)
+    return request<{ data: { token: string; original_url: string; cutout_url: string; cutout_metadata: Record<string, unknown> } }>(
+      '/admin/product-image-previews', { method: 'POST', body }, 190_000,
+    )
+  },
+  createSharedProduct: (data: {
+    image_upload_token: string; category_id: number; department: string; name: string;
+    description?: string; unit: string; price: number; age_restricted: boolean;
+    tags?: string[]; variants: Array<{ label: string; barcode?: string; price_override?: number | null }>
+  }) => request<{ data: Product[]; message: string }>('/admin/products', { method: 'POST', body: JSON.stringify(data) }),
 
   getTrendingProducts: () => request<{ data: Product[] }>('/products/trending').then(r => r.data),
 
@@ -346,15 +358,15 @@ export const api = {
 
   getStoreInventory: (storeId?: number) =>
 
-    request<{ data: Array<{ id: number; store_id: number; product_id: number; stock_quantity: number; reserved_quantity: number; is_available: boolean; product?: Product }> }>(
+    request<{ data: Array<{ id: number; store_id: number; product_id: number; is_available: boolean; product?: Product }> }>(
 
       `/store/inventory${storeId ? `?store_id=${storeId}` : ''}`
 
     ),
 
-  updateStoreInventory: (productId: number, data: { stock_quantity?: number; is_available?: boolean }, storeId?: number) =>
+  updateStoreInventory: (productId: number, data: { is_available: boolean }, storeId?: number) =>
 
-    request<{ data: { id: number; store_id: number; product_id: number; stock_quantity: number; is_available: boolean; product?: Product } }>(
+    request<{ data: { id: number; store_id: number; product_id: number; is_available: boolean; product?: Product } }>(
 
       `/store/inventory/${productId}`,
 
@@ -440,7 +452,7 @@ export const api = {
 
   getOperationsMetrics: (storeId?: number) => request<{ active_riders: number; total_riders: number; orders_this_hour: number; pending_orders: number; active_deliveries: number; delivered_today: number }>(`/operations/metrics${storeId ? `?store_id=${storeId}` : ''}`),
 
-  getOperationsAlerts: (storeId?: number) => request<{ alerts: Array<{ id: string; type: string; severity: string; message: string }> }>(`/operations/alerts${storeId ? `?store_id=${storeId}` : ''}`),
+  getOperationsAlerts: (storeId?: number) => request<{ alerts: Array<{ id: string; type: string; severity: string; message: string; count?: number; href?: string }> }>(`/operations/alerts${storeId ? `?store_id=${storeId}` : ''}`),
 
   getOperationsMapLayers: (storeId?: number) => request<MapLayerData>(`/operations/map-layers${storeId ? `?store_id=${storeId}` : ''}`),
 

@@ -1,7 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Modal from "@/components/admin/Modal";
+import { MorphingModal } from "@/components/admin/MorphingModal";
+import { trans } from "@/lib/motion/variants";
 import Select from "@/components/ui/select";
 import DatePicker from "@/components/ui/date-picker";
 import ColorPicker from "@/components/ui/color-picker";
@@ -197,17 +200,61 @@ export function buildSaleBannerSeed(
 
 const GALLERY_GROUPS = groupedDesigns();
 
+function StageContent({ children }: { children: ReactNode }) {
+  const shouldReduce = useReducedMotion();
+  return (
+    <motion.div
+      initial={
+        shouldReduce ? false : { opacity: 0, y: 8, filter: "blur(2px)" }
+      }
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      exit={
+        shouldReduce
+          ? undefined
+          : {
+              opacity: 0,
+              y: 4,
+              filter: "blur(2px)",
+              transition: trans.exit,
+            }
+      }
+      transition={
+        shouldReduce ? { duration: 0 } : { ...trans.enter, delay: 0.02 }
+      }
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export function NewBannerModal({
+  open,
   pool,
   loadingProducts = false,
   onClose,
+  panelLayoutId,
+  labelLayoutId,
 }: {
+  open: boolean;
   pool: BannerProduct[];
   loadingProducts?: boolean;
   onClose: () => void;
+  panelLayoutId?: string;
+  labelLayoutId?: string;
 }) {
   const [template, setTemplate] = useState<BannerDesignId | null>(null);
   const [seed, setSeed] = useState<BannerDesignSpec | null>(null);
+  const wasOpen = useRef(false);
+
+  // Every fresh open starts at the template gallery, but keep the current
+  // stage mounted while the dialog is morphing closed.
+  useEffect(() => {
+    if (open && !wasOpen.current) {
+      setTemplate(null);
+      setSeed(null);
+    }
+    wasOpen.current = open;
+  }, [open]);
 
   const lookup = useMemo(() => buildProductLookup(pool), [pool]);
   const groups = useMemo(
@@ -226,78 +273,91 @@ export function NewBannerModal({
     [pool, lookup],
   );
 
-  if (template && seed) {
-    return (
-      <BannerDesignEditor
-        banner={null}
-        seed={{ design: seed }}
-        pool={pool}
-        onClose={onClose}
-        onBack={() => {
-          setTemplate(null);
-          setSeed(null);
-        }}
-      />
-    );
-  }
-
   return (
-    <Modal open onClose={onClose} title="New Banner" size="xl">
-      <p className="text-sm text-gray-500 mb-4">
-        Choose a look. Everything can be changed afterwards, and product
-        photos and prices always come live from the catalogue.
-      </p>
-      {loadingProducts ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-sm text-gray-500">
-          <Loader2 size={16} className="animate-spin" /> Loading product
-          photos…
-        </div>
-      ) : (
-        <div className="space-y-7">
-          {groups.map((group) => (
-            <section key={group.id}>
-              <div className="mb-2.5">
-                <h3 className="text-sm font-semibold text-gray-900">
-                  {group.name}
-                </h3>
-                <p className="text-xs text-gray-500">{group.blurb}</p>
+    <MorphingModal
+      open={open}
+      onClose={onClose}
+      title="New Banner"
+      size="xl"
+      dialogId="new-banner-dialog"
+      panelLayoutId={panelLayoutId}
+      labelLayoutId={labelLayoutId}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        {template && seed ? (
+          <StageContent key="editor">
+            <BannerDesignEditor
+              embedded
+              banner={null}
+              seed={{ design: seed }}
+              pool={pool}
+              onClose={onClose}
+              onBack={() => {
+                setTemplate(null);
+                setSeed(null);
+              }}
+            />
+          </StageContent>
+        ) : (
+          <StageContent key="gallery">
+            <p className="text-sm text-gray-500 mb-4">
+              Choose a look. Everything can be changed afterwards, and product
+              photos and prices always come live from the catalogue.
+            </p>
+            {loadingProducts ? (
+              <div className="flex items-center justify-center gap-2 py-16 text-sm text-gray-500">
+                <Loader2 size={16} className="animate-spin" /> Loading product
+                photos…
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {group.designs.map(({ meta, spec, products }) => (
-                  <button
-                    key={meta.id}
-                    type="button"
-                    onClick={() => {
-                      setTemplate(meta.id);
-                      setSeed(spec);
-                    }}
-                    aria-label={`Use ${meta.name} template`}
-                    className="group text-left rounded-xl overflow-hidden border border-gray-200 bg-white hover:border-primary hover:shadow-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                  >
-                    <div className="relative aspect-[16/7] w-full overflow-hidden bg-gray-900">
-                      <BannerCanvas
-                        spec={spec}
-                        products={products}
-                        mode="thumb"
-                        className="h-full w-full"
-                      />
+            ) : (
+              <div className="space-y-7">
+                {groups.map((group) => (
+                  <section key={group.id}>
+                    <div className="mb-2.5">
+                      <h3 className="text-sm font-semibold text-gray-900">
+                        {group.name}
+                      </h3>
+                      <p className="text-xs text-gray-500">{group.blurb}</p>
                     </div>
-                    <div className="px-3 py-2">
-                      <p className="text-sm font-medium text-gray-900 group-hover:text-primary">
-                        {meta.name}
-                      </p>
-                      <p className="text-[11px] text-gray-500 line-clamp-1">
-                        {meta.blurb}
-                      </p>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                      {group.designs.map(({ meta, spec, products }) => (
+                        <button
+                          key={meta.id}
+                          type="button"
+                          onClick={() => {
+                            setTemplate(meta.id);
+                            setSeed(spec);
+                          }}
+                          aria-label={`Use ${meta.name} template`}
+                          className="group text-left rounded-xl overflow-hidden border border-gray-200 bg-white hover:border-primary hover:shadow-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                        >
+                          <div className="relative aspect-[16/7] w-full overflow-hidden bg-gray-900">
+                            <BannerCanvas
+                              spec={spec}
+                              products={products}
+                              mode="thumb"
+                              className="h-full w-full"
+                            />
+                          </div>
+                          <div className="px-3 py-2">
+                            <p className="text-sm font-medium text-gray-900 group-hover:text-primary">
+                              {meta.name}
+                            </p>
+                            <p className="text-[11px] text-gray-500 line-clamp-1">
+                              {meta.blurb}
+                            </p>
+                          </div>
+                        </button>
+                      ))}
                     </div>
-                  </button>
+                  </section>
                 ))}
               </div>
-            </section>
-          ))}
-        </div>
-      )}
-    </Modal>
+            )}
+          </StageContent>
+        )}
+      </AnimatePresence>
+    </MorphingModal>
   );
 }
 
@@ -314,6 +374,7 @@ export function BannerDesignEditor({
   onClose,
   onSaved,
   onBack,
+  embedded = false,
 }: {
   banner?: Banner | null;
   seed?: BannerEditorSeed | null;
@@ -321,6 +382,8 @@ export function BannerDesignEditor({
   onClose: () => void;
   onSaved?: (banner: Banner) => void;
   onBack?: () => void;
+  /** Render body + footer inside an existing modal shell instead of Modal. */
+  embedded?: boolean;
 }) {
   const initialSpec = useMemo(
     () =>
@@ -527,45 +590,40 @@ export function BannerDesignEditor({
     }
   };
 
-  return (
-    <Modal
-      open
-      onClose={isLoading ? () => {} : onClose}
-      title={isEditing ? "Edit Banner" : "New Banner"}
-      size="xl"
-      footer={
-        <>
-          {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              disabled={isLoading}
-              className="mr-auto px-3 py-2 text-sm text-gray-600 hover:text-gray-800 rounded-lg flex items-center gap-1.5 disabled:opacity-50"
-            >
-              <ArrowLeft size={14} /> Back to looks
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isLoading}
-            className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 rounded-lg disabled:opacity-50"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={save}
-            disabled={!name.trim() || isLoading}
-            className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 disabled:opacity-50 flex items-center gap-2"
-          >
-            {isLoading && <Loader2 size={14} className="animate-spin" />}
-            <Save size={14} />
-            {isEditing ? "Update" : "Create"}
-          </button>
-        </>
-      }
-    >
+  const footer = (
+    <>
+      {onBack && (
+        <button
+          type="button"
+          onClick={onBack}
+          disabled={isLoading}
+          className="mr-auto px-3 py-2 text-sm text-gray-600 hover:text-gray-800 rounded-lg flex items-center gap-1.5 disabled:opacity-50"
+        >
+          <ArrowLeft size={14} /> Back to looks
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={onClose}
+        disabled={isLoading}
+        className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 rounded-lg disabled:opacity-50"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        onClick={save}
+        disabled={!name.trim() || isLoading}
+        className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 disabled:opacity-50 flex items-center gap-2"
+      >
+        {isLoading && <Loader2 size={14} className="animate-spin" />}
+        <Save size={14} />
+        {isEditing ? "Update" : "Create"}
+      </button>
+    </>
+  );
+
+  const content = (
       <div className="space-y-5">
         <div className="space-y-2">
           <label htmlFor="banner-design-look" className="block text-sm font-medium text-gray-700">
@@ -1099,6 +1157,28 @@ export function BannerDesignEditor({
           </p>
         )}
       </div>
+  );
+
+  if (embedded) {
+    return (
+      <>
+        {content}
+        <div className="sticky bottom-0 z-10 -mx-5 -mb-5 mt-5 bg-white border-t border-gray-100 px-5 py-4 flex justify-end gap-2">
+          {footer}
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <Modal
+      open
+      onClose={isLoading ? () => {} : onClose}
+      title={isEditing ? "Edit Banner" : "New Banner"}
+      size="xl"
+      footer={footer}
+    >
+      {content}
     </Modal>
   );
 }

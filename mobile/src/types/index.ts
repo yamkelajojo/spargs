@@ -29,7 +29,7 @@ export interface Product {
 }
 
 export interface StoreProduct {
-  id: number; store_id: number; product_id: number; stock_quantity: number; reserved_quantity?: number; is_available: boolean; price_override?: number | null; product_variant_id?: number | null; product?: Product; variant?: ProductVariant
+  id: number; store_id: number; product_id: number; is_available: boolean; product_variant_id?: number | null; product?: Product; variant?: ProductVariant
 }
 
 export interface ProductVariant {
@@ -45,7 +45,7 @@ export interface SpargsCartItem {
 export interface UserAddress { id: number; user_id: number; label: string; contact_name: string | null; contact_phone: string | null; address: string; latitude: number; longitude: number; is_default: boolean; created_at?: string; updated_at?: string }
 
 export interface Order {
-  id: number; order_number: string; status: OrderStatus; payment_status: PaymentStatus; total: number; subtotal: number; delivery_fee: number; fulfilment_method?: FulfilmentMethod; delivery_latitude?: number | null; delivery_longitude?: number | null; delivery_address: string | null; created_at: string; can_cancel?: boolean; payment_method?: string; items?: OrderItem[]; rider?: Rider; store?: Store; activity_logs?: OrderActivityLog[]; rider_id?: number | null
+  id: number; order_number: string; status: OrderStatus; payment_status: PaymentStatus; total: number; subtotal: number; delivery_fee: number; fulfilment_method?: FulfilmentMethod; delivery_latitude?: number | null; delivery_longitude?: number | null; delivery_address: string | null; created_at: string; dispatch_escalated_at?: string | null; can_cancel?: boolean; payment_method?: string; items?: OrderItem[]; rider?: Rider; store?: Store; activity_logs?: OrderActivityLog[]; rider_id?: number | null
   service?: 'grocery' | 'express' | 'nxiba' | 'fuel' | 'homeware'
   serviceGroup?: 'main' | 'nxiba'
   pickupPoint?: 'store_counter' | 'express_counter' | 'fuel_pump'

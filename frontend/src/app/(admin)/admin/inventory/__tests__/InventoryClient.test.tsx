@@ -25,11 +25,11 @@ vi.mock('sonner', () => ({ toast: toastMocks }))
 
 const ROWS = [
   {
-    id: 1, store_id: 1, product_id: 10, stock_quantity: 5, reserved_quantity: 0, is_available: true,
+    id: 1, store_id: 1, product_id: 10, is_available: true,
     product: { id: 10, name: 'Heritage Tee', slug: 'heritage-tee', unit: 'each', price: 249.99, image: null },
   },
   {
-    id: 2, store_id: 1, product_id: 11, stock_quantity: 0, reserved_quantity: 3, is_available: false,
+    id: 2, store_id: 1, product_id: 11, is_available: false,
     product: { id: 11, name: 'Daily Chino', slug: 'daily-chino', unit: 'each', price: 449.99, image: null },
   },
 ]
@@ -90,11 +90,10 @@ describe('InventoryClient availability toggle', () => {
     )
   })
 
-  it('keeps the toggle for products with reserved stock and surfaces API errors', async () => {
+  it('keeps the toggle available and surfaces API errors', async () => {
     apiMocks.updateStoreInventory.mockRejectedValue(new Error('nope'))
     renderClient()
 
-    // The reserved-quantity row still offers the toggle.
     fireEvent.click(await screen.findByRole('button', { name: /mark daily chino in stock/i }))
     fireEvent.click(screen.getByText(/mark in stock/i))
 

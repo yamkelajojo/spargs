@@ -53,7 +53,7 @@ class RetailOrderService
      */
     private function requiredServices(Collection $products, string $service): array
     {
-        $storeServices = ['grocery', 'express', 'nxiba', 'fuel'];
+        $storeServices = ['grocery', 'express', 'nxiba', 'fuel', 'homeware'];
         $departments = array_intersect($products->pluck('department')->filter()->unique()->all(), $storeServices);
 
         return array_values(array_unique(array_merge([$service], $departments)));

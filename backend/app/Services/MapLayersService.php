@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\RiderLocation;
+use App\Models\Rider;
 use App\Models\Store;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -23,7 +24,7 @@ class MapLayersService
     /**
      * Get all map layer data for a store.
      *
-     * @return array{traffic: array, routes: array, demand: array}
+     * @return array{traffic: array, routes: array, demand: array, riders: array}
      */
     public function getLayers(Store $store): array
     {
@@ -31,7 +32,39 @@ class MapLayersService
             'traffic' => $this->getTraffic($store),
             'routes' => $this->getActiveRoutes($store),
             'demand' => $this->getDemand($store),
+            'riders' => $this->getRiderLocations($store),
         ];
+    }
+
+    /** Latest positions for available riders and riders currently delivering. */
+    private function getRiderLocations(Store $store): array
+    {
+        return Rider::query()
+            ->where('store_id', $store->id)
+            ->whereNotNull('approved_at')
+            ->whereNull('suspended_at')
+            ->whereHas('user', fn ($query) => $query->where('is_active', true))
+            ->where(function ($query) {
+                $query->where('is_available', true)
+                    ->orWhereHas('orders', fn ($orders) => $orders->where('status', 'out_for_delivery'));
+            })
+            ->with(['user:id,name', 'latestLocation'])
+            ->get()
+            ->filter(fn (Rider $rider) => $rider->latestLocation !== null)
+            ->map(function (Rider $rider) {
+                $location = $rider->latestLocation;
+                return [
+                    'rider_id' => (int) $rider->id,
+                    'name' => $rider->user?->name ?? 'Rider',
+                    'is_available' => (bool) $rider->is_available,
+                    'latitude' => (float) $location->latitude,
+                    'longitude' => (float) $location->longitude,
+                    'recorded_at' => $location->recorded_at->toIso8601String(),
+                    'is_stale' => $location->recorded_at->lt(Carbon::now()->subSeconds(90)),
+                ];
+            })
+            ->values()
+            ->all();
     }
 
     /**

@@ -112,15 +112,19 @@ function StaffDashboard({
     undefined,
     { enabled: !!storeId },
   );
+  const { data: operationsAlerts } = useQuery({
+    queryKey: ["operations-alerts", storeId],
+    queryFn: () => api.getOperationsAlerts(storeId ?? undefined),
+    enabled: !!storeId,
+    refetchInterval: 30_000,
+  });
 
-  const inventory = (inventoryRaw ?? []) as Array<{ stock_quantity: number }>;
-  const lowStockCount = inventory.filter(
-    (i) => i.stock_quantity > 0 && i.stock_quantity < 10,
-  ).length;
-  const outOfStockCount = inventory.filter(
-    (i) => i.stock_quantity === 0,
-  ).length;
+  const inventory = (inventoryRaw ?? []) as Array<{ is_available: boolean }>;
+  const outOfStockCount = inventory.filter((i) => !i.is_available).length;
   const awaitingDispatch = (pending as unknown[]).length;
+  const escalatedPaidOrders = operationsAlerts?.alerts
+    .filter((alert) => alert.type === "paid_dispatch_escalation")
+    .reduce((count, alert) => count + (alert.count ?? 0), 0) ?? 0;
   const recentOrders = [...orders]
     .sort(
       (a, b) =>
@@ -129,8 +133,8 @@ function StaffDashboard({
     .slice(0, 5);
 
   const attention = [
+    { label: "paid orders needing dispatch help", count: escalatedPaidOrders, href: "/admin/orders?status=retrying", world: "orders" as const, state: "urgent" },
     { label: "orders awaiting dispatch", count: awaitingDispatch, href: "/admin/orders", world: "orders" as const, state: "new" },
-    { label: "low on stock", count: lowStockCount, href: "/admin/inventory", world: "inventory" as const, state: "low" },
     { label: "out of stock", count: outOfStockCount, href: "/admin/inventory", world: "inventory" as const, state: "out" },
   ];
   const anyAttention = attention.some((a) => a.count > 0);
@@ -205,14 +209,14 @@ function StaffDashboard({
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {attention.map((a) => (
                   <Link
                     key={a.label}
                     href={a.href}
                     className={`bg-white border rounded-xl p-4 flex items-center gap-3 hover:shadow-md transition-shadow ${
                       a.count > 0
-                        ? "border-amber-200 bg-amber-50/40"
+                        ? a.state === "urgent" ? "border-red-300 bg-red-50" : "border-amber-200 bg-amber-50/40"
                         : "border-gray-100"
                     }`}
                   >
@@ -425,13 +429,8 @@ function AdminDashboardBody({
   const { data: inventoryRaw } = useStoreInventory(focusStoreId ?? undefined, {
     enabled: !!focusStoreId,
   });
-  const inventory = (inventoryRaw ?? []) as Array<{ stock_quantity: number }>;
-  const lowStockCount = inventory.filter(
-    (i) => i.stock_quantity > 0 && i.stock_quantity < 10,
-  ).length;
-  const outOfStockCount = inventory.filter(
-    (i) => i.stock_quantity === 0,
-  ).length;
+  const inventory = (inventoryRaw ?? []) as Array<{ is_available: boolean }>;
+  const outOfStockCount = inventory.filter((i) => !i.is_available).length;
   const awaitingDispatch = (pending as unknown[]).length;
 
   const productsCount = products.length || 0;
@@ -589,7 +588,7 @@ function AdminDashboardBody({
               {focusStore.name} — right now
             </h2>
             {storeOrdersLoading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {[1, 2, 3].map((i) => (
                   <div
                     key={i}
@@ -598,20 +597,13 @@ function AdminDashboardBody({
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <PulseTile
                   label="awaiting dispatch"
                   count={awaitingDispatch}
                   href="/admin/orders"
                   tone={awaitingDispatch > 0 ? "warn" : "ok"}
                   icon={<SpargsIcon name="orders" size={20} treatment={awaitingDispatch > 0 ? "accent" : "line"} />}
-                />
-                <PulseTile
-                  label="low on stock"
-                  count={lowStockCount}
-                  href="/admin/inventory"
-                  tone={lowStockCount > 0 ? "warn" : "ok"}
-                  icon={<SpargsIcon name="inventory" state="low" size={20} treatment={lowStockCount > 0 ? "accent" : "line"} />}
                 />
                 <PulseTile
                   label="out of stock"
