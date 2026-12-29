@@ -17,6 +17,9 @@ import { useCart } from './src/features/cart/store';
 import { serverCartItems } from './src/features/cart/model';
 import { performCartSync, getGlobalSyncRef } from './src/lib/cartSync';
 import { RootNavigator } from './src/navigation/RootNavigator';
+// Register TaskManager callbacks at bundle load so native background launches
+// can resolve the rider location task before any React components mount.
+import './src/features/rider/riderLocationTask';
 import { SpargsBrandProvider } from './src/components/brand/SpargsBrandProvider';
 import { SplashMark } from './src/components/brand/SplashMark';
 import { brandTokens } from './src/brand/tokens';

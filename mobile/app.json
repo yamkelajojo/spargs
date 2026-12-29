@@ -35,7 +35,12 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Spargs uses your location to fill in delivery addresses and to guide riders to customers."
+          "locationWhenInUsePermission": "Spargs uses your location to fill in delivery addresses and to guide riders to customers.",
+          "locationAlwaysAndWhenInUsePermission": "Spargs shares rider location with the assigned store during an active delivery, including while the app is in the background.",
+          "locationAlwaysPermission": "Spargs shares rider location with the assigned store during an active delivery, including while the app is in the background.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       [
