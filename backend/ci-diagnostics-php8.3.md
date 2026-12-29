@@ -59,7 +59,7 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
   ✓ suspended user is rejected with a live token                         0.01s  
   ✓ suspended rider cannot claim orders                                  0.01s  
   ✓ forgot password response does not reveal account existence           0.41s  
-  ✓ password reset revokes all existing tokens                           0.01s  
+  ✓ password reset revokes all existing tokens                           0.02s  
   ✓ refresh rotates the token                                            0.01s  
 
    PASS  Tests\Feature\AuthTest
@@ -84,14 +84,14 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
   ✓ owner cannot touch another stores banner                             0.01s  
 
    PASS  Tests\Feature\CartSyncTest
-  ✓ sync sums quantities for matching products                           0.01s  
+  ✓ sync sums quantities for matching products                           0.02s  
   ✓ sync caps quantity at eight                                          0.01s  
   ✓ sync drops inactive products with feedback                           0.01s  
   ✓ sync returns merged cart so device can replace draft                 0.01s  
 
    PASS  Tests\Feature\DatabaseSeedingTest
-  ✓ seed creates demo logins for every console                           0.85s  
-  ✓ seeding twice is idempotent                                          1.16s  
+  ✓ seed creates demo logins for every console                           0.91s  
+  ✓ seeding twice is idempotent                                          0.85s  
 
    PASS  Tests\Feature\EmailVerificationFlowTest
   ✓ registration sends the verification email with an spa link           0.01s  
@@ -132,16 +132,16 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
   ✓ dispatch rejects rider with deactivated account                      0.01s  
   ✓ reassign rejects rider already at concurrent cap                     0.02s  
   ✓ pending list applies exact radius within the search box              0.01s  
-  ✓ reassign rejects order from different store                          0.02s  
+  ✓ reassign rejects order from different store                          0.03s  
   ✓ developer requires explicit store id                                 0.01s  
 
    PASS  Tests\Feature\MembershipTest
-  ✓ registration requires a date of birth                                0.02s  
+  ✓ registration requires a date of birth                                0.01s  
   ✓ under 18 registration is rejected                                    0.01s  
   ✓ adult registration creates an active membership                      0.02s  
   ✓ membership numbers are unique per member                             0.03s  
   ✓ member is exactly 18 can register                                    0.02s  
-  ✓ non member users are not treated as members                          0.01s  
+  ✓ non member users are not treated as members                          0.10s  
 
    PASS  Tests\Feature\MigrationRollbackTest
   ✓ nullable store id migration can roll back                            0.03s  
@@ -153,11 +153,11 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
   ✓ fuel price board 404s when the station does not exist                0.01s  
 
    PASS  Tests\Feature\OperationsMetricsTest
-  ✓ delivered today counts deliveries made today not orders created tod… 0.01s  
+  ✓ delivered today counts deliveries made today not orders created tod… 0.02s  
   ✓ active deliveries counts orders actually with a rider on the road    0.01s  
 
    PASS  Tests\Feature\OrderLifecycleApiTest
-  ✓ customer order journey list show cancel                              0.04s  
+  ✓ customer order journey list show cancel                              0.03s  
   ✓ customer cannot view another customers order                         0.02s  
   ✓ cancelling twice is rejected                                         0.02s  
 
@@ -188,7 +188,7 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
   ✓ a customer with history gets personalised recommendations            0.01s  
   ✓ the affinity join qualifies its timestamp column                     0.01s  
   ✓ viewed products are boosted by the novelty signal                    0.01s  
-  ✓ recommendations carry usable media urls                              0.01s  
+  ✓ recommendations carry usable media urls                              0.02s  
 
    PASS  Tests\Feature\PickupOrderTest
   ✓ customer can place a pickup order without delivery details           0.02s  
@@ -202,7 +202,7 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
   ✓ cancelling a pickup order leaves store availability unchanged        0.02s  
   ✓ pickup orders do not appear in the store dispatch queue              0.02s  
   ✓ pickup with stray delivery fields stores nulls                       0.01s  
-  ✓ pickup order money cents mirrors are exact                           0.02s  
+  ✓ pickup order money cents mirrors are exact                           0.01s  
   ✓ pickup orders never appear in rider available orders                 0.01s  
   ✓ rider cannot claim a pickup order                                    0.01s  
   ✓ customer can cancel a ready pickup order before collecting           0.01s  
@@ -229,7 +229,7 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
   ✓ index ignores non numeric per page                                   0.02s  
 
    PASS  Tests\Feature\ProductSearchRankingTest
-  ✓ exact name beats prefix beats phrase beats tag only                  0.02s  
+  ✓ exact name beats prefix beats phrase beats tag only                  0.01s  
   ✓ every word must match somewhere                                      0.01s  
   ✓ it matches descriptions and category names too                       0.01s  
   ✓ inactive products never match                                        0.01s  
@@ -241,8 +241,8 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
   ✓ production category seed deactivates only products in legacy catego… 0.01s  
 
    PASS  Tests\Feature\ProfileApiTest
-  ✓ customer identity is locked after registration                       0.08s  
-  ✓ changing email resets verification                                   0.02s  
+  ✓ customer identity is locked after registration                       0.01s  
+  ✓ changing email resets verification                                   0.01s  
   ✓ keeping the same email keeps verification                            0.01s  
   ✓ email conflicts are 422                                              0.01s  
   ✓ changing email sends a new verification email                        0.01s  
@@ -250,7 +250,7 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
   ✓ role is not mass assignable                                          0.01s  
 
    PASS  Tests\Feature\PromotionRedemptionTest
-  ✓ validate rejects fully redeemed codes                                0.01s  
+  ✓ validate rejects fully redeemed codes                                0.02s  
   ✓ validate rejects expired codes                                       0.01s  
   ✓ validate rejects orders below the minimum                            0.01s  
   ✓ validate computes percentage discount                                0.01s  
@@ -261,11 +261,11 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
   ✓ product sale flows into the simulated payment amount                 0.02s  
   ✓ store special flows into the simulated payment amount                0.02s  
   ✓ a replayed order does not redeem twice                               0.02s  
-  ✓ a fully redeemed code rejects the order without creating it          0.01s  
+  ✓ a fully redeemed code rejects the order without creating it          0.02s  
   ✓ cancelling the order releases the promotion use                      0.02s  
 
    PASS  Tests\Feature\PublicCatalogueTest
-  ✓ guest can list stores and view one by slug                           0.02s  
+  ✓ guest can list stores and view one by slug                           0.01s  
   ✓ guest can browse categories and products                             0.01s  
   ✓ guest can read recipes and unpublished are hidden                    0.01s  
   ✓ guest can read careers and community posts                           0.01s  
@@ -304,7 +304,7 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
   ✓ manual dispatch and reassign are audited                             0.02s  
 
    PASS  Tests\Feature\RiderLocationTest
-  ✓ customer can view rider location for their order                     0.02s  
+  ✓ customer can view rider location for their order                     0.01s  
   ✓ returns null when order has no rider                                 0.01s  
   ✓ returns null when rider has no location                              0.01s  
   ✓ cannot view other customers order rider location                     0.01s  
@@ -345,9 +345,9 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
   ✓ navigation passthrough returns 502 when valhalla unavailable         0.01s  
 
    PASS  Tests\Feature\SalesAndBannersTest
-  ✓ logistics officer is locked out of sales                             0.01s  
-  ✓ store operator sees only own store sales                             0.01s  
-  ✓ owner cannot touch another store sale                                0.02s  
+  ✓ logistics officer is locked out of sales                             0.02s  
+  ✓ store operator sees only own store sales                             0.02s  
+  ✓ owner cannot touch another store sale                                0.01s  
   ✓ owner create forces own store                                        0.01s  
   ✓ developer can create chain wide sale                                 0.01s  
   ✓ product sync attaches and detaches                                   0.02s  
@@ -356,19 +356,19 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
   ✓ public special show 404 for unknown slug                             0.01s  
   ✓ public special show includes ended sale with flag                    0.01s  
   ✓ sale banner gets sale cta on every slide                             0.01s  
-  ✓ standalone banner stays standalone                                   0.02s  
+  ✓ standalone banner stays standalone                                   0.01s  
   ✓ public banner feed can be scoped to a store                          0.01s  
   ✓ public banners expose special summary for sale banners               0.01s  
   ✓ owner cannot link another stores sale                                0.01s  
 
    PASS  Tests\Feature\SearchTrackingTest
-  ✓ a zero result search is recorded as such                             0.02s  
+  ✓ a zero result search is recorded as such                             0.01s  
   ✓ a search with results records the count                              0.01s  
   ✓ guests are never stored                                              0.01s  
   ✓ category filter taps are not counted as searches                     0.01s  
 
    PASS  Tests\Feature\SeededCatalogueMediaTest
-  ✓ every seeded product image resolves to a real file                   0.24s  
+  ✓ every seeded product image resolves to a real file                   0.23s  
   ✓ every seeded product images array resolves to real files             0.24s  
   ✓ every catalogue image can be rebuilt from the source assets          0.23s  
   ✓ no catalogue endpoint emits a dead or svg media url                  0.31s  
@@ -379,12 +379,12 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
 
    PASS  Tests\Feature\SpecialsEndpointTest
   ✓ index lists only active specials within their window                 0.01s  
-  ✓ products carry availability and effective price                      0.02s  
+  ✓ products carry availability and effective price                      0.01s  
   ✓ inactive products are hidden from specials                           0.01s  
 
    PASS  Tests\Feature\StaffManagementTest
   ✓ owner can hire store staff                                           0.01s  
-  ✓ hired staff can use manager routes without a global role change      0.01s  
+  ✓ hired staff can use manager routes without a global role change      0.02s  
   ✓ owner can fire store staff                                           0.01s  
   ✓ owner can list store roster                                          0.01s  
   ✓ developer can list store roster                                      0.01s  
@@ -398,7 +398,7 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
   ✓ customer still reaches order validation                              0.01s  
 
    PASS  Tests\Feature\StaffRiderManagementTest
-  ✓ store manager lists own store and unassigned riders only             0.01s  
+  ✓ store manager lists own store and unassigned riders only             0.02s  
   ✓ developer lists riders chain wide and can filter by store            0.01s  
   ✓ store manager approves pending rider of own store                    0.01s  
   ✓ store manager cannot approve rider of another store                  0.01s  
@@ -408,11 +408,11 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
   ✓ store manager cannot suspend rider of another store                  0.01s  
   ✓ show returns rider detail with last location and paginated history   0.02s  
   ✓ show is forbidden for another stores rider                           0.01s  
-  ✓ show allows an unassigned rider so they can be assigned              0.01s  
+  ✓ show allows an unassigned rider so they can be assigned              0.02s  
   ✓ riders endpoints reject customer role                                0.01s  
 
    PASS  Tests\Feature\StoreOrderApiTest
-  ✓ orders are scoped to the managers store                              0.02s  
+  ✓ orders are scoped to the managers store                              0.01s  
   ✓ store inventory returns root relative product image paths            0.01s  
   ✓ store inventory falls back to a raster placeholder for missing imag… 0.01s  
   ✓ store orders include every product snapshot                          0.01s  
@@ -422,7 +422,7 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
   ✓ valid transition succeeds                                            0.01s  
 
    PASS  Tests\Feature\TrackingEndpointTest
-  ✓ view endpoint captures behavioral signal                             0.01s  
+  ✓ view endpoint captures behavioral signal                             0.02s  
   ✓ search endpoint captures explicit intent                             0.01s  
   ✓ contact endpoint captures strong purchase intent                     0.01s  
   ✓ all tracking endpoints use rate limiting                             0.01s  
@@ -445,15 +445,15 @@ Zend Engine v4.3.38, Copyright (c) Zend Technologies
 
 
   Tests:    1 failed, 593 passed (3443 assertions)
-  Duration: 11.70s
+  Duration: 11.46s
 
 ```
 ### bootstrap/cache
 ```
 total 40
-drwxr-xr-x 2 runner runner  4096 Dec 29 18:45 .
-drwxr-xr-x 3 runner runner  4096 Dec 29 18:45 ..
--rw-r--r-- 1 runner runner    14 Dec 29 18:45 .gitignore
--rwxr-xr-x 1 runner runner   960 Dec 29 18:45 packages.php
--rwxr-xr-x 1 runner runner 21492 Dec 29 18:45 services.php
+drwxr-xr-x 2 runner runner  4096 Dec 29 18:56 .
+drwxr-xr-x 3 runner runner  4096 Dec 29 18:55 ..
+-rw-r--r-- 1 runner runner    14 Dec 29 18:55 .gitignore
+-rwxr-xr-x 1 runner runner   960 Dec 29 18:56 packages.php
+-rwxr-xr-x 1 runner runner 21492 Dec 29 18:56 services.php
 ```
