@@ -79,7 +79,7 @@ class DatabaseSeeder extends Seeder
         $manager = User::firstOrCreate(
             ['email' => 'manager@spargs.co.za'],
             [
-                'name' => 'Store Manager',
+                'name' => 'Minentle Sokhulu',
                 'password' => Hash::make('password'),
                 'role' => UserRole::StoreManager,
                 'phone' => '+27 82 000 0001',

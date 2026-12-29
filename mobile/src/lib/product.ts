@@ -113,7 +113,7 @@ export function mapProduct(api: ApiProduct): ProductVO {
       slug: v.slug,
       label: v.variant_label,
       unit: v.unit,
-      effectivePriceCents: v.effective_price != null && toCents(v.effective_price) > 0 ? toCents(v.effective_price) : toCents(v.price),
+      effectivePriceCents: v.effective_price != null && toCents(v.effective_price) >= 0 ? toCents(v.effective_price) : toCents(v.price),
       image: v.image,
       inStock: v.in_stock,
     })),
@@ -128,7 +128,7 @@ export function mapProduct(api: ApiProduct): ProductVO {
     salePriceCents,
     collectionPriceCents,
     effectivePriceCents:
-      api.effective_price != null && toCents(api.effective_price) > 0
+      api.effective_price != null && toCents(api.effective_price) >= 0
         ? toCents(api.effective_price) // backend already applied the cascade
         : effectivePriceCents({ basePriceCents, salePriceCents, collectionSalePriceCents: collectionPriceCents }),
     brand: api.brand ?? null,

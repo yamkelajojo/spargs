@@ -53,6 +53,14 @@ class Rider extends Model
         return $this->hasMany(RiderLocation::class);
     }
 
+    public function latestLocation(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(RiderLocation::class)->ofMany([
+            'recorded_at' => 'max',
+            'id' => 'max',
+        ]);
+    }
+
     public function badges(): HasMany
     {
         return $this->hasMany(RiderBadge::class);

@@ -567,6 +567,35 @@ export function BannerDesignEditor({
       }
     >
       <div className="space-y-5">
+        <div className="space-y-2">
+          <label htmlFor="banner-design-look" className="block text-sm font-medium text-gray-700">
+            Banner look
+          </label>
+          <Select
+            id="banner-design-look"
+            value={spec.template}
+            onChange={(value) => {
+              if (value === spec.template) return;
+              const template = value as BannerDesignId;
+              patch({
+                template,
+                theme: defaultThemeFor(getRecipe(template)),
+                accent: null,
+                layout: undefined,
+              });
+            }}
+            options={groupedDesigns().flatMap((group) =>
+              group.designs.map((design) => ({
+                value: design.id,
+                label: group.name + " / " + design.name,
+              })),
+            )}
+          />
+          <p className="text-xs text-gray-500">
+            Change the look anytime. Your headline, products and dates will stay.
+          </p>
+        </div>
+
         {/* Live preview at the real homepage slot proportions */}
         <div>
           <div className="mb-2 flex items-center justify-between">

@@ -2,7 +2,9 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQueryClient, useQuery } from '@tanstack/react-query'
+import { api } from '@/lib/api'
+import { withinCap, minimumPrice } from '@/lib/discount'
 import { Plus, Edit3, Trash2, Search, Loader2, AlertCircle, Package, X, Save, Eye, EyeOff } from '@/components/icons'
 import { useAdminProducts, useCreateAdminProduct, useUpdateAdminProduct, useDeleteAdminProduct, useCategories } from '@/lib/query'
 import { useAuthStore } from '@/stores/auth-store'
@@ -22,8 +24,10 @@ function slugify(s: string) {
 
 export default function ProductsClient() {
   const { user } = useAuthStore()
-  const qc = useQueryClient()
   const canManage = !!user && ROLES.includes(user.role)
+  const qc = useQueryClient()
+  const discountSettings = useQuery({ queryKey: ["discount-settings"], queryFn: api.getDiscountSettings, enabled: canManage })
+  const cap = discountSettings.data?.data.max_discount_percent
   const { data: products = [], isLoading, error, refetch } = useAdminProducts()
   const { data: categories = [] } = useCategories()
   const createMut = useCreateAdminProduct()
@@ -100,6 +104,8 @@ export default function ProductsClient() {
     if (isNaN(priceNum) || priceNum < 0) { setFormError('Valid price required'); return }
     const saleNum = salePrice.trim() ? Number(salePrice) : null
     if (saleNum != null && (isNaN(saleNum) || saleNum < 0 || saleNum > priceNum)) { setFormError('Discount price must be <= price'); return }
+
+    if (saleNum != null && cap != null && !withinCap(priceNum, saleNum, cap)) { setFormError(`Discount exceeds ${cap}%. Minimum price is ${formatZar(minimumPrice(priceNum, cap))}.`); return }
 
     const payload: Record<string, unknown> = {
       name: name.trim(),

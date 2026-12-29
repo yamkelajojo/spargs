@@ -164,7 +164,7 @@ export default function DispatchPanel({ orderId, storeId, onClose, onAssigned }:
                           <Navigation size={13} className="text-white" />
                         </div>
                         <div>
-                          <p className="text-xs font-semibold text-gray-900">Nearest Rider</p>
+                          <p className="text-xs font-semibold text-gray-900">Recommended rider</p>
                           <p className="text-[10px] text-gray-400">{suggestion.nearest_rider.name}</p>
                         </div>
                       </div>

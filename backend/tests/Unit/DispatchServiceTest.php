@@ -9,10 +9,12 @@ use App\Enums\UserRole;
 use App\Models\Order;
 use App\Models\OrderActivityLog;
 use App\Models\Rider;
+use App\Models\RiderLocation;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\DispatchPolicy;
 use App\Services\DispatchService;
+use App\Services\DispatchSuggestionService;
 use App\Services\OrderClaim;
 use App\Services\OrderStateMachine;
 use App\Services\StockReservationService;
@@ -148,6 +150,28 @@ class DispatchServiceTest extends TestCase
         $fresh = $order->fresh();
         $this->assertEquals(OrderStatus::Preparing, $fresh->status);
         $this->assertSame($rider1->id, $fresh->rider_id);
+    }
+
+    public function test_dispatch_and_suggestions_choose_the_same_nearby_rider(): void
+    {
+        $far = $this->createRider($this->store1);
+        $near = $this->createRider($this->store1);
+        foreach ([[$far, -29.92], [$near, -29.86]] as [$rider, $latitude]) {
+            RiderLocation::create([
+                'rider_id' => $rider->id,
+                'latitude' => $latitude,
+                'longitude' => 31.025,
+                'recorded_at' => now(),
+            ]);
+        }
+
+        $order = $this->createConfirmedOrder(-29.89, 31.025, $this->store1);
+        $suggestion = app(DispatchSuggestionService::class)->getSuggestion($order->id);
+        $this->assertSame($near->id, $suggestion->nearest_rider->id);
+
+        $result = $this->service->dispatch($order);
+        $this->assertSame('assigned', $result['status']);
+        $this->assertSame($near->id, $order->fresh()->rider_id);
     }
 
     public function test_enters_retrying_when_no_riders_available(): void

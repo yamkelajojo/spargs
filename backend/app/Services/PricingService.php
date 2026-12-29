@@ -3,10 +3,15 @@
 namespace App\Services;
 
 use App\Models\Product;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
 class PricingService
 {
+    public function __construct(private ?DiscountSettingsService $discountSettings = null)
+    {
+    }
+
     /**
      * One pricing rule: the shopper pays the lowest applicable price among
      * the base price, the product's own sale price, and any active special.
@@ -22,10 +27,44 @@ class PricingService
      */
     public function effectivePrice(Product $product, ?Collection $specials = null, ?int $storeId = null): float
     {
-        $prices = [(float) $product->price];
+        return $this->resolve($product, $specials, $storeId)['effective_price'];
+    }
 
-        if ($product->sale_price !== null) {
-            $prices[] = (float) $product->sale_price;
+    /**
+     * Resolve the winning discount rule for a product, including why it won.
+     * Cheapest final price wins; ties go to a named sale over a product-level
+     * sale_price, then to the earliest sort_order / id for determinism.
+     *
+     * @return array<string, mixed>
+     */
+    public function resolve(Product $product, ?Collection $specials = null, ?int $storeId = null): array
+    {
+        $settings = $this->discountSettings();
+        $base = round((float) $product->price, 2);
+        $floor = $settings->minimumPrice($base);
+
+        $candidates = [[
+            'price' => $base,
+            'source' => 'regular',
+            'sale_name' => null,
+            'special_id' => null,
+            'sale_ends_at' => null,
+            'priority' => 2,
+            'sort_order' => 0,
+            'id' => 0,
+        ]];
+
+        if ($product->sale_price !== null && (float) $product->sale_price < $base) {
+            $candidates[] = [
+                'price' => (float) $product->sale_price,
+                'source' => 'sale_price',
+                'sale_name' => null,
+                'special_id' => null,
+                'sale_ends_at' => null,
+                'priority' => 1,
+                'sort_order' => 0,
+                'id' => 0,
+            ];
         }
 
         if ($specials !== null && $specials->isNotEmpty()) {
@@ -52,12 +91,74 @@ class PricingService
                     ? $special->sale_price
                     : ($special->pivot->special_price ?? null);
 
-                if ($price !== null) {
-                    $prices[] = (float) $price;
+                if ($price === null || (float) $price >= $base) {
+                    continue;
                 }
+
+                $candidates[] = [
+                    'price' => (float) $price,
+                    'source' => 'special',
+                    'sale_name' => $special->title ?? null,
+                    'special_id' => $special->id ?? null,
+                    'sale_ends_at' => isset($special->end_date) && $special->end_date
+                        ? Carbon::parse($special->end_date)->toIso8601String()
+                        : null,
+                    'priority' => 0,
+                    'sort_order' => (int) ($special->sort_order ?? 0),
+                    'id' => (int) ($special->id ?? 0),
+                ];
             }
         }
 
-        return min($prices);
+        usort($candidates, fn (array $a, array $b): int => [
+            $a['price'], $a['priority'], $a['sort_order'], $a['id'],
+        ] <=> [
+            $b['price'], $b['priority'], $b['sort_order'], $b['id'],
+        ]);
+
+        $winner = $candidates[0];
+        $final = round(max($floor, min($winner['price'], $base)), 2);
+        $source = $final >= $base ? 'regular' : $winner['source'];
+        $saleName = $source === 'regular' ? null : $winner['sale_name'];
+        $specialId = $source === 'regular' ? null : $winner['special_id'];
+        $endsAt = $source === 'regular' ? null : $winner['sale_ends_at'];
+
+        return [
+            'original_price' => $base,
+            'final_price' => $final,
+            'effective_price' => $final,
+            'discount_percent' => $settings->discountPercent($base, $final),
+            'saving' => round($base - $final, 2),
+            'winning_source' => $source,
+            'sale_name' => $saleName,
+            'winning_special_id' => $specialId,
+            'sale_ends_at' => $endsAt,
+        ];
+    }
+
+    /**
+     * Attach the full resolved price to a product so every endpoint shares
+     * one consistent set of discount fields.
+     *
+     * @return array<string, mixed>
+     */
+    public function applyToProduct(Product $product, ?int $storeId = null, ?Collection $specials = null): array
+    {
+        $specials ??= $product->relationLoaded('specials')
+            ? $product->specials
+            : $product->specials()->get();
+
+        $resolved = $this->resolve($product, $specials, $storeId);
+
+        foreach ($resolved as $key => $value) {
+            $product->setAttribute($key, $value);
+        }
+
+        return $resolved;
+    }
+
+    private function discountSettings(): DiscountSettingsService
+    {
+        return $this->discountSettings ?? app(DiscountSettingsService::class);
     }
 }

@@ -1,6 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import { minimumPrice, withinCap, discountPercent } from "@/lib/discount";
 import { motion } from "motion/react";
 import {
   Plus,
@@ -125,6 +128,8 @@ function SaleEditor({
   const createMut = useCreateAdminSpecial();
   const updateMut = useUpdateAdminSpecial();
   const syncMut = useSyncSaleProducts();
+  const settings = useQuery({ queryKey: ["discount-settings"], queryFn: api.getDiscountSettings });
+  const cap = settings.data?.data.max_discount_percent;
 
   const [title, setTitle] = useState(initial?.title ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
@@ -194,6 +199,10 @@ function SaleEditor({
     if (selectedCount === 0)
       return "A discount needs at least one product — pick the products below";
     for (const [pid, price] of Object.entries(selected)) {
+      const product = products.find(p => p.id === Number(pid));
+      if (product && cap != null && price !== "" && !withinCap(Number(product.price), Number(price), cap)) {
+        return `The discount for ${product.name} exceeds the ${cap}% limit.`;
+      }
       if (price !== "" && (isNaN(Number(price)) || Number(price) < 0)) {
         return `The special price for ${products.find((p) => p.id === Number(pid))?.name ?? "a product"} must be a number`;
       }
@@ -240,7 +249,8 @@ function SaleEditor({
           return entry;
         });
         try {
-          await syncMut.mutateAsync({ id: saved.id, products: entries });
+          const synced = await syncMut.mutateAsync({ id: saved.id, products: entries });
+          setSavedSale(synced.data);
         } catch (e) {
           setFormError(
             `The discount was saved, but its products could not be updated: ${(e as Error).message}. Press Save again to retry.`,
@@ -458,7 +468,7 @@ function SaleEditor({
                 checked={active}
                 onChange={(e) => setActive(e.target.checked)}
               />
-              Discount is active (unpause to show it on the site)
+              Discount active
             </label>
           </div>
         </section>
@@ -477,6 +487,20 @@ function SaleEditor({
             Every product in a discount gets the special price you set — leave the
             price empty to keep the product&rsquo;s own price.
           </p>
+          {cap != null && <p className="mb-2 text-xs text-gray-600">Maximum discount {cap}% · {selectedCount} products selected</p>}
+          {savedSale?.wins_count != null && savedSale.overridden_count != null && (
+            <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm">
+              <p className="font-medium text-gray-900">Last saved pricing results</p>
+              <p className="text-gray-700">{savedSale.wins_count} winning · {savedSale.overridden_count} overridden</p>
+              {savedSale.overridden_count > 0 && (
+                <p className="mt-1 text-xs text-gray-600">
+                  A cheaper product price or another active discount takes precedence for overridden products.
+                </p>
+              )}
+              <p className="mt-1 text-xs text-gray-500">Results update after saving.</p>
+            </div>
+          )}
+
           <div className="relative mb-2">
             <input
               value={productSearch}
@@ -495,14 +519,12 @@ function SaleEditor({
             {visibleProducts.map((p) => {
               const isSel = selected[p.id] !== undefined;
               const priceStr = selected[p.id] ?? "";
-              const base =
-                p.sale_price != null && Number(p.sale_price) < p.price
-                  ? p.sale_price
-                  : p.price;
+              const base = Number(p.price);
+              const blocked = isSel && priceStr !== "" && cap != null && !withinCap(base, Number(priceStr), cap);
               return (
                 <div
                   key={p.id}
-                  className={`px-3 py-2 flex items-center gap-3 ${isSel ? "bg-primary/5" : ""}`}
+                  className={`px-3 py-2 flex flex-wrap items-center gap-3 ${blocked ? "bg-red-50" : isSel ? "bg-primary/5" : ""}`}
                 >
                   <Checkbox
                     checked={isSel}
@@ -517,6 +539,24 @@ function SaleEditor({
                       {p.unit} · {formatZar(base)}
                     </p>
                   </div>
+                  {isSel && (
+                    <label className="flex items-center gap-1 text-xs text-gray-600">
+                      % off
+                      <input type="number" min="0" max={cap ?? 100} step="0.01"
+                        key={`${p.id}-${priceStr}`}
+                        defaultValue={priceStr === "" ? "" : discountPercent(base, Number(priceStr))}
+                        aria-label={`Percent off for ${p.name}`}
+                        onBlur={e => {
+                          const value = e.target.value;
+                          if (value === "") return;
+                          const percent = Number(value);
+                          if (Number.isFinite(percent) && percent >= 0 && percent <= 100) {
+                            setSelected(prev => ({ ...prev, [p.id]: (Math.round(base * (1 - percent / 100) * 100) / 100).toFixed(2) }));
+                          }
+                        }}
+                        className="w-16 rounded-lg border border-gray-200 px-2 py-1.5 text-right" />
+                    </label>
+                  )}
                   {isSel && (
                     <label className="flex items-center gap-1.5 shrink-0">
                       <span className="text-[11px] text-gray-500">R</span>
@@ -535,6 +575,7 @@ function SaleEditor({
                       />
                     </label>
                   )}
+                  {blocked && <p className="w-full text-xs text-red-700">Minimum price with the current cap is {formatZar(minimumPrice(base, cap!))}.</p>}
                 </div>
               );
             })}
@@ -639,6 +680,49 @@ function SaleEditor({
 // ---------------------------------------------------------------------------
 // Page
 // ---------------------------------------------------------------------------
+
+function DiscountLimitEditor() {
+  const client = useQueryClient();
+  const settings = useQuery({ queryKey: ["discount-settings"], queryFn: api.getDiscountSettings });
+  const [draft, setDraft] = useState("");
+  const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+  const current = settings.data?.data.max_discount_percent;
+  const save = async () => {
+    const value = Number(draft);
+    if (!Number.isInteger(value) || value < 1 || value > 100) {
+      setMessage("Enter a whole percentage between 1 and 100.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const result = await api.updateDiscountSettings({ max_discount_percent: value });
+      client.setQueryData(["discount-settings"], result);
+      setDraft("");
+      setMessage("Discount limit saved.");
+    } catch {
+      setMessage("Could not save the discount limit.");
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <section className="mb-5 rounded-xl border border-gray-200 bg-white p-4">
+      <h2 className="font-semibold text-gray-900">Maximum discount</h2>
+      <p className="mb-3 text-sm text-gray-600">
+        {settings.isError ? "Unable to load the current limit." : current != null ? `Current limit is ${current}%.` : "Loading limit…"}
+      </p>
+      <div className="flex items-center gap-2">
+        <input type="number" min="1" max="100" step="1" aria-label="Maximum discount percentage"
+          placeholder={current != null ? String(current) : "Percent"} value={draft}
+          onChange={e => setDraft(e.target.value)} className="w-24 rounded-lg border px-3 py-2" />
+        <button type="button" disabled={saving || !draft} onClick={() => void save()}
+          className="rounded-lg bg-primary px-4 py-2 text-white disabled:opacity-50">Save limit</button>
+      </div>
+      {message && <p role="status" className="mt-2 text-sm">{message}</p>}
+    </section>
+  );
+}
 
 export default function SpecialsAdminClient() {
   const { user } = useAuthStore();
@@ -758,6 +842,7 @@ export default function SpecialsAdminClient() {
           />
         </motion.div>
 
+        {isDeveloper && <DiscountLimitEditor />}
         <motion.div variants={fadeUp} className="mb-6">
           <SearchInput
             value={search}
@@ -816,7 +901,12 @@ export default function SpecialsAdminClient() {
             {filtered.map((s) => (
               <div
                 key={s.id}
-                className="p-4 flex flex-wrap items-center gap-x-4 gap-y-2 hover:bg-gray-50"
+                onClick={(event) => {
+                  if ((event.target as HTMLElement).closest("button, a, input")) return;
+                  setEditingId(s.id);
+                  setShowEditor(true);
+                }}
+                className="p-4 flex flex-wrap items-center gap-x-4 gap-y-2 cursor-pointer hover:bg-gray-50"
               >
                 <SaleStatusBadge special={s} />
                 <div className="flex-1 min-w-[200px]">

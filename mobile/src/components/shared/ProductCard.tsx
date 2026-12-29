@@ -133,11 +133,9 @@ export function ProductCard({ product, storeProductId = null, style, onRequestSu
     setImageSource(resolveImage(product.images));
   }, [product.images]);
 
-  const onSale = product.salePriceCents != null && product.salePriceCents < product.basePriceCents;
-  const onSpecial = product.collectionPriceCents != null && product.collectionPriceCents < product.basePriceCents;
-  const isOnSaleOrSpecial = onSale || onSpecial;
-  const effectiveSalePrice = onSale ? product.salePriceCents : (onSpecial ? product.collectionPriceCents : null);
-  const pctOff = isOnSaleOrSpecial ? savingsPercent(product.basePriceCents, effectiveSalePrice!) : 0;
+  const effectiveSalePrice = product.effectivePriceCents;
+  const isOnSaleOrSpecial = effectiveSalePrice < product.basePriceCents;
+  const pctOff = isOnSaleOrSpecial ? savingsPercent(product.basePriceCents, effectiveSalePrice) : 0;
   const imageTint = theme.name === 'dark' ? 'rgba(23,33,29,0.4)' : 'rgba(255,255,255,0.9)';
 
   // One card per Nxiba style: the title is already size-less and the grey

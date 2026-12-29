@@ -30,6 +30,8 @@ const { authState, setAuth, apiMocks } = vi.hoisted(() => {
       authStateRef.isAuthenticated = !!user;
     },
     apiMocks: {
+      getDiscountSettings: vi.fn().mockResolvedValue({ data: { max_discount_percent: 70 } }),
+      updateDiscountSettings: vi.fn(),
       getAdminSpecials: vi.fn(),
       getAdminSpecial: vi.fn(),
       createAdminSpecial: vi.fn(),

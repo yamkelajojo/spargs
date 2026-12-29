@@ -198,71 +198,129 @@ describe("BannersClient — create validation", () => {
   });
 
   it("rejects a whitespace-only name and does not call the API", async () => {
+
     renderClient();
+
     await openCreateForm();
 
+
+
     fireEvent.change(screen.getByPlaceholderText("Banner name *"), {
+
       target: { value: "   " },
+
     });
 
+
+
     // Create stays disabled until a non-empty name is typed.
+
     expect(screen.getByRole("button", { name: "Create" })).toBeDisabled();
+
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
+
     expect(apiMocks.createBanner).not.toHaveBeenCalled();
+
   });
 
   it("requires a headline", async () => {
+
     renderClient();
+
     await openCreateForm();
 
+
+
     fireEvent.change(screen.getByPlaceholderText("Banner name *"), {
+
       target: { value: "Weekend Specials" },
+
     });
+
     // The sample spec pre-fills a headline — clear it to trigger validation.
+
     fireEvent.change(screen.getByPlaceholderText("Headline *"), {
+
       target: { value: "" },
+
     });
+
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
+
+
     expect(await screen.findByRole("alert")).toHaveTextContent(
+
       "Headline is required",
+
     );
+
     expect(apiMocks.createBanner).not.toHaveBeenCalled();
+
   });
 
   it("requires at least one product", async () => {
+
     renderClient();
+
     await openCreateForm();
 
+
+
     fireEvent.change(screen.getByPlaceholderText("Banner name *"), {
+
       target: { value: "Weekend Specials" },
+
     });
+
     fireEvent.change(screen.getByPlaceholderText("Headline *"), {
+
       target: { value: "Citrus" },
+
     });
+
     // The sample spec pre-selects a product — remove it to trigger validation.
+
     pickCatalogProduct();
+
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
+
+
     expect(await screen.findByRole("alert")).toHaveTextContent(
+
       "Pick at least one product",
+
     );
+
     expect(apiMocks.createBanner).not.toHaveBeenCalled();
+
   });
 });
 
 describe("BannersClient — saving", () => {
   it("creates a banner with a trimmed name and normalised payload", async () => {
+
     renderClient();
+
     await openCreateForm();
 
+
+
     fireEvent.change(screen.getByPlaceholderText("Banner name *"), {
+
       target: { value: "  Weekend Specials  " },
+
     });
+
     fireEvent.change(screen.getByPlaceholderText("Headline *"), {
+
       target: { value: "Citrus" },
+
     });
+
     // The sample spec already pre-selects product 7 — no extra pick needed.
+
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() =>
@@ -284,20 +342,35 @@ describe("BannersClient — saving", () => {
   });
 
   it("reports a failed save inside the form and keeps the modal open", async () => {
+
     apiMocks.createBanner.mockRejectedValue(
+
       new Error("The name has already been taken."),
+
     );
 
+
+
     renderClient();
+
     await openCreateForm();
 
+
+
     fireEvent.change(screen.getByPlaceholderText("Banner name *"), {
+
       target: { value: "Weekend Specials" },
+
     });
+
     fireEvent.change(screen.getByPlaceholderText("Headline *"), {
+
       target: { value: "Citrus" },
+
     });
+
     // Product 7 is pre-selected from the sample spec.
+
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -371,6 +444,10 @@ describe("BannersClient — saving", () => {
     expect(screen.getByRole("button", { name: /Delete banner/i })).toBeInTheDocument();
   });
 });
+
+
+
+
 
 
 

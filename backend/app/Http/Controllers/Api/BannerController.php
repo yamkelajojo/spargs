@@ -390,19 +390,22 @@ class BannerController extends Controller
                     continue;
                 }
 
-                $base = (float) $product->price;
-                $effective = $this->pricingService->effectivePrice(
+                $price = $this->pricingService->resolve(
                     $product,
                     $product->specials ?? collect(),
                     $pricingStoreId,
                 );
+                $effective = $price['effective_price'];
 
                 $resolved[] = [
                     'id' => $product->id,
                     'name' => $product->name,
                     'slug' => $product->slug,
-                    'price' => round($effective, 2),
-                    'was' => $effective < $base - 0.0001 ? round($base, 2) : null,
+                    'price' => $effective,
+                    'was' => $price['saving'] > 0 ? $price['original_price'] : null,
+                    'discount_percent' => $price['discount_percent'],
+                    'sale_name' => $price['sale_name'],
+                    'winning_source' => $price['winning_source'],
                     'unit' => $product->unit,
                     'department' => $product->department,
                     'ageRestricted' => (bool) $product->age_restricted,

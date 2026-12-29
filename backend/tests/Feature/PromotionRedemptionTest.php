@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Promotion;
 use App\Models\PromotionRedemption;
+use App\Models\Special;
 use App\Models\Store;
 use App\Models\StoreProduct;
 use App\Models\User;
@@ -186,6 +187,84 @@ class PromotionRedemptionTest extends TestCase
             'customer_id' => $this->customer->id,
             'discount_cents' => 500,
         ]);
+    }
+
+    public function test_product_sale_flows_into_the_simulated_payment_amount(): void
+    {
+        Queue::fake();
+
+        $store = $this->makeStore();
+        $product = $this->makeProduct();
+        $product->update(['sale_price' => 14.99]);
+        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'stock_quantity' => 10, 'is_available' => true]);
+
+        $orderId = $this->placeOrder($store, $product, ['payment_method' => 'card'])
+            ->assertStatus(201)
+            ->json('data.id');
+        $order = Order::findOrFail($orderId);
+        $this->assertSame('29.98', $order->total);
+        $this->assertSame('14.99', $order->items()->firstOrFail()->unit_price);
+
+        $intent = $this->actingAs($this->customer)
+            ->postJson('/api/payments/intent', [
+                'order_id' => $orderId,
+                'idempotency_key' => 'sale-payment-'.uniqid(),
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.amount_cents', 2998);
+
+        $this->actingAs($this->customer)
+            ->postJson('/api/payments/confirm', [
+                'payment_intent_id' => $intent->json('data.provider_intent_id'),
+                'client_secret' => $intent->json('data.client_secret'),
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'succeeded');
+
+        $this->assertDatabaseHas('transactions', ['order_id' => $orderId, 'type' => 'payment', 'amount' => 29.98]);
+    }
+
+    public function test_store_special_flows_into_the_simulated_payment_amount(): void
+    {
+        Queue::fake();
+
+        $store = $this->makeStore();
+        $product = $this->makeProduct();
+        StoreProduct::create(['store_id' => $store->id, 'product_id' => $product->id, 'stock_quantity' => 10, 'is_available' => true]);
+        $special = Special::create([
+            'store_id' => $store->id,
+            'title' => 'Weekend special',
+            'slug' => 'weekend-'.uniqid(),
+            'start_date' => now()->subDay(),
+            'end_date' => now()->addDay(),
+            'is_active' => true,
+        ]);
+        $special->products()->attach($product->id, ['special_price' => 12.99]);
+
+        $orderId = $this->placeOrder($store, $product, ['payment_method' => 'card'])
+            ->assertStatus(201)
+            ->json('data.id');
+        $order = Order::findOrFail($orderId);
+        $this->assertSame('25.98', $order->total);
+        $this->assertSame($special->id, $order->items()->firstOrFail()->special_id);
+
+        $intent = $this->actingAs($this->customer)
+            ->postJson('/api/payments/intent', [
+                'order_id' => $orderId,
+                'idempotency_key' => 'special-payment-'.uniqid(),
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.amount_cents', 2598);
+
+        $this->actingAs($this->customer)
+            ->postJson('/api/payments/confirm', [
+                'payment_intent_id' => $intent->json('data.provider_intent_id'),
+                'client_secret' => $intent->json('data.client_secret'),
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'succeeded');
+
+        $this->assertDatabaseHas('transactions', ['order_id' => $orderId, 'type' => 'payment', 'amount' => 25.98]);
     }
 
     public function test_a_replayed_order_does_not_redeem_twice(): void

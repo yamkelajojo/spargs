@@ -10,6 +10,7 @@ use App\Services\PricingService;
 use App\Services\ProductSearchService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
@@ -146,13 +147,50 @@ class ProductController extends Controller
             ? max(1, min((int) $rawPerPage, 100))
             : 20;
 
-        $products = $query->orderBy('sort_order')->paginate($perPage);
-
         $storeId = $request->filled('store_id') ? (int) $request->query('store_id') : null;
+        $onSpecial = filter_var($request->query('on_special'), FILTER_VALIDATE_BOOLEAN);
+        $biggestDiscount = $request->query('sort') === 'biggest_discount';
+
+        if ($onSpecial || $biggestDiscount) {
+            $ranked = [];
+            foreach ($query->get() as $index => $product) {
+                $resolved = $this->pricingService->applyToProduct($product, $storeId, $product->specials ?? collect());
+                if ($onSpecial && $resolved['discount_percent'] <= 0) {
+                    continue;
+                }
+                $ranked[] = [
+                    'product' => $product,
+                    'index' => $index,
+                    'percent' => $resolved['discount_percent'],
+                    'saving' => $resolved['saving'],
+                ];
+            }
+
+            if ($biggestDiscount) {
+                usort($ranked, fn (array $a, array $b): int => [
+                    $b['percent'], $b['saving'], $a['index'],
+                ] <=> [
+                    $a['percent'], $a['saving'], $b['index'],
+                ]);
+            }
+
+            $currentPage = max(1, (int) $request->query('page', 1));
+            $products = new LengthAwarePaginator(
+                array_map(fn (array $entry) => $entry['product'], array_slice($ranked, ($currentPage - 1) * $perPage, $perPage)),
+                count($ranked),
+                $perPage,
+                $currentPage,
+                ['path' => $request->url(), 'query' => $request->query()],
+            );
+        } else {
+            $products = $query->orderBy('sort_order')->paginate($perPage);
+        }
 
         foreach ($products as $product) {
             $this->media->applyToProduct($product);
-            $product->effective_price = $this->pricingService->effectivePrice($product, $product->specials ?? collect(), $storeId);
+            if (! array_key_exists('effective_price', $product->getAttributes())) {
+                $this->pricingService->applyToProduct($product, $storeId, $product->specials ?? collect());
+            }
             $this->appendStoreAvailability($product);
         }
 
@@ -175,7 +213,7 @@ class ProductController extends Controller
             ->firstOrFail();
 
         $this->media->applyToProduct($product);
-        $product->effective_price = $this->pricingService->effectivePrice($product, $product->specials ?? collect(), $storeId);
+        $this->pricingService->applyToProduct($product, $storeId, $product->specials ?? collect());
         $this->appendStoreAvailability($product);
         $this->appendTrackingMetrics([$product]);
         $this->appendVariantSiblings($product, $storeId);
@@ -223,7 +261,7 @@ class ProductController extends Controller
                 'variant_label' => $sibling->variant_label,
                 'unit' => $sibling->unit,
                 'price' => $sibling->price,
-                'effective_price' => $this->pricingService->effectivePrice($sibling, $sibling->specials ?? collect(), $storeId),
+                ...$this->pricingService->applyToProduct($sibling, $storeId, $sibling->specials ?? collect()),
                 'image' => $sibling->image,
                 'in_stock' => $availableStores->isNotEmpty(),
                 // Same shape as the parent payload's `stores`, so the cart's
@@ -262,7 +300,7 @@ class ProductController extends Controller
 
         $related->each(function (Product $item) use ($storeId) {
             $this->media->applyToProduct($item);
-            $item->effective_price = $this->pricingService->effectivePrice($item, $item->specials ?? collect(), $storeId);
+            $this->pricingService->applyToProduct($item, $storeId, $item->specials ?? collect());
             $this->appendStoreAvailability($item);
         });
 

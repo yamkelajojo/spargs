@@ -97,7 +97,7 @@ function RelatedCard({ item, index }: { item: ProductVO; index: number }) {
             {item.name}
           </Text>
         </View>
-        <PriceLabel priceCents={item.basePriceCents} salePriceCents={item.salePriceCents} unit={item.unit} size={13} />
+        <PriceLabel priceCents={item.basePriceCents} salePriceCents={item.effectivePriceCents < item.basePriceCents ? item.effectivePriceCents : null} unit={item.unit} size={13} />
       </TactilePressable>
     </CrashCascadeIn>
   );
@@ -202,7 +202,7 @@ export function ProductDetailScreen() {
     );
   }
 
-  const onSale = product.salePriceCents != null && product.salePriceCents < product.basePriceCents;
+  const onSale = product.effectivePriceCents < product.basePriceCents;
   const currentStoreAvail = currentStore ? product.stores.find((s) => s.id === currentStore.id && s.isAvailable && s.availableQuantity > 0) : undefined;
   const isAvailableAtCurrentStore = !!currentStoreAvail;
   const hasAlternativeStores = product.stores.some((s) => s.id !== currentStore?.id && s.isAvailable && s.availableQuantity > 0);
@@ -308,7 +308,7 @@ export function ProductDetailScreen() {
               {onSale ? (
                 <View style={{ position: 'absolute', top: 12, left: 12, backgroundColor: theme.colors.text.primary, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
                   <Text style={{ color: '#fff', fontSize: 10, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' }}>
-                    {product.salePriceCents ? Math.round((1 - product.salePriceCents / product.basePriceCents) * 100) : 0}% OFF
+                    {product.basePriceCents > 0 ? Math.round((1 - product.effectivePriceCents / product.basePriceCents) * 100) : 0}% OFF
                   </Text>
                 </View>
               ) : null}
@@ -378,7 +378,7 @@ export function ProductDetailScreen() {
 
           <FadeSlideIn delay={180} distance={8}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <PriceLabel priceCents={product.basePriceCents} salePriceCents={product.salePriceCents} unit={unitLabel} size={26} />
+              <PriceLabel priceCents={product.basePriceCents} salePriceCents={onSale ? product.effectivePriceCents : null} unit={unitLabel} size={26} />
               <View style={{ backgroundColor: theme.colors.surface.elevated, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1, borderColor: theme.colors.border.subtle }}>
                 <Text style={{ color: theme.colors.text.secondary, fontSize: 10, letterSpacing: 0.2 }}>{sizeLine ? unitLabel : `${product.unit} per unit`}</Text>
               </View>
@@ -386,7 +386,7 @@ export function ProductDetailScreen() {
           </FadeSlideIn>
 
           <FadeSlideIn delay={200} distance={8}>
-            <PriceGauge priceCents={product.basePriceCents} salePriceCents={product.salePriceCents} unit={product.unit} />
+            <PriceGauge priceCents={product.basePriceCents} salePriceCents={onSale ? product.effectivePriceCents : null} unit={product.unit} />
           </FadeSlideIn>
 
 

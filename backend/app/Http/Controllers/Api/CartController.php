@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Services\MediaService;
+use App\Services\PricingService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,24 @@ class CartController extends Controller
 
     public function __construct(
         private MediaService $media,
+        private PricingService $pricing,
     ) {}
+
+    private function enrichProduct(?Product $product): ?Product
+    {
+        if ($product === null) {
+            return null;
+        }
+
+        $this->media->applyToProduct($product);
+        $this->pricing->applyToProduct(
+            $product,
+            null,
+            $product->relationLoaded('specials') ? $product->specials : $product->specials()->get(),
+        );
+
+        return $product;
+    }
 
     public function show(Request $request): JsonResponse
     {
@@ -28,7 +46,7 @@ class CartController extends Controller
         $result = $items->map(function ($ci) {
             return [
                 'product_id' => $ci->product_id,
-                'product' => $ci->product === null ? null : $this->media->applyToProduct($ci->product),
+                'product' => $this->enrichProduct($ci->product),
                 'quantity' => $ci->quantity,
             ];
         });
@@ -96,7 +114,7 @@ class CartController extends Controller
             return $user->cartItems()->with('product')->get()->map(function ($ci) {
                 return [
                     'product_id' => $ci->product_id,
-                    'product' => $ci->product === null ? null : $this->media->applyToProduct($ci->product),
+                    'product' => $this->enrichProduct($ci->product),
                     'quantity' => $ci->quantity,
                 ];
             })->values();

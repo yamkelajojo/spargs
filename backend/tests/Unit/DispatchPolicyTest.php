@@ -4,6 +4,9 @@ namespace Tests\Unit;
 
 use App\Enums\UserRole;
 use App\Models\Rider;
+use App\Models\Order;
+use App\Models\OrderActivityLog;
+use App\Models\RiderLocation;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\DispatchPolicy;
@@ -269,6 +272,105 @@ class DispatchPolicyTest extends TestCase
     }
 
     // ── maxFallbackStores ──────────────────────────────────────────
+
+    private function ping(Rider $rider, float $latitude, int $minutesAgo = 0): void
+    {
+        RiderLocation::create([
+            'rider_id' => $rider->id,
+            'latitude' => $latitude,
+            'longitude' => (float) $this->storeCentral->longitude,
+            'recorded_at' => now()->subMinutes($minutesAgo),
+        ]);
+    }
+
+    private function orderFor(Rider $rider, string $status = 'delivered'): Order
+    {
+        return Order::create([
+            'order_number' => 'TEST-'.uniqid(),
+            'customer_id' => $rider->user_id,
+            'store_id' => $this->storeCentral->id,
+            'rider_id' => $rider->id,
+            'status' => $status,
+            'subtotal' => 10,
+            'total' => 10,
+        ]);
+    }
+
+    private function assignmentLog(Order $order, Rider $rider, int $minutesAgo, bool $reassigned = false): void
+    {
+        OrderActivityLog::create([
+            'order_id' => $order->id,
+            'user_id' => $reassigned ? null : $rider->user_id,
+            'event_type' => 'rider_assigned',
+            'metadata' => $reassigned ? ['reassigned_to' => $rider->id] : null,
+            'created_at' => now()->subMinutes($minutesAgo),
+        ]);
+    }
+
+    public function test_automatic_dispatch_prefers_nearby_fresh_gps(): void
+    {
+        $far = $this->createRider($this->storeCentral);
+        $near = $this->createRider($this->storeCentral);
+        $this->ping($far, -29.92);
+        $this->ping($near, -29.86);
+
+        $this->assertSame($near->id, $this->policy->eligibleRider($this->storeCentral, 2)->id);
+    }
+
+    public function test_stale_location_cannot_win_over_fresh_location(): void
+    {
+        $stale = $this->createRider($this->storeCentral);
+        $fresh = $this->createRider($this->storeCentral);
+        $this->ping($stale, -29.85, 20);
+        $this->ping($fresh, -29.90, 1);
+
+        $this->assertSame($fresh->id, $this->policy->eligibleRider($this->storeCentral, 2)->id);
+    }
+
+    public function test_latest_ping_is_chosen_by_recorded_time_not_insert_order(): void
+    {
+        $rider = $this->createRider($this->storeCentral);
+        $other = $this->createRider($this->storeCentral);
+        $this->ping($rider, -29.92, 1);
+        $this->ping($rider, -29.85, 5);
+        $this->ping($other, -29.87, 1);
+
+        $this->assertSame($other->id, $this->policy->eligibleRider($this->storeCentral, 2)->id);
+    }
+
+    public function test_lighter_workload_wins_when_batching_is_enabled(): void
+    {
+        Config::set('dispatch.max_concurrent_orders_per_rider', 2);
+        $busy = $this->createRider($this->storeCentral);
+        $free = $this->createRider($this->storeCentral);
+        $this->orderFor($busy, 'preparing');
+        $this->ping($busy, -29.85);
+        $this->ping($free, -29.90);
+
+        $this->assertSame($free->id, $this->policy->eligibleRider($this->storeCentral, 2)->id);
+    }
+
+    public function test_rider_at_capacity_is_excluded(): void
+    {
+        Config::set('dispatch.max_concurrent_orders_per_rider', 2);
+        $busy = $this->createRider($this->storeCentral);
+        $free = $this->createRider($this->storeCentral);
+        $this->orderFor($busy, 'preparing');
+        $this->orderFor($busy, 'out_for_delivery');
+
+        $this->assertSame($free->id, $this->policy->eligibleRider($this->storeCentral, 2)->id);
+    }
+
+    public function test_missing_gps_rotates_by_assignment_time_including_reassignment(): void
+    {
+        $recent = $this->createRider($this->storeCentral);
+        $older = $this->createRider($this->storeCentral);
+        $order = $this->orderFor($recent);
+        $this->assignmentLog($order, $older, 60);
+        $this->assignmentLog($order, $recent, 5, true);
+
+        $this->assertSame($older->id, $this->policy->eligibleRider($this->storeCentral, 2)->id);
+    }
 
     public function test_max_fallback_stores_returns_config_value(): void
     {

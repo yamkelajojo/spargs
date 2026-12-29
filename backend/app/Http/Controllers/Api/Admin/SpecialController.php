@@ -5,11 +5,15 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\BannerCreative;
+use App\Models\Product;
 use App\Models\Special;
+use App\Services\DiscountSettingsService;
+use App\Services\PricingService;
 use App\Services\StoreContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 
 /**
@@ -24,6 +28,8 @@ class SpecialController extends Controller
 {
     public function __construct(
         private StoreContext $storeContext,
+        private PricingService $pricing,
+        private DiscountSettingsService $discountSettings,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -43,6 +49,7 @@ class SpecialController extends Controller
 
         foreach ($paginator->items() as $item) {
             $this->liftPivotPrices($item);
+            $this->attachDiscountCounts($item);
         }
 
         if ($request->has('per_page') || $request->has('page')) {
@@ -54,6 +61,8 @@ class SpecialController extends Controller
             'last_page' => $paginator->lastPage(),
             'per_page' => $paginator->perPage(),
             'total' => $paginator->total(),
+            'total_wins' => array_sum(array_map(fn ($item) => (int) $item->wins_count, $paginator->items())),
+            'total_overridden' => array_sum(array_map(fn ($item) => (int) $item->overridden_count, $paginator->items())),
         ]]);
     }
 
@@ -80,6 +89,7 @@ class SpecialController extends Controller
         $special = Special::create($validated);
         $special->load(['products', 'store:id,name,slug']);
         $this->liftPivotPrices($special);
+        $this->attachDiscountCounts($special);
 
         return response()->json(['data' => $special], 201);
     }
@@ -89,6 +99,7 @@ class SpecialController extends Controller
         $special = $this->own($request, Special::findOrFail($id));
         $special->load(['products', 'store:id,name,slug', 'banner:id,name,status']);
         $this->liftPivotPrices($special);
+        $this->attachDiscountCounts($special);
 
         return response()->json(['data' => $special]);
     }
@@ -125,6 +136,7 @@ class SpecialController extends Controller
         $special->update($validated);
         $special->load(['products:id,name,slug,price,sale_price,unit', 'store:id,name,slug']);
         $this->liftPivotPrices($special);
+        $this->attachDiscountCounts($special);
         $this->syncLinkedBanner($special);
 
         return response()->json(['data' => $special]);
@@ -177,6 +189,8 @@ class SpecialController extends Controller
             }
         }
 
+        $this->failIfAnyPriceOverCap($attach);
+
         DB::transaction(function () use ($special, $attach): void {
             // Detach-all + re-attach: a repeated sync never leaves stale rows.
             $special->products()->detach();
@@ -187,6 +201,7 @@ class SpecialController extends Controller
 
         $special->load('products');
         $this->liftPivotPrices($special);
+        $this->attachDiscountCounts($special);
         $this->syncLinkedBanner($special);
 
         return response()->json(['data' => $special]);
@@ -281,6 +296,89 @@ class SpecialController extends Controller
         $banner->start_date = $special->start_date;
         $banner->end_date = $special->end_date;
         $banner->save();
+    }
+
+    private function failIfAnyPriceOverCap(array $attach): void
+    {
+        if ($attach === []) {
+            return;
+        }
+
+        $products = Product::whereIn('id', array_keys($attach))
+            ->get(['id', 'name', 'price'])
+            ->keyBy('id');
+        $percent = $this->discountSettings->maxDiscountPercent();
+
+        foreach ($attach as $productId => $pivot) {
+            if (! isset($pivot['special_price'])) {
+                continue;
+            }
+            $product = $products->get($productId);
+            if (! $product) {
+                continue;
+            }
+            $base = (float) $product->price;
+            $candidate = (float) $pivot['special_price'];
+            if (! $this->discountSettings->withinCap($base, $candidate)) {
+                $floor = $this->discountSettings->minimumPrice($base);
+                throw ValidationException::withMessages([
+                    'products' => "{$product->name} cannot be discounted more than {$percent}% - lowest allowed price is R ".number_format($floor, 2, '.', '').'.',
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Report, per sale, how many attached products this sale actually wins
+     * for the shopper versus how many are beaten by a cheaper rule (the
+     * product's own sale_price or another active named sale).
+     */
+    private function attachDiscountCounts(Special $special): void
+    {
+        $productIds = $special->products->pluck('id')->all();
+        $special->products_count = count($productIds);
+        $special->wins_count = 0;
+        $special->overridden_count = 0;
+
+        if ($productIds === []) {
+            return;
+        }
+
+        $now = now()->toDateTimeString();
+        $rows = DB::table('product_special')
+            ->join('specials', 'specials.id', '=', 'product_special.special_id')
+            ->whereIn('product_special.product_id', $productIds)
+            ->where('specials.is_active', true)
+            ->where(function ($q) use ($now) {
+                $q->whereNull('specials.start_date')->orWhere('specials.start_date', '<=', $now);
+            })
+            ->where(function ($q) use ($now) {
+                $q->whereNull('specials.end_date')->orWhere('specials.end_date', '>=', $now);
+            })
+            ->select('product_special.product_id', 'specials.*', 'product_special.special_price as pivot_special_price')
+            ->get()
+            ->groupBy('product_id');
+
+        foreach ($special->products as $product) {
+            $candidates = ($rows->get($product->id) ?? collect())->map(function ($row) {
+                $model = new Special;
+                $model->forceFill((array) $row);
+                $model->setRelation('pivot', (object) ['special_price' => $row->pivot_special_price]);
+
+                return $model;
+            });
+
+            $resolved = $this->pricing->resolve($product, $candidates, $special->store_id);
+            if ($resolved['discount_percent'] <= 0) {
+                continue;
+            }
+            if ($resolved['winning_source'] === 'special'
+                && (int) $resolved['winning_special_id'] === (int) $special->id) {
+                $special->wins_count++;
+            } else {
+                $special->overridden_count++;
+            }
+        }
     }
 
     /**

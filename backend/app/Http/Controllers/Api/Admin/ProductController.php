@@ -4,11 +4,16 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Services\DiscountSettingsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
+    public function __construct(private readonly DiscountSettingsService $discountSettings)
+    {
+    }
+
     public function index(Request $request): JsonResponse
     {
         $query = Product::with('category');
@@ -79,7 +84,15 @@ class ProductController extends Controller
             // A sale price above the regular price would raise what
             // customers pay - reject at the boundary (PricingService also
             // clamps defensively).
-            'sale_price' => 'nullable|numeric|min:0|lte:price',
+            'sale_price' => [
+                'nullable', 'numeric', 'min:0', 'lte:price',
+                function (string $attribute, mixed $value, \Closure $fail) use ($request): void {
+                    if ($value === null || ! $request->filled('price')) {
+                        return;
+                    }
+                    $this->failIfOverCap((float) $request->input('price'), (float) $value, $fail);
+                },
+            ],
             'tags' => 'nullable|array',
             'cannabinoid_profile' => 'nullable|in:thc,cbd,mixed,unknown',
             'mg_per_serving' => 'nullable|numeric|min:0|max:100000',
@@ -129,6 +142,9 @@ class ProductController extends Controller
                     $price = $request->input('price') ?? $product->price;
                     if ($price !== null && (float) $value > (float) $price) {
                         $fail('The sale price may not be higher than the regular price.');
+                    }
+                    if ($price !== null) {
+                        $this->failIfOverCap((float) $price, (float) $value, $fail);
                     }
                 },
             ],
@@ -188,5 +204,14 @@ class ProductController extends Controller
             'message' => 'Fuel price updated for store ' . $storeId,
             'data' => $validated,
         ]);
+    }
+
+    private function failIfOverCap(float $price, float $candidate, \Closure $fail): void
+    {
+        $percent = $this->discountSettings->maxDiscountPercent();
+        if (! $this->discountSettings->withinCap($price, $candidate)) {
+            $floor = $this->discountSettings->minimumPrice($price);
+            $fail("Discount cannot exceed the {$percent}% store limit - lowest allowed price is R ".number_format($floor, 2, '.', '').'.');
+        }
     }
 }

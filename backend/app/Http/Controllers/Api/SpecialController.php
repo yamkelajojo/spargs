@@ -82,7 +82,7 @@ class SpecialController extends Controller
         $pricingStoreId = $storeId ?? $special->store_id;
 
         foreach ($special->products as $product) {
-            $product->effective_price = $this->pricingService->effectivePrice($product, $product->specials ?? collect(), $pricingStoreId);
+            $this->pricingService->applyToProduct($product, $pricingStoreId, $product->specials ?? collect());
 
             $this->media->applyToProduct($product);
 

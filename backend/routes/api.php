@@ -160,6 +160,8 @@ Route::middleware(['auth:sanctum', 'active.user'])->group(function () {
         Route::post('messages/{id}/reply', [Admin\MessageController::class, 'reply'])->middleware('throttle:20,1');
         Route::patch('messages/{id}/read', [Admin\MessageController::class, 'markRead'])->middleware('throttle:20,1');
         Route::get('health', [Admin\HealthController::class, 'index'])->middleware('throttle:30,1');
+        Route::get('discount-settings', [Admin\DiscountSettingsController::class, 'show'])->middleware('throttle:30,1');
+        Route::put('discount-settings', [Admin\DiscountSettingsController::class, 'update'])->middleware('throttle:20,1');
     });
 
     // Banner + sale management (developer, store_owner, store_manager).

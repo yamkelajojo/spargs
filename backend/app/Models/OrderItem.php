@@ -33,6 +33,9 @@ class OrderItem extends Model
         return [
             'quantity' => 'integer',
             'unit_price' => 'decimal:2',
+            'original_unit_price' => 'decimal:2',
+            'discount_percent' => 'integer',
+            'special_id' => 'integer',
             'total_price' => 'decimal:2',
             'product_snapshot' => 'array',
             'bought_at' => 'datetime',
@@ -44,6 +47,7 @@ class OrderItem extends Model
 
     protected $fillable = [
         'order_id', 'product_id', 'store_product_id', 'quantity', 'unit_price', 'total_price',
+        'discount_rule', 'special_id', 'original_unit_price', 'discount_percent', 'sale_name',
         'product_snapshot', 'bought_at', 'department', 'sku_snapshot', 'product_variant_id',
     ];
 

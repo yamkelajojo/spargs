@@ -46,6 +46,9 @@ describe('product', () => {
   };
 
   describe('mapProduct', () => {
+    it('preserves a zero resolved price from the backend', () => {
+      expect(mapProduct({ ...baseApiProduct, effective_price: 0 }).effectivePriceCents).toBe(0);
+    });
     it('maps all fields correctly', () => {
       const result = mapProduct(baseApiProduct);
       expect(result.id).toBe(1);

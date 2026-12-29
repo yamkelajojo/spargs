@@ -55,7 +55,7 @@ class ProductCarouselController extends Controller
     {
         foreach ($products as $product) {
             $this->media->applyToProduct($product);
-            $product->effective_price = $this->pricingService->effectivePrice($product, $product->specials ?? collect(), $storeId);
+            $this->pricingService->applyToProduct($product, $storeId, $product->specials ?? collect());
             $storeProducts = $product->relationLoaded('storeProducts') ? $product->storeProducts : collect();
             $product->stores = $storeProducts
                 ->filter(fn ($sp) => $sp->store && $sp->store->is_active)

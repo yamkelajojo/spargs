@@ -118,7 +118,8 @@ class OrderIntake
                 if ($quantity > 8) {
                     throw new \InvalidArgumentException("Quantity for {$product->name} exceeds maximum of 8");
                 }
-                $price = $this->pricingService->effectivePrice($product, $product->specials, $fulfillmentStore->id);
+                $priced = $this->pricingService->resolve($product, $product->specials, $fulfillmentStore->id);
+                $price = $priced['final_price'];
                 $total = $price * $quantity;
                 $subtotal += $total;
 
@@ -127,11 +128,21 @@ class OrderIntake
                     'quantity' => $quantity,
                     'unit_price' => $price,
                     'total_price' => $total,
+                    'discount_rule' => $priced['winning_source'],
+                    'special_id' => $priced['winning_special_id'],
+                    'original_unit_price' => $priced['original_price'],
+                    'discount_percent' => $priced['discount_percent'],
+                    'sale_name' => $priced['sale_name'],
                     'product_snapshot' => [
                         'name' => $product->name,
                         'image' => $product->image,
                         'unit' => $product->unit,
                         'slug' => $product->slug,
+                        'original_price' => $priced['original_price'],
+                        'discount_rule' => $priced['winning_source'],
+                        'discount_percent' => $priced['discount_percent'],
+                        'sale_name' => $priced['sale_name'],
+                        'winning_special_id' => $priced['winning_special_id'],
                     ],
                 ];
             }
