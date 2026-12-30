@@ -13,11 +13,11 @@ class ExpireUnpaidCardOrders extends Command
 {
     protected $signature = 'orders:expire-unpaid-card';
 
-    protected $description = 'Cancel card checkout orders that were not paid within their checkout window';
+    protected $description = 'Cancel online checkout orders that were not paid within their checkout window';
 
     public function handle(OrderStateMachine $stateMachine): int
     {
-        Order::where('payment_method', 'card')
+        Order::whereIn('payment_method', \App\Enums\PaymentMethod::onlineValues())
             ->where('payment_status', PaymentStatus::Pending)
             ->where('status', OrderStatus::Pending)
             ->whereNotNull('checkout_expires_at')
@@ -32,7 +32,7 @@ class ExpireUnpaidCardOrders extends Command
                         }
 
                         $stateMachine->transition($order, OrderStatus::Cancelled, null, [
-                            'reason' => 'Card payment window expired',
+                            'reason' => 'Online payment window expired',
                             'source' => 'checkout_expiry',
                         ]);
                     });

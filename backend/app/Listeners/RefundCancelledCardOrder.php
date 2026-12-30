@@ -10,7 +10,7 @@ use App\Services\PaymentService;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
-/** Keep a captured card payment from remaining charged after order cancellation. */
+/** Keep a captured online payment from remaining charged after order cancellation. */
 class RefundCancelledCardOrder
 {
     public function __construct(private PaymentService $payments) {}
@@ -25,7 +25,7 @@ class RefundCancelledCardOrder
             // Re-read under lock so a duplicate delivery of this event cannot
             // refund the same intent twice.
             $order = Order::whereKey($event->order->id)->lockForUpdate()->firstOrFail();
-            if ($order->payment_method !== 'card' || $order->payment_status !== PaymentStatus::Paid) {
+            if (! $order->requiresOnlinePayment() || $order->payment_status !== PaymentStatus::Paid) {
                 return;
             }
 
@@ -33,7 +33,7 @@ class RefundCancelledCardOrder
                 ->whereIn('status', ['succeeded', 'partially_refunded'])
                 ->latest('id')->first();
             if ($intent === null) {
-                throw new InvalidArgumentException("Paid card order {$order->id} cannot be cancelled without a refundable payment intent.");
+                throw new InvalidArgumentException("Paid online order {$order->id} cannot be cancelled without a refundable payment intent.");
             }
 
             $this->payments->refund($intent, null, $order->customer);

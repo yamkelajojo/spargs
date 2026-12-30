@@ -1,4 +1,4 @@
-import type { DispatchStatus, PaymentIntentRecord } from '@/types'
+import type { DispatchStatus, PaymentIntentRecord, PaymentMethod } from '@/types'
 import { api } from './api'
 import { ApiError } from './api'
 
@@ -132,8 +132,9 @@ export class PaymentService {
     orderId: number,
     idempotencyKey: string,
     cardDigits: string,
+    paymentMethod: PaymentMethod = 'card',
   ): Promise<{ succeeded: boolean; result: PaymentIntentResult | { error: string } }> {
-    const decline = cardDigits.endsWith('0002')
+    const decline = paymentMethod === 'card' && cardDigits.endsWith('0002')
     const created = await this.createIntent(orderId, idempotencyKey, decline ? 'decline' : 'success')
     if ('error' in created) {
       return { succeeded: false, result: created }

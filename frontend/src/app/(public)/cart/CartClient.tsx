@@ -9,7 +9,7 @@ import { useCartStore } from '@/stores/cart-store'
 import { useAuthStore } from '@/stores/auth-store'
 import { usePlaceOrder, usePricing, useStores } from '@/lib/query'
 import { api, ApiError } from '@/lib/api'
-import { hasRole, type CartItem, type Dispatch, type FulfilmentMethod, type Order, type Store as StoreType, type UserAddress } from '@/types'
+import { hasRole, type CartItem, type Dispatch, type FulfilmentMethod, type Order, type PaymentMethod, type Store as StoreType, type UserAddress } from '@/types'
 import { ShoppingBag, ArrowRight, CreditCard, Loader2, MapPin, Store as StoreIcon } from '@/components/icons'
 
 import OrderConfirmation from './OrderConfirmation'
@@ -79,7 +79,7 @@ export default function CartClient() {
   const [saveAddress, setSaveAddress] = useState(false)
   const [addressLabel, setAddressLabel] = useState('Home')
   const [showSuggestions, setShowSuggestions] = useState(false)
-  const [paymentMethod, setPaymentMethod] = useState<'cash_on_delivery' | 'card'>('cash_on_delivery')
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash_on_delivery')
   const [card, setCard] = useState({ number: '', expiry: '', cvc: '', name: '' })
   const [paymentStage, setPaymentStage] = useState<'idle' | 'processing' | 'failed'>('idle')
   const [ageConfirmed, setAgeConfirmed] = useState(false)
@@ -191,10 +191,10 @@ export default function CartClient() {
   // ---- Card payment ----
   const paymentSectionRef = useRef<{ validateCard: () => { valid: boolean; problem: string | null } | null }>(null)
 
-  const runCardPayment = async (orderId: number) => {
+  const runOnlinePayment = async (orderId: number) => {
     const idempotencyKey = cardIntentKeyRef.current || (cardIntentKeyRef.current = paymentService.newIdempotencyKey())
     const cardDigits = card.number.replace(/\D/g, '')
-    const result = await paymentService.runPayment(orderId, idempotencyKey, cardDigits)
+    const result = await paymentService.runPayment(orderId, idempotencyKey, cardDigits, paymentMethod)
     // Keep the same idempotency key after transport failures: the server may
     // have created/confirmed the intent even though its response was lost.
     // A completed intent is safe to forget; later retries otherwise reconcile.
@@ -291,17 +291,17 @@ export default function CartClient() {
       await saveNewAddress(payload)
       let finalDispatch = result.dispatch
 
-      if (paymentMethod === 'card') {
+      if (paymentMethod !== 'cash_on_delivery') {
         setPaymentStage('processing')
         try {
-          const paymentResult = await runCardPayment(result.data.id)
+          const paymentResult = await runOnlinePayment(result.data.id)
           if (!paymentResult.succeeded) {
             if ('result' in paymentResult && 'status' in paymentResult.result && paymentResult.result.status === 'refunded') {
               checkoutKeyRef.current = ''
               setPaymentStage('idle')
-              setPlacedOrder({ ...receiptFor(result.data, 'refunded'), paymentMethod: 'card' })
+              setPlacedOrder({ ...receiptFor(result.data, 'refunded'), paymentMethod })
               setDispatch({ ...result.dispatch, status: 'cancelled' })
-              setPlaceError('The store could not fulfil this order. The card payment was refunded; your cart is ready to try again.')
+              setPlaceError('The store could not fulfil this order. Your payment was refunded; your cart is ready to try again.')
               return
             }
             setPendingCardOrder({ order: result.data, dispatch: result.dispatch })
@@ -309,7 +309,7 @@ export default function CartClient() {
             const lastError = 'result' in paymentResult && paymentResult.result && 'lastError' in paymentResult.result
               ? (paymentResult.result as { lastError: string | null }).lastError
               : null
-            setPlaceError(lastError ?? 'The card payment did not go through. Try again.')
+            setPlaceError(lastError ?? 'The payment did not go through. Try again.')
             return
           }
           if ('result' in paymentResult && 'dispatch' in paymentResult.result && paymentResult.result.dispatch) {
@@ -318,7 +318,7 @@ export default function CartClient() {
         } catch (payErr) {
           setPendingCardOrder({ order: result.data, dispatch: result.dispatch })
           setPaymentStage('failed')
-          setPlaceError(payErr instanceof Error ? payErr.message : 'The card payment did not go through. Try again.')
+          setPlaceError(payErr instanceof Error ? payErr.message : 'The payment did not go through. Try again.')
           return
         }
         setPaymentStage('idle')
@@ -327,7 +327,7 @@ export default function CartClient() {
       if (finalDispatch.status !== 'cancelled') clearPlacedItems()
       checkoutKeyRef.current = ''
       setPlacedOrder({
-        ...receiptFor(result.data, paymentMethod === 'card' ? 'paid' : undefined),
+        ...receiptFor(result.data, paymentMethod !== 'cash_on_delivery' ? 'paid' : undefined),
         paymentMethod,
       })
       setDispatch(finalDispatch)
@@ -355,21 +355,21 @@ export default function CartClient() {
     setPlaceError('')
     setPaymentStage('processing')
     try {
-      const confirmed = await runCardPayment(pendingCardOrder.order.id)
+      const confirmed = await runOnlinePayment(pendingCardOrder.order.id)
       if (!confirmed.succeeded) {
         if ('result' in confirmed && 'status' in confirmed.result && confirmed.result.status === 'refunded') {
           checkoutKeyRef.current = ''
-          setPlacedOrder({ ...receiptFor(pendingCardOrder.order, 'refunded'), paymentMethod: 'card' })
+          setPlacedOrder({ ...receiptFor(pendingCardOrder.order, 'refunded'), paymentMethod })
           setDispatch(pendingCardOrder.dispatch ? { ...pendingCardOrder.dispatch, status: 'cancelled' } : {
             status: 'cancelled', claim_latency_ms: null, rider_id: null, store_id: null,
           })
           setPendingCardOrder(null)
           setPaymentStage('idle')
-          setPlaceError('The store could not fulfil this order. The card payment was refunded; your cart is ready to try again.')
+          setPlaceError('The store could not fulfil this order. Your payment was refunded; your cart is ready to try again.')
           return
         }
         setPaymentStage('failed')
-        setPlaceError('The card payment did not go through. Try again.')
+        setPlaceError('The payment did not go through. Try again.')
         return
       }
       const paymentDispatch = 'result' in confirmed && 'dispatch' in confirmed.result
@@ -389,14 +389,14 @@ export default function CartClient() {
       checkoutKeyRef.current = ''
       setPlacedOrder({
         ...receiptFor(pendingCardOrder.order, 'paid'),
-        paymentMethod: 'card',
+        paymentMethod,
       })
       setDispatch(finalDispatch)
       setPendingCardOrder(null)
       setPaymentStage('idle')
     } catch (payErr) {
       setPaymentStage('failed')
-      setPlaceError(payErr instanceof Error ? payErr.message : 'The card payment did not go through. Try again.')
+      setPlaceError(payErr instanceof Error ? payErr.message : 'The payment did not go through. Try again.')
     }
   }
 
@@ -655,7 +655,7 @@ export default function CartClient() {
                         {placeOrderMutation.isPending || paymentStage === 'processing' ? <Loader2 size={14} className="animate-spin" /> : null}
                         {placeOrderMutation.isPending || paymentStage === 'processing'
                           ? 'Placing...'
-                          : paymentMethod === 'card'
+                          : paymentMethod !== 'cash_on_delivery'
                             ? 'Pay & Place Order'
                             : 'Place Order'}
                       </motion.button>

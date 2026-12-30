@@ -8,6 +8,7 @@ use App\Enums\UserRole;
 use App\Models\Order;
 use App\Models\Store;
 use App\Models\User;
+use App\Services\OrderStateMachine;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -65,6 +66,55 @@ class PaymentGatewayTest extends TestCase
 
         $this->assertSame($first->json('data.provider_intent_id'), $replay->json('data.provider_intent_id'));
         $this->assertDatabaseCount('payment_intents', 1);
+    }
+
+    public function test_ozow_and_payfast_orders_use_the_simulator_and_store_the_selected_provider(): void
+    {
+        foreach (['ozow', 'payfast'] as $provider) {
+            $order = $this->makeOrder($provider);
+            $response = $this->actingAs($this->customer)
+                ->postJson('/api/payments/intent', [
+                    'order_id' => $order->id,
+                    'idempotency_key' => 'provider-'.$provider.'-'.$order->id,
+                ])
+                ->assertCreated()
+                ->assertJsonPath('data.provider', $provider)
+                ->assertJsonPath('data.status', 'requires_confirmation');
+
+            $intent = $response->json('data');
+            $this->assertSame($provider, $intent['metadata']['payment_provider']);
+            $this->assertSame('simulated', $intent['metadata']['payment_driver']);
+
+            $this->actingAs($this->customer)
+                ->postJson('/api/payments/confirm', [
+                    'payment_intent_id' => $intent['provider_intent_id'],
+                    'client_secret' => $intent['client_secret'],
+                ])
+                ->assertOk()
+                ->assertJsonPath('data.status', 'succeeded');
+
+            $this->assertSame(PaymentStatus::Paid, $order->fresh()->payment_status);
+        }
+    }
+
+    public function test_cancelling_a_paid_ozow_order_refunds_it_through_the_simulator(): void
+    {
+        $order = $this->makeOrder('ozow');
+        $intent = $this->createIntent($order);
+        $this->actingAs($this->customer)->postJson('/api/payments/confirm', [
+            'payment_intent_id' => $intent['provider_intent_id'],
+            'client_secret' => $intent['client_secret'],
+        ])->assertOk();
+
+        app(OrderStateMachine::class)->transition($order->fresh(), OrderStatus::Cancelled, $this->customer, [
+            'reason' => 'test cancellation',
+        ]);
+
+        $this->assertSame(PaymentStatus::Refunded, $order->fresh()->payment_status);
+        $this->assertDatabaseHas('payment_intents', [
+            'provider_intent_id' => $intent['provider_intent_id'],
+            'status' => 'refunded',
+        ]);
     }
 
     public function test_confirming_a_successful_intent_marks_the_order_paid_once(): void
@@ -180,7 +230,7 @@ class PaymentGatewayTest extends TestCase
         ];
     }
 
-    private function makeOrder(): Order
+    private function makeOrder(string $paymentMethod = 'card'): Order
     {
         return Order::create([
             'order_number' => 'SP-TEST-'.fake()->unique()->numerify('####'),
@@ -188,7 +238,7 @@ class PaymentGatewayTest extends TestCase
             'store_id' => $this->store->id,
             'status' => OrderStatus::Pending,
             'payment_status' => PaymentStatus::Pending,
-            'payment_method' => 'card',
+            'payment_method' => $paymentMethod,
             'fulfilment_method' => 'pickup',
             'subtotal' => 100,
             'delivery_fee' => 0,

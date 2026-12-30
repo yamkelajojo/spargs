@@ -36,7 +36,7 @@ export function SubmitBar({
   const label = submitting
     ? copy.checkout.placingOrder
     : pendingCardOrder
-      ? 'Retry card payment'
+      ? 'Retry online payment'
       : pricingLoading
         ? copy.checkout.placeOrder
         : `${copy.checkout.placeOrder} · ${formatZar(total)}`;

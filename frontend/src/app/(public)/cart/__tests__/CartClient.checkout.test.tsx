@@ -12,7 +12,7 @@ import type { Product } from '@/types'
  * - Fulfilment toggle: delivery (saved-address prompt) vs store pickup.
  */
 
-const { ApiError, getAddressesMock, createAddressMock, validatePromotionMock, storesState } = vi.hoisted(() => {
+const { ApiError, getAddressesMock, createAddressMock, validatePromotionMock, createPaymentIntentMock, confirmPaymentIntentMock, storesState } = vi.hoisted(() => {
   class ApiError extends Error {
     status: number
     payload: unknown
@@ -28,6 +28,8 @@ const { ApiError, getAddressesMock, createAddressMock, validatePromotionMock, st
     getAddressesMock: vi.fn(),
     createAddressMock: vi.fn(),
     validatePromotionMock: vi.fn(),
+    createPaymentIntentMock: vi.fn(),
+    confirmPaymentIntentMock: vi.fn(),
     // Mirrors the shared ['stores'] cache the component now reads from.
     storesState: { current: [] as Array<Record<string, unknown>> },
   }
@@ -40,6 +42,8 @@ vi.mock('@/lib/api', () => ({
     getAddresses: (...args: unknown[]) => getAddressesMock(...args),
     createAddress: (...args: unknown[]) => createAddressMock(...args),
     validatePromotion: (...args: unknown[]) => validatePromotionMock(...args),
+    createPaymentIntent: (...args: unknown[]) => createPaymentIntentMock(...args),
+    confirmPaymentIntent: (...args: unknown[]) => confirmPaymentIntentMock(...args),
   },
 }))
 
@@ -218,6 +222,32 @@ describe('CartClient mobile row layout', () => {
 })
 
 describe('CartClient fulfilment (delivery vs pickup)', () => {
+  it('completes a simulated Ozow payment through the existing order checkout', async () => {
+    getAddressesMock.mockResolvedValue({ data: [
+      { id: 7, label: 'Home', address: '12 Main Street, Kokstad', latitude: -30.5472, longitude: 29.4244, is_default: true },
+    ] })
+    mutateAsync.mockResolvedValue({
+      data: { id: 40, order_number: 'CS-40', payment_status: 'pending' },
+      dispatch: { status: 'payment_required', claim_latency_ms: null, rider_id: null, store_id: 3 },
+    })
+    createPaymentIntentMock.mockResolvedValue({ data: {
+      provider_intent_id: 'pi_sim_ozow_ok_40', client_secret: 'sim-secret', status: 'requires_confirmation',
+    } })
+    confirmPaymentIntentMock.mockResolvedValue({
+      data: { provider_intent_id: 'pi_sim_ozow_ok_40', client_secret: 'sim-secret', status: 'succeeded' },
+      dispatch: { status: 'assigned', rider_id: 9, store_id: 3 },
+    })
+
+    await openCheckout()
+    fireEvent.click(screen.getByRole('button', { name: /ozow · simulated/i }))
+    fireEvent.click(screen.getByRole('button', { name: /pay & place order/i }))
+
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ payment_method: 'ozow' })))
+    await waitFor(() => expect(createPaymentIntentMock).toHaveBeenCalledWith(expect.objectContaining({ order_id: 40 })))
+    await waitFor(() => expect(confirmPaymentIntentMock).toHaveBeenCalledWith(expect.objectContaining({ payment_intent_id: 'pi_sim_ozow_ok_40' })))
+    expect(await screen.findByRole('heading', { name: 'Order Placed!' })).toBeTruthy()
+  })
+
   it('places groceries and clothing in ONE order — there is no separate Nxiba basket', async () => {
     authState.authenticated = true
     storesState.current = [{ id: 3, name: 'Hub', is_active: true, services: ['grocery', 'nxiba'] }]

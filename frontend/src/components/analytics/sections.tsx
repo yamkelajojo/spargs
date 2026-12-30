@@ -303,7 +303,9 @@ export function AnalyticsSections({
             <SegmentedBar
               title="Payment"
               segments={[
-                { key: 'card', label: 'Card', value: data.order_mix.payment.card, color: CHART.primary },
+                { key: 'card', label: 'Card / Stripe', value: data.order_mix.payment.card, color: CHART.primary },
+                { key: 'ozow', label: 'Ozow', value: data.order_mix.payment.ozow, color: CHART.orange },
+                { key: 'payfast', label: 'PayFast', value: data.order_mix.payment.payfast, color: CHART.success },
                 { key: 'cash', label: 'Cash on delivery', value: data.order_mix.payment.cash, color: CHART.mist },
               ]}
             />

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,16 @@ class Order extends Model
      * while the JSON contract carries exact, float-free money.
      */
     protected $appends = ['subtotal_cents', 'delivery_fee_cents', 'discount_cents', 'total_cents'];
+
+    public function requiresOnlinePayment(): bool
+    {
+        return PaymentMethod::tryFrom((string) $this->payment_method)?->requiresOnlinePayment() ?? false;
+    }
+
+    public function paymentProvider(): ?string
+    {
+        return PaymentMethod::tryFrom((string) $this->payment_method)?->provider();
+    }
 
     public function getSubtotalCentsAttribute(): int
     {

@@ -82,8 +82,8 @@ class OrderStateMachine
     {
         $from = $order->status;
 
-        if ($to === OrderStatus::Confirmed && $order->payment_method === 'card' && $order->payment_status !== PaymentStatus::Paid) {
-            throw new InvalidArgumentException('Card orders cannot be confirmed before payment succeeds.');
+        if ($to === OrderStatus::Confirmed && $order->requiresOnlinePayment() && $order->payment_status !== PaymentStatus::Paid) {
+            throw new InvalidArgumentException('Online payment orders cannot be confirmed before payment succeeds.');
         }
 
         if ($from === $to) {

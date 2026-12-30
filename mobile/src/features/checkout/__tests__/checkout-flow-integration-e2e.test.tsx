@@ -107,12 +107,28 @@ describe('Checkout flow integration', () => {
     await waitForButtonEnabled();
     await fireEvent.press(screen.getByText('Card (simulated)'));
     await fireEvent.press(placeOrderButton());
-    await waitFor(() => expect(screen.getByText('Retry card payment')).toBeTruthy());
-    await fireEvent.press(screen.getByText('Retry card payment'));
+    await waitFor(() => expect(screen.getByText('Retry online payment')).toBeTruthy());
+    await fireEvent.press(screen.getByText('Retry online payment'));
     await waitFor(() => expect(mockReplace).toHaveBeenCalled());
     expect(placeOrder).toHaveBeenCalledTimes(1);
     expect(createCheckoutPaymentIntent).toHaveBeenCalledTimes(2);
     expect((createCheckoutPaymentIntent as jest.Mock).mock.calls[0][1]).toBe((createCheckoutPaymentIntent as jest.Mock).mock.calls[1][1]);
+  });
+  it('completes an Ozow payment through the simulated online checkout', async () => {
+    useCart.setState({ items: [{ productId: '1', storeProductId: 11, quantity: 2 }] });
+    (fetchStores as jest.Mock).mockResolvedValue([{ ...testStore, is_active: true, services: ['grocery'] }]);
+    (placeOrder as jest.Mock).mockResolvedValue({ data: { id: 25 }, dispatch: { status: 'assigned', store_id: 3 } });
+    (createCheckoutPaymentIntent as jest.Mock).mockResolvedValue({ data: { provider_intent_id: 'pi_sim_ozow_ok_25', client_secret: 'test' } });
+    (confirmCheckoutPayment as jest.Mock).mockResolvedValue({ data: { status: 'succeeded' }, dispatch: { status: 'assigned', store_id: 3 } });
+    await renderScreen();
+    await fireEvent.press(screen.getByText('pickup'));
+    await waitForButtonEnabled();
+    await fireEvent.press(screen.getByText('Ozow (simulated)'));
+    await fireEvent.press(placeOrderButton());
+    await waitFor(() => expect(placeOrder).toHaveBeenCalledWith(expect.objectContaining({ payment_method: 'ozow' })));
+    await waitFor(() => expect(createCheckoutPaymentIntent).toHaveBeenCalledWith(25, expect.any(String)));
+    await waitFor(() => expect(confirmCheckoutPayment).toHaveBeenCalledWith('pi_sim_ozow_ok_25', 'test'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalled());
   });
   it('validates fulfillment and enables submit when address is valid', async () => {
     useCart.setState({ items: [{ productId: '1', storeProductId: 11, quantity: 2 }] });

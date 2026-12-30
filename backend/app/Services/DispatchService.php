@@ -28,8 +28,8 @@ class DispatchService
         if ($order->status !== OrderStatus::Confirmed) {
             throw new \InvalidArgumentException('Order must be confirmed to dispatch');
         }
-        if ($order->payment_method === 'card' && $order->payment_status !== PaymentStatus::Paid) {
-            throw new \InvalidArgumentException('Card payment must succeed before dispatch.');
+        if ($order->requiresOnlinePayment() && $order->payment_status !== PaymentStatus::Paid) {
+            throw new \InvalidArgumentException('Online payment must succeed before dispatch.');
         }
 
         return $this->attempt($order, isInitial: true);
@@ -99,7 +99,7 @@ class DispatchService
         $order->save();
         $this->escalatePaidOrderIfNeeded($order);
 
-        if ($order->dispatch_attempts >= $this->policy->maxAttempts() && $order->payment_method !== 'card') {
+        if ($order->dispatch_attempts >= $this->policy->maxAttempts() && ! $order->requiresOnlinePayment()) {
             $this->cancelOrder($order, 'No available riders after '.$this->policy->maxAttempts().' dispatch attempts');
             return $this->result(null, null, 'cancelled');
         }
@@ -120,7 +120,7 @@ class DispatchService
         $order->save();
         $this->escalatePaidOrderIfNeeded($order);
 
-        if ($order->dispatch_attempts >= $this->policy->maxAttempts() && $order->payment_method !== 'card') {
+        if ($order->dispatch_attempts >= $this->policy->maxAttempts() && ! $order->requiresOnlinePayment()) {
             $this->cancelOrder($order, 'No available riders after '.$this->policy->maxAttempts().' dispatch attempts');
             return $this->result(null, null, 'cancelled');
         }
@@ -145,7 +145,7 @@ class DispatchService
 
     private function escalatePaidOrderIfNeeded(Order $order): void
     {
-        if ($order->payment_method !== 'card'
+        if (! $order->requiresOnlinePayment()
             || $order->payment_status !== PaymentStatus::Paid
             || $order->dispatch_attempts < $this->policy->maxAttempts()
             || $order->dispatch_escalated_at !== null) {

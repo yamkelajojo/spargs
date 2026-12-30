@@ -32,8 +32,8 @@ class PaymentController extends Controller
 
         $order = Order::findOrFail($validated['order_id']);
 
-        if ($order->payment_method !== 'card') {
-            return response()->json(['message' => 'This order is not a card checkout.'], 422);
+        if (! $order->requiresOnlinePayment()) {
+            return response()->json(['message' => 'This order does not require online payment.'], 422);
         }
 
         if ($request->user()->cannot('view', $order)) {

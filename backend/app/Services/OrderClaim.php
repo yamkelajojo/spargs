@@ -40,7 +40,7 @@ class OrderClaim
             if (! $fresh) {
                 return false;
             }
-            if ($fresh->payment_method === 'card' && $fresh->payment_status !== PaymentStatus::Paid) {
+            if ($fresh->requiresOnlinePayment() && $fresh->payment_status !== PaymentStatus::Paid) {
                 return false;
             }
 

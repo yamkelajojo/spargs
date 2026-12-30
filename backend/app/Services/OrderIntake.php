@@ -198,7 +198,7 @@ class OrderIntake
                             'delivery_fee' => $deliveryFee,
                             'discount' => $discount,
                             'total' => $total,
-                            'checkout_expires_at' => $paymentMethod === 'card' ? now()->addMinutes(15) : null,
+                            'checkout_expires_at' => in_array($paymentMethod, \App\Enums\PaymentMethod::onlineValues(), true) ? now()->addMinutes(15) : null,
                         ]);
                     });
                     break;
@@ -234,7 +234,7 @@ class OrderIntake
                 throw new \InvalidArgumentException('An item was marked out of stock. Review your cart and try again.');
             }
 
-            if ($paymentMethod === 'card') {
+            if (in_array($paymentMethod, \App\Enums\PaymentMethod::onlineValues(), true)) {
                 return new OrderIntakeResult(
                     order: $order->fresh()->load('items'),
                     dispatchStatus: 'payment_required',

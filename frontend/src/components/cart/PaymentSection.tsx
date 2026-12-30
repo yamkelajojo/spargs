@@ -5,18 +5,19 @@ import { CreditCard } from '@/components/icons'
 import { motion } from 'motion/react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { validateCard, type CardValidation } from '@/lib/payment-service'
+import type { PaymentMethod } from '@/types'
 
 interface PaymentSectionRef {
   validateCard: () => CardValidation | null
 }
 
 interface PaymentSectionProps {
-  paymentMethod: 'cash_on_delivery' | 'card'
+  paymentMethod: PaymentMethod
   fulfilment: 'delivery' | 'pickup'
   hasAgeRestricted: boolean
   ageConfirmed: boolean
   pendingCardOrder: { order: { order_number: string } } | null
-  onPaymentMethodChange: (method: 'cash_on_delivery' | 'card') => void
+  onPaymentMethodChange: (method: PaymentMethod) => void
   onAgeConfirmChange: (checked: boolean) => void
   onCardChange: (field: 'number' | 'expiry' | 'cvc' | 'name', value: string) => void
   card: { number: string; expiry: string; cvc: string; name: string }
@@ -39,7 +40,7 @@ const PaymentSection = forwardRef<PaymentSectionRef, PaymentSectionProps>(
   ) => {
     const [cardProblem, setCardProblem] = useState<string | null>(null)
 
-    const handlePaymentMethodChange = useCallback((method: 'cash_on_delivery' | 'card') => {
+    const handlePaymentMethodChange = useCallback((method: PaymentMethod) => {
       onPaymentMethodChange(method)
       setCardProblem(null)
     }, [onPaymentMethodChange])
@@ -65,14 +66,17 @@ const PaymentSection = forwardRef<PaymentSectionRef, PaymentSectionProps>(
       <>
         <fieldset className="pt-1">
           <legend className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-gray-600">Payment</legend>
-          <div className="grid grid-cols-2 gap-1 rounded-full bg-gray-100 p-1" role="group" aria-label="Payment method">
+          <div className="grid grid-cols-2 gap-1 rounded-2xl bg-gray-100 p-1" role="group" aria-label="Payment method">
             {([
               { value: 'cash_on_delivery', label: fulfilment === 'pickup' ? 'Pay on collection' : 'Cash on delivery' },
-              { value: 'card', label: 'Card' },
+              { value: 'card', label: 'Card · simulated' },
+              { value: 'ozow', label: 'Ozow · simulated' },
+              { value: 'payfast', label: 'PayFast · simulated' },
             ] as const).map((option) => (
               <motion.button
                 key={option.value}
                 type="button"
+                disabled={pendingCardOrder !== null}
                 whileTap={{ scale: 0.96 }}
                 aria-pressed={paymentMethod === option.value}
                 onClick={() => handlePaymentMethodChange(option.value)}
@@ -80,7 +84,7 @@ const PaymentSection = forwardRef<PaymentSectionRef, PaymentSectionProps>(
                   paymentMethod === option.value
                     ? 'bg-white text-gray-900 shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
                     : 'text-gray-500 hover:text-gray-700'
-                }`}
+                } ${pendingCardOrder ? 'cursor-not-allowed opacity-60' : ''}`}
               >
                 {option.value === 'card' && <CreditCard size={13} strokeWidth={2} />}
                 {option.label}
@@ -140,12 +144,16 @@ const PaymentSection = forwardRef<PaymentSectionRef, PaymentSectionProps>(
                 />
               </div>
               {cardProblem && <p className="text-[11px] text-red-600">{cardProblem}</p>}
-              {process.env.NODE_ENV !== 'production' && (
-                <p className="text-[11px] leading-relaxed text-gray-500">
-                  Dev gateway. Use <span className="font-mono">4000 0000 0000 0002</span> to test a decline. Card details stay in your browser.
-                </p>
-              )}
+              <p className="text-[11px] leading-relaxed text-gray-500">
+                Simulated checkout only. No real charge is made and card details stay in your browser.
+                {process.env.NODE_ENV !== 'production' && <> Use <span className="font-mono">4000 0000 0000 0002</span> to test a decline.</>}
+              </p>
             </div>
+          )}
+          {(paymentMethod === 'ozow' || paymentMethod === 'payfast') && (
+            <p className="mt-2 rounded-xl bg-blue-50 px-3 py-2 text-xs leading-relaxed text-blue-900">
+              This is a simulated {paymentMethod === 'ozow' ? 'Ozow' : 'PayFast'} checkout. No bank connection or real payment will be made.
+            </p>
           )}
         </fieldset>
 

@@ -729,12 +729,14 @@ class AnalyticsService
             ->exists())->count();
 
         $fulfilment = ['delivery' => 0, 'pickup' => 0];
-        $payment = ['card' => 0, 'cash' => 0];
+        $payment = ['card' => 0, 'ozow' => 0, 'payfast' => 0, 'cash' => 0];
         foreach ($orders as $order) {
             $method = $order->fulfilment_method ?? 'delivery';
             $fulfilment[$method === 'pickup' ? 'pickup' : 'delivery']++;
 
-            $pay = ($order->payment_method ?? 'cash_on_delivery') === 'card' ? 'card' : 'cash';
+            $pay = in_array($order->payment_method, ['card', 'ozow', 'payfast'], true)
+                ? $order->payment_method
+                : 'cash';
             $payment[$pay]++;
         }
 

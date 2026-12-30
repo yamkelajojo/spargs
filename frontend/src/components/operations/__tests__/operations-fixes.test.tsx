@@ -30,6 +30,7 @@ function makeMapStub() {
 }
 
 const SAMPLE_DATA: MapLayerData = {
+  riders: [],
   traffic: [{ lat: -29.85, lng: 31.02, count: 5 }],
   routes: [{ rider_id: 7, order_id: 12, rider: { lat: -29.85, lng: 31.0 }, points: [[-29.85, 31.0], [-29.86, 31.01]], source: 'valhalla' }],
   demand: [{ lat: -29.9, lng: 30.9, count: 3 }],

@@ -3,12 +3,12 @@
 namespace App\Contracts\Payments;
 
 /**
- * Stripe-shaped payment gateway contract.
+ * Payment gateway contract shared by the simulator and provider adapters.
  *
  * Payloads intentionally mirror Stripe's PaymentIntent object: snake_case
- * keys, amounts in minor units (cents), a `client_secret` for client-side
- * confirmation and free-form `metadata`. Swapping the simulated driver for
- * the real Stripe SDK should not change PaymentService or the HTTP API.
+ * keys, amounts in minor units (cents), a client confirmation token and
+ * free-form metadata. Provider-specific checkout details stay behind this
+ * interface; orders and the rest of the app use one payment lifecycle.
  *
  * The simulated driver is stateless: amount/currency/status persistence lives
  * on App\Models\PaymentIntent, not inside the gateway.

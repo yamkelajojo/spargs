@@ -470,7 +470,7 @@ export async function placeOrder(input: {
   delivery_latitude?: number;
   delivery_longitude?: number;
   delivery_notes?: string;
-  payment_method?: 'cash_on_delivery' | 'card';
+  payment_method?: 'cash_on_delivery' | 'card' | 'ozow' | 'payfast';
   promotion_code?: string;
   /** 18+ confirmation; required by the API for age-restricted (Sella) items. */
   age_confirmed?: boolean;

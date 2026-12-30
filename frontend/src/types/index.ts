@@ -7,6 +7,7 @@ export type UserRole = 'developer' | 'store_owner' | 'store_manager' | 'logistic
 export type OrderStatus = 'pending' | 'confirmed' | 'retrying' | 'preparing' | 'ready' | 'out_for_delivery' | 'delivered' | 'cancelled'
 
 export type FulfilmentMethod = 'delivery' | 'pickup'
+export type PaymentMethod = 'cash_on_delivery' | 'card' | 'ozow' | 'payfast'
 
 
 
@@ -482,7 +483,7 @@ export interface AnalyticsOverview {
 
     fulfilment: { delivery: number; pickup: number }
 
-    payment: { card: number; cash: number }
+    payment: { card: number; ozow: number; payfast: number; cash: number }
 
     customer: { new: number; returning: number }
 

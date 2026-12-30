@@ -4,7 +4,7 @@ namespace App\Providers;
 
 use App\Contracts\Payments\PaymentGateway;
 use App\Models\User;
-use App\Services\Payments\SimulatedStripeGateway;
+use App\Services\Payments\SimulatedPaymentGateway;
 use App\Services\Payments\StripeGateway;
 use App\Services\RoutingService;
 use Illuminate\Auth\Notifications\ResetPassword as ResetPasswordNotification;
@@ -23,13 +23,13 @@ class AppServiceProvider extends ServiceProvider
             return new RoutingService;
         });
 
-        // Payment gateway seam. The simulated driver is the default; the
-        // Stripe driver is swapped in by config only (no keys or network in
-        // the mock). TODO(stripe): implement App\Services\Payments\StripeGateway.
+        // All customer checkouts use the offline simulator by default. Live
+        // provider drivers must be implemented before they can be selected.
         $this->app->singleton(PaymentGateway::class, function ($app) {
             return match (config('payments.default', 'simulated')) {
                 'stripe' => new StripeGateway((array) config('payments.drivers.stripe', [])),
-                default => new SimulatedStripeGateway,
+                'simulated' => new SimulatedPaymentGateway,
+                default => throw new \LogicException('Unsupported payment gateway driver. Keep PAYMENT_GATEWAY=simulated until the selected live driver is implemented.'),
             };
         });
     }

@@ -7,7 +7,7 @@ import { semanticSpacing, semanticRadius } from '../../../theme/spacing';
 import { fontWeight } from '../../../theme/typography';
 import { copy } from '../../../lib/strings';
 
-type PaymentMethod = 'cash_on_delivery' | 'card';
+type PaymentMethod = 'cash_on_delivery' | 'card' | 'ozow' | 'payfast';
 
 interface PaymentMethodToggleProps {
   paymentMethod: PaymentMethod;
@@ -36,7 +36,7 @@ export function PaymentMethodToggle({
         >
           {copy.checkout.paymentMethod}
         </Text>
-        {(['cash_on_delivery', 'card'] as const).map((method) => (
+        {(['cash_on_delivery', 'card', 'ozow', 'payfast'] as const).map((method) => (
           <TactilePressable
             key={method}
             haptic="selection"
@@ -64,12 +64,18 @@ export function PaymentMethodToggle({
             ) : null}
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontWeight: '600', color: theme.colors.text.primary, fontSize: 13 }}>
-                {method === 'card' ? 'Card (simulated)' : copy.checkout.cashOnDelivery}
+                {method === 'card'
+                  ? 'Card (simulated)'
+                  : method === 'ozow'
+                    ? 'Ozow (simulated)'
+                    : method === 'payfast'
+                      ? 'PayFast (simulated)'
+                      : copy.checkout.cashOnDelivery}
               </Text>
               <Text style={{ color: theme.colors.text.secondary, fontSize: 11 }}>
-                {method === 'card'
-                  ? 'Test payment only. No card details or charges.'
-                  : copy.checkout.cashOnDeliveryNote}
+                {method === 'cash_on_delivery'
+                  ? copy.checkout.cashOnDeliveryNote
+                  : 'Test payment only. No bank connection or real charge.'}
               </Text>
             </View>
           </TactilePressable>

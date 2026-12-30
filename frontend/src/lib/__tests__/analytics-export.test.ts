@@ -6,7 +6,7 @@ const overview: AnalyticsOverview = {
   kpis: { revenue: 250, revenue_previous: 200, revenue_delta_pct: 25, orders: 2, units: 3 },
   order_mix: {
     fulfilment: { delivery: 1, pickup: 1 },
-    payment: { card: 1, cash: 1 },
+    payment: { card: 1, ozow: 0, payfast: 0, cash: 1 },
     customer: { new: 1, returning: 1 },
   },
   cancellations: {

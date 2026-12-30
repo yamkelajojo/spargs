@@ -36,7 +36,7 @@ class PaymentService
         return DB::transaction(function () use ($order, $user, $idempotencyKey, $metadata) {
         $order = Order::whereKey($order->getKey())->lockForUpdate()->firstOrFail();
         if ((int) $order->customer_id !== (int) $user->id) throw new AuthorizationException('Not your order');
-        if ($order->payment_method !== 'card') throw new InvalidArgumentException('This order is not a card checkout.');
+        if (! $order->requiresOnlinePayment()) throw new InvalidArgumentException('This order does not require online payment.');
         $existing = PaymentIntent::where('idempotency_key', $idempotencyKey)->first();
         if ($existing !== null) {
             if ((int) $existing->order_id !== (int) $order->id) {
@@ -75,6 +75,8 @@ class PaymentService
             ...$metadata,
             'order_id' => (string) $order->id,
             'order_number' => $order->order_number,
+            'payment_provider' => $order->paymentProvider(),
+            'payment_driver' => (string) config('payments.default', 'simulated'),
         ];
 
         $result = $this->gateway->createIntent([
@@ -86,7 +88,7 @@ class PaymentService
 
         $intent = PaymentIntent::create([
             'order_id' => $order->id,
-            'provider' => (string) config('payments.default', 'simulated'),
+            'provider' => $order->paymentProvider() ?? (string) config('payments.default', 'simulated'),
             'provider_intent_id' => $result['id'],
             'client_secret' => $result['client_secret'],
             'amount_cents' => $result['amount'] ?? $amountCents,

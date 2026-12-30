@@ -1,4 +1,4 @@
-import type { Category, Product, Store, Order, Rider, RiderDetail, Special, CommunityPost, CareerListing, User, CartItem, Paginated, OrderPlacementResult, Banner, UserAddress, FulfilmentMethod, FuelBoard, PaymentIntentRecord, PricingConfig, AnalyticsOverview, AnalyticsFilters, AdminSearchResults } from '@/types'
+import type { Category, Product, Store, Order, Rider, RiderDetail, Special, CommunityPost, CareerListing, User, CartItem, Paginated, OrderPlacementResult, Banner, UserAddress, FulfilmentMethod, PaymentMethod, FuelBoard, PaymentIntentRecord, PricingConfig, AnalyticsOverview, AnalyticsFilters, AdminSearchResults } from '@/types'
 
 import type { MapLayerData } from '@/components/operations/MapLayerToggles'
 
@@ -290,7 +290,7 @@ export const api = {
 
   getOrder: (id: number) => request<{ data: Order }>(`/orders/${id}`).then(r => r.data),
 
-  placeOrder: (data: { items: { product_id: number; quantity: number }[]; fulfilment_method?: FulfilmentMethod; service?: 'grocery' | 'nxiba'; pickup_point?: 'store_counter'; store_id?: number; delivery_address?: string; delivery_latitude?: number; delivery_longitude?: number; delivery_notes?: string; payment_method?: string; promotion_code?: string; idempotency_key?: string; age_confirmed?: boolean }) => request<OrderPlacementResult>('/orders', { method: 'POST', body: JSON.stringify(data) }),
+  placeOrder: (data: { items: { product_id: number; quantity: number }[]; fulfilment_method?: FulfilmentMethod; service?: 'grocery' | 'nxiba'; pickup_point?: 'store_counter'; store_id?: number; delivery_address?: string; delivery_latitude?: number; delivery_longitude?: number; delivery_notes?: string; payment_method?: PaymentMethod; promotion_code?: string; idempotency_key?: string; age_confirmed?: boolean }) => request<OrderPlacementResult>('/orders', { method: 'POST', body: JSON.stringify(data) }),
 
   validatePromotion: (data: { code: string; subtotal_cents: number }) =>
 

@@ -138,7 +138,7 @@ export function OrderDetailScreen() {
       const confirmation = await confirmCheckoutPayment(intent.data.provider_intent_id, intent.data.client_secret);
       if (confirmation.data.status !== 'succeeded') {
         toast.show(confirmation.data.status === 'refunded'
-          ? 'The store could not fulfil this order. Your card payment was refunded.'
+          ? 'The store could not fulfil this order. Your payment was refunded.'
           : confirmation.data.last_error ?? 'Payment is still incomplete. Try again before the payment window ends.');
         invalidate();
         return;
@@ -349,10 +349,10 @@ export function OrderDetailScreen() {
             </View>
           </FadeSlideIn>
 
-          {order.payment_method === 'card' && order.payment_status === 'pending' && order.status === 'pending' && order.checkout_expires_at != null && new Date(order.checkout_expires_at).getTime() > Date.now() && (
+          {['card', 'ozow', 'payfast'].includes(order.payment_method ?? '') && order.payment_status === 'pending' && order.status === 'pending' && order.checkout_expires_at != null && new Date(order.checkout_expires_at).getTime() > Date.now() && (
             <FadeSlideIn delay={320} distance={8}>
               <TactilePressable onPress={onRetryPayment} haptic="commit" accessibilityRole="button" disabled={retryingPayment} style={{ backgroundColor: brand.primary, borderRadius: semanticRadius.buttonPill, paddingVertical: 14, opacity: retryingPayment ? 0.6 : 1 }}>
-                <Text style={[textStyle.buttonPrimary, { color: theme.colors.text.inverse, textAlign: 'center' }]}>{retryingPayment ? 'Retrying payment…' : 'Retry card payment'}</Text>
+                <Text style={[textStyle.buttonPrimary, { color: theme.colors.text.inverse, textAlign: 'center' }]}>{retryingPayment ? 'Retrying payment…' : 'Retry online payment'}</Text>
               </TactilePressable>
             </FadeSlideIn>
           )}

@@ -255,10 +255,10 @@ export default function OrderDetailClient({ id }: { id: string }) {
             </div>
 
             <div className="flex flex-wrap gap-3 mt-6">
-              {order.payment_method === 'card' && order.payment_status === 'pending' && order.status === 'pending' && order.checkout_expires_at && new Date(order.checkout_expires_at).getTime() > Date.now() && (
+          {['card', 'ozow', 'payfast'].includes(order.payment_method ?? '') && order.payment_status === 'pending' && order.status === 'pending' && order.checkout_expires_at && new Date(order.checkout_expires_at).getTime() > Date.now() && (
                 <button onClick={handleRetryPayment} disabled={retryingPayment} className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors disabled:opacity-60 flex items-center gap-1.5">
                   {retryingPayment ? <Loader2 size={14} className="animate-spin" /> : <CreditCard size={14} />}
-                  Retry card payment
+                  Retry online payment
                 </button>
               )}
               {isCancellable && (

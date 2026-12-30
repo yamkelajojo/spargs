@@ -82,7 +82,7 @@ class OperationsController extends Controller
         $alerts = [];
 
         $escalatedPaidOrders = Order::where('store_id', $store->id)
-            ->where('payment_method', 'card')
+            ->whereIn('payment_method', \App\Enums\PaymentMethod::onlineValues())
             ->where('payment_status', 'paid')
             ->where('status', OrderStatus::Retrying)
             ->whereNull('rider_id')

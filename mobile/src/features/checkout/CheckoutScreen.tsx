@@ -60,7 +60,7 @@ import { AgeConfirmation } from './components/AgeConfirmation';
 import { PromoSection } from './components/PromoSection';
 import { SubmitBar } from './components/SubmitBar';
 
-type PaymentMethod = 'cash_on_delivery' | 'card';
+type PaymentMethod = 'cash_on_delivery' | 'card' | 'ozow' | 'payfast';
 
 interface FulfillmentStoreInfo {
   id: number;
@@ -414,7 +414,7 @@ export function CheckoutScreen() {
           });
         }
       }
-      if (paymentMethod === 'card') {
+      if (paymentMethod !== 'cash_on_delivery') {
         setPendingCardOrder(res);
         paymentKeyRef.current ??= `mobile-pay-${res.data.id}-${Date.now()}`;
         const intent = await createCheckoutPaymentIntent(res.data.id, paymentKeyRef.current);
@@ -424,12 +424,12 @@ export function CheckoutScreen() {
             paymentKeyRef.current = null;
             checkoutKeyRef.current = null;
             setPendingCardOrder(null);
-            setError('The store could not fulfil this order. Your card payment was refunded, and your cart is ready to try again.');
+            setError('The store could not fulfil this order. Your payment was refunded, and your cart is ready to try again.');
             void queryClient.invalidateQueries({ queryKey: queryKeys.orders });
             return;
           }
           paymentKeyRef.current = null;
-          setError(confirmation.data.last_error ?? 'Card payment could not be completed. Please retry.');
+          setError(confirmation.data.last_error ?? 'Payment could not be completed. Please retry.');
           return;
         }
         if (confirmation.dispatch) res.dispatch = { ...res.dispatch, ...confirmation.dispatch };
