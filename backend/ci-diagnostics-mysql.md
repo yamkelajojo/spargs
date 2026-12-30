@@ -420,7 +420,7 @@
   49  tests/Feature/StoreOrderApiTest.php:35
 
 
-  Tests:    576 failed, 18 passed (69 assertions)
-  Duration: 1276.82s
+  Tests:    579 failed, 18 passed (69 assertions)
+  Duration: 2116.63s
 
 ```
