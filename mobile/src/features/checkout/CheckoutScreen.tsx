@@ -36,6 +36,7 @@ import {
 } from '../../lib/addressSuggestions';
 import { formatZar } from '../../lib/currency';
 import { copy } from '../../lib/strings';
+import { isOnlinePaymentMethod, refundedPaymentMessage } from '../../lib/payment';
 import { queryClient, queryKeys } from '../../lib/queryKeys';
 import { useToast } from '../../components/shared/GlassToast';
 import {
@@ -94,8 +95,12 @@ export function CheckoutScreen() {
   const [locating, setLocating] = useState(false);
   const [notes, setNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash_on_delivery');
-  const [pendingCardOrder, setPendingCardOrder] = useState<ApiPlaceOrderResponse | null>(null);
+  const [pendingPaymentOrder, setPendingPaymentOrder] = useState<{
+    response: ApiPlaceOrderResponse;
+    paymentMethod: PaymentMethod;
+  } | null>(null);
   const paymentKeyRef = useRef<string | null>(null);
+  const submittingRef = useRef(false);
   const [usedFallbackLocation, setUsedFallbackLocation] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -269,7 +274,7 @@ export function CheckoutScreen() {
         validatingFulfillment,
         fulfillmentValid: fulfillmentStore != null && fulfillmentError == null,
       });
-  const canSubmitOrder = pendingCardOrder != null
+  const canSubmitOrder = pendingPaymentOrder != null
     ? status === 'authenticated' && !submitting
     : !catalogueLoading && canSubmitBase && (!hasAgeRestricted || ageConfirmed);
 
@@ -346,6 +351,7 @@ export function CheckoutScreen() {
   }, [items, address, selectedSuggestionCoords, fulfilment, usingSavedAddress, savedAddresses, selectedAddressId]);
 
   const submit = async () => {
+    if (submittingRef.current) return;
     if (!canSubmitOrder) {
       haptic.warning();
       setError('Please complete all fields and ensure fulfillment is valid before placing your order.');
@@ -355,31 +361,35 @@ export function CheckoutScreen() {
       setError('Please sign in to place an order.');
       return;
     }
-    if (!pendingCardOrder && !isPickup && (fulfillmentError || !fulfillmentStore)) {
+    if (!pendingPaymentOrder && !isPickup && (fulfillmentError || !fulfillmentStore)) {
       setError('Cannot place order: fulfillment validation failed. Please check your address.');
       return;
     }
-    if (!pendingCardOrder && isPickup && selectedStoreId == null) {
+    if (!pendingPaymentOrder && isPickup && selectedStoreId == null) {
       setError('Please choose a store to collect from.');
       return;
     }
-    if (!pendingCardOrder && !isPickup && !usingSavedAddress && !pinForNewAddress) {
+    if (!pendingPaymentOrder && !isPickup && !usingSavedAddress && !pinForNewAddress) {
       setError('Choose a Kokstad suggestion or use your current location.');
       return;
     }
+    submittingRef.current = true;
     setSubmitting(true);
     setError(null);
     try {
-      let res = pendingCardOrder;
-      if (res) {
+      // Snapshot the selected method so it cannot change underneath the request.
+      const selectedPaymentMethod = paymentMethod;
+      let res: ApiPlaceOrderResponse | null = null;
+      if (pendingPaymentOrder) {
         // A payment retry belongs to the existing order.
+        res = pendingPaymentOrder.response;
       } else if (isPickup) {
         res = await placeOrder({
           items: items.map((i) => ({ product_id: Number(i.productId), quantity: i.quantity })),
           fulfilment_method: 'pickup',
           store_id: selectedStoreId!,
           delivery_notes: notes.trim() || undefined,
-          payment_method: paymentMethod,
+          payment_method: selectedPaymentMethod,
           promotion_code: promo?.code,
           idempotency_key: idempotencyKey(),
           ...agePayload,
@@ -394,7 +404,7 @@ export function CheckoutScreen() {
             delivery_latitude: Number(saved.latitude),
             delivery_longitude: Number(saved.longitude),
             delivery_notes: notes.trim() || undefined,
-            payment_method: paymentMethod,
+            payment_method: selectedPaymentMethod,
             promotion_code: promo?.code,
             idempotency_key: idempotencyKey(),
             ...agePayload,
@@ -407,15 +417,24 @@ export function CheckoutScreen() {
             delivery_latitude: pinForNewAddress!.latitude,
             delivery_longitude: pinForNewAddress!.longitude,
             delivery_notes: notes.trim() || undefined,
-            payment_method: paymentMethod,
+            payment_method: selectedPaymentMethod,
             promotion_code: promo?.code,
             idempotency_key: idempotencyKey(),
             ...agePayload,
           });
         }
       }
-      if (paymentMethod !== 'cash_on_delivery') {
-        setPendingCardOrder(res);
+      // Every later retry, refund, and receipt uses the order's stored method.
+      const storedPaymentMethod: PaymentMethod = pendingPaymentOrder
+        ? isOnlinePaymentMethod(res.data.payment_method)
+          ? res.data.payment_method
+          : pendingPaymentOrder.paymentMethod
+        : isOnlinePaymentMethod(res.data.payment_method)
+          ? res.data.payment_method
+          : selectedPaymentMethod;
+
+      if (storedPaymentMethod !== 'cash_on_delivery') {
+        setPendingPaymentOrder({ response: res, paymentMethod: storedPaymentMethod });
         paymentKeyRef.current ??= `mobile-pay-${res.data.id}-${Date.now()}`;
         const intent = await createCheckoutPaymentIntent(res.data.id, paymentKeyRef.current);
         const confirmation = await confirmCheckoutPayment(intent.data.provider_intent_id, intent.data.client_secret);
@@ -423,8 +442,8 @@ export function CheckoutScreen() {
           if (confirmation.data.status === 'refunded') {
             paymentKeyRef.current = null;
             checkoutKeyRef.current = null;
-            setPendingCardOrder(null);
-            setError('The store could not fulfil this order. Your payment was refunded, and your cart is ready to try again.');
+            setPendingPaymentOrder(null);
+            setError(`${refundedPaymentMessage(storedPaymentMethod)} Your cart is ready to try again.`);
             void queryClient.invalidateQueries({ queryKey: queryKeys.orders });
             return;
           }
@@ -434,7 +453,7 @@ export function CheckoutScreen() {
         }
         if (confirmation.dispatch) res.dispatch = { ...res.dispatch, ...confirmation.dispatch };
       }
-      setPendingCardOrder(null);
+      setPendingPaymentOrder(null);
       paymentKeyRef.current = null;
       checkoutKeyRef.current = null;
       const shouldClear = res.dispatch?.status !== 'cancelled';
@@ -452,6 +471,7 @@ export function CheckoutScreen() {
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not place the order.');
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -581,9 +601,12 @@ export function CheckoutScreen() {
         </FadeSlideIn>
 
         <PaymentMethodToggle
-          paymentMethod={paymentMethod}
-          pendingCardOrder={pendingCardOrder != null}
-          onPaymentMethodChange={setPaymentMethod}
+          paymentMethod={pendingPaymentOrder?.paymentMethod ?? paymentMethod}
+          methodsLocked={submitting || pendingPaymentOrder != null}
+          onPaymentMethodChange={(method) => {
+            if (submitting || pendingPaymentOrder != null) return;
+            setPaymentMethod(method);
+          }}
         />
 
         <AgeConfirmation
@@ -667,7 +690,7 @@ export function CheckoutScreen() {
         <SubmitBar
           canSubmitOrder={canSubmitOrder}
           submitting={submitting}
-          pendingCardOrder={pendingCardOrder != null}
+          pendingCardOrder={pendingPaymentOrder != null}
           pricingLoading={pricingLoading}
           subtotal={subtotal}
           total={total}

@@ -16,7 +16,7 @@ import OrderTrackingMap from '@/components/OrderTrackingMap'
 import { formatZar } from '@/lib/money'
 import { formatDateTime } from '@/lib/dates'
 import { humanize } from '@/lib/labels'
-import { paymentService } from '@/lib/payment-service'
+import { paymentService, isOnlinePaymentMethod, paymentFailureMessage, refundedPaymentMessage } from '@/lib/payment-service'
 
 function cancelReasonLabel(reason: string | null): string {
   if (reason === 'order_not_cancellable') return "Can't cancel — order already out for delivery"
@@ -121,12 +121,17 @@ export default function OrderDetailClient({ id }: { id: string }) {
       const key = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
         ? crypto.randomUUID()
         : `pay-${order.id}-${Date.now()}`
-      const payment = await paymentService.runPayment(order.id, key, '')
+      const method = isOnlinePaymentMethod(order.payment_method) ? order.payment_method : 'card'
+      const payment = await paymentService.runPayment(order.id, key, '', method)
       if (!payment.succeeded) {
-        const status = 'result' in payment && 'status' in payment.result ? payment.result.status : null
-        setMutationError(status === 'refunded'
-          ? 'The store could not fulfil this order. Your card payment was refunded.'
-          : 'The payment is still incomplete. Try again before the 15-minute payment window ends.')
+        const result = payment.result
+        if ('error' in result) {
+          setMutationError(result.error)
+        } else if (result.status === 'refunded') {
+          setMutationError(refundedPaymentMessage(method))
+        } else {
+          setMutationError(paymentFailureMessage(result, 'The payment is still incomplete. Try again before the payment window ends.'))
+        }
       }
       queryClient.invalidateQueries({ queryKey: ['order', id] })
     } catch (err: any) {

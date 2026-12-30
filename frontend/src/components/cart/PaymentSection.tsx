@@ -17,6 +17,7 @@ interface PaymentSectionProps {
   hasAgeRestricted: boolean
   ageConfirmed: boolean
   pendingCardOrder: { order: { order_number: string } } | null
+  methodsLocked: boolean
   onPaymentMethodChange: (method: PaymentMethod) => void
   onAgeConfirmChange: (checked: boolean) => void
   onCardChange: (field: 'number' | 'expiry' | 'cvc' | 'name', value: string) => void
@@ -31,6 +32,7 @@ const PaymentSection = forwardRef<PaymentSectionRef, PaymentSectionProps>(
       hasAgeRestricted,
       ageConfirmed,
       pendingCardOrder,
+      methodsLocked,
       onPaymentMethodChange,
       onAgeConfirmChange,
       onCardChange,
@@ -39,6 +41,7 @@ const PaymentSection = forwardRef<PaymentSectionRef, PaymentSectionProps>(
     ref,
   ) => {
     const [cardProblem, setCardProblem] = useState<string | null>(null)
+    const lockMethods = methodsLocked || pendingCardOrder !== null
 
     const handlePaymentMethodChange = useCallback((method: PaymentMethod) => {
       onPaymentMethodChange(method)
@@ -76,7 +79,7 @@ const PaymentSection = forwardRef<PaymentSectionRef, PaymentSectionProps>(
               <motion.button
                 key={option.value}
                 type="button"
-                disabled={pendingCardOrder !== null}
+                disabled={lockMethods}
                 whileTap={{ scale: 0.96 }}
                 aria-pressed={paymentMethod === option.value}
                 onClick={() => handlePaymentMethodChange(option.value)}
@@ -84,7 +87,7 @@ const PaymentSection = forwardRef<PaymentSectionRef, PaymentSectionProps>(
                   paymentMethod === option.value
                     ? 'bg-white text-gray-900 shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
                     : 'text-gray-500 hover:text-gray-700'
-                } ${pendingCardOrder ? 'cursor-not-allowed opacity-60' : ''}`}
+                } ${lockMethods ? 'cursor-not-allowed opacity-60' : ''}`}
               >
                 {option.value === 'card' && <CreditCard size={13} strokeWidth={2} />}
                 {option.label}

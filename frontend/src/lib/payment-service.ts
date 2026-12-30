@@ -17,6 +17,33 @@ export interface CardValidation {
   problem: string | null
 }
 
+export type OnlinePaymentMethod = 'card' | 'ozow' | 'payfast'
+
+export function isOnlinePaymentMethod(value: unknown): value is OnlinePaymentMethod {
+  return value === 'card' || value === 'ozow' || value === 'payfast'
+}
+
+/** Provider-appropriate refund summary for an order's stored payment method. */
+export function refundedPaymentMessage(paymentMethod: string | null | undefined): string {
+  const summary = paymentMethod === 'ozow'
+    ? 'Your Ozow payment was refunded.'
+    : paymentMethod === 'payfast'
+      ? 'Your PayFast payment was refunded.'
+      : paymentMethod === 'card'
+        ? 'Your card payment was refunded.'
+        : 'Your payment was refunded.'
+  return `The store could not fulfil this order. ${summary}`
+}
+
+/** The real payment-service error (expired window, server failure) or decline reason. */
+export function paymentFailureMessage(
+  result: PaymentIntentResult | { error: string },
+  fallback = 'The payment did not go through. Try again.',
+): string {
+  if ('error' in result) return result.error
+  return result.lastError ?? fallback
+}
+
 /** Service for Stripe-shaped payment mechanics. Explicit inputs, structured outputs. */
 export class PaymentService {
   /** Deterministic idempotency key for a checkout attempt; rotated on decline. */
@@ -123,7 +150,7 @@ export class PaymentService {
         dispatch: (res as typeof res & { dispatch?: PaymentIntentResult['dispatch'] }).dispatch,
       }
     } catch (err) {
-      return { error: err instanceof ApiError ? err.message : 'The card payment could not be completed.' }
+      return { error: err instanceof ApiError ? err.message : 'The payment could not be completed.' }
     }
   }
 

@@ -22,6 +22,7 @@ import { saveAndShareGpx } from '../../lib/gpxFile';
 import { apiErrorReason } from '../../lib/api';
 import { queryKeys } from '../../lib/queryKeys';
 import { formatZar } from '../../lib/currency';
+import { refundedPaymentMessage } from '../../lib/payment';
 import { formatDate, formatDateTime } from '../../lib/formatters';
 import { TactilePressable } from '../../components/shared/TactilePressable';
 import { SkeletonCard } from '../../components/shared/SkeletonCard';
@@ -138,15 +139,15 @@ export function OrderDetailScreen() {
       const confirmation = await confirmCheckoutPayment(intent.data.provider_intent_id, intent.data.client_secret);
       if (confirmation.data.status !== 'succeeded') {
         toast.show(confirmation.data.status === 'refunded'
-          ? 'The store could not fulfil this order. Your payment was refunded.'
+          ? refundedPaymentMessage(order.payment_method)
           : confirmation.data.last_error ?? 'Payment is still incomplete. Try again before the payment window ends.');
         invalidate();
         return;
       }
       toast.show('Payment confirmed', { tone: 'success' });
       invalidate();
-    } catch {
-      toast.show('Could not confirm payment. You can safely retry this order.');
+    } catch (e) {
+      toast.show(e instanceof Error && e.message ? e.message : 'Could not confirm payment. You can safely retry this order.');
     } finally {
       setRetryingPayment(false);
     }

@@ -56,11 +56,11 @@ class OrderPlacementTest extends TestCase
         ]);
     }
 
-    private function makeRider(Store $store): Rider
+    private function makeRider(Store $store, string $email = 'rider@example.com'): Rider
     {
         $user = User::create([
             'name' => 'Test Rider',
-            'email' => 'rider@example.com',
+            'email' => $email,
             'password' => Hash::make('password123'),
             'role' => UserRole::Rider,
             'phone' => '+27 76 123 4567',
@@ -205,10 +205,9 @@ class OrderPlacementTest extends TestCase
             ->assertJsonPath('data.payment_method', 'cash_on_delivery');
     }
 
-    public function test_ozow_simulated_order_is_not_dispatched_until_payment_succeeds(): void
+    public function test_ozow_and_payfast_simulated_orders_are_not_dispatched_until_payment_succeeds(): void
     {
         $store = $this->makeStore();
-        $this->makeRider($store);
         $product = $this->makeProduct();
         StoreProduct::create([
             'store_id' => $store->id,
@@ -217,32 +216,38 @@ class OrderPlacementTest extends TestCase
         ]);
         $customer = $this->makeCustomer();
 
-        $placed = $this->actingAs($customer)->postJson('/api/orders', [
-            'items' => [['product_id' => $product->id, 'quantity' => 1]],
-            'delivery_address' => '1 Test Street, Durban',
-            'delivery_latitude' => self::LAT,
-            'delivery_longitude' => self::LNG,
-            'payment_method' => 'ozow',
-        ])->assertCreated()
-            ->assertJsonPath('data.payment_method', 'ozow')
-            ->assertJsonPath('data.payment_status', 'pending')
-            ->assertJsonPath('dispatch.status', 'payment_required');
+        foreach (['ozow', 'payfast'] as $method) {
+            $this->makeRider($store, $method.'-rider@example.com');
 
-        $order = Order::findOrFail($placed->json('data.id'));
-        $intent = $this->actingAs($customer)->postJson('/api/payments/intent', [
-            'order_id' => $order->id,
-            'idempotency_key' => 'ozow-order-'.$order->id,
-        ])->assertCreated()
-            ->assertJsonPath('data.provider', 'ozow');
+            $placed = $this->actingAs($customer)->postJson('/api/orders', [
+                'items' => [['product_id' => $product->id, 'quantity' => 1]],
+                'delivery_address' => '1 Test Street, Durban',
+                'delivery_latitude' => self::LAT,
+                'delivery_longitude' => self::LNG,
+                'payment_method' => $method,
+            ])->assertCreated()
+                ->assertJsonPath('data.payment_method', $method)
+                ->assertJsonPath('data.payment_status', 'pending')
+                ->assertJsonPath('dispatch.status', 'payment_required');
 
-        $this->actingAs($customer)->postJson('/api/payments/confirm', [
-            'payment_intent_id' => $intent->json('data.provider_intent_id'),
-            'client_secret' => $intent->json('data.client_secret'),
-        ])->assertOk()
-            ->assertJsonPath('data.status', 'succeeded');
+            $order = Order::findOrFail($placed->json('data.id'));
+            $this->assertSame(OrderStatus::Pending, $order->status);
 
-        $this->assertSame(PaymentStatus::Paid, $order->fresh()->payment_status);
-        $this->assertSame(OrderStatus::Preparing, $order->fresh()->status);
+            $intent = $this->actingAs($customer)->postJson('/api/payments/intent', [
+                'order_id' => $order->id,
+                'idempotency_key' => $method.'-order-'.$order->id,
+            ])->assertCreated()
+                ->assertJsonPath('data.provider', $method);
+
+            $this->actingAs($customer)->postJson('/api/payments/confirm', [
+                'payment_intent_id' => $intent->json('data.provider_intent_id'),
+                'client_secret' => $intent->json('data.client_secret'),
+            ])->assertOk()
+                ->assertJsonPath('data.status', 'succeeded');
+
+            $this->assertSame(PaymentStatus::Paid, $order->fresh()->payment_status);
+            $this->assertSame(OrderStatus::Preparing, $order->fresh()->status);
+        }
     }
 
     public function test_placing_an_order_clears_the_server_cart(): void

@@ -11,13 +11,13 @@ type PaymentMethod = 'cash_on_delivery' | 'card' | 'ozow' | 'payfast';
 
 interface PaymentMethodToggleProps {
   paymentMethod: PaymentMethod;
-  pendingCardOrder: boolean;
+  methodsLocked: boolean;
   onPaymentMethodChange: (method: PaymentMethod) => void;
 }
 
 export function PaymentMethodToggle({
   paymentMethod,
-  pendingCardOrder,
+  methodsLocked,
   onPaymentMethodChange,
 }: PaymentMethodToggleProps) {
   const theme = useTheme();
@@ -43,10 +43,12 @@ export function PaymentMethodToggle({
             accessibilityRole="radio"
             accessibilityState={{
               checked: paymentMethod === method,
-              disabled: pendingCardOrder,
+              disabled: methodsLocked,
             }}
-            disabled={pendingCardOrder}
-            onPress={() => onPaymentMethodChange(method)}
+            disabled={methodsLocked}
+            onPress={() => {
+              if (!methodsLocked) onPaymentMethodChange(method);
+            }}
             style={{
               backgroundColor: theme.colors.surface.primary,
               borderRadius: 12,

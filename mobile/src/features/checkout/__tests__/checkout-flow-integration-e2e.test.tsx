@@ -130,6 +130,68 @@ describe('Checkout flow integration', () => {
     await waitFor(() => expect(confirmCheckoutPayment).toHaveBeenCalledWith('pi_sim_ozow_ok_25', 'test'));
     await waitFor(() => expect(mockReplace).toHaveBeenCalled());
   });
+
+  it('locks payment methods while checkout is processing', async () => {
+    useCart.setState({ items: [{ productId: '1', storeProductId: 11, quantity: 2 }] });
+    let resolveOrder!: (value: {
+      data: { id: number; payment_method: string };
+      dispatch: { status: string };
+    }) => void;
+    (placeOrder as jest.Mock).mockImplementation(
+      () => new Promise((resolve) => { resolveOrder = resolve; }),
+    );
+    (createCheckoutPaymentIntent as jest.Mock).mockResolvedValue({ data: { provider_intent_id: 'pi_sim_ozow_ok_26', client_secret: 'test' } });
+    (confirmCheckoutPayment as jest.Mock).mockResolvedValue({ data: { status: 'succeeded' }, dispatch: { status: 'assigned', store_id: 3 } });
+    await renderScreen();
+    await fireEvent.changeText(
+      screen.getByPlaceholderText(copy.checkout.deliveryAddressPlaceholder),
+      'Main Street, Kokstad, 4700',
+    );
+    await waitForButtonEnabled();
+    await fireEvent.press(screen.getByText('Ozow (simulated)'));
+    await waitFor(() =>
+      expect(screen.getByRole('radio', { name: /Ozow/i }).props.accessibilityState.checked).toBe(true),
+    );
+    fireEvent.press(placeOrderButton());
+
+    await waitFor(() => expect(placeOrder).toHaveBeenCalled());
+    const payfastOption = screen.getByRole('radio', { name: /PayFast/i });
+    await waitFor(() => expect(payfastOption.props.accessibilityState.disabled).toBe(true));
+    await fireEvent.press(payfastOption);
+    expect(screen.getByRole('radio', { name: /Ozow/i }).props.accessibilityState.checked).toBe(true);
+    expect(placeOrder).toHaveBeenCalledWith(expect.objectContaining({ payment_method: 'ozow' }));
+
+    resolveOrder({ data: { id: 26, payment_method: 'ozow' }, dispatch: { status: 'payment_required' } });
+    await waitFor(() => expect(mockReplace).toHaveBeenCalled());
+  });
+
+  it('uses the stored order method for retry decline and refund messages', async () => {
+    useCart.setState({ items: [{ productId: '1', storeProductId: 11, quantity: 2 }] });
+    (placeOrder as jest.Mock).mockResolvedValue({ data: { id: 27, payment_method: 'payfast' }, dispatch: { status: 'payment_required' } });
+    (createCheckoutPaymentIntent as jest.Mock).mockResolvedValue({ data: { provider_intent_id: 'pi_sim_payfast_decline_27', client_secret: 'test' } });
+    (confirmCheckoutPayment as jest.Mock)
+      .mockResolvedValueOnce({
+        data: { status: 'requires_payment_method', last_error: 'The simulated PayFast payment was declined.' },
+      })
+      .mockResolvedValueOnce({ data: { status: 'refunded' } });
+    await renderScreen();
+    await fireEvent.changeText(
+      screen.getByPlaceholderText(copy.checkout.deliveryAddressPlaceholder),
+      'Main Street, Kokstad, 4700',
+    );
+    await waitForButtonEnabled();
+    await fireEvent.press(screen.getByText('Ozow (simulated)'));
+    await fireEvent.press(placeOrderButton());
+
+    expect(await screen.findByText('The simulated PayFast payment was declined.')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /PayFast/i }).props.accessibilityState.checked).toBe(true);
+
+    await fireEvent.press(screen.getByText('Retry online payment'));
+    expect(
+      await screen.findByText('The store could not fulfil this order. Your PayFast payment was refunded. Your cart is ready to try again.'),
+    ).toBeTruthy();
+    expect(createCheckoutPaymentIntent).toHaveBeenCalledTimes(2);
+  });
   it('validates fulfillment and enables submit when address is valid', async () => {
     useCart.setState({ items: [{ productId: '1', storeProductId: 11, quantity: 2 }] });
     await renderScreen();

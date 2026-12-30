@@ -102,6 +102,20 @@ describe('OrderConfirmation', () => {
 
 
 
+  it('shows a provider-specific refund summary for a refunded cancelled order', () => {
+    const dispatch: Dispatch = { status: 'cancelled', claim_latency_ms: null, rider_id: null, store_id: null }
+    render(
+      <OrderConfirmation
+        order={{ ...order, payment_status: 'refunded', paymentMethod: 'payfast' }}
+        dispatch={dispatch}
+      />,
+    )
+
+    expect(
+      screen.getByText(/The store could not fulfil this order\. Your PayFast payment was refunded\./),
+    ).toBeInTheDocument()
+  })
+
   it('shows a neutral confirming state for an unknown dispatch status', () => {
 
     render(<OrderConfirmation order={order} />)

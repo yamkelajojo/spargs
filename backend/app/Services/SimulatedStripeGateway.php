@@ -15,9 +15,10 @@ class SimulatedStripeGateway
     public function createIntent(Order $order, string $currency = 'ZAR'): PaymentIntent
     {
         $amountCents = (int) round(((float) $order->total) * 100);
+        $provider = $order->paymentProvider() ?? 'stripe';
         $intent = PaymentIntent::create([
             'order_id' => $order->id,
-            'provider' => 'simulated',
+            'provider' => $provider,
             'provider_intent_id' => 'sim_' . Str::random(16),
             'client_secret' => 'secret_' . Str::random(32),
             'amount_cents' => $amountCents,
@@ -27,6 +28,8 @@ class SimulatedStripeGateway
             'metadata' => [
                 'order_service' => $order->service,
                 'service_group' => $order->service_group,
+                'payment_provider' => $provider,
+                'payment_driver' => (string) config('payments.default', 'simulated'),
             ],
         ]);
 

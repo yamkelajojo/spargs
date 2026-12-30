@@ -7,6 +7,10 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Stripe-shaped payment records behind the simulated gateway.
  *
+ * `provider` is the customer-facing provider brand (stripe for card, ozow,
+ * payfast), not the configured gateway driver; the driver is tracked in
+ * metadata['payment_driver'].
+ *
  * `provider_intent_id` / `client_secret` / `status` mirror Stripe's
  * PaymentIntent so a real driver can reconcile webhooks by intent id later.
  * Amounts are integer minor units (cents) and `idempotency_key` is unique,

@@ -9,6 +9,7 @@ import type { BrandState } from '@/brand/morphs'
 import type { Dispatch } from '@/types'
 
 import { formatZar } from '@/lib/money'
+import { refundedPaymentMessage } from '@/lib/payment-service'
 
 
 
@@ -205,6 +206,7 @@ export default function OrderConfirmation({ order, dispatch }: OrderConfirmation
   if (dispatch?.status === 'cancelled') {
 
     const paid = order.payment_status === 'paid'
+    const refunded = order.payment_status === 'refunded'
 
     return (
 
@@ -218,11 +220,15 @@ export default function OrderConfirmation({ order, dispatch }: OrderConfirmation
 
         <p className="text-sm text-gray-500 mb-8">
 
-          {paid
+          {refunded
 
-            ? 'Your order was cancelled — a refund will be issued if you were charged.'
+            ? `${refundedPaymentMessage(order.paymentMethod)} Your cart is ready to try again.`
 
-            : "Your order was cancelled before dispatch and you haven't been charged."}
+            : paid
+
+              ? 'Your order was cancelled — a refund will be issued if you were charged.'
+
+              : "Your order was cancelled before dispatch and you haven't been charged."}
 
         </p>
 

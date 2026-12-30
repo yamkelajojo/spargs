@@ -52,6 +52,9 @@ class PaymentGatewayTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('data.amount_cents', 10000)
             ->assertJsonPath('data.currency', 'zar')
+            ->assertJsonPath('data.provider', 'stripe')
+            ->assertJsonPath('data.metadata.payment_provider', 'stripe')
+            ->assertJsonPath('data.metadata.payment_driver', 'simulated')
             ->assertJsonPath('data.status', 'requires_confirmation');
 
         $this->assertStringStartsWith('pi_sim_ok_', $first->json('data.provider_intent_id'));
@@ -115,6 +118,52 @@ class PaymentGatewayTest extends TestCase
             'provider_intent_id' => $intent['provider_intent_id'],
             'status' => 'refunded',
         ]);
+    }
+
+    public function test_cancelling_a_paid_payfast_order_refunds_it_through_the_simulator(): void
+    {
+        $order = $this->makeOrder('payfast');
+        $intent = $this->createIntent($order);
+        $this->actingAs($this->customer)->postJson('/api/payments/confirm', [
+            'payment_intent_id' => $intent['provider_intent_id'],
+            'client_secret' => $intent['client_secret'],
+        ])->assertOk();
+
+        app(OrderStateMachine::class)->transition($order->fresh(), OrderStatus::Cancelled, $this->customer, [
+            'reason' => 'test cancellation',
+        ]);
+
+        $this->assertSame(PaymentStatus::Refunded, $order->fresh()->payment_status);
+        $this->assertDatabaseHas('payment_intents', [
+            'provider_intent_id' => $intent['provider_intent_id'],
+            'provider' => 'payfast',
+            'status' => 'refunded',
+        ]);
+    }
+
+    public function test_staff_can_refund_ozow_and_payfast_payments_through_the_simulator(): void
+    {
+        $developer = User::factory()->create(['role' => UserRole::Developer]);
+
+        foreach (['ozow', 'payfast'] as $method) {
+            $order = $this->makeOrder($method);
+            $intent = $this->createIntent($order);
+
+            $this->actingAs($this->customer)
+                ->postJson('/api/payments/confirm', [
+                    'payment_intent_id' => $intent['provider_intent_id'],
+                    'client_secret' => $intent['client_secret'],
+                ])
+                ->assertOk();
+
+            $this->actingAs($developer)
+                ->postJson("/api/payments/{$intent['provider_intent_id']}/refund")
+                ->assertOk()
+                ->assertJsonPath('data.provider', $method)
+                ->assertJsonPath('data.status', 'refunded');
+
+            $this->assertSame(PaymentStatus::Refunded, $order->fresh()->payment_status);
+        }
     }
 
     public function test_confirming_a_successful_intent_marks_the_order_paid_once(): void
@@ -182,6 +231,64 @@ class PaymentGatewayTest extends TestCase
             ->assertJsonPath('data.last_error', 'Your card was declined. (Simulated decline: test card ending 0002.)');
 
         $this->assertSame(PaymentStatus::Pending, $order->fresh()->payment_status);
+        $this->assertDatabaseCount('transactions', 0);
+    }
+
+    public function test_ozow_and_payfast_declines_keep_the_order_pending_with_a_provider_error(): void
+    {
+        foreach (['ozow' => 'Ozow', 'payfast' => 'PayFast'] as $method => $label) {
+            $order = $this->makeOrder($method);
+
+            $intent = $this->actingAs($this->customer)
+                ->postJson('/api/payments/intent', [
+                    'order_id' => $order->id,
+                    'idempotency_key' => 'decline-'.$method.'-'.$order->id,
+                    'test_outcome' => 'decline',
+                ])
+                ->assertCreated()
+                ->assertJsonPath('data.provider', $method);
+
+            $this->actingAs($this->customer)
+                ->postJson('/api/payments/confirm', [
+                    'payment_intent_id' => $intent->json('data.provider_intent_id'),
+                    'client_secret' => $intent->json('data.client_secret'),
+                ])
+                ->assertOk()
+                ->assertJsonPath('data.status', 'requires_payment_method')
+                ->assertJsonPath('data.last_error', "The simulated {$label} payment was declined.");
+
+            $this->assertSame(PaymentStatus::Pending, $order->fresh()->payment_status);
+        }
+
+        $this->assertDatabaseCount('transactions', 0);
+    }
+
+    public function test_expired_payment_window_rejects_intent_creation_and_confirmation_with_a_clear_message(): void
+    {
+        $expired = $this->makeOrder('ozow');
+        $expired->forceFill(['checkout_expires_at' => now()->subMinute()])->save();
+
+        $this->actingAs($this->customer)
+            ->postJson('/api/payments/intent', [
+                'order_id' => $expired->id,
+                'idempotency_key' => 'expired-create-'.$expired->id,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'The payment window for this order has expired.');
+
+        $confirmOrder = $this->makeOrder('payfast');
+        $intent = $this->createIntent($confirmOrder);
+        $confirmOrder->forceFill(['checkout_expires_at' => now()->subMinute()])->save();
+
+        $this->actingAs($this->customer)
+            ->postJson('/api/payments/confirm', [
+                'payment_intent_id' => $intent['provider_intent_id'],
+                'client_secret' => $intent['client_secret'],
+            ])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'The payment window for this order has expired.');
+
+        $this->assertSame(PaymentStatus::Pending, $confirmOrder->fresh()->payment_status);
         $this->assertDatabaseCount('transactions', 0);
     }
 

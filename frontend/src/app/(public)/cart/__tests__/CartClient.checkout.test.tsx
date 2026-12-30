@@ -248,6 +248,82 @@ describe('CartClient fulfilment (delivery vs pickup)', () => {
     expect(await screen.findByRole('heading', { name: 'Order Placed!' })).toBeTruthy()
   })
 
+  it('locks payment choices while the order request is in flight', async () => {
+    getAddressesMock.mockResolvedValue({ data: [
+      { id: 7, label: 'Home', address: '12 Main Street, Kokstad', latitude: -30.5472, longitude: 29.4244, is_default: true },
+    ] })
+    let resolveOrder: (value: unknown) => void = () => {}
+    mutateAsync.mockImplementation(() => new Promise((resolve) => { resolveOrder = resolve }))
+    createPaymentIntentMock.mockResolvedValue({ data: {
+      provider_intent_id: 'pi_sim_ozow_ok_40', client_secret: 'sim-secret', status: 'requires_confirmation',
+    } })
+    confirmPaymentIntentMock.mockResolvedValue({
+      data: { provider_intent_id: 'pi_sim_ozow_ok_40', client_secret: 'sim-secret', status: 'succeeded' },
+      dispatch: { status: 'assigned', rider_id: 9, store_id: 3 },
+    })
+
+    await openCheckout()
+    fireEvent.click(screen.getByRole('button', { name: /ozow.*simulated/i }))
+    fireEvent.click(screen.getByRole('button', { name: /pay & place order/i }))
+
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalled())
+    const payfastButton = screen.getByRole('button', { name: /payfast.*simulated/i })
+    expect(payfastButton).toBeDisabled()
+    fireEvent.click(payfastButton)
+    expect(screen.getByRole('button', { name: /ozow.*simulated/i })).toHaveAttribute('aria-pressed', 'true')
+    expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ payment_method: 'ozow' }))
+
+    resolveOrder({
+      data: { id: 40, order_number: 'CS-40', payment_method: 'ozow', payment_status: 'pending' },
+      dispatch: { status: 'payment_required', claim_latency_ms: null, rider_id: null, store_id: 3 },
+    })
+    expect(await screen.findByRole('heading', { name: 'Order Placed!' })).toBeTruthy()
+  })
+
+  it('uses the stored order method for retry decline and refund messages', async () => {
+    getAddressesMock.mockResolvedValue({ data: [
+      { id: 7, label: 'Home', address: '12 Main Street, Kokstad', latitude: -30.5472, longitude: 29.4244, is_default: true },
+    ] })
+    mutateAsync.mockResolvedValue({
+      data: { id: 41, order_number: 'CS-41', payment_method: 'payfast', payment_status: 'pending' },
+      dispatch: { status: 'payment_required', claim_latency_ms: null, rider_id: null, store_id: 3 },
+    })
+    createPaymentIntentMock.mockResolvedValue({ data: {
+      provider_intent_id: 'pi_sim_payfast_decline_41', client_secret: 'sim-secret', status: 'requires_confirmation',
+    } })
+    confirmPaymentIntentMock
+      .mockResolvedValueOnce({
+        data: {
+          provider_intent_id: 'pi_sim_payfast_decline_41',
+          client_secret: 'sim-secret',
+          status: 'requires_payment_method',
+          last_error: 'The simulated PayFast payment was declined.',
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          provider_intent_id: 'pi_sim_payfast_decline_41',
+          client_secret: 'sim-secret',
+          status: 'refunded',
+          last_error: null,
+        },
+      })
+
+    await openCheckout()
+    fireEvent.click(screen.getByRole('button', { name: /ozow.*simulated/i }))
+    fireEvent.click(screen.getByRole('button', { name: /pay & place order/i }))
+
+    expect(await screen.findByText('The simulated PayFast payment was declined.')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /payfast.*simulated/i })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: /retry payment/i }))
+
+    expect(await screen.findByRole('heading', { name: 'Order Cancelled' })).toBeTruthy()
+    expect(
+      await screen.findByText(/The store could not fulfil this order\. Your PayFast payment was refunded\./),
+    ).toBeTruthy()
+    expect(createPaymentIntentMock).toHaveBeenCalledTimes(2)
+  })
+
   it('places groceries and clothing in ONE order — there is no separate Nxiba basket', async () => {
     authState.authenticated = true
     storesState.current = [{ id: 3, name: 'Hub', is_active: true, services: ['grocery', 'nxiba'] }]

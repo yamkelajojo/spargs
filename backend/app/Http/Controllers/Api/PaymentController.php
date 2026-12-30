@@ -157,7 +157,9 @@ class PaymentController extends Controller
      *
      * TODO(stripe): when the Stripe driver is enabled, verify the
      * Stripe-Signature header against payments.drivers.stripe.webhook_secret,
-     * then reconcile the PaymentIntent by provider_intent_id.
+     * then reconcile the PaymentIntent by provider_intent_id. Read the brand
+     * through PaymentIntent::resolvedProvider() (or the `provider` accessor),
+     * never the raw column, so legacy `simulated` rows stay compatible.
      */
     public function webhook(Request $request): JsonResponse
     {

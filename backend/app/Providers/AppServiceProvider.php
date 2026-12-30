@@ -23,13 +23,20 @@ class AppServiceProvider extends ServiceProvider
             return new RoutingService;
         });
 
-        // All customer checkouts use the offline simulator by default. Live
-        // provider drivers must be implemented before they can be selected.
+        // PAYMENT_GATEWAY selects the execution driver only; card/Ozow/PayFast
+        // are customer-facing methods recorded on each order. Every customer
+        // checkout uses the offline simulator today. Unknown values fail loudly
+        // with the configured value and the valid setting.
         $this->app->singleton(PaymentGateway::class, function ($app) {
-            return match (config('payments.default', 'simulated')) {
+            $driver = (string) config('payments.default', 'simulated');
+
+            return match ($driver) {
                 'stripe' => new StripeGateway((array) config('payments.drivers.stripe', [])),
                 'simulated' => new SimulatedPaymentGateway,
-                default => throw new \LogicException('Unsupported payment gateway driver. Keep PAYMENT_GATEWAY=simulated until the selected live driver is implemented.'),
+                default => throw new \LogicException(sprintf(
+                    'Unsupported PAYMENT_GATEWAY driver [%s]. Set PAYMENT_GATEWAY=simulated in your environment: Ozow and PayFast are simulated checkout methods, not gateway drivers, and live drivers are not implemented yet.',
+                    $driver,
+                )),
             };
         });
     }

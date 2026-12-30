@@ -9,6 +9,8 @@ import {
   reviewOrder,
   fetchOrderRiderTrail,
   downloadOrderRiderTrailGpx,
+  createCheckoutPaymentIntent,
+  confirmCheckoutPayment,
 } from '../../../lib/apiClient';
 import { saveAndShareGpx } from '../../../lib/gpxFile';
 import { ApiError } from '../../../lib/api';
@@ -23,6 +25,8 @@ jest.mock('../../../lib/apiClient', () => ({
   reviewOrder: jest.fn(),
   fetchOrderRiderTrail: jest.fn(),
   downloadOrderRiderTrailGpx: jest.fn(),
+  createCheckoutPaymentIntent: jest.fn(),
+  confirmCheckoutPayment: jest.fn(),
 }));
 
 jest.mock('../../../lib/gpxFile', () => ({
@@ -249,5 +253,82 @@ describe('OrderDetailScreen', () => {
 
     expect(await screen.findByText('Could not download trail')).toBeTruthy();
     expect(saveAndShareGpx).not.toHaveBeenCalled();
+  });
+
+  it('retries a pending Ozow payment on the stored order', async () => {
+    (createCheckoutPaymentIntent as jest.Mock).mockResolvedValue({
+      data: { provider_intent_id: 'pi_sim_ozow_ok_42', client_secret: 'secret' },
+    });
+    (confirmCheckoutPayment as jest.Mock).mockResolvedValue({ data: { status: 'succeeded' } });
+
+    await renderOrder({
+      status: 'pending',
+      payment_status: 'pending',
+      payment_method: 'ozow',
+      checkout_expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+    });
+    await fireEvent.press(await screen.findByText('Retry online payment'));
+
+    await waitFor(() => expect(createCheckoutPaymentIntent).toHaveBeenCalledWith(42, expect.any(String)));
+    expect(confirmCheckoutPayment).toHaveBeenCalledWith('pi_sim_ozow_ok_42', 'secret');
+    expect(await screen.findByText('Payment confirmed')).toBeTruthy();
+  });
+
+  it('shows a provider-specific refund message for a PayFast retry', async () => {
+    (createCheckoutPaymentIntent as jest.Mock).mockResolvedValue({
+      data: { provider_intent_id: 'pi_sim_payfast_ok_42', client_secret: 'secret' },
+    });
+    (confirmCheckoutPayment as jest.Mock).mockResolvedValue({
+      data: { status: 'refunded' },
+    });
+
+    await renderOrder({
+      status: 'pending',
+      payment_status: 'pending',
+      payment_method: 'payfast',
+      checkout_expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+    });
+    await fireEvent.press(await screen.findByText('Retry online payment'));
+
+    expect(
+      await screen.findByText('The store could not fulfil this order. Your PayFast payment was refunded.'),
+    ).toBeTruthy();
+  });
+
+  it('shows the server expired-window error when retrying payment', async () => {
+    (createCheckoutPaymentIntent as jest.Mock).mockRejectedValue(
+      new ApiError('The payment window for this order has expired.', 422, {
+        message: 'The payment window for this order has expired.',
+      }),
+    );
+
+    await renderOrder({
+      status: 'pending',
+      payment_status: 'pending',
+      payment_method: 'ozow',
+      checkout_expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+    });
+    await fireEvent.press(await screen.findByText('Retry online payment'));
+
+    expect(await screen.findByText('The payment window for this order has expired.')).toBeTruthy();
+  });
+
+  it('shows the server failure message when payment confirmation fails', async () => {
+    (createCheckoutPaymentIntent as jest.Mock).mockResolvedValue({
+      data: { provider_intent_id: 'pi_sim_ozow_ok_42', client_secret: 'secret' },
+    });
+    (confirmCheckoutPayment as jest.Mock).mockRejectedValue(
+      new ApiError('Payment service unavailable.', 503, { message: 'Payment service unavailable.' }),
+    );
+
+    await renderOrder({
+      status: 'pending',
+      payment_status: 'pending',
+      payment_method: 'ozow',
+      checkout_expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+    });
+    await fireEvent.press(await screen.findByText('Retry online payment'));
+
+    expect(await screen.findByText('Payment service unavailable.')).toBeTruthy();
   });
 });

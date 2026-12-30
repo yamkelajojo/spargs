@@ -117,7 +117,7 @@ class StockManagementTest extends TestCase
         ])->save();
         $intent = PaymentIntent::create([
             'order_id' => $this->order->id,
-            'provider' => 'simulated',
+            'provider' => 'stripe',
             'provider_intent_id' => 'pi_sim_ok_stock_unavailable_'.$this->order->id,
             'client_secret' => 'secret',
             'amount_cents' => 2250,

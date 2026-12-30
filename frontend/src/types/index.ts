@@ -183,7 +183,11 @@ export interface FuelBoard { store: Store; grades: FuelGrade[]; updated_at: stri
 
 
 
-/** Stripe-shaped PaymentIntent record from the simulated gateway. */
+/**
+ * Stripe-shaped PaymentIntent record from the simulated gateway.
+ * `provider` is the customer-facing brand (stripe|ozow|payfast), not the
+ * configured gateway execution driver (recorded in metadata.payment_driver).
+ */
 
 export interface PaymentIntentRecord {
 

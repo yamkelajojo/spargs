@@ -15,6 +15,10 @@ use InvalidArgumentException;
  * Owns the Stripe-shaped intent lifecycle and keeps it in sync with the
  * existing order `payment_status` state machine and Transaction audit trail.
  *
+ * `payment_intents.provider` records the customer-facing provider brand from
+ * the order (card -> stripe, ozow, payfast). The configured gateway execution
+ * driver is separate and recorded in metadata as `payment_driver`.
+ *
  * The gateway is the only external seam: simulated today, real Stripe later
  * (see App\Services\Payments\StripeGateway).
  */
@@ -70,12 +74,17 @@ class PaymentService
             return $live->load('order');
         }
 
+        $provider = $order->paymentProvider();
+        if ($provider === null) {
+            throw new InvalidArgumentException('This order does not have an online payment provider.');
+        }
+
         $amountCents = (int) round(((float) $order->total) * 100);
         $metadata = [
             ...$metadata,
             'order_id' => (string) $order->id,
             'order_number' => $order->order_number,
-            'payment_provider' => $order->paymentProvider(),
+            'payment_provider' => $provider,
             'payment_driver' => (string) config('payments.default', 'simulated'),
         ];
 
@@ -88,7 +97,7 @@ class PaymentService
 
         $intent = PaymentIntent::create([
             'order_id' => $order->id,
-            'provider' => $order->paymentProvider() ?? (string) config('payments.default', 'simulated'),
+            'provider' => $provider,
             'provider_intent_id' => $result['id'],
             'client_secret' => $result['client_secret'],
             'amount_cents' => $result['amount'] ?? $amountCents,

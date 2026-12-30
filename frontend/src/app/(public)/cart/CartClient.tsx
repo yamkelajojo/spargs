@@ -28,7 +28,7 @@ import { addressService } from '@/lib/address-service'
 import { resolveAddressCoordinates } from '@/lib/address-suggestions'
 import { pricingService } from '@/lib/pricing-service'
 import { cartService } from '@/lib/cart-service'
-import { paymentService } from '@/lib/payment-service'
+import { paymentService, isOnlinePaymentMethod, paymentFailureMessage, refundedPaymentMessage } from '@/lib/payment-service'
 
 import { spring, ease } from '@/lib/motion/tokens'
 
@@ -82,12 +82,13 @@ export default function CartClient() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash_on_delivery')
   const [card, setCard] = useState({ number: '', expiry: '', cvc: '', name: '' })
   const [paymentStage, setPaymentStage] = useState<'idle' | 'processing' | 'failed'>('idle')
+  const [placingOrder, setPlacingOrder] = useState(false)
   const [ageConfirmed, setAgeConfirmed] = useState(false)
   const [promoInput, setPromoInput] = useState('')
   const [promo, setPromo] = useState<{ code: string; discountCents: number; subtotalCents: number } | null>(null)
   const [promoError, setPromoError] = useState('')
   const [promoLoading, setPromoLoading] = useState(false)
-  const [pendingCardOrder, setPendingCardOrder] = useState<{ order: Order; dispatch: Dispatch | null } | null>(null)
+  const [pendingCardOrder, setPendingCardOrder] = useState<{ order: Order; dispatch: Dispatch | null; paymentMethod: PaymentMethod } | null>(null)
   const [deliveryAddress, setDeliveryAddressState] = useState('')
 
   const checkoutKeyRef = useRef('')
@@ -191,10 +192,10 @@ export default function CartClient() {
   // ---- Card payment ----
   const paymentSectionRef = useRef<{ validateCard: () => { valid: boolean; problem: string | null } | null }>(null)
 
-  const runOnlinePayment = async (orderId: number) => {
+  const runOnlinePayment = async (orderId: number, method: PaymentMethod) => {
     const idempotencyKey = cardIntentKeyRef.current || (cardIntentKeyRef.current = paymentService.newIdempotencyKey())
     const cardDigits = card.number.replace(/\D/g, '')
-    const result = await paymentService.runPayment(orderId, idempotencyKey, cardDigits, paymentMethod)
+    const result = await paymentService.runPayment(orderId, idempotencyKey, cardDigits, method)
     // Keep the same idempotency key after transport failures: the server may
     // have created/confirmed the intent even though its response was lost.
     // A completed intent is safe to forget; later retries otherwise reconcile.
@@ -203,6 +204,8 @@ export default function CartClient() {
     }
     return result
   }
+
+  const paymentMethodsLocked = placingOrder || paymentStage === 'processing' || pendingCardOrder !== null
 
   const saveNewAddress = async (payload: Parameters<typeof api.placeOrder>[0]) => {
     if (fulfilment !== 'delivery' || selectedAddressId !== 'new' || !saveAddress || !payload.delivery_address || payload.delivery_latitude == null) return
@@ -222,6 +225,8 @@ export default function CartClient() {
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault()
     setPlaceError('')
+
+    if (placingOrder || placeOrderMutation.isPending || paymentStage === 'processing') return
 
     if (pendingCardOrder) {
       setPlaceError('Finish the payment for the order you already placed first.')
@@ -246,10 +251,14 @@ export default function CartClient() {
       return
     }
 
+    // Snapshot the selection: the payment method must not change underneath
+    // the request, and every later receipt/refund uses the order's stored method.
+    const selectedPaymentMethod = paymentMethod
+
     let payload: Parameters<typeof api.placeOrder>[0] = {
       items: cartService.linePayload(items),
       fulfilment_method: fulfilment,
-      payment_method: paymentMethod,
+      payment_method: selectedPaymentMethod,
       idempotency_key: checkoutKeyRef.current || (checkoutKeyRef.current = newIdempotencyKey()),
     }
 
@@ -286,37 +295,38 @@ export default function CartClient() {
       }
     }
 
+    setPlacingOrder(true)
     try {
       const result = await placeOrderMutation.mutateAsync(payload)
       await saveNewAddress(payload)
       let finalDispatch = result.dispatch
+      const orderPaymentMethod: PaymentMethod = isOnlinePaymentMethod(result.data.payment_method)
+        ? result.data.payment_method
+        : selectedPaymentMethod
 
-      if (paymentMethod !== 'cash_on_delivery') {
+      if (orderPaymentMethod !== 'cash_on_delivery') {
         setPaymentStage('processing')
         try {
-          const paymentResult = await runOnlinePayment(result.data.id)
+          const paymentResult = await runOnlinePayment(result.data.id, orderPaymentMethod)
           if (!paymentResult.succeeded) {
             if ('result' in paymentResult && 'status' in paymentResult.result && paymentResult.result.status === 'refunded') {
               checkoutKeyRef.current = ''
               setPaymentStage('idle')
-              setPlacedOrder({ ...receiptFor(result.data, 'refunded'), paymentMethod })
+              setPlacedOrder({ ...receiptFor(result.data, 'refunded'), paymentMethod: orderPaymentMethod })
               setDispatch({ ...result.dispatch, status: 'cancelled' })
-              setPlaceError('The store could not fulfil this order. Your payment was refunded; your cart is ready to try again.')
+              setPlaceError(`${refundedPaymentMessage(orderPaymentMethod)} Your cart is ready to try again.`)
               return
             }
-            setPendingCardOrder({ order: result.data, dispatch: result.dispatch })
+            setPendingCardOrder({ order: result.data, dispatch: result.dispatch, paymentMethod: orderPaymentMethod })
             setPaymentStage('failed')
-            const lastError = 'result' in paymentResult && paymentResult.result && 'lastError' in paymentResult.result
-              ? (paymentResult.result as { lastError: string | null }).lastError
-              : null
-            setPlaceError(lastError ?? 'The payment did not go through. Try again.')
+            setPlaceError(paymentFailureMessage(paymentResult.result))
             return
           }
           if ('result' in paymentResult && 'dispatch' in paymentResult.result && paymentResult.result.dispatch) {
             finalDispatch = { ...finalDispatch, ...paymentResult.result.dispatch }
           }
         } catch (payErr) {
-          setPendingCardOrder({ order: result.data, dispatch: result.dispatch })
+          setPendingCardOrder({ order: result.data, dispatch: result.dispatch, paymentMethod: orderPaymentMethod })
           setPaymentStage('failed')
           setPlaceError(payErr instanceof Error ? payErr.message : 'The payment did not go through. Try again.')
           return
@@ -327,8 +337,8 @@ export default function CartClient() {
       if (finalDispatch.status !== 'cancelled') clearPlacedItems()
       checkoutKeyRef.current = ''
       setPlacedOrder({
-        ...receiptFor(result.data, paymentMethod !== 'cash_on_delivery' ? 'paid' : undefined),
-        paymentMethod,
+        ...receiptFor(result.data, orderPaymentMethod !== 'cash_on_delivery' ? 'paid' : undefined),
+        paymentMethod: orderPaymentMethod,
       })
       setDispatch(finalDispatch)
     } catch (err: any) {
@@ -344,6 +354,8 @@ export default function CartClient() {
       } else {
         setPlaceError(msg)
       }
+    } finally {
+      setPlacingOrder(false)
     }
   }
 
@@ -352,24 +364,28 @@ export default function CartClient() {
   // ---- Retry card payment ----
   const retryCardPayment = async () => {
     if (!pendingCardOrder) return
+    // Always retry against the order's stored method, never the current form selection.
+    const storedMethod: PaymentMethod = isOnlinePaymentMethod(pendingCardOrder.order.payment_method)
+      ? pendingCardOrder.order.payment_method
+      : pendingCardOrder.paymentMethod
     setPlaceError('')
     setPaymentStage('processing')
     try {
-      const confirmed = await runOnlinePayment(pendingCardOrder.order.id)
+      const confirmed = await runOnlinePayment(pendingCardOrder.order.id, storedMethod)
       if (!confirmed.succeeded) {
         if ('result' in confirmed && 'status' in confirmed.result && confirmed.result.status === 'refunded') {
           checkoutKeyRef.current = ''
-          setPlacedOrder({ ...receiptFor(pendingCardOrder.order, 'refunded'), paymentMethod })
+          setPlacedOrder({ ...receiptFor(pendingCardOrder.order, 'refunded'), paymentMethod: storedMethod })
           setDispatch(pendingCardOrder.dispatch ? { ...pendingCardOrder.dispatch, status: 'cancelled' } : {
             status: 'cancelled', claim_latency_ms: null, rider_id: null, store_id: null,
           })
           setPendingCardOrder(null)
           setPaymentStage('idle')
-          setPlaceError('The store could not fulfil this order. Your payment was refunded; your cart is ready to try again.')
+          setPlaceError(`${refundedPaymentMessage(storedMethod)} Your cart is ready to try again.`)
           return
         }
         setPaymentStage('failed')
-        setPlaceError('The payment did not go through. Try again.')
+        setPlaceError(paymentFailureMessage(confirmed.result))
         return
       }
       const paymentDispatch = 'result' in confirmed && 'dispatch' in confirmed.result
@@ -389,7 +405,7 @@ export default function CartClient() {
       checkoutKeyRef.current = ''
       setPlacedOrder({
         ...receiptFor(pendingCardOrder.order, 'paid'),
-        paymentMethod,
+        paymentMethod: storedMethod,
       })
       setDispatch(finalDispatch)
       setPendingCardOrder(null)
@@ -610,12 +626,17 @@ export default function CartClient() {
 
                   <PaymentSection
                     ref={paymentSectionRef}
-                    paymentMethod={paymentMethod}
+                    paymentMethod={pendingCardOrder?.paymentMethod ?? paymentMethod}
                     fulfilment={fulfilment}
                     hasAgeRestricted={hasAgeRestricted}
                     ageConfirmed={ageConfirmed}
                     pendingCardOrder={pendingCardOrder}
-                    onPaymentMethodChange={(m) => { setPaymentMethod(m); setPlaceError('') }}
+                    methodsLocked={paymentMethodsLocked}
+                    onPaymentMethodChange={(m) => {
+                      if (paymentMethodsLocked) return
+                      setPaymentMethod(m)
+                      setPlaceError('')
+                    }}
                     onAgeConfirmChange={setAgeConfirmed}
                     onCardChange={(field, value) => setCard(current => ({ ...current, [field]: value }))}
                     card={card}
@@ -646,14 +667,14 @@ export default function CartClient() {
                     ) : (
                       <motion.button
                         type="submit"
-                        disabled={placeOrderMutation.isPending || paymentStage === 'processing' || (hasAgeRestricted && !ageConfirmed)}
+                        disabled={placingOrder || placeOrderMutation.isPending || paymentStage === 'processing' || (hasAgeRestricted && !ageConfirmed)}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.97 }}
                         transition={{ type: 'spring', ...spring.press }}
                         className="flex-1 bg-gray-900 text-white py-2.5 rounded-full text-[13px] font-semibold hover:bg-black shadow-[0_2px_8px_rgba(0,0,0,0.15)] transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
                       >
-                        {placeOrderMutation.isPending || paymentStage === 'processing' ? <Loader2 size={14} className="animate-spin" /> : null}
-                        {placeOrderMutation.isPending || paymentStage === 'processing'
+                        {placingOrder || placeOrderMutation.isPending || paymentStage === 'processing' ? <Loader2 size={14} className="animate-spin" /> : null}
+                        {placingOrder || placeOrderMutation.isPending || paymentStage === 'processing'
                           ? 'Placing...'
                           : paymentMethod !== 'cash_on_delivery'
                             ? 'Pay & Place Order'
