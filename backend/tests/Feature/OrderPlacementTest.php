@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Rider;
+use App\Models\Special;
 use App\Models\Store;
 use App\Models\StoreProduct;
 use App\Models\User;
@@ -145,6 +146,38 @@ class OrderPlacementTest extends TestCase
             ->assertJsonPath('data.total_cents', 4400)
             ->assertJsonPath('data.items.0.unit_price_cents', 2200)
             ->assertJsonPath('data.items.0.total_price_cents', 4400);
+    }
+
+    public function test_sale_created_by_another_store_is_applied_at_checkout(): void
+    {
+        $fulfilmentStore = $this->makeStore();
+        $otherStore = $fulfilmentStore->replicate();
+        $otherStore->slug = 'other-store';
+        $otherStore->name = 'Other SPARGS Store';
+        $otherStore->save();
+
+        $product = $this->makeProduct();
+        StoreProduct::create([
+            'store_id' => $fulfilmentStore->id,
+            'product_id' => $product->id,
+            'is_available' => true,
+        ]);
+        $sale = Special::create([
+            'title' => 'SPARGS Sale', 'slug' => 'spargs-sale',
+            'store_id' => $otherStore->id, 'is_active' => true,
+            'start_date' => now()->subDay(), 'end_date' => now()->addDay(),
+        ]);
+        $sale->products()->attach($product->id, ['special_price' => 16.50]);
+
+        $this->actingAs($this->makeCustomer())->postJson('/api/orders', [
+            'items' => [['product_id' => $product->id, 'quantity' => 2]],
+            'fulfilment_method' => 'pickup',
+            'pickup_point' => 'store_counter',
+            'store_id' => $fulfilmentStore->id,
+        ])->assertCreated()
+            ->assertJsonPath('data.store_id', $fulfilmentStore->id)
+            ->assertJsonPath('data.items.0.unit_price_cents', 1650)
+            ->assertJsonPath('data.subtotal_cents', 3300);
     }
 
     public function test_order_with_no_available_rider_enters_retrying_and_clears_cart(): void

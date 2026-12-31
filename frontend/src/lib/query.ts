@@ -180,13 +180,13 @@ export function useRelatedProducts(slug: string, limit = 8) {
 
 
 
-export function useSpecials() {
+export function useSpecials(storeId?: number | null) {
 
   return useQuery({
 
-    queryKey: ['specials'],
+    queryKey: ['specials', String(storeId ?? 'all')],
 
-    queryFn: () => api.getSpecials().then(r => r.data),
+    queryFn: () => api.getSpecials(storeId).then(r => r.data),
 
   })
 
@@ -293,6 +293,36 @@ export function useDeleteBanner() {
       qc.invalidateQueries({ queryKey: ['banners'] })
 
       qc.invalidateQueries({ queryKey: ['admin-specials'] })
+
+    },
+
+  })
+
+}
+
+/** Remove the banner link from a sale (banner record is preserved). */
+
+export function useRemoveBannerFromSale() {
+
+  const qc = useQueryClient()
+
+  return useMutation({
+
+    mutationFn: (id: number) => api.removeBannerFromSale(id),
+
+    onSuccess: () => {
+
+      qc.invalidateQueries({ queryKey: ['admin-banners'] })
+
+      qc.invalidateQueries({ queryKey: ['banners'] })
+
+      qc.invalidateQueries({ queryKey: ['admin-specials'] })
+
+      qc.invalidateQueries({ queryKey: ['admin-special'] })
+
+      qc.invalidateQueries({ queryKey: ['specials'] })
+
+      qc.invalidateQueries({ queryKey: ['sale'] })
 
     },
 

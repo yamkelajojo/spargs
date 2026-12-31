@@ -481,9 +481,9 @@ export async function placeOrder(input: {
   return api.post<ApiPlaceOrderResponse>('/orders', input, true);
 }
 
-export async function createCheckoutPaymentIntent(orderId: number, key: string): Promise<{ data: { provider_intent_id: string; client_secret: string } }> {
+export async function createCheckoutPaymentIntent(orderId: number, key: string, testOutcome?: 'success' | 'decline'): Promise<{ data: { provider_intent_id: string; client_secret: string } }> {
   const api = await getApi();
-  return api.post('/payments/intent', { order_id: orderId, idempotency_key: key }, true);
+  return api.post('/payments/intent', { order_id: orderId, idempotency_key: key, ...(testOutcome ? { test_outcome: testOutcome } : {}) }, true);
 }
 
 export async function confirmCheckoutPayment(intentId: string, clientSecret: string): Promise<{ data: { status: string; last_error?: string | null }; dispatch?: { status: ApiDispatchStatus; rider_id?: number | null; store_id?: number | null } }> {

@@ -8,11 +8,17 @@ import { api } from '@/lib/api'
 
 
 
+interface CartItemAddResult {
+  added: boolean
+  quantity: number
+  limited: boolean
+}
+
 interface CartState {
 
   items: CartItem[]
 
-  addItem: (product: Product, quantity?: number) => void
+  addItem: (product: Product, quantity?: number) => CartItemAddResult
 
   decrementItem: (productId: number) => void
 
@@ -66,7 +72,7 @@ export const useCartStore = create<CartState>()(
 
       ...computeDerived([]),
 
-      addItem: (product, quantity = 1) => {
+      addItem: (product, quantity = 1): CartItemAddResult => {
 
         const items = get().items
 
@@ -76,15 +82,21 @@ export const useCartStore = create<CartState>()(
 
           const newQty = Math.min(existing.quantity + quantity, 8)
 
+          const limited = newQty >= 8
+
           const next = items.map(i => i.product.id === product.id ? { ...i, quantity: newQty } : i)
 
           set({ ...computeDerived(next), items: next })
+
+          return { added: newQty !== existing.quantity, quantity: newQty, limited }
 
         } else {
 
           const next = [...items, { product, quantity: Math.min(quantity, 8) }]
 
           set({ ...computeDerived(next), items: next })
+
+          return { added: true, quantity: next[next.length - 1].quantity, limited: next[next.length - 1].quantity >= 8 }
 
         }
 

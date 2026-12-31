@@ -18,12 +18,10 @@ class PricingService
      * Two discount mechanisms must never compete — a product-level sale
      * cannot shadow a cheaper collection special.
      *
-     * Store scoping is the default: a special owned by a store only applies
-     * when that store is the context. Without a store context only chain-wide
-     * specials (store_id null) apply, because a store's deal is not a price
-     * anyone can claim elsewhere.
+     * Sales apply across all SPARGS stores. A special's store_id records
+     * administrative ownership and never limits the sale price.
      *
-     * @param  int|null  $storeId  The store the shopper is buying from.
+     * @param  int|null  $storeId  Fulfilment store context.
      */
     public function effectivePrice(Product $product, ?Collection $specials = null, ?int $storeId = null): float
     {
@@ -71,11 +69,6 @@ class PricingService
             $now = now();
 
             foreach ($specials as $special) {
-                $specialStoreId = $special->store_id ?? null;
-                if ($specialStoreId !== null && (int) $specialStoreId !== $storeId) {
-                    continue;
-                }
-
                 // Only consider active specials within their date window.
                 if (isset($special->is_active) && ! $special->is_active) {
                     continue;
@@ -153,6 +146,29 @@ class PricingService
         foreach ($resolved as $key => $value) {
             $product->setAttribute($key, $value);
         }
+
+        // Offer metadata describes active chain-wide sales for this product.
+        $offers = $specials->filter(function ($special) use ($storeId, $product) {
+            if ($special instanceof Product || ! $special->is_active
+                || ($special->start_date && now()->lt($special->start_date))
+                || ($special->end_date && now()->gt($special->end_date))
+                || $special->pivot?->special_price === null
+                || (float) $special->pivot->special_price >= (float) $product->price) {
+                return false;
+            }
+
+            $product->loadMissing('storeProducts.store');
+
+            return $product->storeProducts->contains(fn ($stock) => $stock->is_available
+                && $stock->store?->is_active
+                && ($storeId === null || (int) $stock->store_id === $storeId));
+        })->map(fn ($special) => [
+            'id' => $special->id,
+            'name' => $special->title,
+            'store_id' => null,
+            'discount_percent' => $this->resolve($product, collect([$special]), $storeId)['discount_percent'],
+        ])->filter(fn ($offer) => $offer['discount_percent'] > 0)->values();
+        $product->setAttribute('available_offers', $offers);
 
         return $resolved;
     }

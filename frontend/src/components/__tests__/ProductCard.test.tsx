@@ -120,7 +120,17 @@ describe('ProductCard', () => {
     expect(badge.className).toContain('bg-primary')
   })
 
+  it('shows the actual resolved sale percentage', () => {
+    render(<ProductCard product={product({ price: 100, final_price: 75, discount_percent: 25 })} />)
+    expect(screen.getByText('25% off')).toBeInTheDocument()
+    expect(screen.queryByText(/At participating stores/)).toBeNull()
+  })
 
+  it('uses the displayed price when offer metadata differs', () => {
+    render(<ProductCard product={product({ price: 100, final_price: 90, discount_percent: 10, available_offers: [{ id: 1, name: 'Weekend sale', store_id: null, discount_percent: 25 }] })} />)
+    expect(screen.getByText('10% off')).toBeInTheDocument()
+    expect(screen.queryByText(/25% off/)).toBeNull()
+  })
 
   it('hides the badge for non-sale products', () => {
 
@@ -132,11 +142,11 @@ describe('ProductCard', () => {
 
 
 
-  it('announces the special in the text sections too — Save pill with the rand amount', () => {
+  it('does not render the Save amount pill under the price, even for discounted products', () => {
 
     render(<ProductCard product={product({ sale_price: 29.99, effective_price: 29.99 })} />)
 
-    expect(screen.getByText('Save R 10.00')).toBeTruthy()
+    expect(screen.queryByText(/^Save R/)).toBeNull()
 
   })
 

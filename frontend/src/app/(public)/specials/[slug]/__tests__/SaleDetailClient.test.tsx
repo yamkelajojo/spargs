@@ -198,11 +198,11 @@ describe('SaleDetailClient', () => {
 
     expect(screen.getAllByText('R 45.00').length).toBe(2)
 
-    // Percentage badge and saving pill
+    // Percentage badge stays; the per-card Save amount pill is removed
 
     expect(screen.getAllByText('11% off').length).toBe(2)
 
-    expect(screen.getAllByText('Save R 5.01').length).toBe(2)
+    expect(screen.queryAllByText(/^Save R/)).toHaveLength(0)
 
     // Add-to-cart buttons are named per product
 

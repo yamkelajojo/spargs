@@ -81,7 +81,7 @@ class AnalyticsOverviewTest extends TestCase
             'customer_id' => $this->customer->id,
             'store_id' => $this->store->id,
             'status' => $status,
-            'payment_status' => 'pending',
+            'payment_status' => $status === 'delivered' ? 'paid' : 'pending',
             'subtotal' => $total,
             'delivery_fee' => 0,
             'total' => $total,
@@ -103,11 +103,15 @@ class AnalyticsOverviewTest extends TestCase
 
     public function test_overview_kpis_aggregate_non_cancelled_orders(): void
     {
-        $delivered = $this->makeOrder('AO-1', 100, 'delivered', ['created_at' => now()->subDays(2)]);
+        $delivered = $this->makeOrder('AO-1', 100, 'delivered', ['created_at' => now()->subDays(2), 'payment_status' => 'paid']);
         $this->makeItem($delivered, $this->product, 2, 50);
 
-        $confirmed = $this->makeOrder('AO-2', 80, 'confirmed', ['created_at' => now()->subDays(1)]);
+        $confirmed = $this->makeOrder('AO-2', 80, 'confirmed', ['created_at' => now()->subDays(1), 'payment_status' => 'paid']);
         $this->makeItem($confirmed, $this->secondProduct, 2, 40);
+
+        // Unpaid pending order must not inflate paid revenue.
+        $unpaid = $this->makeOrder('AO-UNPAID', 200, 'confirmed', ['created_at' => now()->subDays(1), 'payment_status' => 'pending']);
+        $this->makeItem($unpaid, $this->product, 1, 200);
 
         $this->makeOrder('AO-3', 50, 'cancelled', ['created_at' => now()->subDays(1)]);
 
@@ -117,8 +121,8 @@ class AnalyticsOverviewTest extends TestCase
             ->json();
 
         $this->assertEqualsWithDelta(180.0, $json['kpis']['revenue'], 0.001);
-        $this->assertSame(2, $json['kpis']['orders']);
-        $this->assertSame(4, $json['kpis']['units']);
+        $this->assertSame(3, $json['kpis']['orders']);
+        $this->assertSame(5, $json['kpis']['units']);
     }
 
     public function test_overview_kpis_compare_against_the_previous_period(): void
@@ -148,16 +152,34 @@ class AnalyticsOverviewTest extends TestCase
         // Returning: this customer already ordered before the period.
         $this->makeOrder('AO-OLD', 20, 'delivered', ['created_at' => now()->subDays(60)]);
 
+        // Paid card order counts in payment mix.
         $this->makeOrder('AO-MIX-1', 100, 'delivered', [
             'created_at' => now()->subDays(2),
             'fulfilment_method' => 'delivery',
             'payment_method' => 'card',
+            'payment_status' => 'paid',
         ]);
-        $this->makeOrder('AO-MIX-2', 80, 'confirmed', [
+        // Unpaid card order does NOT count in payment mix.
+        $this->makeOrder('AO-MIX-UNPAID', 60, 'confirmed', [
+            'created_at' => now()->subDays(1),
+            'fulfilment_method' => 'delivery',
+            'payment_method' => 'ozow',
+            'payment_status' => 'pending',
+        ]);
+        // Paid cash-on-delivery order counts as cash in payment mix.
+        $this->makeOrder('AO-MIX-2', 80, 'delivered', [
             'created_at' => now()->subDays(1),
             'fulfilment_method' => 'pickup',
             'payment_method' => 'cash_on_delivery',
+            'payment_status' => 'paid',
             'customer_id' => $newCustomer->id,
+        ]);
+        // Unpaid cash order does NOT count as completed cash payment.
+        $this->makeOrder('AO-MIX-CASH-UNPAID', 40, 'confirmed', [
+            'created_at' => now()->subDays(1),
+            'fulfilment_method' => 'delivery',
+            'payment_method' => 'cash_on_delivery',
+            'payment_status' => 'pending',
         ]);
 
         $json = $this->actingAs($this->developer)
@@ -165,9 +187,10 @@ class AnalyticsOverviewTest extends TestCase
             ->assertOk()
             ->json();
 
-        $this->assertSame(1, $json['order_mix']['fulfilment']['delivery']);
+        $this->assertSame(3, $json['order_mix']['fulfilment']['delivery']);
         $this->assertSame(1, $json['order_mix']['fulfilment']['pickup']);
         $this->assertSame(1, $json['order_mix']['payment']['card']);
+        $this->assertSame(0, $json['order_mix']['payment']['ozow']);
         $this->assertSame(1, $json['order_mix']['payment']['cash']);
         $this->assertSame(1, $json['order_mix']['customer']['new']);
         $this->assertSame(1, $json['order_mix']['customer']['returning']);
@@ -175,21 +198,27 @@ class AnalyticsOverviewTest extends TestCase
 
     public function test_overview_cancellations_group_reasons_and_lost_revenue(): void
     {
-        $first = $this->makeOrder('AO-CAN-1', 50, 'cancelled', ['created_at' => now()->subDays(3)]);
+        // Paid cancelled order counts as lost revenue.
+        $first = $this->makeOrder('AO-CAN-1', 50, 'cancelled', [
+            'created_at' => now()->subDays(3), 'payment_status' => 'paid',
+        ]);
         \App\Models\OrderActivityLog::create([
             'order_id' => $first->id, 'event_type' => 'cancelled',
             'old_status' => 'confirmed', 'new_status' => 'cancelled',
             'metadata' => ['reason' => 'Customer requested cancellation'], 'created_at' => now()->subDays(3),
         ]);
 
-        $second = $this->makeOrder('AO-CAN-2', 30, 'cancelled', ['created_at' => now()->subDays(2)]);
+        // Unpaid cancelled order does NOT count as lost revenue.
+        $second = $this->makeOrder('AO-CAN-2', 30, 'cancelled', [
+            'created_at' => now()->subDays(2), 'payment_status' => 'pending',
+        ]);
         \App\Models\OrderActivityLog::create([
             'order_id' => $second->id, 'event_type' => 'cancelled',
             'old_status' => 'confirmed', 'new_status' => 'cancelled',
             'metadata' => ['reason' => 'No available riders'], 'created_at' => now()->subDays(2),
         ]);
 
-        $this->makeOrder('AO-OK', 100, 'delivered', ['created_at' => now()->subDays(1)]);
+        $this->makeOrder('AO-OK', 100, 'delivered', ['created_at' => now()->subDays(1), 'payment_status' => 'paid']);
 
         $json = $this->actingAs($this->developer)
             ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d")
@@ -197,12 +226,14 @@ class AnalyticsOverviewTest extends TestCase
             ->json();
 
         $this->assertSame(2, $json['cancellations']['count']);
-        $this->assertEqualsWithDelta(80.0, $json['cancellations']['lost_revenue'], 0.001);
+        $this->assertEqualsWithDelta(50.0, $json['cancellations']['lost_revenue'], 0.001);
 
         $reasons = collect($json['cancellations']['reasons'])->keyBy('reason');
         $this->assertSame(1, $reasons['Customer requested cancellation']['count']);
         $this->assertEqualsWithDelta(50.0, $reasons['Customer requested cancellation']['lost_revenue'], 0.001);
+        // The unpaid cancelled order has a reason log but no lost_revenue.
         $this->assertSame(1, $reasons['No available riders']['count']);
+        $this->assertEqualsWithDelta(0.0, $reasons['No available riders']['lost_revenue'], 0.001);
     }
 
     public function test_overview_delivery_promise_compares_actual_against_promised_minutes(): void
@@ -390,6 +421,112 @@ class AnalyticsOverviewTest extends TestCase
         $this->assertSame('custom', $json['meta']['period']);
         $this->assertSame($start, $json['meta']['start']);
         $this->assertSame($end, $json['meta']['end']);
+    }
+
+    public function test_overview_revenue_excludes_unpaid_and_refunded_orders(): void
+    {
+        // Paid orders count as revenue.
+        $paidCard = $this->makeOrder('AO-REV-1', 100, 'delivered', [
+            'created_at' => now()->subDays(2),
+            'payment_method' => 'card',
+            'payment_status' => 'paid',
+        ]);
+        $this->makeItem($paidCard, $this->product, 1, 100);
+
+        $paidOzow = $this->makeOrder('AO-REV-2', 80, 'delivered', [
+            'created_at' => now()->subDays(2),
+            'payment_method' => 'ozow',
+            'payment_status' => 'paid',
+        ]);
+        $this->makeItem($paidOzow, $this->product, 1, 80);
+
+        $paidCash = $this->makeOrder('AO-REV-3', 60, 'delivered', [
+            'created_at' => now()->subDays(2),
+            'payment_method' => 'cash_on_delivery',
+            'payment_status' => 'paid',
+        ]);
+        $this->makeItem($paidCash, $this->product, 1, 60);
+
+        // Pending online order does NOT count as revenue.
+        $pendingCard = $this->makeOrder('AO-REV-4', 200, 'confirmed', [
+            'created_at' => now()->subDays(1),
+            'payment_method' => 'card',
+            'payment_status' => 'pending',
+        ]);
+        $this->makeItem($pendingCard, $this->product, 1, 200);
+
+        $pendingCash = $this->makeOrder('AO-REV-5', 150, 'confirmed', [
+            'created_at' => now()->subDays(1),
+            'payment_method' => 'cash_on_delivery',
+            'payment_status' => 'pending',
+        ]);
+        $this->makeItem($pendingCash, $this->product, 1, 150);
+
+        // Refunded order does NOT count as revenue.
+        $refunded = $this->makeOrder('AO-REV-6', 90, 'delivered', [
+            'created_at' => now()->subDays(1),
+            'payment_method' => 'payfast',
+            'payment_status' => 'refunded',
+        ]);
+        $this->makeItem($refunded, $this->product, 1, 90);
+
+        // Cancelled order does NOT count as revenue.
+        $cancelled = $this->makeOrder('AO-REV-7', 70, 'cancelled', [
+            'created_at' => now()->subDays(1),
+            'payment_method' => 'card',
+            'payment_status' => 'refunded',
+        ]);
+        $this->makeItem($cancelled, $this->product, 1, 70);
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d")
+            ->assertOk()
+            ->json();
+
+        // 100 + 80 + 60 = 240 paid revenue only.
+        $this->assertEqualsWithDelta(240.0, $json['kpis']['revenue'], 0.001);
+        // All 7 non-cancelled... wait, cancelled is excluded from orders count.
+        // 6 non-cancelled orders (3 paid + 2 pending + 1 refunded).
+        $this->assertSame(6, $json['kpis']['orders']);
+        // Units: all non-cancelled orders have items = 6 units.
+        $this->assertSame(6, $json['kpis']['units']);
+
+        // Payment mix: card=1, ozow=1, payfast=0 (refunded), cash=1 (paid cash only).
+        $this->assertSame(1, $json['order_mix']['payment']['card']);
+        $this->assertSame(1, $json['order_mix']['payment']['ozow']);
+        $this->assertSame(0, $json['order_mix']['payment']['payfast']);
+        $this->assertSame(1, $json['order_mix']['payment']['cash']);
+    }
+
+    public function test_overview_timeseries_only_counts_paid_revenue(): void
+    {
+        $day = now()->subDays(2);
+
+        $paid = $this->makeOrder('AO-TS-PAID', 100, 'delivered', [
+            'created_at' => $day,
+            'payment_method' => 'card',
+            'payment_status' => 'paid',
+        ]);
+        $this->makeItem($paid, $this->product, 1, 100);
+
+        $unpaid = $this->makeOrder('AO-TS-UNPAID', 50, 'confirmed', [
+            'created_at' => $day,
+            'payment_method' => 'ozow',
+            'payment_status' => 'pending',
+        ]);
+        $this->makeItem($unpaid, $this->product, 1, 50);
+
+        $json = $this->actingAs($this->developer)
+            ->getJson("/api/operations/analytics?store_id={$this->store->id}&period=30d")
+            ->assertOk()
+            ->json();
+
+        $retailDate = $day->copy()->timezone('Africa/Johannesburg')->toDateString();
+        $entry = collect($json['timeseries'])->firstWhere('date', $retailDate);
+        $this->assertEqualsWithDelta(100.0, $entry['revenue'], 0.001);
+        $this->assertSame(2, $entry['orders']);
+        // Units track paid orders alongside received revenue.
+        $this->assertSame(1, $entry['units']);
     }
 
     public function test_overview_can_switch_comparison_off(): void

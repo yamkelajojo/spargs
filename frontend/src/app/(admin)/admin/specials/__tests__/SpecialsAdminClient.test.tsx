@@ -41,6 +41,7 @@ const { authState, setAuth, apiMocks } = vi.hoisted(() => {
       getStores: vi.fn(),
       getAllProducts: vi.fn(),
       createBanner: vi.fn(),
+      removeBannerFromSale: vi.fn(),
       // not used by this component — keep the object complete
       getMessages: vi.fn(),
       getAdminHealth: vi.fn(),
@@ -131,6 +132,14 @@ const SALE = {
   store: DUBAI,
   banner: null,
   products: [{ ...CATALOG[0], special_price: 39.99 }, { ...CATALOG[1] }],
+};
+
+const SALE_WITH_BANNER = {
+  ...SALE,
+  id: 3,
+  title: "Winter Warmers",
+  slug: "winter-warmers",
+  banner: { id: 7, name: "Winter Banner", special_id: 3 },
 };
 
 const OWNER = {
@@ -426,7 +435,7 @@ describe("create", () => {
     expect(apiMocks.createBanner).not.toHaveBeenCalled();
   });
 
-  it("scopes owners to their own store — no store_id in the payload", async () => {
+  it("creates a chain-wide sale for owners without a store selector", async () => {
     setAuth(OWNER);
     renderWithProviders(<SpecialsClientUnderTest />);
     fireEvent.click(await screen.findByRole("button", { name: "New discount" }));
@@ -445,8 +454,7 @@ describe("create", () => {
       screen.getByRole("checkbox", { name: "Include Spring Mix in the discount" }),
     );
 
-    // The store is shown as a fixed context, not a control
-    expect(screen.getByText("Durban Central")).toBeInTheDocument();
+    expect(screen.getByText("This sale applies to all SPARGS stores.")).toBeInTheDocument();
     expect(screen.queryByLabelText("Store")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Create discount" }));
@@ -462,18 +470,15 @@ describe("create", () => {
 // ================= Developer =================
 
 describe("developer", () => {
-  it("can target any store or the whole chain", async () => {
+  it("creates a chain-wide sale without a store selector", async () => {
     setAuth(DEV);
     renderWithProviders(<SpecialsClientUnderTest />);
     fireEvent.click(await screen.findByRole("button", { name: "New discount" }));
     await screen.findByRole("heading", { name: "New discount" });
 
-    // The store picker is now the styled Select: chain-wide until a store is chosen.
-    const storeSelect = screen.getByLabelText("Store");
-    expect(within(storeSelect).getByText(/chain-wide \(all stores\)/i)).toBeTruthy();
+    expect(screen.getByText("This sale applies to all SPARGS stores.")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Store")).toBeNull();
 
-    fireEvent.click(storeSelect);
-    fireEvent.click(screen.getByRole("option", { name: "Durban Central" }));
     fireEvent.change(screen.getByLabelText("Title *"), {
       target: { value: "Chain Sale" },
     });
@@ -491,7 +496,7 @@ describe("developer", () => {
     await waitFor(() =>
       expect(apiMocks.createAdminSpecial).toHaveBeenCalledTimes(1),
     );
-    expect(apiMocks.createAdminSpecial.mock.calls[0][0].store_id).toBe(1);
+    expect(apiMocks.createAdminSpecial.mock.calls[0][0]).not.toHaveProperty("store_id");
   });
 });
 
@@ -625,5 +630,126 @@ describe("edit & delete", () => {
     await waitFor(() =>
       expect(toast.success).toHaveBeenCalledWith("Discount deleted"),
     );
+  });
+});
+
+// ================= Banner editing =================
+
+describe("banner editing", () => {
+  const enterEditor = async (sale: {
+    id: number
+    title: string
+    slug: string
+    banner: { id: number; name: string; special_id: number } | null
+  }) => {
+    setAuth(OWNER);
+    apiMocks.getAdminSpecials.mockResolvedValue({ data: [sale] });
+    apiMocks.getAdminSpecial.mockResolvedValue({ data: sale });
+    renderWithProviders(<SpecialsClientUnderTest />);
+    await screen.findByText(sale.title);
+    fireEvent.click(screen.getByRole("button", { name: `Edit ${sale.title}` }));
+    await screen.findByRole("heading", {
+      name: new RegExp(`Edit discount — ${sale.title}`),
+    });
+  };
+
+  it("shows the linked banner, edit link and remove action — not the creation checkbox", async () => {
+    await enterEditor(SALE_WITH_BANNER);
+
+    expect(screen.getByText("Banner created")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Edit “Winter Banner”/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Remove banner/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("This sale needs a home-page banner"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("editing sale details keeps the banner linked and does not touch the banner API", async () => {
+    await enterEditor(SALE_WITH_BANNER);
+
+    fireEvent.change(screen.getByLabelText("Title *"), {
+      target: { value: "Winter Warmers 2026" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() =>
+      expect(apiMocks.updateAdminSpecial).toHaveBeenCalledTimes(1),
+    );
+    await waitFor(() =>
+      expect(apiMocks.syncSaleProducts).toHaveBeenCalledTimes(1),
+    );
+    expect(apiMocks.removeBannerFromSale).not.toHaveBeenCalled();
+    expect(apiMocks.createBanner).not.toHaveBeenCalled();
+  });
+
+  it("cancelling the confirmation preserves the banner and calls nothing", async () => {
+    await enterEditor(SALE_WITH_BANNER);
+
+    fireEvent.click(screen.getByRole("button", { name: /Remove banner/ }));
+    const confirm = await screen.findByRole("dialog", {
+      name: "Remove banner from this discount?",
+    });
+    fireEvent.click(within(confirm).getByRole("button", { name: "Cancel" }));
+
+    expect(apiMocks.removeBannerFromSale).not.toHaveBeenCalled();
+    expect(screen.getByText("Banner created")).toBeInTheDocument();
+  });
+
+  it("removing the banner calls the remove-banner API after confirmation and reports success", async () => {
+    apiMocks.removeBannerFromSale.mockResolvedValue({
+      message: "Banner removed from sale",
+      banner_id: 7,
+    });
+    await enterEditor(SALE_WITH_BANNER);
+
+    fireEvent.click(screen.getByRole("button", { name: /Remove banner/ }));
+    const confirm = await screen.findByRole("dialog", {
+      name: "Remove banner from this discount?",
+    });
+    fireEvent.click(
+      within(confirm).getByRole("button", { name: "Remove banner" }),
+    );
+    await waitFor(() =>
+      expect(apiMocks.removeBannerFromSale).toHaveBeenCalledWith(3),
+    );
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith("Banner removed from sale"),
+    );
+  });
+
+  it("an API error preserves the banner and shows useful feedback", async () => {
+    apiMocks.removeBannerFromSale.mockRejectedValue(
+      new Error("Could not unlink the banner"),
+    );
+    await enterEditor(SALE_WITH_BANNER);
+
+    fireEvent.click(screen.getByRole("button", { name: /Remove banner/ }));
+    const confirm = await screen.findByRole("dialog", {
+      name: "Remove banner from this discount?",
+    });
+    fireEvent.click(
+      within(confirm).getByRole("button", { name: "Remove banner" }),
+    );
+    await waitFor(() =>
+      expect(apiMocks.removeBannerFromSale).toHaveBeenCalledWith(3),
+    );
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Could not unlink the banner"),
+    );
+    // The linked banner state is preserved: still shows "Banner created".
+    expect(screen.getByText("Banner created")).toBeInTheDocument();
+  });
+
+  it("a sale without a banner shows the creation checkbox, not the remove action", async () => {
+    const saleNoBanner = { ...SALE_WITH_BANNER, banner: null };
+    await enterEditor(saleNoBanner);
+
+    expect(screen.getByLabelText("This sale needs a home-page banner")).toBeInTheDocument();
+    expect(screen.queryByText("Banner created")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Remove banner/ })).not.toBeInTheDocument();
   });
 });

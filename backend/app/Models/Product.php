@@ -93,6 +93,25 @@ class Product extends Model
         return $query->where('department', 'homeware');
     }
 
+    /**
+     * Only products that are active and available in at least one store.
+     *
+     * When $storeId is given, availability is checked in that store only — so a
+     * product stocked solely at Store B cannot be sold through Store A's sale.
+     * The store itself must also be active.
+     */
+    public function scopeAvailableProducts(Builder $query, ?int $storeId = null): Builder
+    {
+        return $query->where('is_active', true)
+            ->whereHas('storeProducts', function ($q) use ($storeId) {
+                $q->where('is_available', true);
+                if ($storeId !== null) {
+                    $q->where('store_id', $storeId);
+                }
+                $q->whereHas('store', fn ($store) => $store->where('is_active', true));
+            });
+    }
+
     public function scopePlaceholder(Builder $query): Builder
     {
         return $query->where('data_source', 'placeholder');

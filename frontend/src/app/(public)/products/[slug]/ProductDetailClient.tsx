@@ -9,7 +9,7 @@ import { createPortal } from 'react-dom'
 
 import { motion, AnimatePresence } from 'motion/react'
 
-import { ShoppingCart, ChevronLeft, Tag, Package } from '@/components/icons'
+import { ShoppingCart, ChevronLeft, Tag, Package, ArrowRight } from '@/components/icons'
 
 import Link from 'next/link'
 
@@ -19,7 +19,7 @@ import { useCartStore } from '@/stores/cart-store'
 
 import { emitCartAdded } from '@/lib/cart-events'
 
-import { useProduct, useRelatedProducts } from '@/lib/query'
+import { useProduct, useRelatedProducts, useSpecials } from '@/lib/query'
 
 import { formatZar } from '@/lib/money'
 
@@ -52,6 +52,8 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
   const { data: product, isLoading: loading, error } = useProduct(slug)
 
   const { data: related, isLoading: relatedLoading } = useRelatedProducts(slug)
+
+  const { data: allSpecials = [] } = useSpecials()
 
   const fetchError = error ? "Couldn't load product details" : null
 
@@ -204,6 +206,23 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
   const price = finalPrice(product)
 
   const hasSale = price < originalPrice(product)
+
+
+
+  // Active specials this product belongs to: one "More in this sale" section
+  // per offer, each showing the offer's other available products.
+
+  const now = new Date()
+
+  const activeSaleSpecials = allSpecials.filter(special => {
+
+      const inWindow = new Date(special.start_date) <= now && new Date(special.end_date) >= now
+
+      if (!special.is_active || !inWindow) return false
+
+      return (special.products ?? []).some(p => p.id === product.id)
+
+    })
 
 
 
@@ -478,6 +497,116 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
 
 
 
+        {/* More in this sale: other products from each active offer this product belongs to. */}
+
+        {activeSaleSpecials.length > 0 && (
+
+          <section aria-label="More in this sale" className="mt-16">
+
+            <h2 className="font-display text-lg sm:text-xl font-bold mb-6">More in this sale</h2>
+
+            {activeSaleSpecials.map(special => {
+
+              const others = (special.products ?? [])
+
+                .filter(p => p.id !== product.id)
+
+                .filter(p => p.stores?.some(s => s.is_available))
+
+              if (others.length === 0) return null
+
+              const saleCards = others.map(item => ({ item, discountLabel: discountReason(item) }))
+
+              return (
+
+                <div key={special.id} className="mb-8">
+
+                  <div className="flex items-center justify-between mb-4">
+
+                    <h3 className="font-semibold text-gray-900 text-sm sm:text-base">
+
+                      More in {special.title}
+
+                    </h3>
+
+                    <Link
+
+                      href={`/specials/${special.slug}`}
+
+                      className="text-xs text-primary hover:underline font-medium flex items-center gap-1"
+
+                    >
+
+                      View full sale <ArrowRight size={12} />
+
+                    </Link>
+
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
+
+                    {saleCards.map(({ item, discountLabel }) => (
+
+                      <Link
+
+                        key={item.id}
+
+                        href={`/products/${item.slug}`}
+
+                        className="group bg-white border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow"
+
+                      >
+
+                        <div className="relative aspect-square bg-gray-50 flex items-center justify-center">
+
+                          {item.image ? (
+
+                            <SafeImage src={item.image} alt={item.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-contain p-4 group-hover:scale-105 transition-transform" />
+
+                          ) : (
+
+                            <Package size={28} className="text-gray-200" />
+
+                          )}
+
+                          {discountLabel ? (
+
+                            <span className="absolute top-2 left-2 bg-green-100 text-green-700 text-[10px] font-medium px-2 py-0.5 rounded-full">
+
+                              {discountLabel}
+
+                            </span>
+
+                          ) : null}
+
+                        </div>
+
+                        <div className="p-3">
+
+                          <p className="text-sm font-medium line-clamp-2 mb-1">{item.name}</p>
+
+                          <p className="text-xs text-gray-400 mb-2">{item.unit}</p>
+
+                          <ProductPrice product={item} />
+
+                        </div>
+
+                      </Link>
+
+                    ))}
+
+                  </div>
+
+                </div>
+
+              )
+
+            })}
+
+          </section>
+
+        )}
+
         {/* Related / recommended items */}
 
         <section
@@ -573,6 +702,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
           ) : null}
 
         </section>
+
 
       </div>
 

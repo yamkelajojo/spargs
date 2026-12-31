@@ -218,7 +218,13 @@ export const api = {
 
   getRelatedProducts: (slug: string, limit = 8) => request<{ data: Product[] }>(`/products/${slug}/related?limit=${limit}`).then(r => r.data),
 
-  getSpecials: () => request<{ data: Special[] }>('/specials'),
+  getSpecials: (storeId?: number | null) => {
+
+    const qs = storeId != null ? `?store_id=${storeId}` : ''
+
+    return request<{ data: Special[] }>(`/specials${qs}`)
+
+  },
 
   getBanners: () => request<{ data: Banner[] }>('/banners'),
 
@@ -235,6 +241,9 @@ export const api = {
     request<{ data: Banner }>(`/admin/banners/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
   deleteBanner: (id: number) => request<{ message: string }>(`/admin/banners/${id}`, { method: 'DELETE' }),
+
+  /** Unlink the banner from a sale (banner record is preserved). */
+  removeBannerFromSale: (id: number) => request<{ message: string; banner_id: number }>(`/admin/specials/${id}/banner`, { method: 'DELETE' }),
 
   /** Anonymous banner impression / CTA click counter. */
 

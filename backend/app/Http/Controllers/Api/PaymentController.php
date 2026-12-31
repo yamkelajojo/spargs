@@ -107,13 +107,24 @@ class PaymentController extends Controller
             ->with('order')
             ->firstOrFail();
 
-        // Payment intents carry the client secret: only the paying customer
-        // may read one (OrderPolicy::view also admits the assigned rider).
-        if ((int) $intent->order->customer_id !== (int) $request->user()->id) {
+        if ($request->user()->cannot('view', $intent->order)) {
             return response()->json(['message' => 'Not your order'], 403);
         }
 
-        return response()->json(['data' => $intent]);
+        $data = $intent->only([
+            'provider_intent_id', 'provider', 'status', 'amount_cents', 'currency',
+            'confirmed_at', 'refunded_at', 'last_error', 'idempotency_key', 'metadata',
+        ]);
+
+        // The client secret authorises the payer to confirm the intent. Riders
+        // may see payment state but must never receive the client secret.
+        if ($request->user()->role === UserRole::Rider) {
+            unset($data['client_secret']);
+        } else {
+            $data['client_secret'] = $intent->client_secret;
+        }
+
+        return response()->json(['data' => $data]);
     }
 
     /**

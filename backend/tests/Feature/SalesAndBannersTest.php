@@ -97,10 +97,19 @@ class SalesAndBannersTest extends TestCase
     {
         $category = Category::firstOrCreate(['slug' => 'test-cat'], ['name' => 'Test Cat']);
 
-        return Product::firstOrCreate(
+        $product = Product::firstOrCreate(
             ['slug' => strtolower($name)],
             ['name' => $name, 'category_id' => $category->id, 'unit' => 'each', 'price' => $price, 'is_active' => true],
         );
+
+        // A product is only sellable when it has available stock in a store,
+        // so every fixture product gets a stock row in store A.
+        StoreProduct::firstOrCreate(
+            ['store_id' => $this->storeA->id, 'product_id' => $product->id],
+            ['is_available' => true],
+        );
+
+        return $product;
     }
 
     private function salePayload(string $slug, array $overrides = []): array
@@ -246,6 +255,103 @@ class SalesAndBannersTest extends TestCase
             ->assertStatus(403);
     }
 
+    public function test_product_sync_rejects_unavailable_products(): void
+    {
+        $available = $this->makeProduct('Available Juice', 25.00);
+        // No store stock → not sellable anywhere.
+        $outOfStock = Product::create([
+            'category_id' => Category::firstOrCreate(['slug' => 'test-cat-oos'], ['name' => 'Test Cat OOS'])->id,
+            'name' => 'Out of Stock Juice', 'slug' => 'out-of-stock-juice', 'unit' => 'each',
+            'price' => 20.00, 'is_active' => true,
+        ]);
+        // Inactive → not sellable even if stock existed.
+        $inactive = Product::create([
+            'category_id' => Category::firstOrCreate(['slug' => 'test-cat-inactive'], ['name' => 'Test Cat Inactive'])->id,
+            'name' => 'Inactive Juice', 'slug' => 'inactive-juice', 'unit' => 'each',
+            'price' => 20.00, 'is_active' => false,
+        ]);
+
+        $sale = Special::create(array_merge($this->salePayload('juice-mix'), ['store_id' => $this->storeA->id]));
+
+        $this->actingAs($this->ownerA)
+            ->putJson('/api/admin/specials/'.$sale->id.'/products', [
+                'products' => [
+                    ['product_id' => $available->id, 'special_price' => 19.99],
+                    ['product_id' => $outOfStock->id],
+                    ['product_id' => $inactive->id],
+                ],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['products']);
+
+        // Nothing was attached: unavailable products are rejected outright,
+        // not silently dropped.
+        $after = $sale->fresh()->products()->get()->mapWithKeys(
+            fn (Product $p) => [$p->id => $p->pivot->special_price],
+        );
+        $this->assertCount(0, $after);
+    }
+
+    public function test_store_created_sale_accepts_products_available_in_any_spargs_store(): void
+    {
+        $bread = $this->makeProduct('Bread', 15.00);
+        StoreProduct::where('store_id', $this->storeA->id)
+            ->where('product_id', $bread->id)->delete();
+        StoreProduct::firstOrCreate(
+            ['store_id' => $this->storeB->id, 'product_id' => $bread->id],
+            ['is_available' => true],
+        );
+        $milk = $this->makeProduct('Milk', 10.00);
+        $sale = Special::create(array_merge($this->salePayload('breakfast'), ['store_id' => $this->storeA->id]));
+
+        $this->actingAs($this->ownerA)
+            ->putJson('/api/admin/specials/'.$sale->id.'/products', [
+                'products' => [
+                    ['product_id' => $milk->id, 'special_price' => 8],
+                    ['product_id' => $bread->id, 'special_price' => 12],
+                ],
+            ])
+            ->assertOk()->assertJsonCount(2, 'data.products');
+    }
+
+    public function test_chain_wide_sale_accepts_product_available_anywhere(): void
+    {
+        // Cocoa only at Store B; chain-wide sale (developer) may include it.
+        $cocoa = $this->makeProduct('Cocoa', 30.00);
+        StoreProduct::where('store_id', $this->storeA->id)
+            ->where('product_id', $cocoa->id)
+            ->delete();
+        StoreProduct::firstOrCreate(
+            ['store_id' => $this->storeB->id, 'product_id' => $cocoa->id],
+            ['is_available' => true],
+        );
+
+        $sale = Special::create(array_merge($this->salePayload('cocoa-chain'), ['store_id' => null]));
+
+        $this->actingAs($this->developer)
+            ->putJson('/api/admin/specials/'.$sale->id.'/products', [
+                'products' => [['product_id' => $cocoa->id]],
+            ])
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'data.products');
+    }
+
+    public function test_product_sync_cannot_add_to_inactive_store_sale(): void
+    {
+        // Deactivate store A.
+        $this->storeA->update(['is_active' => false]);
+
+        $product = $this->makeProduct('Tea', 12.00);
+        $sale = Special::create(array_merge($this->salePayload('tea'), ['store_id' => $this->storeA->id]));
+
+        // An inactive store's sale cannot accept new products through this flow.
+        $this->actingAs($this->ownerA)
+            ->putJson('/api/admin/specials/'.$sale->id.'/products', [
+                'products' => [['product_id' => $product->id]],
+            ])
+            ->assertStatus(422);
+    }
+
     // ------------------------------------------------------------------
     // Public sale endpoints
     // ------------------------------------------------------------------
@@ -254,10 +360,9 @@ class SalesAndBannersTest extends TestCase
     {
         $store = $this->storeA;
         $product = $this->makeProduct('Cola', 20.00);
-        StoreProduct::create([
+        StoreProduct::firstOrCreate([
             'store_id' => $store->id, 'product_id' => $product->id,
-            'is_available' => true,
-        ]);
+        ], ['is_available' => true]);
 
         $sale = Special::create(array_merge($this->salePayload('cola-week'), ['store_id' => $store->id]));
         $sale->products()->attach($product->id, ['special_price' => 15.00]);
@@ -418,5 +523,93 @@ class SalesAndBannersTest extends TestCase
                 'slides' => [$this->slidePayload()],
             ])
             ->assertStatus(403);
+    }
+
+    // ------------------------------------------------------------------
+    // Banner ↔ sale unlink
+    // ------------------------------------------------------------------
+
+    public function test_owner_can_remove_banner_from_own_sale(): void
+    {
+        $sale = Special::create(array_merge($this->salePayload('banner-sale'), ['store_id' => $this->storeA->id]));
+        $banner = BannerCreative::create([
+            'name' => 'Sale Banner',
+            'store_id' => $this->storeA->id,
+            'special_id' => $sale->id,
+            'created_by' => $this->ownerA->id,
+            'status' => 'published',
+            'slides' => [$this->slidePayload()],
+        ]);
+
+        $this->actingAs($this->ownerA)
+            ->deleteJson('/api/admin/specials/'.$sale->id.'/banner')
+            ->assertStatus(200)
+            ->assertJsonPath('message', 'Banner removed from sale')
+            ->assertJsonPath('banner_id', $banner->id);
+
+        // The sale relationship is cleared; the banner record itself remains
+        // as a standalone banner.
+        $this->assertNotNull(BannerCreative::find($banner->id));
+        $this->assertNull(BannerCreative::where('id', $banner->id)->value('special_id'));
+    }
+
+    public function test_remove_banner_requires_ownership(): void
+    {
+        $foreign = Special::create(array_merge($this->salePayload('foreign-banner-rm'), ['store_id' => $this->storeB->id]));
+        BannerCreative::create([
+            'name' => 'Foreign Banner',
+            'store_id' => $this->storeB->id,
+            'special_id' => $foreign->id,
+            'created_by' => $this->developer->id,
+            'status' => 'published',
+            'slides' => [$this->slidePayload()],
+        ]);
+
+        // Logistics officers have no access to sales or banners at all.
+        $this->actingAs($this->logistics)
+            ->deleteJson('/api/admin/specials/'.$foreign->id.'/banner')
+            ->assertStatus(403);
+
+        // An owner cannot unlink a banner from another store's sale.
+        $this->actingAs($this->ownerA)
+            ->deleteJson('/api/admin/specials/'.$foreign->id.'/banner')
+            ->assertStatus(403);
+
+        // A developer can.
+        $this->actingAs($this->developer)
+            ->deleteJson('/api/admin/specials/'.$foreign->id.'/banner')
+            ->assertStatus(200);
+    }
+
+    public function test_remove_banner_from_sale_without_banner_returns_404(): void
+    {
+        $sale = Special::create(array_merge($this->salePayload('no-banner'), ['store_id' => $this->storeA->id]));
+
+        $this->actingAs($this->ownerA)
+            ->deleteJson('/api/admin/specials/'.$sale->id.'/banner')
+            ->assertStatus(404);
+    }
+
+    public function test_unavailable_sale_products_are_visible_to_staff_and_return_when_stock_returns(): void
+    {
+        $product = $this->makeProduct('Stocked Milk', 20);
+        $sale = Special::create(array_merge($this->salePayload('stocked-milk'), ['store_id' => $this->storeA->id]));
+        $sale->products()->attach($product->id, ['special_price' => 18]);
+        $stock = StoreProduct::where('store_id', $this->storeA->id)->where('product_id', $product->id)->firstOrFail();
+
+        $stock->update(['is_available' => false]);
+        $this->getJson('/api/specials?store_id='.$this->storeA->id)->assertJsonCount(0, 'data');
+        $this->actingAs($this->ownerA)->getJson('/api/admin/specials/'.$sale->id)
+            ->assertOk()->assertJsonPath('data.unavailable_products.0.name', 'Stocked Milk');
+
+        // Saving the existing selection preserves its price and lets it return.
+        $this->actingAs($this->ownerA)->putJson('/api/admin/specials/'.$sale->id.'/products', [
+            'products' => [['product_id' => $product->id]],
+        ])->assertOk();
+        $stock->update(['is_available' => true]);
+        $this->getJson('/api/specials?store_id='.$this->storeA->id)->assertJsonCount(1, 'data');
+
+        $sale->update(['is_active' => false]);
+        $this->getJson('/api/specials?store_id='.$this->storeA->id)->assertJsonCount(0, 'data');
     }
 }

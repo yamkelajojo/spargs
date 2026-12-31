@@ -181,6 +181,8 @@ Route::middleware(['auth:sanctum', 'active.user'])->group(function () {
         Route::apiResource('specials', Admin\SpecialController::class)->middleware('throttle:30,1');
         // Idempotent product sync for a sale (attach/detach + special prices).
         Route::put('specials/{id}/products', [Admin\SpecialController::class, 'syncProducts'])->middleware('throttle:20,1');
+        // Remove the banner link from a sale (banner record is preserved).
+        Route::delete('specials/{id}/banner', [Admin\SpecialController::class, 'removeBanner'])->middleware('throttle:20,1');
     });
 
     // User tracking events (authenticated customers)

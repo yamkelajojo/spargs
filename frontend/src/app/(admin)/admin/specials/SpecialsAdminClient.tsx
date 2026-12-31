@@ -22,9 +22,9 @@ import {
   useCreateAdminSpecial,
   useUpdateAdminSpecial,
   useDeleteAdminSpecial,
+  useRemoveBannerFromSale,
   useSyncSaleProducts,
   useAllProducts,
-  useStores,
 } from "@/lib/query";
 import { buildBannerPool } from "@/components/admin/BannerDesignEditor";
 import { getCutout } from "@/components/banner-engine";
@@ -45,10 +45,8 @@ import { SaleStatusBadge } from "@/components/admin/StatusBadge";
 import { SpargsIcon, SpargsScene } from "@/icons/spargs";
 import {
   hasRole,
-  resolveUserStore,
   type Product,
   type Special,
-  type Store,
 } from "@/types";
 import { formatZar } from '@/lib/money';
 import { formatDate } from '@/lib/dates'
@@ -78,8 +76,6 @@ function fmtDate(d: string | null | undefined) {
 interface SaleEditorProps {
   initial: Special | null;
   isDeveloper: boolean;
-  myStore: Store | null;
-  stores: Store[];
   products: Product[];
   pool: BannerProduct[];
   onClose: () => void;
@@ -123,8 +119,6 @@ function saleSourceFromForm(args: {
 function SaleEditor({
   initial,
   isDeveloper,
-  myStore,
-  stores,
   products,
   pool,
   onClose,
@@ -135,6 +129,7 @@ function SaleEditor({
   const createMut = useCreateAdminSpecial();
   const updateMut = useUpdateAdminSpecial();
   const syncMut = useSyncSaleProducts();
+  const removeBannerMut = useRemoveBannerFromSale();
   const settings = useQuery({ queryKey: ["discount-settings"], queryFn: api.getDiscountSettings });
   const cap = settings.data?.data.max_discount_percent;
 
@@ -145,9 +140,6 @@ function SaleEditor({
   );
   const [endDate, setEndDate] = useState(initial?.end_date?.slice(0, 10) ?? "");
   const [active, setActive] = useState(initial?.is_active ?? true);
-  const [storeId, setStoreId] = useState<string>(
-    isDeveloper && initial?.store_id ? String(initial.store_id) : "",
-  );
   // productId -> special price as typed ('' = keep the product's own price)
   const [selected, setSelected] = useState<Record<number, string>>(() => {
     const map: Record<number, string> = {};
@@ -164,6 +156,7 @@ function SaleEditor({
   // After saving a sale that asked for a banner, offer a clear next step.
   const [bannerPrompt, setBannerPrompt] = useState(false);
   const [bannerSeed, setBannerSeed] = useState<BannerEditorSeed | null>(null);
+  const [removingBanner, setRemovingBanner] = useState(false);
   // The sale row this editor has already persisted. After a partial failure
   // (sale created, product sync failed) a retry must UPDATE that row instead
   // of creating a second sale.
@@ -261,7 +254,6 @@ function SaleEditor({
         end_date: endDate,
         is_active: active,
       };
-      if (isDeveloper) payload.store_id = storeId ? Number(storeId) : null;
 
       const saved = savedSale
         ? (await updateMut.mutateAsync({ id: savedSale.id, ...payload } as never))
@@ -412,37 +404,7 @@ function SaleEditor({
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
               />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {isDeveloper ? (
-                <div>
-                  <label
-                    htmlFor="sale-store"
-                    className="text-xs font-medium text-gray-500 block mb-1"
-                  >
-                    Store
-                  </label>
-                  <Select
-                    id="sale-store"
-                    value={String(storeId)}
-                    onChange={setStoreId}
-                    options={[
-                      { value: "", label: "Chain-wide (all stores)" },
-                      ...stores.map((s) => ({ value: String(s.id), label: s.name })),
-                    ]}
-                    placeholder="Chain-wide (all stores)"
-                  />
-                </div>
-              ) : (
-                <div>
-                  <span className="text-xs font-medium text-gray-500 block mb-1">
-                    Store
-                  </span>
-                  <p className="border border-gray-100 bg-gray-50 rounded-lg px-3 py-2 text-sm text-gray-600">
-                    {myStore ? myStore.name : "Your store"}
-                  </p>
-                </div>
-              )}
-            </div>
+            <p className="text-sm text-gray-600">This sale applies to all SPARGS stores.</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label
@@ -519,6 +481,12 @@ function SaleEditor({
             Every product in a discount gets the special price you set — leave the
             price empty to keep the product&rsquo;s own price.
           </p>
+          {!!initial?.unavailable_products?.length && (
+            <div role="status" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              <p className="font-medium">Unavailable products are hidden from this sale</p>
+              <p>{initial.unavailable_products.map(p => p.name).join(', ')}. They will appear again when available, if the sale is active.</p>
+            </div>
+          )}
           {cap != null && <p className="mb-2 text-xs text-gray-600">Maximum discount {cap}% · {selectedCount} products selected</p>}
           {savedSale?.wins_count != null && savedSale.overridden_count != null && (
             <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm">
@@ -702,16 +670,35 @@ function SaleEditor({
         <section>
           <h3 className="text-sm font-semibold text-gray-900 mb-1">Banner</h3>
           {linkedBanner ? (
-            <p className="text-sm text-gray-600 flex items-center gap-2">
-              <ImageIcon size={14} className="text-gray-400" />
-              Fronted by
-              <Link
-                href="/admin/banners"
-                className="text-primary hover:underline font-medium"
-              >
-                {linkedBanner.name}
-              </Link>
-            </p>
+            <>
+              <div className="flex items-center gap-2 text-sm">
+                <span className="flex items-center gap-1 text-green-700 font-medium">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  Banner created
+                </span>
+                <Link
+                  href="/admin/banners"
+                  className="text-primary hover:underline font-medium"
+                >
+                  Edit “{linkedBanner.name}”
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setRemovingBanner(true)}
+                  disabled={removingBanner}
+                  className="text-xs text-red-600 hover:text-red-800 underline underline-offset-4 font-medium disabled:opacity-50"
+                  aria-label={`Remove banner from ${linkedBanner.name}`}
+                >
+                  Remove banner
+                </button>
+              </div>
+              <p className="text-[11px] text-gray-400 mt-1">
+                Removing unlinks this sale from the banner — the banner record
+                itself stays in your banner library.
+              </p>
+            </>
           ) : (
             <>
               <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
@@ -789,6 +776,33 @@ function SaleEditor({
           }}
         />
       )}
+
+      <ConfirmDialog
+        open={removingBanner && Boolean(linkedBanner)}
+        title="Remove banner from this discount?"
+        body={
+          linkedBanner
+            ? `“${linkedBanner.name}” will be unlinked from this sale. The banner itself stays in your library — only the sale link is removed.`
+            : ""
+        }
+        confirmLabel="Remove banner"
+        loading={removeBannerMut.isPending}
+        onConfirm={() => {
+          if (linkedBanner && savedSale) {
+            removeBannerMut.mutate(savedSale.id, {
+              onSuccess: () => {
+                toast.success("Banner removed from sale");
+                setRemovingBanner(false);
+              },
+              onError: (e) => {
+                toast.error((e as Error).message);
+                setRemovingBanner(false);
+              },
+            });
+          }
+        }}
+        onClose={() => setRemovingBanner(false)}
+      />
     </div>
   );
 }
@@ -844,7 +858,6 @@ export default function SpecialsAdminClient() {
   const { user } = useAuthStore();
   const canManage = hasRole(user, SALE_ROLES);
   const isDeveloper = user?.role === "developer";
-  const myStore = resolveUserStore(user);
 
   const {
     data: specials = [],
@@ -854,7 +867,6 @@ export default function SpecialsAdminClient() {
   } = useAdminSpecials({ enabled: canManage });
   // useStores/useAllProducts hit public read endpoints (the catalogue and
   // /stores page use them) — no admin data is exposed by fetching them.
-  const { data: stores = [] } = useStores();
   const { data: products = [], isLoading: productsLoading } = useAllProducts();
   const deleteMut = useDeleteAdminSpecial();
 
@@ -923,8 +935,6 @@ export default function SpecialsAdminClient() {
         key={editingId ?? "new"}
         initial={editing}
         isDeveloper={isDeveloper}
-        myStore={myStore}
-        stores={stores}
         products={products}
         pool={pool}
         onClose={() => {
@@ -942,7 +952,7 @@ export default function SpecialsAdminClient() {
           <PageHeader
             title="Discounts"
             icon={<SpargsIcon name="discounts" size={28} treatment="accent" />}
-            subtitle={`${specials.length} discount${specials.length === 1 ? "" : "s"}${myStore && !isDeveloper ? ` · ${myStore.name}` : ""}`}
+            subtitle={`${specials.length} discount${specials.length === 1 ? "" : "s"}`}
             actions={
               <button
                 type="button"
@@ -1039,9 +1049,7 @@ export default function SpecialsAdminClient() {
                       {fmtDate(s.start_date)} → {fmtDate(s.end_date)}
                     </span>
                     <span>· {s.products?.length ?? 0} products</span>
-                    {isDeveloper && (
-                      <span>· {s.store?.name ?? "Chain-wide"}</span>
-                    )}
+                    <span>· All SPARGS stores</span>
                     {s.banner ? (
                       <Link
                         href="/admin/banners"

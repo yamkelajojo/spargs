@@ -87,8 +87,7 @@ class OrderIntake
             }
             $retail = $this->retailOrders->describe(array_keys($consolidated), $validated);
 
-            // Resolve fulfilment before pricing: a store's specials only
-            // apply at that store, so the price needs to know the store.
+            // Resolve fulfilment for stock and delivery. Sales apply chain-wide.
             $fulfilmentMethod = $validated['fulfilment_method'] ?? 'delivery';
 
             if ($fulfilmentMethod === 'pickup') {

@@ -120,7 +120,7 @@ class PricingServiceTest extends TestCase
         ]);
     }
 
-    public function test_store_owned_special_only_applies_at_that_store(): void
+    public function test_store_created_special_applies_at_every_store(): void
     {
         $storeA = $this->makeStore('Store A');
         $storeB = $this->makeStore('Store B');
@@ -128,17 +128,15 @@ class PricingServiceTest extends TestCase
         $product = $this->makeProduct(20.00);
         $special = Special::create([
             'store_id' => $storeA->id,
-            'title' => 'A-only Deal', 'slug' => 'a-deal-'.uniqid(),
+            'title' => 'SPARGS Deal', 'slug' => 'a-deal-'.uniqid(),
             'start_date' => now()->subDay(), 'end_date' => now()->addDay(), 'is_active' => true,
         ]);
         $special->products()->attach($product->id, ['special_price' => 12.00]);
         $product->load('specials');
 
         $this->assertSame(12.0, $this->pricing->effectivePrice($product, $product->specials, $storeA->id));
-        $this->assertSame(20.0, $this->pricing->effectivePrice($product, $product->specials, $storeB->id), 'another store must not inherit the deal');
-        // No store context: a store-owned deal is not a price anyone can
-        // claim, so only chain-wide deals apply.
-        $this->assertSame(20.0, $this->pricing->effectivePrice($product, $product->specials));
+        $this->assertSame(12.0, $this->pricing->effectivePrice($product, $product->specials, $storeB->id));
+        $this->assertSame(12.0, $this->pricing->effectivePrice($product, $product->specials));
     }
 
     public function test_chain_wide_special_applies_at_every_store(): void

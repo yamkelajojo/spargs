@@ -98,6 +98,11 @@ class SpecialController extends Controller
     {
         $special = $this->own($request, Special::findOrFail($id));
         $special->load(['products', 'store:id,name,slug', 'banner:id,name,status']);
+        $availableIds = $special->availableProducts()->pluck('products.id');
+        $special->setAttribute('unavailable_products', $special->products
+            ->whereNotIn('id', $availableIds)
+            ->map(fn ($product) => ['id' => $product->id, 'name' => $product->name])
+            ->values());
         $this->liftPivotPrices($special);
         $this->attachDiscountCounts($special);
 
@@ -151,6 +156,27 @@ class SpecialController extends Controller
     }
 
     /**
+     * DELETE /admin/specials/{id}/banner
+     *
+     * Remove (unlink) the banner from this sale. The banner record itself is
+     * preserved so standalone branding keeps working; only the special_id link
+     * is dropped. Requires confirmation on the client side.
+     */
+    public function removeBanner(Request $request, int $id): JsonResponse
+    {
+        $special = $this->own($request, Special::findOrFail($id));
+
+        $banner = BannerCreative::where('special_id', $special->id)->first();
+        if (! $banner) {
+            return response()->json(['message' => 'No banner linked to this sale'], 404);
+        }
+
+        $banner->update(['special_id' => null]);
+
+        return response()->json(['message' => 'Banner removed from sale', 'banner_id' => $banner->id]);
+    }
+
+    /**
      * PUT /admin/specials/{id}/products
      *
      * Idempotent full sync of a sale's products:
@@ -170,6 +196,36 @@ class SpecialController extends Controller
             'products.*.product_id' => 'required|integer|exists:products,id',
             'products.*.special_price' => 'nullable|numeric|min:0',
         ]);
+
+        // Products must be active and available in at least one SPARGS store.
+        // Unavailable IDs are reported back to staff
+        // instead of being silently dropped.
+        $availableIds = Product::availableProducts()
+            ->whereIn('id', array_column($validated['products'], 'product_id'))
+            ->pluck('id')
+            ->all();
+
+        $requestedIds = array_column($validated['products'], 'product_id');
+        // Keep previously attached products so their sale settings can be
+        // restored when stock returns. New unavailable products are rejected.
+        $attachedIds = $special->products()->pluck('products.id')->all();
+        $unavailableIds = array_diff($requestedIds, $availableIds, $attachedIds);
+
+        if ($unavailableIds !== []) {
+            $unavailableNames = Product::whereIn('id', array_values($unavailableIds))
+                ->pluck('name', 'id')
+                ->all();
+            $storeLabel = 'any active SPARGS store';
+
+            $parts = [];
+            foreach (array_values($unavailableIds) as $id) {
+                $parts[] = ($unavailableNames[$id] ?? 'product #' . $id).' (#'.$id.')';
+            }
+
+            throw ValidationException::withMessages([
+                'products' => 'The following products are not available in '.$storeLabel.' and cannot be added to this sale: '.implode(', ', $parts),
+            ]);
+        }
 
         // Previously stored pivot prices, keyed by product_id.
         $existing = $special->products()
@@ -368,7 +424,7 @@ class SpecialController extends Controller
                 return $model;
             });
 
-            $resolved = $this->pricing->resolve($product, $candidates, $special->store_id);
+            $resolved = $this->pricing->resolve($product, $candidates);
             if ($resolved['discount_percent'] <= 0) {
                 continue;
             }

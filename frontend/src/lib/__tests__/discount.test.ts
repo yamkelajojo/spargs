@@ -12,7 +12,7 @@ describe('discount display', () => {
   it('uses the resolved price even when a product sale is more expensive', () => {
     const p = product({ sale_price: 90, final_price: 75, winning_source: 'special', sale_name: 'Weekend' })
     expect(finalPrice(p)).toBe(75)
-    expect(discountReason(p)).toBe('Weekend — 25% off')
+    expect(discountReason(p)).toBe('25% off')
   })
   it('handles zero and regular prices', () => {
     expect(finalPrice(product({ final_price: 0 }))).toBe(0)

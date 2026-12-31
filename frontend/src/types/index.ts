@@ -153,6 +153,8 @@ export interface ProductVariant { id: number; name: string; slug: string; varian
 
 export interface Product {
 
+  available_offers?: Array<{ id: number; name: string; store_id: number | null; discount_percent: number }>
+
   id: number; category_id: number; name: string; slug: string; description: string | null; image: string | null; images: string[] | null; cutout_image?: string | null; cutout_metadata?: Record<string, unknown> | null; sku?: string | null; barcode?: string | null; unit: string; price: number; sale_price: number | null; effective_price?: number | null; special_price?: number | null; tags: string[] | null; ingredients?: string | null; allergens?: string | null; is_featured: boolean; age_restricted?: boolean; category?: Category; department?: Department; variant_group?: string | null; variant_label?: string | null; variants?: ProductVariant[]; store_count?: number; stores?: Array<{ id: number; name: string; slug: string; is_available: boolean }>;
 
   /** Resolved discount metadata from PricingService::applyToProduct. */
@@ -172,6 +174,10 @@ export interface Product {
   winning_special_id?: number | null;
 
   sale_ends_at?: string | null;
+
+  /** Active specials this product belongs to (loaded on the detail endpoint). */
+
+  specials?: Special[] | null;
 
 }
 
@@ -274,6 +280,9 @@ export interface Special {
   products_count?: number
 
   products?: Product[]
+
+  /** Products retained in the offer while unavailable in its store. */
+  unavailable_products?: Array<{ id: number; name: string }>
 
 }
 

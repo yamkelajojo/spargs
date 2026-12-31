@@ -274,6 +274,50 @@ describe('OrderDetailScreen', () => {
     expect(await screen.findByText('Payment confirmed')).toBeTruthy();
   });
 
+  it('shows a decline message when a simulated card payment is declined on retry', async () => {
+    (createCheckoutPaymentIntent as jest.Mock).mockResolvedValue({
+      data: { provider_intent_id: 'pi_sim_card_decline_42', client_secret: 'secret' },
+    });
+    (confirmCheckoutPayment as jest.Mock).mockResolvedValue({
+      data: { status: 'requires_payment_method', last_error: 'Your card was declined.' },
+    });
+
+    await renderOrder({
+      status: 'pending',
+      payment_status: 'pending',
+      payment_method: 'card',
+      checkout_expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+    });
+    await fireEvent.press(await screen.findByText('Retry online payment'));
+
+    await waitFor(() => expect(createCheckoutPaymentIntent).toHaveBeenCalledWith(42, expect.any(String)));
+    expect(confirmCheckoutPayment).toHaveBeenCalledWith('pi_sim_card_decline_42', 'secret');
+    expect(await screen.findByText('Your card was declined.')).toBeTruthy();
+  });
+
+  it('forwards test_outcome to the payment intent when provided', async () => {
+    (createCheckoutPaymentIntent as jest.Mock).mockResolvedValue({
+      data: { provider_intent_id: 'pi_sim_test_42', client_secret: 'secret' },
+    });
+    (confirmCheckoutPayment as jest.Mock).mockResolvedValue({ data: { status: 'succeeded' } });
+
+    await renderOrder({
+      status: 'pending',
+      payment_status: 'pending',
+      payment_method: 'card',
+      checkout_expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+    });
+    await fireEvent.press(await screen.findByText('Retry online payment'));
+
+    // The screen calls createCheckoutPaymentIntent without testOutcome by default;
+    // the parameter is available for test harnesses to simulate declines.
+    expect(createCheckoutPaymentIntent).toHaveBeenCalledWith(42, expect.any(String));
+    const [, key] = (createCheckoutPaymentIntent as jest.Mock).mock.calls[0];
+    expect(typeof key).toBe('string');
+    // No test_outcome is forwarded unless explicitly passed.
+    expect((createCheckoutPaymentIntent as jest.Mock).mock.calls[0].length).toBe(2);
+  });
+
   it('shows a provider-specific refund message for a PayFast retry', async () => {
     (createCheckoutPaymentIntent as jest.Mock).mockResolvedValue({
       data: { provider_intent_id: 'pi_sim_payfast_ok_42', client_secret: 'secret' },

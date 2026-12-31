@@ -22,7 +22,7 @@ import { spring, ease } from '@/lib/motion/tokens'
 
 import { formatZar } from '@/lib/money'
 
-import { finalPrice, originalPrice, discountPercent, savingAmount } from '@/lib/discount'
+import { finalPrice, originalPrice, discountPercent } from '@/lib/discount'
 
 
 
@@ -83,8 +83,8 @@ export default function ProductCard({ product, compact = false, index = 0, hrefB
   const price = finalPrice(product)
   const basePrice = originalPrice(product)
   const hasSale = price < basePrice
-  const saveAmount = savingAmount(product)
-  const pct = product.discount_percent ?? discountPercent(basePrice, price)
+  const pct = discountPercent(basePrice, price)
+
 
   return (
 
@@ -158,7 +158,7 @@ export default function ProductCard({ product, compact = false, index = 0, hrefB
 
           </motion.div>
 
-{hasSale && (
+          {hasSale && pct > 0 && (
 
             <motion.span
 
@@ -225,26 +225,6 @@ export default function ProductCard({ product, compact = false, index = 0, hrefB
               )}
 
             </div>
-
-            {hasSale && !compact && (
-
-              <motion.span
-
-                initial={shouldReduce ? undefined : { opacity: 0, scale: 0.9 }}
-
-                animate={{ opacity: 1, scale: 1 }}
-
-                transition={{ delay: 0.15, type: 'spring', ...spring.snap }}
-
-                className="inline-flex bg-primary/10 text-primary text-xs font-semibold px-2 py-0.5 rounded-full tabular-nums w-fit"
-
-              >
-
-                Save {formatZar(saveAmount)}
-
-              </motion.span>
-
-            )}
 
           </div>
 

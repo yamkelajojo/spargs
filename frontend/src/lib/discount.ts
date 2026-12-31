@@ -90,9 +90,9 @@ export function savingAmount(product: Product): number {
 
 /**
 
- * The storefront "reason line": which rule produced the price and, for a
+ * The storefront discount label: the rounded percentage off the current price.
 
- * named sale, what the sale is called. Returns null when nothing is discounted.
+ * Sale names belong to the offer sections, not the price row. Returns null when nothing is discounted.
 
  */
 
@@ -101,16 +101,6 @@ export function discountReason(product: Product): string | null {
   const percent = product.discount_percent ?? discountPercent(originalPrice(product), finalPrice(product))
 
   if (!(percent > 0)) return null
-
-  const source = product.winning_source
-
-  if (source === 'special') {
-
-    return product.sale_name ? `${product.sale_name} — ${percent}% off` : `${percent}% off`
-
-  }
-
-  if (source === 'sale_price') return `Sale price — ${percent}% off`
 
   return `${percent}% off`
 

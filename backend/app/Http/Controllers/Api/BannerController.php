@@ -50,7 +50,7 @@ class BannerController extends Controller
             // own; without a store context (generic marketing pages) the full
             // published feed is returned.
             ->when($storeId !== null, fn ($query) => $query->where(
-                fn ($q) => $q->whereNull('store_id')->orWhere('store_id', $storeId),
+                fn ($q) => $q->whereNull('store_id')->orWhere('store_id', $storeId)->orWhereNotNull('special_id'),
             ))
             ->orderBy('created_at', 'desc')
             ->get();
@@ -383,7 +383,7 @@ class BannerController extends Controller
 
             $design = $banner->design;
             $special = $banner->relationLoaded('special') ? $banner->special : null;
-            $pricingStoreId = $storeId ?? $special?->store_id ?? $banner->store_id;
+            $pricingStoreId = $storeId;
             $resolved = [];
 
             foreach (($design['productIds'] ?? []) as $id) {

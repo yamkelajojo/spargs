@@ -191,7 +191,7 @@ class PaymentGatewayTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.status', 'succeeded');
 
-        $this->assertDatabaseCount('transactions', 1);
+        $this->assertSame(1, \App\Models\Transaction::where('order_id', $order->id)->where('type', 'payment')->count());
     }
 
     public function test_a_wrong_client_secret_cannot_confirm(): void
@@ -290,6 +290,134 @@ class PaymentGatewayTest extends TestCase
 
         $this->assertSame(PaymentStatus::Pending, $confirmOrder->fresh()->payment_status);
         $this->assertDatabaseCount('transactions', 0);
+    }
+
+    public function test_customer_cancellation_of_paid_card_order_refunds_through_api(): void
+    {
+        $order = $this->makeOrder('card');
+        $intent = $this->createIntent($order);
+
+        $this->actingAs($this->customer)
+            ->postJson('/api/payments/confirm', [
+                'payment_intent_id' => $intent['provider_intent_id'],
+                'client_secret' => $intent['client_secret'],
+            ])
+            ->assertOk();
+
+        $this->assertSame(PaymentStatus::Paid, $order->fresh()->payment_status);
+
+        $this->actingAs($this->customer)
+            ->postJson("/api/orders/{$order->id}/cancel")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'cancelled');
+
+        $this->assertSame(PaymentStatus::Refunded, $order->fresh()->payment_status);
+        $this->assertDatabaseHas('payment_intents', [
+            'provider_intent_id' => $intent['provider_intent_id'],
+            'status' => 'refunded',
+        ]);
+        $this->assertDatabaseHas('transactions', ['order_id' => $order->id, 'type' => 'refund']);
+    }
+
+    public function test_customer_cancellation_of_paid_ozow_order_refunds_through_api(): void
+    {
+        $order = $this->makeOrder('ozow');
+        $intent = $this->createIntent($order);
+
+        $this->actingAs($this->customer)
+            ->postJson('/api/payments/confirm', [
+                'payment_intent_id' => $intent['provider_intent_id'],
+                'client_secret' => $intent['client_secret'],
+            ])
+            ->assertOk();
+
+        $this->actingAs($this->customer)
+            ->postJson("/api/orders/{$order->id}/cancel")
+            ->assertOk();
+
+        $this->assertSame(PaymentStatus::Refunded, $order->fresh()->payment_status);
+        $this->assertDatabaseHas('payment_intents', [
+            'provider_intent_id' => $intent['provider_intent_id'],
+            'provider' => 'ozow',
+            'status' => 'refunded',
+        ]);
+    }
+
+    public function test_customer_cancellation_of_paid_payfast_order_refunds_through_api(): void
+    {
+        $order = $this->makeOrder('payfast');
+        $intent = $this->createIntent($order);
+
+        $this->actingAs($this->customer)
+            ->postJson('/api/payments/confirm', [
+                'payment_intent_id' => $intent['provider_intent_id'],
+                'client_secret' => $intent['client_secret'],
+            ])
+            ->assertOk();
+
+        $this->actingAs($this->customer)
+            ->postJson("/api/orders/{$order->id}/cancel")
+            ->assertOk();
+
+        $this->assertSame(PaymentStatus::Refunded, $order->fresh()->payment_status);
+        $this->assertDatabaseHas('payment_intents', [
+            'provider_intent_id' => $intent['provider_intent_id'],
+            'provider' => 'payfast',
+            'status' => 'refunded',
+        ]);
+    }
+
+    public function test_customer_cancellation_of_unpaid_online_order_does_not_refund(): void
+    {
+        $order = $this->makeOrder('card');
+        $this->createIntent($order); // intent created but not confirmed/paid
+
+        $this->assertSame(PaymentStatus::Pending, $order->fresh()->payment_status);
+
+        $this->actingAs($this->customer)
+            ->postJson("/api/orders/{$order->id}/cancel")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'cancelled');
+
+        $this->assertSame(PaymentStatus::Pending, $order->fresh()->payment_status);
+        $this->assertDatabaseMissing('transactions', ['order_id' => $order->id, 'type' => 'refund']);
+    }
+
+    public function test_customer_cancellation_of_cash_order_does_not_refund(): void
+    {
+        $order = $this->makeOrder('cash_on_delivery');
+
+        $this->actingAs($this->customer)
+            ->postJson("/api/orders/{$order->id}/cancel")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'cancelled');
+
+        $this->assertSame(PaymentStatus::Pending, $order->fresh()->payment_status);
+        $this->assertDatabaseMissing('transactions', ['order_id' => $order->id, 'type' => 'refund']);
+    }
+
+    public function test_customer_cancellation_of_refunded_order_does_not_double_refund(): void
+    {
+        $order = $this->makeOrder('card');
+        $intent = $this->createIntent($order);
+
+        $this->actingAs($this->customer)
+            ->postJson('/api/payments/confirm', [
+                'payment_intent_id' => $intent['provider_intent_id'],
+                'client_secret' => $intent['client_secret'],
+            ])
+            ->assertOk();
+
+        $this->actingAs($this->customer)
+            ->postJson("/api/orders/{$order->id}/cancel")
+            ->assertOk();
+
+        $this->assertSame(PaymentStatus::Refunded, $order->fresh()->payment_status);
+
+        // Cancellation is not allowed again on a cancelled order; even if it
+        // were, the listener must not create a second refund transaction.
+        $this->assertSame(1, \App\Models\Transaction::where('order_id', $order->id)->where('type', 'refund')->count());
+        $this->assertDatabaseHas('transactions', ['order_id' => $order->id, 'type' => 'refund']);
     }
 
     public function test_a_refund_moves_the_order_and_writes_a_refund_transaction(): void

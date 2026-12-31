@@ -160,6 +160,7 @@ class MapLayersServiceTest extends TestCase
             'average_rating' => 0,
             'xp' => 0,
             'level' => 1,
+            'approved_at' => now(),
         ]);
 
         Order::create([

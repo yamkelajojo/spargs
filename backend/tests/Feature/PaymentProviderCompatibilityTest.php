@@ -202,4 +202,89 @@ class PaymentProviderCompatibilityTest extends TestCase
             'total' => 100,
         ]);
     }
+
+    public function test_customer_can_view_own_payment_intent_including_client_secret(): void
+    {
+        $order = $this->makeOrder('card');
+        $intent = $this->makeLegacyIntent($order, [
+            'provider_intent_id' => 'pi_sim_ok_customer_view_'.$order->id,
+            'idempotency_key' => 'customer-view-key-'.$order->id,
+            'metadata' => ['payment_provider' => 'stripe'],
+        ]);
+
+        $this->actingAs($this->customer)
+            ->getJson('/api/payments/'.$intent->provider_intent_id)
+            ->assertOk()
+            ->assertJsonPath('data.provider_intent_id', $intent->provider_intent_id)
+            ->assertJsonPath('data.client_secret', $intent->client_secret)
+            ->assertJsonPath('data.provider', 'stripe');
+    }
+
+    public function test_assigned_rider_can_view_payment_intent_without_client_secret(): void
+    {
+        $riderUser = User::factory()->create(['role' => UserRole::Rider]);
+        $rider = \App\Models\Rider::create([
+            'user_id' => $riderUser->id,
+            'store_id' => $this->store->id,
+            'is_available' => true,
+            'vehicle_type' => 'motorbike',
+            'max_radius_km' => 10,
+            'approved_at' => now(),
+        ]);
+
+        $order = $this->makeOrder('card');
+        $order->forceFill(['rider_id' => $rider->id, 'status' => OrderStatus::OutForDelivery])->save();
+
+        $intent = $this->makeLegacyIntent($order, [
+            'provider_intent_id' => 'pi_sim_ok_rider_view_'.$order->id,
+            'idempotency_key' => 'rider-view-key-'.$order->id,
+            'metadata' => ['payment_provider' => 'stripe'],
+        ]);
+
+        $this->actingAs($riderUser)
+            ->getJson('/api/payments/'.$intent->provider_intent_id)
+            ->assertOk()
+            ->assertJsonPath('data.provider_intent_id', $intent->provider_intent_id)
+            ->assertJsonMissingPath('data.client_secret')
+            ->assertJsonPath('data.provider', 'stripe');
+    }
+
+    public function test_unassigned_rider_cannot_view_payment_intent(): void
+    {
+        $otherRiderUser = User::factory()->create(['role' => UserRole::Rider]);
+        \App\Models\Rider::create([
+            'user_id' => $otherRiderUser->id,
+            'store_id' => $this->store->id,
+            'is_available' => true,
+            'vehicle_type' => 'motorbike',
+            'max_radius_km' => 10,
+            'approved_at' => now(),
+        ]);
+
+        $order = $this->makeOrder('card');
+        $intent = $this->makeLegacyIntent($order, [
+            'provider_intent_id' => 'pi_sim_ok_unassigned_rider_'.$order->id,
+            'idempotency_key' => 'unassigned-rider-key-'.$order->id,
+            'metadata' => ['payment_provider' => 'stripe'],
+        ]);
+
+        $this->actingAs($otherRiderUser)
+            ->getJson('/api/payments/'.$intent->provider_intent_id)
+            ->assertStatus(403);
+    }
+
+    public function test_unrelated_customer_cannot_view_payment_intent(): void
+    {
+        $intruder = User::factory()->create(['role' => UserRole::Customer]);
+        $order = $this->makeOrder('card');
+        $intent = $this->makeLegacyIntent($order, [
+            'provider_intent_id' => 'pi_sim_ok_intruder_'.$order->id,
+            'idempotency_key' => 'intruder-key-'.$order->id,
+            'metadata' => ['payment_provider' => 'stripe'],
+        ]);
+
+        $this->actingAs($intruder)
+            ->getJson('/api/payments/'.$intent->provider_intent_id)
+            ->assertStatus(403);
+    }
 }

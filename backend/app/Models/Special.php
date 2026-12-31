@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -28,6 +29,27 @@ class Special extends Model
             ->withTimestamps();
     }
 
+    /** Only products that are active and available in at least one store. */
+    public function scopeAvailableProducts(Builder $query): Builder
+    {
+        return $query->where('is_active', true)
+            ->whereHas('storeProducts', function ($q) {
+                $q->where('is_available', true);
+            });
+    }
+
+    /** Attached products that can actually be sold right now, scoped to a store when given. */
+    public function availableProducts(?int $storeId = null)
+    {
+        return $this->products()->availableProducts($storeId);
+    }
+
+    /** Does this sale have at least one sellable product? */
+    public function hasAvailableProducts(?int $storeId = null): bool
+    {
+        return $this->availableProducts($storeId)->exists();
+    }
+
     /** Owning store; null = chain-wide (developer-created). */
     public function store(): BelongsTo
     {
@@ -48,5 +70,11 @@ class Special extends Model
         return $query->where('is_active', true)
             ->where('start_date', '<=', $now)
             ->where('end_date', '>=', $now);
+    }
+
+    /** Active and still has sellable products — hide/pause empty offers. */
+    public function scopeActiveAndSellable($query)
+    {
+        return $query->activeWindow()->has('availableProducts');
     }
 }

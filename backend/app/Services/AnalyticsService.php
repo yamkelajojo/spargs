@@ -44,15 +44,25 @@ class AnalyticsService
         // only that category's units instead of the whole basket.
         $units = (int) $this->itemsQuery($storeId, $start, $end, $categoryId)->sum('order_items.quantity');
 
+        // Revenue counts only payments that have actually been received: an
+        // online order counts once payment_status is "paid" (cash-on-delivery
+        // reaches "paid" when the customer confirms delivery). Unpaid and
+        // cancelled orders never inflate paid revenue.
+        $paidOrders = $orders->where('payment_status', 'paid');
+
         $revenue = $categoryId === null
-            ? round((float) $orders->sum('total'), 2)
-            : round((float) $this->itemsQuery($storeId, $start, $end, $categoryId)->sum('order_items.total_price'), 2);
+            ? round((float) $paidOrders->sum('total'), 2)
+            : round((float) $this->itemsQuery($storeId, $start, $end, $categoryId)
+                ->where('orders.payment_status', 'paid')
+                ->sum('order_items.total_price'), 2);
 
         $previousRevenue = 0.0;
         if ($prevStart !== null && $prevEnd !== null) {
             $previousRevenue = $categoryId === null
-                ? round((float) $this->ordersQuery($storeId, $prevStart, $prevEnd, true)->sum('total'), 2)
-                : round((float) $this->itemsQuery($storeId, $prevStart, $prevEnd, $categoryId)->sum('order_items.total_price'), 2);
+                ? round((float) $this->ordersQuery($storeId, $prevStart, $prevEnd, true)->get()->where('payment_status', 'paid')->sum('total'), 2)
+                : round((float) $this->itemsQuery($storeId, $prevStart, $prevEnd, $categoryId)
+                    ->where('orders.payment_status', 'paid')
+                    ->sum('order_items.total_price'), 2);
         }
 
         return (object) [
@@ -290,6 +300,7 @@ class AnalyticsService
         $unitsByOrder = [];
         $itemRevenueByOrder = [];
         foreach ($this->itemsQuery($storeId, $start, $end, $categoryId)
+            ->where('orders.payment_status', 'paid')
             ->get(['order_items.order_id', 'order_items.quantity', 'order_items.total_price']) as $row) {
             $unitsByOrder[$row->order_id] = ($unitsByOrder[$row->order_id] ?? 0) + (int) $row->quantity;
             if ($categoryId !== null) {
@@ -302,9 +313,13 @@ class AnalyticsService
             if ($index === null || ! isset($buckets[$index])) {
                 continue;
             }
-            $buckets[$index]['revenue'] += $categoryId === null
-                ? (float) $order->total
-                : ($itemRevenueByOrder[$order->id] ?? 0.0);
+            // Only paid orders contribute revenue; unpaid checkouts and
+            // cash-on-delivery orders awaiting delivery don't count as received.
+            if ($order->payment_status === 'paid') {
+                $buckets[$index]['revenue'] += $categoryId === null
+                    ? (float) $order->total
+                    : ($itemRevenueByOrder[$order->id] ?? 0.0);
+            }
             $buckets[$index]['orders']++;
             $buckets[$index]['units'] += $unitsByOrder[$order->id] ?? 0;
         }
@@ -314,7 +329,8 @@ class AnalyticsService
                 ->where('store_id', $storeId)
                 ->where('created_at', '>=', $prevStart)
                 ->where('created_at', '<', $prevEnd)
-                ->where('status', '!=', 'cancelled');
+                ->where('status', '!=', 'cancelled')
+                ->where('payment_status', 'paid');
 
             if ($categoryId !== null) {
                 $previousQuery->whereIn('id', $this->orderIdsContaining($storeId, $prevStart, $prevEnd, $categoryId));
@@ -323,6 +339,7 @@ class AnalyticsService
             $previousItemRevenue = [];
             if ($categoryId !== null) {
                 foreach ($this->itemsQuery($storeId, $prevStart, $prevEnd, $categoryId)
+                    ->where('orders.payment_status', 'paid')
                     ->get(['order_items.order_id', 'order_items.total_price']) as $row) {
                     $previousItemRevenue[$row->order_id] = ($previousItemRevenue[$row->order_id] ?? 0.0) + (float) $row->total_price;
                 }
@@ -677,6 +694,9 @@ class AnalyticsService
         $scope = $this->ordersQuery($storeId, $start, $end, false, $categoryId);
 
         $cancelled = (clone $scope)->where('status', 'cancelled')->get();
+        // Lost revenue only counts cancelled orders that were actually paid;
+        // an unpaid checkout that is cancelled never produced revenue to lose.
+        $paidCancelled = $cancelled->where('payment_status', 'paid');
         $all = (clone $scope)->count();
 
         $reasons = DB::table('order_activity_logs')
@@ -687,7 +707,7 @@ class AnalyticsService
             ->where('orders.status', 'cancelled')
             ->where('order_activity_logs.new_status', 'cancelled')
             ->when($categoryId !== null, fn ($query) => $query->whereIn('orders.id', $this->orderIdsContaining($storeId, $start, $end, $categoryId)))
-            ->select('order_activity_logs.order_id', 'order_activity_logs.metadata', 'orders.total')
+            ->select('order_activity_logs.order_id', 'order_activity_logs.metadata', 'orders.total', 'orders.payment_status')
             ->get()
             ->map(function ($row) {
                 $metadata = json_decode((string) $row->metadata, true);
@@ -695,7 +715,10 @@ class AnalyticsService
                     ? $metadata['reason']
                     : 'Unspecified';
 
-                return ['reason' => $reason, 'total' => (float) $row->total];
+                return [
+                    'reason' => $reason,
+                    'total' => $row->payment_status === 'paid' ? (float) $row->total : 0.0,
+                ];
             })
             ->groupBy('reason')
             ->map(fn ($group, $reason) => (object) [
@@ -709,7 +732,7 @@ class AnalyticsService
         return (object) [
             'count' => $cancelled->count(),
             'rate_pct' => $all > 0 ? round($cancelled->count() / $all * 100, 1) : 0.0,
-            'lost_revenue' => round((float) $cancelled->sum('total'), 2),
+            'lost_revenue' => round((float) $paidCancelled->sum('total'), 2),
             'reasons' => $reasons,
         ];
     }
@@ -733,6 +756,14 @@ class AnalyticsService
         foreach ($orders as $order) {
             $method = $order->fulfilment_method ?? 'delivery';
             $fulfilment[$method === 'pickup' ? 'pickup' : 'delivery']++;
+
+            // Payment mix reflects completed payments only. An unpaid online
+            // checkout is not a completed card/ozow/payfast payment, and an
+            // unpaid cash-on-delivery order is not a completed cash payment
+            // until the customer confirms delivery.
+            if ($order->payment_status !== 'paid') {
+                continue;
+            }
 
             $pay = in_array($order->payment_method, ['card', 'ozow', 'payfast'], true)
                 ? $order->payment_method
