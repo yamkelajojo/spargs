@@ -47,33 +47,6 @@ Zend Engine v4.2.37, Copyright (c) Zend Technologies
 ```
 #### phpunit.log
 ```
-  ✓ developer can create and update a design banner                      0.02s  
-  ✓ design validation rejects unknown template and too many products     0.01s  
-  ✓ design banner without title or products is rejected                  0.01s  
-  ✓ public feed resolves live product prices for design banners          0.01s  
-  ✓ design banner linked to sale gets sale cta and sale price            0.01s  
-  ✓ anonymous view and click counters increment                          0.01s  
-  ✓ draft banner does not accept events                                  0.01s  
-
-   PASS  Tests\Feature\BannerTenantGuardTest
-  ✓ owner can create banner scoped to their store                        0.01s  
-  ✓ owner cannot reassign banner to another store on update              0.01s  
-  ✓ owner cannot touch another stores banner                             0.01s  
-
-   PASS  Tests\Feature\CartSyncTest
-  ✓ sync sums quantities for matching products                           0.01s  
-  ✓ sync caps quantity at eight                                          0.01s  
-  ✓ sync drops inactive products with feedback                           0.01s  
-  ✓ sync returns merged cart so device can replace draft                 0.01s  
-
-   PASS  Tests\Feature\DatabaseSeedingTest
-  ✓ seed creates demo logins for every console                           0.65s  
-  ✓ seeding twice is idempotent                                          1.04s  
-
-   PASS  Tests\Feature\EmailVerificationFlowTest
-  ✓ registration sends the verification email with an spa link           0.01s  
-  ✓ verify email marks the user verified                                 0.01s  
-  ✓ verify email rejects a wrong hash                                    0.01s  
 
    PASS  Tests\Feature\ExampleTest
   ✓ the application returns a successful response                        0.01s  
@@ -100,8 +73,8 @@ Zend Engine v4.2.37, Copyright (c) Zend Technologies
   ✓ product stock rows are not orphaned by category delete guard         0.01s  
 
    PASS  Tests\Feature\ManualDispatchTest
-  ✓ manager can list pending dispatch orders for their store             0.01s  
-  ✓ manager can manually dispatch order to specific rider                0.01s  
+  ✓ manager can list pending dispatch orders for their store             0.02s  
+  ✓ manager can manually dispatch order to specific rider                0.02s  
   ✓ operations assign rejects order from another store                   0.01s  
   ✓ operations suggestion hides other stores orders                      0.01s  
   ✓ dispatch allows rider from another store                             0.01s  
@@ -113,10 +86,10 @@ Zend Engine v4.2.37, Copyright (c) Zend Technologies
   ✓ developer requires explicit store id                                 0.01s  
 
    PASS  Tests\Feature\MembershipTest
-  ✓ registration requires a date of birth                                0.02s  
+  ✓ registration requires a date of birth                                0.01s  
   ✓ under 18 registration is rejected                                    0.01s  
   ✓ adult registration creates an active membership                      0.02s  
-  ✓ membership numbers are unique per member                             0.02s  
+  ✓ membership numbers are unique per member                             0.03s  
   ✓ member is exactly 18 can register                                    0.02s  
   ✓ non member users are not treated as members                          0.01s  
 
@@ -133,6 +106,10 @@ Zend Engine v4.2.37, Copyright (c) Zend Technologies
   ✓ delivered today counts deliveries made today not orders created tod… 0.01s  
   ✓ active deliveries counts orders actually with a rider on the road    0.01s  
 
+   PASS  Tests\Feature\OrderExpiryScheduleTest
+  ✓ expire unpaid card command is scheduled every minute                 0.01s  
+  ✓ dispatch retry sweeper is scheduled                                  0.01s  
+
    PASS  Tests\Feature\OrderLifecycleApiTest
   ✓ customer order journey list show cancel                              0.03s  
   ✓ customer cannot view another customers order                         0.02s  
@@ -140,7 +117,8 @@ Zend Engine v4.2.37, Copyright (c) Zend Technologies
 
    PASS  Tests\Feature\OrderPlacementTest
   ✓ customer can place an order                                          0.02s  
-  ✓ order with no available rider enters retrying and clears cart        0.01s  
+  ✓ sale created by another store is applied at checkout                 0.01s  
+  ✓ order with no available rider enters retrying and clears cart        0.02s  
   ✓ order defaults to cash on delivery                                   0.02s  
   ✓ ozow and payfast simulated orders are not dispatched until payment…  0.04s  
   ✓ placing an order clears the server cart                              0.02s  
@@ -162,37 +140,47 @@ Zend Engine v4.2.37, Copyright (c) Zend Technologies
    PASS  Tests\Feature\PaymentGatewayTest
   ✓ intent creation is idempotent and stored on the order                0.01s  
   ✓ ozow and payfast orders use the simulator and store the selected pr… 0.02s  
-  ✓ cancelling a paid ozow order refunds it through the simulator        0.01s  
-  ✓ cancelling a paid payfast order refunds it through the simulator     0.01s  
+  ✓ cancelling a paid ozow order refunds it through the simulator        0.02s  
+  ✓ cancelling a paid payfast order refunds it through the simulator     0.02s  
   ✓ staff can refund ozow and payfast payments through the simulator     0.02s  
-  ✓ confirming a successful intent marks the order paid once             0.01s  
+  ✓ confirming a successful intent marks the order paid once             0.02s  
   ✓ a wrong client secret cannot confirm                                 0.01s  
   ✓ a declined test card keeps the order pending with an error           0.01s  
   ✓ ozow and payfast declines keep the order pending with a provider er… 0.02s  
   ✓ expired payment window rejects intent creation and confirmation wit… 0.01s  
+  ✓ customer cancellation of paid card order refunds through api         0.02s  
+  ✓ customer cancellation of paid ozow order refunds through api         0.02s  
+  ✓ customer cancellation of paid payfast order refunds through api      0.02s  
+  ✓ customer cancellation of unpaid online order does not refund         0.02s  
+  ✓ customer cancellation of cash order does not refund                  0.01s  
+  ✓ customer cancellation of refunded order does not double refund       0.02s  
   ✓ a refund moves the order and writes a refund transaction             0.02s  
   ✓ the webhook is wired but disabled for the simulated driver           0.01s  
 
    PASS  Tests\Feature\PaymentIntentProviderBackfillMigrationTest
-  ✓ migration backfills only unambiguous legacy simulated records        0.01s  
+  ✓ migration backfills only unambiguous legacy simulated records        0.02s  
   ✓ migration sets the provider column default to stripe                 0.01s  
 
    PASS  Tests\Feature\PaymentProviderCompatibilityTest
   ✓ legacy simulated provider resolves from metadata for api reads and…  0.01s  
   ✓ legacy simulated live intent is reused on retry and resolves from t… 0.01s  
-  ✓ legacy simulated intent confirms and refunds with the order provide… 0.01s  
+  ✓ legacy simulated intent confirms and refunds with the order provide… 0.02s  
   ✓ legacy simulated provider is not relabelled when evidence conflicts… 0.01s  
   ✓ canonical provider is never overridden by metadata or order fallbac… 0.01s  
+  ✓ customer can view own payment intent including client secret         0.01s  
+  ✓ assigned rider can view payment intent without client secret         0.01s  
+  ✓ unassigned rider cannot view payment intent                          0.01s  
+  ✓ unrelated customer cannot view payment intent                        0.01s  
 
    PASS  Tests\Feature\PersonalisedRecommendationsTest
-  ✓ a customer with history gets personalised recommendations            0.01s  
+  ✓ a customer with history gets personalised recommendations            0.02s  
   ✓ the affinity join qualifies its timestamp column                     0.01s  
-  ✓ viewed products are boosted by the novelty signal                    0.01s  
+  ✓ viewed products are boosted by the novelty signal                    0.02s  
   ✓ recommendations carry usable media urls                              0.01s  
 
    PASS  Tests\Feature\PickupOrderTest
-  ✓ customer can place a pickup order without delivery details           0.01s  
-  ✓ pickup order does not notify riders and keeps the cart clearing      0.01s  
+  ✓ customer can place a pickup order without delivery details           0.02s  
+  ✓ pickup order does not notify riders and keeps the cart clearing      0.02s  
   ✓ pickup requires a store                                              0.01s  
   ✓ pickup from a store that cannot fulfil the cart is rejected          0.01s  
   ✓ store moves a pickup order through ready and the customer confirms…  0.02s  
@@ -200,7 +188,7 @@ Zend Engine v4.2.37, Copyright (c) Zend Technologies
   ✓ pickup order cannot be manually dispatched to a rider                0.02s  
   ✓ pickup collection marks items bought without changing store availab… 0.02s  
   ✓ cancelling a pickup order leaves store availability unchanged        0.02s  
-  ✓ pickup orders do not appear in the store dispatch queue              0.01s  
+  ✓ pickup orders do not appear in the store dispatch queue              0.02s  
   ✓ pickup with stray delivery fields stores nulls                       0.01s  
   ✓ pickup order money cents mirrors are exact                           0.01s  
   ✓ pickup orders never appear in rider available orders                 0.01s  
@@ -223,7 +211,7 @@ Zend Engine v4.2.37, Copyright (c) Zend Technologies
 
    PASS  Tests\Feature\ProductIndexTest
   ✓ index respects per page param                                        0.02s  
-  ✓ index filters by multiple category slugs                             0.02s  
+  ✓ index filters by multiple category slugs                             0.01s  
   ✓ index defaults to twenty per page                                    0.02s  
   ✓ index caps per page at one hundred                                   0.05s  
   ✓ index ignores non numeric per page                                   0.02s  
@@ -236,8 +224,8 @@ Zend Engine v4.2.37, Copyright (c) Zend Technologies
   ✓ an unknown term returns nothing                                      0.01s  
 
    PASS  Tests\Feature\ProductionSeederSafetyTest
-  ✓ production database seed creates catalogue without demo data or sto… 0.12s  
-  ✓ production product seed preserves existing product values and does…  0.09s  
+  ✓ production database seed creates catalogue without demo data or sto… 0.13s  
+  ✓ production product seed preserves existing product values and does…  0.10s  
   ✓ production category seed deactivates only products in legacy catego… 0.01s  
 
    PASS  Tests\Feature\ProfileApiTest
@@ -287,11 +275,11 @@ Zend Engine v4.2.37, Copyright (c) Zend Technologies
    PASS  Tests\Feature\RelatedProductsTest
   ✓ related endpoint returns same category first and excludes self       0.02s  
   ✓ bought together beats plain category siblings                        0.02s  
-  ✓ sparse results are backfilled with popular products                  0.01s  
+  ✓ sparse results are backfilled with popular products                  0.02s  
   ✓ related returns 404 for unknown or inactive slug                     0.01s  
 
    PASS  Tests\Feature\RiderApprovalTest
-  ✓ pending rider cannot claim an order                                  0.13s  
+  ✓ pending rider cannot claim an order                                  0.01s  
   ✓ pending rider cannot list available orders                           0.01s  
   ✓ pending rider profile reports pending approval                       0.01s  
   ✓ approved rider can claim an order                                    0.01s  
@@ -299,7 +287,7 @@ Zend Engine v4.2.37, Copyright (c) Zend Technologies
 
    PASS  Tests\Feature\RiderAuditTrailTest
   ✓ availability toggle is audited with the riders own user id           0.01s  
-  ✓ approval suspension and unsuspension are audited                     0.02s  
+  ✓ approval suspension and unsuspension are audited                     0.01s  
   ✓ store assignment is audited                                          0.01s  
   ✓ manual dispatch and reassign are audited                             0.02s  
 
@@ -346,13 +334,17 @@ Zend Engine v4.2.37, Copyright (c) Zend Technologies
 
    PASS  Tests\Feature\SalesAndBannersTest
   ✓ logistics officer is locked out of sales                             0.01s  
-  ✓ store operator sees only own store sales                             0.01s  
+  ✓ store operator sees only own store sales                             0.02s  
   ✓ owner cannot touch another store sale                                0.01s  
   ✓ owner create forces own store                                        0.01s  
   ✓ developer can create chain wide sale                                 0.01s  
   ✓ product sync attaches and detaches                                   0.02s  
   ✓ product sync cannot touch foreign store sale                         0.01s  
-  ✓ public special show returns sale with products                       0.01s  
+  ✓ product sync rejects unavailable products                            0.01s  
+  ✓ store created sale accepts products available in any spargs store    0.01s  
+  ✓ chain wide sale accepts product available anywhere                   0.01s  
+  ✓ product sync cannot add to inactive store sale                       0.01s  
+  ✓ public special show returns sale with products                       0.02s  
   ✓ public special show 404 for unknown slug                             0.01s  
   ✓ public special show includes ended sale with flag                    0.01s  
   ✓ sale banner gets sale cta on every slide                             0.01s  
@@ -360,31 +352,39 @@ Zend Engine v4.2.37, Copyright (c) Zend Technologies
   ✓ public banner feed can be scoped to a store                          0.01s  
   ✓ public banners expose special summary for sale banners               0.01s  
   ✓ owner cannot link another stores sale                                0.01s  
+  ✓ owner can remove banner from own sale                                0.01s  
+  ✓ remove banner requires ownership                                     0.01s  
+  ✓ remove banner from sale without banner returns 404                   0.01s  
+  ✓ unavailable sale products are visible to staff and return when stoc… 0.02s  
 
    PASS  Tests\Feature\SearchTrackingTest
-  ✓ a zero result search is recorded as such                             0.01s  
+  ✓ a zero result search is recorded as such                             0.02s  
   ✓ a search with results records the count                              0.01s  
   ✓ guests are never stored                                              0.01s  
   ✓ category filter taps are not counted as searches                     0.01s  
 
    PASS  Tests\Feature\SeededCatalogueMediaTest
-  ✓ every seeded product image resolves to a real file                   0.21s  
-  ✓ every seeded product images array resolves to real files             0.21s  
-  ✓ every catalogue image can be rebuilt from the source assets          0.20s  
-  ✓ no catalogue endpoint emits a dead or svg media url                  0.28s  
-  ✓ store inventory emits only resolvable media urls                     0.26s  
+  ✓ every seeded product image resolves to a real file                   0.24s  
+  ✓ every seeded product images array resolves to real files             0.24s  
+  ✓ every catalogue image can be rebuilt from the source assets          0.23s  
+  ✓ no catalogue endpoint emits a dead or svg media url                  0.31s  
+  ✓ store inventory emits only resolvable media urls                     0.29s  
 
    PASS  Tests\Feature\SharedProductPublishReplayTest
   ✓ publish replay returns the same products without duplicates          0.02s  
 
    PASS  Tests\Feature\SpecialsEndpointTest
   ✓ index lists only active specials within their window                 0.01s  
-  ✓ products carry availability and effective price                      0.01s  
+  ✓ products carry availability and effective price                      0.02s  
   ✓ inactive products are hidden from specials                           0.01s  
+  ✓ index shows all sales in each store                                  0.03s  
+  ✓ show filters stock by selected store not sale owner                  0.02s  
+  ✓ sale includes variant prices and store availability                  0.01s  
+  ✓ catalogue applies store created sales at all stores                  0.01s  
 
    PASS  Tests\Feature\StaffManagementTest
   ✓ owner can hire store staff                                           0.01s  
-  ✓ hired staff can use manager routes without a global role change      0.01s  
+  ✓ hired staff can use manager routes without a global role change      0.02s  
   ✓ owner can fire store staff                                           0.01s  
   ✓ owner can list store roster                                          0.01s  
   ✓ developer can list store roster                                      0.01s  
@@ -398,7 +398,7 @@ Zend Engine v4.2.37, Copyright (c) Zend Technologies
   ✓ customer still reaches order validation                              0.01s  
 
    PASS  Tests\Feature\StaffRiderManagementTest
-  ✓ store manager lists own store and unassigned riders only             0.01s  
+  ✓ store manager lists own store and unassigned riders only             0.02s  
   ✓ developer lists riders chain wide and can filter by store            0.01s  
   ✓ store manager approves pending rider of own store                    0.01s  
   ✓ store manager cannot approve rider of another store                  0.01s  
@@ -406,13 +406,13 @@ Zend Engine v4.2.37, Copyright (c) Zend Technologies
   ✓ store manager cannot move rider to another store                     0.01s  
   ✓ store manager suspends and unsuspends own rider                      0.01s  
   ✓ store manager cannot suspend rider of another store                  0.01s  
-  ✓ show returns rider detail with last location and paginated history   0.01s  
+  ✓ show returns rider detail with last location and paginated history   0.02s  
   ✓ show is forbidden for another stores rider                           0.01s  
   ✓ show allows an unassigned rider so they can be assigned              0.01s  
   ✓ riders endpoints reject customer role                                0.01s  
 
    PASS  Tests\Feature\StoreOrderApiTest
-  ✓ orders are scoped to the managers store                              0.01s  
+  ✓ orders are scoped to the managers store                              0.02s  
   ✓ store inventory returns root relative product image paths            0.01s  
   ✓ store inventory falls back to a raster placeholder for missing imag… 0.01s  
   ✓ store orders include every product snapshot                          0.01s  
@@ -425,35 +425,35 @@ Zend Engine v4.2.37, Copyright (c) Zend Technologies
   ✓ view endpoint captures behavioral signal                             0.01s  
   ✓ search endpoint captures explicit intent                             0.01s  
   ✓ contact endpoint captures strong purchase intent                     0.01s  
-  ✓ all tracking endpoints use rate limiting
+  ✓ all tracking endpoints use rate limiting                             0.01s  
   ────────────────────────────────────────────────────────────────────────────  
    FAILED  Tests\Unit\MapLayersServiceTest > routes includes active delivery…   
   Failed asserting that an array is not empty.
 
-  at tests/Unit/MapLayersServiceTest.php:188
-    184▕         ]);
-    185▕ 
-    186▕         $result = $this->service->getLayers($this->store);
-    187▕ 
-  ➜ 188▕         $this->assertNotEmpty($result['routes']);
-    189▕         $this->assertEquals($rider->id, $result['routes'][0]['rider_id']);
-    190▕     }
-    191▕ 
-    192▕     public function test_routes_empty_when_no_active_deliveries(): void
+  at tests/Unit/MapLayersServiceTest.php:189
+    185▕         ]);
+    186▕ 
+    187▕         $result = $this->service->getLayers($this->store);
+    188▕ 
+  ➜ 189▕         $this->assertNotEmpty($result['routes']);
+    190▕         $this->assertEquals($rider->id, $result['routes'][0]['rider_id']);
+    191▕     }
+    192▕ 
+    193▕     public function test_routes_empty_when_no_active_deliveries(): void
 
-  1   tests/Unit/MapLayersServiceTest.php:188
+  1   tests/Unit/MapLayersServiceTest.php:189
 
 
-  Tests:    1 failed, 610 passed (3570 assertions)
-  Duration: 10.72s
+  Tests:    1 failed, 637 passed (3679 assertions)
+  Duration: 12.16s
 
 ```
 ### bootstrap/cache
 ```
 total 40
-drwxr-xr-x 2 runner runner  4096 Dec 30 11:01 .
-drwxr-xr-x 3 runner runner  4096 Dec 30 11:01 ..
--rw-r--r-- 1 runner runner    14 Dec 30 11:01 .gitignore
--rwxr-xr-x 1 runner runner   960 Dec 30 11:01 packages.php
--rwxr-xr-x 1 runner runner 21492 Dec 30 11:01 services.php
+drwxr-xr-x 2 runner runner  4096 Dec 31 11:42 .
+drwxr-xr-x 3 runner runner  4096 Dec 31 11:42 ..
+-rw-r--r-- 1 runner runner    14 Dec 31 11:42 .gitignore
+-rwxr-xr-x 1 runner runner   960 Dec 31 11:42 packages.php
+-rwxr-xr-x 1 runner runner 21492 Dec 31 11:42 services.php
 ```
