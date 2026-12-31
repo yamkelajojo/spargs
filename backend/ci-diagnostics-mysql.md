@@ -421,6 +421,6 @@
 
 
   Tests:    615 failed, 23 passed (79 assertions)
-  Duration: 2087.53s
+  Duration: 1319.76s
 
 ```
