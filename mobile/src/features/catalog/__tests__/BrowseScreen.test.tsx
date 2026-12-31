@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react-native';
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react-native';
 import { BrowseScreen } from '../BrowseScreen';
 import { useCart } from '../../cart/store';
 import { useDeliveryStore } from '../../../stores/deliveryStore';
@@ -34,9 +34,12 @@ jest.mock('../ProductSummaryModal', () => ({
 }));
 
 const mockNavigate = jest.fn();
+// Mutable so a test can simulate a category arriving via route params while
+// the Browse screen stays mounted.
+const mockRoute = { params: undefined as undefined | { category?: string } };
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate, goBack: jest.fn() }),
-  useRoute: () => ({ params: undefined }),
+  useRoute: () => ({ params: mockRoute.params }),
 }));
 
 const categories: ApiCategory[] = [{ id: 4, name: 'Fresh', slug: 'fresh', sort_order: 1 }];
@@ -72,6 +75,7 @@ const store: ApiStore = { id: 5, name: 'Canna Collective Umgeni', slug: 'u', del
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockRoute.params = undefined;
   mockUseCategories.mockReturnValue({ data: categories });
   mockUseInfiniteProducts.mockReturnValue({ data: { pages: [{ products }], pageParams: [undefined] }, isLoading: false, hasNextPage: false, fetchNextPage: jest.fn() });
   useCart.setState({ items: [] });
@@ -178,5 +182,65 @@ describe('quick summary popup', () => {
 
     await fireEvent.press(screen.getByTestId('close-summary'));
     expect(screen.queryByText(/SUMMARY:/)).toBeNull();
+  });
+});
+
+describe('browse search/filter retention across navigation', () => {
+  // The Browse tab stays mounted under the native stack: opening a product
+  // pushes ProductDetail over it, and back pops it. These tests pin the state
+  // survival that architecture relies on, so a future reset-on-focus effect
+  // cannot silently reintroduce "start over".
+  const advance = (ms: number) => act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, ms));
+  });
+
+  it('keeps the typed search and category when the retained screen re-renders after product push/back', async () => {
+    const { rerender } = await renderBrowse();
+    const input = screen.getByPlaceholderText('Search products...');
+
+    await act(async () => {
+      fireEvent.changeText(input, 'milk');
+    });
+    await advance(350);
+    expect(mockUseInfiniteProducts).toHaveBeenLastCalledWith(
+      expect.objectContaining({ search: 'milk' }),
+    );
+
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Fresh' }));
+    });
+    expect(mockUseInfiniteProducts).toHaveBeenLastCalledWith(
+      expect.objectContaining({ search: 'milk', category: 'fresh' }),
+    );
+
+    // Simulate the covering ProductDetail (and any 1L→2L variant pushes)
+    // popping back: React re-renders the same BrowseScreen instance.
+    rerender(<BrowseScreen />);
+
+    expect(screen.getByPlaceholderText('Search products...').props.value).toBe('milk');
+    expect(mockUseInfiniteProducts).toHaveBeenLastCalledWith(
+      expect.objectContaining({ search: 'milk', category: 'fresh' }),
+    );
+  });
+
+  it('applies a category arriving through route params without clearing the typed search', async () => {
+    const { rerender } = await renderBrowse();
+    const input = screen.getByPlaceholderText('Search products...');
+
+    await act(async () => {
+      fireEvent.changeText(input, 'milk');
+    });
+    await advance(350);
+
+    // A Home category tile navigates the already-mounted Browse tab with params.
+    mockRoute.params = { category: 'fresh' };
+    rerender(<BrowseScreen />);
+
+    await waitFor(() =>
+      expect(mockUseInfiniteProducts).toHaveBeenLastCalledWith(
+        expect.objectContaining({ search: 'milk', category: 'fresh' }),
+      ),
+    );
+    expect(screen.getByPlaceholderText('Search products...').props.value).toBe('milk');
   });
 });

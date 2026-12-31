@@ -15,6 +15,8 @@ import Link from 'next/link'
 
 import SafeImage from '@/components/SafeImage'
 
+import ProductsBackLink from '../ProductsBackLink'
+
 import { useCartStore } from '@/stores/cart-store'
 
 import { emitCartAdded } from '@/lib/cart-events'
@@ -129,7 +131,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
 
           <p className="text-sm text-gray-500 mt-1">Give it another try in a moment.</p>
 
-          <Link href="/products" className="text-primary hover:underline mt-4 inline-block">Back to products</Link>
+          <ProductsBackLink className="text-primary hover:underline mt-4 inline-block">Back to products</ProductsBackLink>
 
         </div>
 
@@ -187,11 +189,11 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
 
           <p className="text-gray-500 text-lg">Product not found.</p>
 
-          <Link href="/products" className="text-primary hover:underline mt-4 inline-block">
+          <ProductsBackLink className="text-primary hover:underline mt-4 inline-block">
 
             Back to products
 
-          </Link>
+          </ProductsBackLink>
 
         </div>
 
@@ -252,13 +254,13 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
 
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
 
-          <Link href="/products" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary mb-8 transition-colors">
+          <ProductsBackLink className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary mb-8 transition-colors">
 
             <ChevronLeft size={16} />
 
             Back to Products
 
-          </Link>
+          </ProductsBackLink>
 
         </motion.div>
 

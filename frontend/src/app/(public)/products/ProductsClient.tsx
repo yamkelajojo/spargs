@@ -4,7 +4,14 @@
 
 import { useState, useRef, useEffect } from 'react'
 
-import { useSearchParams } from 'next/navigation'
+import { useSearchParams, useRouter } from 'next/navigation'
+
+import {
+  buildProductsHref,
+  consumeScrollRestore,
+  getSessionStorage,
+  writeProductsReturn,
+} from '@/lib/productsFilters'
 
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 
@@ -116,6 +123,40 @@ export default function ProductsClient() {
 
   const shouldReduceMotion = useReducedMotion()
 
+  const router = useRouter()
+
+  // Latest debounced term, read by the URL->state effect without making it a
+  // dependency (which would create a state<->URL loop while typing).
+  const debouncedSearchRef = useRef(debouncedSearch)
+  debouncedSearchRef.current = debouncedSearch
+
+  // Category clicks push a history entry; search typing replaces quietly.
+  const historyModeRef = useRef<'replace' | 'push'>('replace')
+
+  // The last href this client wrote to the URL, used to tell our own writes
+  // apart from external Back/Forward/Header navigations.
+  const lastWrittenHrefRef = useRef(
+    buildProductsHref({ search: initialSearch, category: initialCategory }),
+  )
+
+  // Latest window scroll offset. It is persisted on link activation (see the
+  // click-capture effect below), NOT in an unmount cleanup: React runs that
+  // cleanup after the route swap, once Next has reset scroll to 0, so a
+  // cleanup flush would clobber the saved offset with 0.
+  const scrollYRef = useRef(0)
+  const canonicalHrefRef = useRef('/products')
+  const restoreScrollYRef = useRef<number | null>(null)
+
+  // Capture a pending scroll restore before the memory-write effect can
+  // overwrite the stored scrollY with the fresh mount's starting position.
+  useEffect(() => {
+    // StrictMode re-runs this setup in dev after the one-shot flag was already
+    // consumed: never overwrite a captured offset (including 0) with the null
+    // a second consume would return.
+    if (restoreScrollYRef.current != null) return
+    restoreScrollYRef.current = consumeScrollRestore(getSessionStorage())
+  }, [])
+
 
 
   // Depend on the category value, not the URLSearchParams object: navigation
@@ -144,6 +185,17 @@ export default function ProductsClient() {
 
   }, [searchQuery])
 
+  // Browser Back/Forward or a Header search while already on /products changes
+  // ?search= without a remount; adopt it. Our own debounced URL writes settle
+  // on the same value and are ignored via the ref, so this never fights typing.
+  useEffect(() => {
+    const urlSearch = initialSearch.trim()
+    if (urlSearch !== debouncedSearchRef.current.trim()) {
+      setSearchQuery(urlSearch)
+      setDebouncedSearch(urlSearch)
+    }
+  }, [initialSearch])
+
 
 
   // Category groups filter server-side (single request per group) instead of
@@ -159,6 +211,16 @@ export default function ProductsClient() {
   if (activeCategorySlug) queryParams.categories = activeCategorySlug
 
   else if (activeSlugs) queryParams.categories = (activeSlugs as readonly string[]).join(',')
+
+  // The URL carries a single representative category slug (groups are 1:1
+  // with slugs today); the API query above still sends the whole group list.
+  const categoryUrlParam =
+    activeCategorySlug ??
+    (activeGroup !== 'All'
+      ? (FILTER_GROUPS.find(group => group.label === activeGroup)?.slugs?.[0] ?? null)
+      : null)
+
+  const canonicalHref = buildProductsHref({ search: debouncedSearch, category: categoryUrlParam })
 
   const { data: fetchedProducts = [], isLoading: productsLoading, error: productsError, refetch: refetchProducts } = useAllProducts(queryParams)
 
@@ -193,6 +255,126 @@ export default function ProductsClient() {
     void api.trackSearch({ query: debouncedSearch, results_count: products.length }).catch(() => {})
 
   }, [debouncedSearch, productsLoading, productsError, products.length])
+
+  // Single writer of the URL from filter state. Compares semantically so
+  // param order/encoding and fresh searchParams object identities never cause
+  // redundant navigation or a state<->URL loop.
+  useEffect(() => {
+    const mode = historyModeRef.current
+    historyModeRef.current = 'replace'
+
+    const currentSearch = initialSearch.trim()
+    const currentCategory = initialCategory ? initialCategory.trim() || null : null
+    const desiredSearch = debouncedSearch.trim()
+    const desiredCategory = categoryUrlParam
+
+    const currentHref = buildProductsHref({ search: currentSearch, category: currentCategory })
+
+    if (currentSearch === desiredSearch && currentCategory === desiredCategory) {
+      lastWrittenHrefRef.current = canonicalHref
+      return
+    }
+
+    // The URL moved externally (Back/Forward/Header) and state has not caught
+    // up yet: do not overwrite that URL with this render's stale state.
+    if (lastWrittenHrefRef.current !== currentHref) return
+
+    lastWrittenHrefRef.current = canonicalHref
+    router[mode](canonicalHref, { scroll: false })
+  }, [
+    debouncedSearch,
+    categoryUrlParam,
+    canonicalHref,
+    initialSearch,
+    initialCategory,
+    router,
+  ])
+
+  // Persist the canonical list location so the PDP back control can return to
+  // exactly this filtered view.
+  useEffect(() => {
+    canonicalHrefRef.current = canonicalHref
+    writeProductsReturn(getSessionStorage(), {
+      href: canonicalHref,
+      scrollY: scrollYRef.current,
+    })
+  }, [canonicalHref])
+
+  // Track the latest scroll offset and persist it at the exact moment the
+  // shopper activates an in-app link. An unmount cleanup cannot do this:
+  // React runs passive cleanups after the route DOM has been swapped and
+  // Next has already reset window scroll to 0, so a cleanup flush would
+  // clobber the real offset with 0 (the PDP Back link then restores the top).
+  useEffect(() => {
+    const onScroll = () => {
+      scrollYRef.current = window.scrollY
+    }
+
+    const persistCurrent = () => {
+      scrollYRef.current = window.scrollY
+      writeProductsReturn(getSessionStorage(), {
+        href: canonicalHrefRef.current,
+        scrollY: scrollYRef.current,
+      })
+    }
+
+    // Capture-phase so the offset is durable before Next's link handler runs
+    // and the route transition begins. Only plain left-clicks on internal
+    // anchors count; modified clicks (new tab) must not affect this tab's
+    // record. Persisting on a non-navigating anchor (e.g. the favourite
+    // heart inside a card link) is harmless — it stores the correct position.
+    const onLinkActivation = (event: MouseEvent) => {
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return
+      }
+      const anchor = (event.target as Element | null)?.closest?.('a[href]') as
+        | HTMLAnchorElement
+        | null
+      if (!anchor) return
+      const href = anchor.getAttribute('href') ?? ''
+      if (!href.startsWith('/') || href.startsWith('//')) return
+      if (anchor.target === '_blank' || anchor.hasAttribute('download')) return
+      persistCurrent()
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    document.addEventListener('click', onLinkActivation, true)
+    // A real document unload (refresh / external navigation) still needs a
+    // final flush; pagehide does not fire for client-side route changes.
+    window.addEventListener('pagehide', persistCurrent)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      document.removeEventListener('click', onLinkActivation, true)
+      window.removeEventListener('pagehide', persistCurrent)
+    }
+  }, [])
+
+  // Returning via the PDP back control arms a one-shot restore; after the
+  // filtered grid has loaded and laid out, restore the saved offset once.
+  useEffect(() => {
+    const y = restoreScrollYRef.current
+    if (y == null || productsLoading) return
+    const timer = setTimeout(() => {
+      // One-shot for this mount: a later products.length/loading change must
+      // not yank the page back to the old offset.
+      restoreScrollYRef.current = null
+      // globals.css sets `scroll-behavior: smooth` by default; without an
+      // override the restore animates from the top (and can be interrupted).
+      // Temporarily force instant for this one jump, then restore the rule.
+      const root = document.documentElement
+      const previousBehavior = root.style.scrollBehavior
+      root.style.scrollBehavior = 'auto'
+      window.scrollTo(0, y)
+      root.style.scrollBehavior = previousBehavior
+    }, 60)
+    return () => clearTimeout(timer)
+  }, [productsLoading, products.length])
 
 
 
@@ -279,10 +461,24 @@ export default function ProductsClient() {
   // to All.
 
   const selectGroup = (label: string) => {
+    // Compute the next selection from the current render's state so a no-op
+    // click (e.g. "All Products" while already on All) does NOT arm a push:
+    // otherwise the stale 'push' would leak into the next debounced search
+    // and add a spurious history entry instead of replacing.
+    const nextGroup = activeGroup === label && label !== 'All' ? 'All' : label
+    const willChange = nextGroup !== activeGroup || activeCategorySlug !== null
+    if (willChange) historyModeRef.current = 'push'
 
     setActiveCategorySlug(null)
 
-    setActiveGroup(current => (current === label && label !== 'All' ? 'All' : label))
+    setActiveGroup(nextGroup)
+  }
+
+  const clearCategory = () => {
+
+    historyModeRef.current = 'push'
+
+    setActiveCategorySlug(null)
 
   }
 
@@ -352,7 +548,7 @@ export default function ProductsClient() {
 
                     <button
 
-                      onClick={() => setActiveCategorySlug(null)}
+                      onClick={clearCategory}
 
                       aria-current="true"
 
@@ -512,7 +708,7 @@ export default function ProductsClient() {
 
                     aria-selected="true"
 
-                    onClick={() => setActiveCategorySlug(null)}
+                    onClick={clearCategory}
 
                     className="shrink-0 snap-start whitespace-nowrap px-3 py-1.5 rounded-full text-sm font-light bg-primary text-white transition-colors"
 
